@@ -248,3 +248,21 @@ test("an instruction to complete a trace table does not create a pseudocode edit
   assert.ok(!ir.nodes.some(node => node.nodeType === "PSEUDOCODE_AST" && node.ownerQuestionId === traceTable.id));
   assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
 });
+
+test("numbered tasks in pre-release material do not start exam questions", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const source = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2019-May-June/0478_s19_qp_21.pdf");
+  const geometry = await extractPdfGeometry(source);
+  const taskPage = geometry.pages.find(page => page.pageNumber === 2);
+  assert.ok(taskPage.items.some(item => /^Task$/i.test(item.text)));
+  const questions = sliceQuestionPaper(geometry, { paperId: "0478_s19_qp_21" });
+  assert.deepEqual(questions.map(question => question.questionNumber), ["1", "2", "3", "4", "5"]);
+  const [q1, q2] = questions;
+  assert.equal(q1.marker.pageNumber, 3);
+  assert.equal(q2.marker.pageNumber, 8);
+  assert.deepEqual(q1.markValidation, { declared: 20, leafSum: 20, valid: true });
+  assert.deepEqual(q1.leafQuestions.map(leaf => leaf.sectionPath.join(".")), ["1.a.i", "1.a.ii", "1.b", "1.c", "1.d"]);
+  assert.match(q1.leafQuestions[0].questionText, /array you used for Task 1/);
+  assert.ok(q1.leafQuestions.some(leaf => leaf.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT")));
+});

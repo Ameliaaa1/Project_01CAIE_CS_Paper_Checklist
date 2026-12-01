@@ -82,3 +82,29 @@ boundary and preserve both pieces of printed content.
 The separate historical-entrypoint benchmark returned artifacts for 2 of 216
 papers and blocked on native mark authority for 202. Keep that snapshot out of
 the integrated branch until the incompatible runtime behavior is resolved.
+
+## Follow-up source checks
+
+- The explicit search-complexity prompt now stays self-contained on both June
+  2024 Paper 31 and 33. The source-backed negative with a genuinely missing
+  earlier algorithm still reports missing context.
+- Printed search declarations stay in code ahead of the original first answer
+  slot. June 2022 Paper 32 Q8 and June 2024 Paper 31 Q10 pass source-evidence
+  validation. A first draft also touched two routine headers and introduced
+  intro diagnostics. The narrowed version preserves those routines and cleared
+  the introduction diagnosis on four papers in the same 216-paper run.
+- A trace-table instruction remains a table response even when the printed
+  prompt mentions an algorithm. The real 0478 November 2024 Paper 21 Q9(c)
+  keeps its table and answer area, with no invented code editor. The comparison
+  reduces duplicate-owner papers from 46 to 42 and intro mismatch papers from
+  33 to 18, with 60 papers still passing.
+- Read-only context sampling on ten affected papers found both self-contained
+  prompts and genuine references to earlier tasks. Avoid using a global removal
+  of the context check as a corpus fix.
+- The standalone `Task` labels in pre-release material no longer start exam
+  questions. On 0478 June 2019 Paper 21, the real Q1 starts on physical page 3
+  and Q2 on page 8. Q1's five leaves sum to its printed 20 marks. The same
+  corpus comparison clears the only mark-sum mismatch. The newly recovered
+  Q1 and Q2 text exposes missing-context diagnostics on this same paper.
+  Q1 explicitly refers to pre-release tasks and needs source-backed linkage.
+  Q2's context diagnostic requires a separate applicability check.

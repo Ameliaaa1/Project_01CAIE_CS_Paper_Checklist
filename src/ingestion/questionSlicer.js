@@ -157,7 +157,7 @@ function findQuestionMarker(pages, questionNumber) {
 function isQuestionMarkerCandidate(item, page, pageItems = []) {
   if (item.x >= page.width * 0.11 || item.y <= 42 || item.y >= page.height - 55) return false;
   if (topLevelQuestionNumber(item.text) === null) return false;
-  if (isPseudocodeLineNumber(item, pageItems)) return false;
+  if (isPseudocodeLineNumber(item, pageItems) || isTaskNumber(item, pageItems)) return false;
   return true;
 }
 
@@ -171,6 +171,12 @@ function parseQuestionReference(value) {
   if (!match) return null;
   const sectionPath = [match[1], match[2], match[3]].filter(Boolean).map((part, index) => index ? part.toLowerCase() : part);
   return { topLevel: Number(match[1]), sectionPath, normalized: questionNumberFromPath(sectionPath), depth: sectionPath.length - 1 };
+}
+
+function isTaskNumber(item, pageItems) {
+  const row = sameSourceLineItems(item, pageItems);
+  const index = row.indexOf(item);
+  return index > 0 && /^task$/i.test(row[index - 1].text);
 }
 
 function isPseudocodeLineNumber(item, pageItems) {
@@ -228,6 +234,7 @@ function questionMarkerDiagnostics(pages, options = {}) {
 
 function markerRejectionReason(item, page, pageItems) {
   if (item.x >= page.width * 0.11 || item.y <= 42 || item.y >= page.height - 55) return "outside_question_marker_band";
+  if (isTaskNumber(item, pageItems)) return "task_reference_not_question_marker";
   if (isPseudocodeLineNumber(item, pageItems)) return "pseudocode_or_numeric_content_line";
   return "not_expected_question_sequence_marker";
 }
