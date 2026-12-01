@@ -1895,7 +1895,9 @@ function buildFormalSemanticIR({ question, geometry, linearizeSourceLayout, sour
           followingFixedNodeIds: following ? [following.nodeId] : [],
           sourceGeometryOrigin: slotSourceGeometryOrigin,
           sourceBbox: slotSourceBbox,
-          sourceSpanIds: slotLineSemantics.editableSourceSpanIds || [],
+          sourceSpanIds: slot.sourceAnchor?.sourceSpanId
+            ? (slotLineSemantics.editableSlots?.find((evidence) => evidence.slotId === slot.slotId)?.sourceSpanIds || [])
+            : (slotLineSemantics.editableSourceSpanIds || []),
           sameLineFixedTokenTextsBefore: sameLineBefore.map((token) => token.text),
           sameLineFixedTokenTextsAfter: sameLineAfter.map((token) => token.text),
           semanticTargetNodeId: targetNodes.find((target) => target.physicalResponseAreaIds?.includes(`${leaf.id}::${slot.sourceResponseAreaId}`))?.nodeId || null,
@@ -2264,7 +2266,7 @@ function pseudocodeTokenKind(text) {
   const upper = value.toUpperCase();
   if (["←", "⇐", "+", "−", "–", "-", "*", "/", "<", ">", "<=", ">=", "=", "!=", "<>", "%"].includes(value)
     || ["DIV", "MOD", "AND", "OR", "NOT"].includes(upper)) return "OPERATOR";
-  if (["(", ")", "[", "]", ",", ":", ";"].includes(value)) return "DELIMITER";
+  if (["(", ")", "[", "]", ",", ":", ";", '"', "'"].includes(value)) return "DELIMITER";
   if (["IF", "THEN", "ENDIF", "REPEAT", "UNTIL", "OUTPUT", "INPUT", "DECLARE", "WHILE", "ELSE"].includes(upper)) return "KEYWORD";
   if (/^(?:TRUE|FALSE)$/i.test(value) || /^[-+]?\d+(?:\.\d+)?$/.test(value)) return "LITERAL";
   if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) return "LITERAL";
@@ -2294,10 +2296,14 @@ function pseudocodeLexicalTokensFromTraces(traces = []) {
     if (first === '"' || first === "'") {
       const quote = first;
       index += 1;
-      while (index < joined.length) {
-        if (joined[index] === "\\") { index += 2; continue; }
-        if (joined[index] === quote) { index += 1; break; }
-        index += 1;
+      // Keep a printed quotation mark adjacent to a bound operand slot
+      // separate from layout spacing. A closed literal keeps its spaces.
+      if (joined.slice(start).trimEnd() !== quote) {
+        while (index < joined.length) {
+          if (joined[index] === "\\") { index += 2; continue; }
+          if (joined[index] === quote) { index += 1; break; }
+          index += 1;
+        }
       }
     } else {
       const operator = operators.find((candidate) => joined.startsWith(candidate, index));
@@ -2354,38 +2360,36 @@ function pseudocodeLexicalTokensFromTraces(traces = []) {
 
 function pseudocodeLineSemantics(line, responseSlots = []) {
   const traces = Array.isArray(line?.sourceTrace) ? line.sourceTrace : [];
-  const slotByKey = new Map((responseSlots || []).flatMap((slot) => {
-    const anchor = slot.sourceAnchor || {};
-    const key = [slot.pageNumber, anchor.blockIndex, anchor.lineIndex].join(":");
-    return key ? [[key, slot]] : [];
-  }));
-  const fixedTraces = [];
+  const fixedTraceGroups = [[]];
+  const lineSlots = responseSlots.filter(slot => line.slotIds?.includes(slot.slotId));
   const editableSlots = [];
   for (const trace of traces) {
     const spanId = traceSourceSpanId(trace);
     const regionType = trace.regionType || null;
-    const slot = slotByKey.get([trace.page, trace.blockIndex, trace.lineIndex].join(":"));
     if (regionType === "answer_line") {
-      const matched = (responseSlots || []).find((candidate) => candidate.sourceAnchor?.blockIndex === trace.blockIndex
-        && candidate.sourceAnchor?.lineIndex === trace.lineIndex
-        && Number(candidate.pageNumber) === Number(trace.page));
-      if (matched) {
-        editableSlots.push({
-          slotId: matched.slotId,
-          ordinal: matched.ordinal,
-          sourceSpanIds: [spanId].filter(Boolean),
-          sourceBbox: trace.bbox || null,
-          sourcePageNumber: Number(trace.page),
-          regionType,
-          sourceGeometryVerified: trace.sourceGeometryVerified !== false,
-        });
-      }
+      const matched = lineSlots[editableSlots.length];
+      const anchor = matched?.sourceAnchor;
+      if (!anchor || anchor.blockIndex !== trace.blockIndex || anchor.lineIndex !== trace.lineIndex
+        || anchor.spanIndex !== trace.spanIndex || Number(matched.pageNumber) !== Number(trace.page)
+        || (anchor.sourceSpanId != null && anchor.sourceSpanId !== spanId)) continue;
+      editableSlots.push({
+        slotId: matched.slotId,
+        ordinal: matched.ordinal,
+        sourceSpanIds: [spanId].filter(Boolean),
+        sourceBbox: trace.bbox || null,
+        sourcePageNumber: Number(trace.page),
+        regionType,
+        sourceGeometryVerified: trace.sourceGeometryVerified !== false,
+      });
+      // An editable operand cannot be folded into a fixed string or an
+      // array reference. Keep the independently bound text on either side.
+      fixedTraceGroups.push([]);
       continue;
     }
     if (!spanId) continue;
-    fixedTraces.push(trace);
+    fixedTraceGroups.at(-1).push(trace);
   }
-  const fixedTokens = pseudocodeLexicalTokensFromTraces(fixedTraces);
+  const fixedTokens = fixedTraceGroups.flatMap(pseudocodeLexicalTokensFromTraces);
   const operatorTokens = fixedTokens.filter((token) => token.role === "OPERATOR");
   const identifierTokens = fixedTokens.filter((token) => token.role === "IDENTIFIER");
   const literalTokens = fixedTokens.filter((token) => token.role === "LITERAL");
@@ -4125,9 +4129,34 @@ function validateSourceBoundSemanticEvidence(ir) {
   const sourceOwnerById = new Map(sourceOwners.map((node) => [node.nodeId, node]));
   const failures = [];
   const lexicalRecords = [];
+  const sourceBySpan = new Map();
+  for (const entry of ir?.sourceGeometryCatalog?.entries || []) {
+    sourceBySpan.set(entry.sourceSpanId, sourceBySpan.has(entry.sourceSpanId) ? null : entry);
+  }
   for (const line of fixedLines) {
-    const sourceText = String(line.text || "").replace(/\[BLANK_\d+\]/g, " ");
-    const expected = pseudocodeLexicalTokensFromTraces([{ text: sourceText }]).map((token) => ({ text: token.text, role: token.role, literalType: token.literalType || null }));
+    const sourceText = String(line.text || "");
+    const slots = (line.editableSlots || []).map(slot => ({
+      marker: String(slot.slotId || "").replace(/^PSEUDOCODE_SLOT_(\d+)$/, "[BLANK_$1]"),
+      source: slot.sourceSpanIds?.map(id => sourceBySpan.get(id)),
+    }));
+    const boundSlots = new Set(slots.map(slot => slot.marker)).size === slots.length
+      && slots.every(slot => /^\[BLANK_\d+\]$/.test(slot.marker)
+        && slot.source?.length === 1 && slot.source[0]?.sourceGeometryVerified
+        && slot.source[0].sourceRegionType === "answer_line");
+    let cursor = 0;
+    const sourceSegments = [];
+    for (const slot of slots) {
+      const index = sourceText.indexOf(slot.marker, cursor);
+      if (index < 0 || index !== sourceText.lastIndexOf(slot.marker)) break;
+      sourceSegments.push(sourceText.slice(cursor, index));
+      cursor = index + slot.marker.length;
+    }
+    if (sourceSegments.length !== slots.length || !boundSlots) {
+      failures.push({ nodeId: line.nodeId, reason: "PSEUDOCODE_EDITABLE_TOKEN_SOURCE_EVIDENCE" });
+    }
+    sourceSegments.push(sourceText.slice(cursor));
+    const expected = sourceSegments.flatMap(text => pseudocodeLexicalTokensFromTraces([{ text }]))
+      .map((token) => ({ text: token.text, role: token.role, literalType: token.literalType || null }));
     const actual = (line.fixedTokens || []).map((token) => ({ text: token.text, role: token.role || token.tokenKind || null, literalType: token.literalType || null }));
     const tokenMismatch = stableJson(expected) !== stableJson(actual);
     const missingTokenEvidence = (line.fixedTokens || []).filter((token) => !(token.sourceSpanIds || [token.sourceSpanId]).filter(Boolean).length);

@@ -162,3 +162,17 @@ when the printed operator is vector art. The expression grid keeps printed
 results with their original sources and emits only editable expressions in the
 code-line projection. This wave establishes ownership while lexical and
 reconstruction validation continue to report their own findings.
+
+## Wave 4 closure
+
+`data/phase1-wave4-pseudocode.json` records 69 of 216 passing papers on the
+same PDF bytes and question IDs, with zero introduced findings or newly
+blocked papers. The two AST introduction findings and the paired lexical
+and source-bound status findings have each reached zero.
+
+The renderer now preserves verified printed comma separators and divides
+fixed tokens at a source-bound editable operand. A pair of quotes around a
+slot remains two physical delimiters. Same-line slots keep distinct native
+span IDs and response-area links. In two-column expression grids, the
+printed result remains in its own cell even when the expression has several
+writable operands. HR-04, HR-06 and HR-07 retain their original slot counts.

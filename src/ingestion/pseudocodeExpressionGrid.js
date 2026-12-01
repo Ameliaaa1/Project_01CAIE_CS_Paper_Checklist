@@ -77,18 +77,25 @@ function expressionGridFromGeometry(geometry, responseAreas, scopedSpanIds) {
   const anchors = items.filter(({ id, item }) => areasBySpan.has(id)
     && item.sourceGeometryVerified === true && item.regionType === "answer_line");
   if (anchors.length !== responseAreas.length || new Set(anchors.map(({ id }) => id)).size !== anchors.length) return null;
-  anchors.sort((a, b) => a.bbox[1] - b.bbox[1]);
+  anchors.sort((a, b) => a.bbox[1] - b.bbox[1] || a.bbox[0] - b.bbox[0]);
   const firstX = Math.min(...anchors.map(({ bbox }) => bbox[0]));
   const lastX = Math.max(...anchors.map(({ bbox }) => bbox[2]));
   const { horizontal, vertical } = strokeRails(page.drawings);
   const slotRails = horizontal.filter((rail) => supportingStrokes(rail, firstX, lastX));
   const boundaries = [];
-  for (const { bbox } of anchors) {
+  const rowAnswerSpans = [];
+  for (const { id, bbox } of anchors) {
     const top = slotRails.findLast((rail) => rail.position < bbox[1]);
     const bottom = slotRails.find((rail) => rail.position > bbox[3]);
-    if (!top || !bottom || (boundaries.length && boundaries.at(-1) !== top)) return null;
+    if (!top || !bottom || slotRails.indexOf(bottom) !== slotRails.indexOf(top) + 1) return null;
+    if (boundaries.at(-2) === top && boundaries.at(-1) === bottom) {
+      rowAnswerSpans.at(-1).add(id);
+      continue;
+    }
+    if (boundaries.length && boundaries.at(-1) !== top) return null;
     if (!boundaries.length) boundaries.push(top);
     boundaries.push(bottom);
+    rowAnswerSpans.push(new Set([id]));
   }
   const headerTop = slotRails.findLast((rail) => rail.position < boundaries[0].position);
   if (!headerTop) return null;
@@ -119,8 +126,8 @@ function expressionGridFromGeometry(geometry, responseAreas, scopedSpanIds) {
   }));
   if (pairs.some(({ expression, result }) => !expression.text || !result.text || result.answerSpanIds.length)
     || pairs[0].expression.answerSpanIds.length
-    || pairs.slice(1).some(({ expression }, index) => expression.answerSpanIds.length !== 1
-      || expression.answerSpanIds[0] !== anchors[index].id)) return null;
+    || pairs.slice(1).some(({ expression }, index) => expression.answerSpanIds.length !== rowAnswerSpans[index].size
+      || expression.answerSpanIds.some((span) => !rowAnswerSpans[index].has(span)))) return null;
   const cellSpanIds = pairs.flatMap(({ expression, result }) => [...expression.sourceSpanIds, ...result.sourceSpanIds]);
   if (cellSpanIds.length !== contained.length) return null;
 
@@ -129,7 +136,7 @@ function expressionGridFromGeometry(geometry, responseAreas, scopedSpanIds) {
     header: pairs[0],
     rows: pairs.slice(1).map((pair) => ({
       ...pair,
-      sourceResponseAreaId: areasBySpan.get(pair.expression.answerSpanIds[0]),
+      sourceResponseAreaIds: pair.expression.answerSpanIds.map((span) => areasBySpan.get(span)),
     })),
     boundaryDrawingIds: [...new Set(boundaries.flatMap((rail) => supportingStrokes(rail, left, right))
       .concat(columns.flatMap((rail) => supportingStrokes(rail, top, bottom))))],

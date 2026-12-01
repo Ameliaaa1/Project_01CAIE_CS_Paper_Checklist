@@ -599,3 +599,93 @@ test("confirmed two-column expression cells retain results and one owning projec
   });
   assert.equal(unverified.pseudocodeCompletion.expressionGrid, undefined);
 });
+
+test("a native editable operand partitions quote delimiters and retains file text", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout,
+    buildFormalSemanticIR, validateSourceBoundSemanticEvidence } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2023 May June/9618_s23_qp_31.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "9618_s23_qp_31" }).find(q => q.questionNumber === "10");
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  const fixed = ir.nodes.find(node => node.nodeType === "PSEUDOCODE_FIXED_LINE" && node.text === 'WRITEFILE "ArchiveFile.txt", " [BLANK_03] "');
+  assert.ok(fixed);
+  assert.deepEqual(fixed.fixedTokens.map(token => token.text), ["WRITEFILE", '"ArchiveFile.txt"', ",", '"', '"']);
+  assert.ok(fixed.fixedTokens.slice(-2).every(token => token.role === "DELIMITER"));
+  assert.equal(fixed.editableSlots[0].slotId, "PSEUDOCODE_SLOT_03");
+  assert.ok(!validateSourceBoundSemanticEvidence(ir).failures.some(result => result.nodeId === fixed.nodeId));
+  const mutation = structuredClone(ir);
+  const sourceId = fixed.editableSlots[0].sourceSpanIds[0];
+  mutation.sourceGeometryCatalog.entries.find(entry => entry.sourceSpanId === sourceId).sourceGeometryVerified = false;
+  assert.ok(validateSourceBoundSemanticEvidence(mutation).failures.some(result => result.nodeId === fixed.nodeId
+    && result.reason === "PSEUDOCODE_EDITABLE_TOKEN_SOURCE_EVIDENCE"));
+});
+
+test("printed separators and multiple same-line slots retain native order", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout,
+    buildFormalSemanticIR, validateSourceBoundSemanticEvidence } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_qp_22.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "9618_w21_qp_22" }).find(q => q.questionNumber === "1");
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  const line = ir.nodes.find(node => node.nodeType === "PSEUDOCODE_FIXED_LINE" && node.editableSlots.length === 3);
+  assert.ok(line);
+  assert.deepEqual(line.editableSlots.map(slot => slot.slotId), ["PSEUDOCODE_SLOT_05", "PSEUDOCODE_SLOT_06", "PSEUDOCODE_SLOT_07"]);
+  assert.match(line.text, /"Abstraction", \[BLANK_06\], \[BLANK_07\]/);
+  assert.equal(line.fixedTokens.filter(token => token.text === ",").length, 2);
+  assert.ok(!validateSourceBoundSemanticEvidence(ir).failures.some(result => result.nodeId === line.nodeId));
+});
+
+test("pseudocode introductions conserve native prose separately from preamble lists and printed headers", async () => {
+  const {
+    extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout,
+    buildFormalSemanticIR, validateSourceBoundSemanticEvidence,
+  } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2024 Oct Nov/9618_w24_qp_21.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "9618_w24_qp_21" }).find(row => row.questionNumber === "2");
+  const [leaf] = question.leafQuestions;
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  const ast = ir.nodes.find(node => node.nodeType === "PSEUDOCODE_AST");
+  const list = ir.nodes.find(node => node.nodeType === "LIST");
+  assert.equal(list.itemCount, 4);
+  assert.match(list.text, /CheckAlarm\(\)/);
+  assert.match(ast.introText, /Complete the pseudocode for procedure Tick\(\)\.$/);
+  assert.doesNotMatch(ast.introText, /call a procedure CheckAlarm/);
+  assert.ok(ast.introSourceSpanIds.length);
+  assert.ok(list.sourceSpanIds.every(id => !ast.introSourceSpanIds.includes(id)));
+  assert.equal(ast.orderedLines[0].fixedText, "PROCEDURE Tick()");
+  assert.deepEqual(ast.orderedLines[0].slotIds, []);
+  const projection = linearizeSourceLayout({ blocks: leaf.questionLayoutBlocks, responseAreas: leaf.responseAreas, geometry });
+  assert.match(projection.text, /CheckAlarm\(\).*Complete the pseudocode for procedure Tick\(\).*PROCEDURE Tick\(\)/);
+  assert.deepEqual(validateSourceBoundSemanticEvidence(ir).failures, []);
+});
+
+test("multiple proved expression slots share their printed row without claiming its result", async () => {
+  const { buildFormalSemanticIR, extractPdfGeometry, linearizeSourceLayout, sliceQuestionPaper, validateSourceBoundSemanticEvidence, validateSourceOwnership } = require("../src/ingestion");
+  const paperId = "9618_w21_qp_22";
+  const file = path.resolve(__dirname, "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov", `${paperId}.pdf`);
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId }).find((entry) => entry.questionNumber === "1");
+  const leaf = question.leafQuestions.find((entry) => entry.sectionPath.at(-1) === "c");
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  const ast = ir.nodes.find((node) => node.nodeType === "PSEUDOCODE_AST" && node.ownerQuestionId === leaf.id);
+  assert.ok(ast?.expressionGrid);
+  assert.deepEqual(ast.expressionGrid.rows.map((row) => row.result.text), ["67", "54", "13", '"Subtract"']);
+  assert.deepEqual(ast.orderedLines.map((line) => line.slotIds.length), [1, 1, 2, 3]);
+  assert.match(ast.orderedLines.at(-1).text, /"Abstraction", \[BLANK_06\], \[BLANK_07\]/);
+  const areas = new Map(leaf.responseAreas.map((area) => [area.id, area]));
+  assert.deepEqual(ast.responseSlots.map((slot) => slot.sourceResponseAreaId), leaf.responseAreas.map((area) => area.id));
+  for (const slot of ast.responseSlots) {
+    const area = areas.get(slot.sourceResponseAreaId);
+    assert.deepEqual(slot.sourceSpanIds, area.source.sourceSpanIds);
+    assert.deepEqual(slot.sourceAnchor.bbox, area.source.bboxBottomLeft);
+  }
+  const rightSpans = new Set(ast.expressionGrid.rows.flatMap((row) => row.result.sourceSpanIds));
+  const codeNodes = ir.nodes.filter((node) => node.nodeType === "PSEUDOCODE_FIXED_LINE" && node.ownerQuestionId === leaf.id);
+  assert.ok(codeNodes.every((line) => !line.sourceSpanIds.some((span) => rightSpans.has(span))));
+  assert.equal(validateSourceOwnership(ir).status, "PASS");
+  assert.equal(validateSourceBoundSemanticEvidence(ir).status, "PASS");
+});

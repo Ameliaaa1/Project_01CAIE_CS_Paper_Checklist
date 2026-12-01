@@ -277,6 +277,57 @@ function verifiedListBeforeCode(blocks, lines, apparentStart, responseAreaByKey,
   };
 }
 
+function boundPseudocodeIntroduction(blocks, lines, geometry) {
+  const layoutIds = new Set(blocks.flatMap(block => (block.sourceTrace || []).map(traceSpanKey)));
+  const selectedPages = new Set(lines.map(line => line.pageNumber));
+  const verifiedIds = new Set((geometry.pages || []).filter(page => selectedPages.has(page.pageNumber))
+    .flatMap(page => (page.items || []).filter(item => item.sourceGeometryVerified === true)
+      .map(item => traceSpanKey({ ...item, page: page.pageNumber }))));
+  const listIds = new Set();
+  let list = null;
+  let previous = null;
+  for (const block of blocks) {
+    const continuation = list && block.type === "paragraph" && block.page === list.page
+      && block.bbox?.xMin > list.bbox?.xMin + 8
+      && block.bbox?.yMin <= previous?.bbox?.yMax + 28;
+    if (block.type === "list" || continuation) {
+      if (block.type === "list") list = block;
+      for (const trace of block.sourceTrace || []) listIds.add(traceSpanKey(trace));
+    } else list = null;
+    previous = block;
+  }
+  const sourceRows = [];
+  const displayRows = [];
+  const introSourceSpanIds = [];
+  for (const line of lines) {
+    const prose = [];
+    const display = [];
+    for (const item of line.sourceTrace) {
+      const spanId = traceSpanKey(item);
+      if (item.regionType === "answer_line" || !verifiedIds.has(spanId)) return null;
+      if (!layoutIds.has(spanId)) {
+        // The leaf layout excludes its printed hierarchy markers. A marker
+        // may fall midway through the native reading order on a shared row.
+        if (/^\d{1,2}$|^\([a-zivx]{1,4}\)$/i.test(item.text) && item.x <= line.xMin + 2) continue;
+        if (!/[a-z0-9]/i.test(item.text)) continue;
+        return null;
+      }
+      display.push(item.text);
+      if (listIds.has(spanId)) continue;
+      prose.push(item.text);
+      introSourceSpanIds.push(spanId);
+    }
+    if (prose.length) sourceRows.push(prose.join(" "));
+    if (display.length) displayRows.push(display.join(" "));
+  }
+  if (!introSourceSpanIds.length) return null;
+  return {
+    introText: normalizePunctuation(sourceRows.join(" ")),
+    introSourceSpanIds,
+    introDisplayText: normalizePunctuation(displayRows.join(" ")),
+  };
+}
+
 function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geometry = null } = {}) {
   const blockText = compact(blocks.map((block) => block.text || "").join(" "));
   const promptDetected = hasPseudocodeCompletionPrompt(blockText);
@@ -296,6 +347,8 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
     blockIndex: area.source?.blockIndex,
     lineIndex: area.source?.lineIndex,
   }), area]));
+  const sourceAreaBySpan = new Map(responseAreas.flatMap(area => (
+    area.source?.sourceSpanIds || []).map(id => [id, area])));
   const selectedLines = pages.flatMap((pageNumber) => geometryLineGroups(geometry, pageNumber, { includeAnswerLines: true }).lines)
     .filter((line) => traceKeys.has(traceLineKey({ page: line.pageNumber, blockIndex: line.blockIndex, lineIndex: line.lineIndex })))
     .sort((left, right) => Number(left.pageNumber) - Number(right.pageNumber)
@@ -307,10 +360,14 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
     ...responseAreas.flatMap((area) => area.source?.sourceSpanIds || []),
   ]);
   const grid = expressionGridFromGeometry(geometry, responseAreas, scopedSpanIds);
-  const expressionLines = grid?.rows.map(({ expression }) => selectedLines.find((line) =>
-    line.sourceTrace.length === expression.sourceSpanIds.length
-      && line.sourceTrace.every((trace) => expression.sourceSpanIds.includes(traceSpanKey(trace)))
-  ));
+  const expressionLines = grid?.rows.map(({ expression }) => selectedLines.find((line) => {
+    const { xMin, xMax, yMin, yMax } = expression.bbox;
+    const visible = line.sourceTrace.filter((trace) => trace.regionType === "content" || trace.regionType === "answer_line");
+    return visible.length === expression.sourceSpanIds.length
+      && visible.every((trace) => expression.sourceSpanIds.includes(traceSpanKey(trace)))
+      && line.sourceTrace.every((trace) => trace.bbox.xMin > xMin && trace.bbox.xMax < xMax
+        && trace.bbox.yMin > yMin && trace.bbox.yMax < yMax);
+  }));
   // Retain the ordinary line model when a cell spans multiple native lines.
   // Each accepted row must have an exact, ordered expression source line.
   const expressionGrid = expressionLines?.every(Boolean) ? grid : null;
@@ -333,12 +390,22 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
       firstCodeIndex--;
     }
   }
+  if (!expressionGrid && promptLineIndex >= 0) {
+    const codeSpans = new Set(blocks.filter(block => block.type === "code")
+      .flatMap(block => (block.sourceTrace || []).map(traceSpanKey)));
+    const printedCodeStart = /^(?:\d+\s+(?:FOR|DECLARE|INPUT|OUTPUT)\b|(?:FUNCTION|PROCEDURE)\s+[A-Za-z_]\w*\s*\(|DECLARE\s+[A-Za-z_]\w*\s*:)/;
+    const printedStart = codeCandidateLines.slice(0, firstCodeIndex).findIndex(line => printedCodeStart.test(line.text)
+      && (!hasRoutineHeader || /^(?:FUNCTION|PROCEDURE)\s+[A-Za-z_]\w*\s*\(/.test(line.text))
+      && line.sourceTrace.every(trace => trace.sourceGeometryVerified && (codeSpans.has(traceSpanKey(trace)) || trace.regionType === "answer_line")));
+    if (printedStart >= 0) firstCodeIndex = printedStart;
+  }
   const absoluteCodeIndex = (promptLineIndex >= 0 ? promptLineIndex + 1 : 0) + firstCodeIndex;
   const listBoundary = !expressionGrid && verifiedListBeforeCode(blocks, selectedLines, absoluteCodeIndex, sourceAreaByKey, geometry);
   const introLines = expressionGrid
     ? selectedLines.filter(line => line.pageNumber < expressionGrid.pageNumber
       || (line.pageNumber === expressionGrid.pageNumber && line.bbox.yMax < expressionGrid.header.expression.bbox.yMin))
     : selectedLines.slice(0, listBoundary?.preambleStart ?? absoluteCodeIndex);
+  const boundIntroduction = boundPseudocodeIntroduction(blocks, introLines, geometry);
   const introText = normalizePunctuation(introLines.map(line => line.text).join(" "))
     .replace(/^\d+\s+(?:\([a-z]+\)\s+)?/i, "")
     .replace(/^\([a-z]+\)\s+/i, "")
@@ -352,31 +419,131 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
   const orderedLines = codeLines.map((line, index) => {
     const key = traceLineKey({ page: line.pageNumber, blockIndex: line.blockIndex, lineIndex: line.lineIndex });
     const sourceArea = sourceAreaByKey.get(key) || null;
-    const items = line.sourceTrace.filter(item => ["content", "answer_line"].includes(item.regionType));
+    // Classify separators against the printed line. Keep offsets separate from
+    // the projected tokens so this check cannot change spacing or slot text.
+    function printedSeparators() {
+      const admitted = new Set();
+      const traces = line.sourceTrace;
+      if (!traces.some((t) => t.regionType === "glyph_noise" && t.text === ",")) return admitted;
+      if (traces.some((t) => !t.sourceGeometryVerified || !Number.isFinite(t.x) || !Number.isFinite(t.width))) return admitted;
+      let source = "";
+      const commaAt = new Map();
+      for (const [i, trace] of traces.entries()) {
+        const previous = traces[i - 1];
+        if (previous && Math.abs(trace.x - previous.bbox.xMax) > 0.25) source += " ";
+        if (trace.text === "," && trace.regionType === "glyph_noise") {
+          const { spanIndex, tokenIndex } = trace;
+          if (Number.isInteger(spanIndex) && Number.isInteger(tokenIndex)
+            && traces.filter((t) => t.spanIndex === spanIndex && t.tokenIndex === tokenIndex).length === 1) {
+            commaAt.set(source.length, spanIndex + ":" + tokenIndex);
+          }
+        }
+        source += trace.regionType === "answer_line" ? " _ " : trace.text;
+      }
+
+      // Quoted strings and comments each occupy one lexical token, even
+      // when the PDF divides their printed characters across several traces.
+      const lexeme = /\/\/.*|"(?:\\.|""|[^"\\])*"|'(?:\\.|''|[^'\\])*'|(["'].*)|[A-Za-z_]\w*|\d+(?:\.\d+)?|<>|!=|<=|>=|<-|\S/g;
+      const words = [...source.matchAll(lexeme)];
+      const comment = words.findIndex(([word]) => word.startsWith("//"));
+      if (comment >= 0) words.length = comment;
+      if (/^\d+$/.test(words[0]?.[0]) && /^\w/.test(words[1]?.[0] || "")) words.shift();
+      const identifier = /^[A-Za-z_]\w*$/;
+      const listCommand = /^(?:OUTPUT|INPUT|READFILE|WRITEFILE|GETRECORD|PUTRECORD|SEEK)$/i;
+      const keyword = /^(?:IF|THEN|ELSE|ELSEIF|ENDIF|WHILE|ENDWHILE|DO|REPEAT|UNTIL|FOR|TO|STEP|NEXT|CASE|OF|OTHERWISE|ENDCASE|DECLARE|CONSTANT|CALL|RETURN|RETURNS|PROCEDURE|ENDPROCEDURE|FUNCTION|ENDFUNCTION|PUBLIC|PRIVATE|OPENFILE|CLOSEFILE|BYREF|BYVAL|NOT)$/i;
+      const binary = /^(?:[+−–*/%&=<>:^.←⇐-]|<>|!=|<=|>=|<-|DIV|MOD|AND|OR)$/i;
+      const isName = (word) => identifier.test(word) && !keyword.test(word) && !listCommand.test(word) && !binary.test(word);
+
+      // Examine one statement list or one bracketed argument list. A return
+      // type or a loop clause after its closing bracket belongs to its caller.
+      function inspectList(start, close) {
+        const delimiters = [];
+        const nested = [];
+        let allowsComma = true;
+        let needsOperand = true;
+        let previousWord = "";
+        for (let i = start; i < words.length; i += 1) {
+          const match = words[i];
+          // An unterminated literal owns the rest of this physical line.
+          if (match[1] !== undefined) return [];
+          const word = match[0];
+          if (word === ")" || word === "]") {
+            if (needsOperand && !(allowsComma && previousWord === "(")) return [];
+            if (!nested.length) return word === close ? delimiters : [];
+            const frame = nested.pop();
+            if (word !== frame.close) return [];
+            allowsComma = frame.allowsComma;
+            needsOperand = false;
+          } else if (word === "(" || word === "[") {
+            if (!needsOperand && !isName(previousWord) && previousWord !== ")" && previousWord !== "]") return [];
+            nested.push({ close: word === "(" ? ")" : "]", allowsComma });
+            allowsComma = !needsOperand;
+            needsOperand = true;
+          } else if (word === ",") {
+            if (needsOperand || !allowsComma) return [];
+            if (!nested.length && commaAt.has(match.index)) delimiters.push(commaAt.get(match.index));
+            needsOperand = true;
+          } else if (needsOperand && /^(?:[+−–-]|NOT|BYREF|BYVAL)$/i.test(word)) {
+            continue;
+          } else if (binary.test(word)) {
+            if (needsOperand) return [];
+            needsOperand = true;
+          } else {
+            if (!needsOperand || !(isName(word) || /^(?:\d+(?:\.\d+)?|".*"|'.*')$/.test(word))) return [];
+            needsOperand = false;
+          }
+          previousWord = word;
+        }
+        // The frozen line may end at a printed continuation comma.
+        if (words.at(-1)?.[0] === "," && comment < 0) return delimiters;
+        return !close && !nested.length && !needsOperand ? delimiters : [];
+      }
+
+      if (words.length && listCommand.test(words[0][0])) {
+        for (const id of inspectList(1, null)) admitted.add(id);
+      }
+      for (let i = 1; i < words.length; i += 1) {
+        const opening = words[i][0];
+        if (opening !== "(" && opening !== "[") continue;
+        const callee = words[i - 1][0];
+        const lead = words[i - 2]?.[0];
+        if (!isName(callee)) continue;
+        if (lead && !binary.test(lead) && !listCommand.test(lead)
+          && !/^(?:[(\[,]|IF|ELSEIF|WHILE|UNTIL|RETURN|CALL|PROCEDURE|FUNCTION|TO|STEP|CASE|OF|NOT)$/i.test(lead)) continue;
+        for (const id of inspectList(i + 1, opening === "(" ? ")" : "]")) admitted.add(id);
+      }
+      return admitted;
+    }
+    const separatorIds = printedSeparators();
+    const items = line.sourceTrace.filter(item => ["content", "answer_line"].includes(item.regionType)
+      || (item.regionType === "glyph_noise" && item.text === "," && item.sourceGeometryVerified === true
+        && separatorIds.has(item.spanIndex + ":" + item.tokenIndex)));
     const tokens = [];
     for (const item of items) {
       if (item.regionType === "answer_line") {
         slotNumber += 1;
         const slotId = `PSEUDOCODE_SLOT_${String(slotNumber).padStart(2, "0")}`;
         tokens.push(slotId.replace("PSEUDOCODE_SLOT_", "[BLANK_").concat("]"));
+        const slotArea = sourceAreaBySpan.get(traceSpanKey(item)) || sourceArea;
         responseSlots.push({
           slotId,
           ordinal: slotNumber,
           semanticType: "PSEUDOCODE_INLINE_COMPLETION",
-          sourceResponseAreaId: sourceArea?.id || null,
+          sourceResponseAreaId: slotArea?.id || null,
           pageNumber: Number(line.pageNumber),
           sourceAnchor: {
             blockIndex: item.blockIndex,
             lineIndex: item.lineIndex,
             spanIndex: item.spanIndex,
+            ...(expressionGrid ? { sourceSpanId: traceSpanKey(item) } : {}),
             // Keep the PDF-native bottom-left anchor for the Formal IR
             // transform. The public response-area bbox is renderer-facing
             // top-left geometry and must not be reused as the raw anchor.
-            bbox: sourceArea?.source?.bboxBottomLeft || sourceArea?.bbox || null,
+            bbox: slotArea?.source?.bboxBottomLeft || slotArea?.bbox || null,
             coordinateSpace: "PDF_POINTS",
-            origin: sourceArea?.source?.bboxBottomLeft
+            origin: slotArea?.source?.bboxBottomLeft
               ? "BOTTOM_LEFT"
-              : (sourceArea?.source?.geometryOrigin || "TOP_LEFT"),
+              : (slotArea?.source?.geometryOrigin || "TOP_LEFT"),
           },
         });
       } else {
@@ -417,6 +584,7 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
     introText,
     ...(expressionGrid ? { expressionGrid, introSourceSpanIds: introLines.flatMap(traceIdsForLine) } : {}),
     ...(listBoundary ? { introSourceSpanIds: listBoundary.introSourceSpanIds, listPreambleText: listBoundary.listPreambleText } : {}),
+    ...(boundIntroduction || {}),
     semanticText,
     assignmentOperatorOrderValid,
     spuriousOperatorCount: orderedLines.filter((line) => /\bOUTPUT\b[^\n]*←/.test(line.text)).length,
@@ -649,7 +817,7 @@ function linearizeSourceLayout({ blocks = [], responseAreas = [], geometry = nul
     .map((block) => block.text || (block.lines || []).map((line) => line.text).join(" ")).join(" "));
   const text = pseudocodeCompletion
     ? normalizePunctuation([
-      pseudocodeCompletion.introText || nonCodeText,
+      pseudocodeCompletion.introDisplayText || pseudocodeCompletion.introText || nonCodeText,
       pseudocodeCompletion.listPreambleText,
       pseudocodeDisplayText(pseudocodeCompletion),
     ].filter(Boolean).join(" "))
