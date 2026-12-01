@@ -118,6 +118,10 @@ function traceLineKey(trace) {
   return [trace?.page, trace?.blockIndex, trace?.lineIndex].join(":");
 }
 
+function traceSpanKey(trace) {
+  return [traceLineKey(trace), trace.spanIndex, trace.tokenIndex ?? 0].join(":");
+}
+
 function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geometry = null } = {}) {
   const blockText = compact(blocks.map((block) => block.text || "").join(" "));
   const promptDetected = /\b(?:complete|fill)\b[\s\S]{0,80}\b(?:pseudocode|algorithm)\b/i.test(blockText);
@@ -145,9 +149,23 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
 
   const promptLineIndex = selectedLines.findIndex((line) => /\b(?:complete|fill)\b[\s\S]{0,80}\b(?:pseudocode|algorithm)\b/i.test(line.text));
   const codeCandidateLines = selectedLines.slice(promptLineIndex >= 0 ? promptLineIndex + 1 : 0);
-  const firstCodeIndex = codeCandidateLines.findIndex((line) => /←|\b(?:OUTPUT|INPUT|REPEAT|IF|ENDIF|THEN)\b/i.test(line.text)
+  let firstCodeIndex = codeCandidateLines.findIndex((line) => /←|\b(?:OUTPUT|INPUT|REPEAT|IF|ENDIF|THEN)\b/i.test(line.text)
     || sourceAreaByKey.has(traceLineKey({ page: line.pageNumber, blockIndex: line.blockIndex, lineIndex: line.lineIndex })));
   if (firstCodeIndex < 0) return null;
+  const hasRoutineHeader = codeCandidateLines.slice(0, firstCodeIndex)
+    .some(line => /^(?:FUNCTION|PROCEDURE)\b/i.test(line.text));
+  if (promptLineIndex >= 0 && !hasRoutineHeader) {
+    const declaration = /^DECLARE\s+[A-Za-z_]\w*\s*:\s*(?:ARRAY\s*\[\s*[+-]?\d+\s*:\s*[+-]?\d+\s*\]\s+OF\s+)?(?:INTEGER|BOOLEAN|STRING)$/i;
+    const ownedSpanIds = new Set(blocks.flatMap(block => (block.sourceTrace || []).map(traceSpanKey)));
+    const body = codeCandidateLines[firstCodeIndex];
+    while (firstCodeIndex > 0) {
+      const prior = codeCandidateLines[firstCodeIndex - 1];
+      if (prior.pageNumber !== body.pageNumber || !declaration.test(prior.text)
+        || !prior.sourceTrace.every(trace => trace.regionType === "content"
+          && trace.sourceGeometryVerified && ownedSpanIds.has(traceSpanKey(trace)))) break;
+      firstCodeIndex--;
+    }
+  }
   const absoluteCodeIndex = (promptLineIndex >= 0 ? promptLineIndex + 1 : 0) + firstCodeIndex;
   const introText = normalizePunctuation(selectedLines.slice(0, absoluteCodeIndex).map((line) => line.text).join(" "))
     .replace(/^\d+\s+(?:\([a-z]+\)\s+)?/i, "")

@@ -175,3 +175,51 @@ test("a self-contained search prompt does not require shared context", async () 
   assert.equal(missing.contextText, "");
   assert.ok(missing.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT"));
 });
+
+test("printed declarations remain code and do not consume the first writable slot", async () => {
+  const {
+    extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout,
+    buildFormalSemanticIR, validateSourceBoundSemanticEvidence
+  } = require("../src/ingestion");
+  const root = path.resolve(__dirname, "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618");
+  const fixtures = [
+    {
+      folder: "2024 May June", paperId: "9618_s24_qp_31", number: "10", part: "B",
+      firstLine: "DECLARE Names: ARRAY[1:100000] OF STRING", declarations: 7,
+      introEnd: /using a binary search\.$/, firstWritable: /^\[BLANK_01\]$/
+    },
+    {
+      folder: "2022 May June", paperId: "9618_s22_qp_32", number: "8", part: "A",
+      firstLine: "DECLARE MyList: ARRAY[0:9] OF INTEGER", declarations: 4,
+      introEnd: /for a linear search\.$/, firstWritable: /^DECLARE ValueToFind: \[BLANK_01\]$/
+    }
+  ];
+  for (const fixture of fixtures) {
+    const geometry = await extractPdfGeometry(path.join(root, fixture.folder, fixture.paperId + ".pdf"));
+    const question = sliceQuestionPaper(geometry, { paperId: fixture.paperId })
+      .find(row => row.questionNumber === fixture.number);
+    assert.ok(question);
+    const leaf = question.leafQuestions.find(row => row.id.endsWith("-" + fixture.part));
+    assert.ok(leaf);
+    const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+    const ast = ir.nodes.find(node => node.nodeType === "PSEUDOCODE_AST" && node.ownerQuestionId === leaf.id);
+    assert.ok(ast);
+    assert.match(ast.introText, fixture.introEnd);
+    assert.doesNotMatch(ast.introText, /DECLARE/);
+    assert.equal(ast.orderedLines[0].text, fixture.firstLine);
+    assert.ok(ast.orderedLines.slice(0, fixture.declarations)
+      .every(line => /^DECLARE /.test(line.fixedText) && !line.slotIds.length));
+    assert.match(ast.orderedLines.find(line => line.slotIds.length).text, fixture.firstWritable);
+    assert.equal(validateSourceBoundSemanticEvidence(ir).status, "PASS");
+  }
+
+  const routineGeometry = await extractPdfGeometry(path.join(root, "2023 May June", "9618_s23_qp_31.pdf"));
+  const routineQuestion = sliceQuestionPaper(routineGeometry, { paperId: "9618_s23_qp_31" })
+    .find(row => row.questionNumber === "11");
+  const routineLeaf = routineQuestion.leafQuestions.find(row => row.id.endsWith("-B"));
+  const routine = linearizeSourceLayout({
+    blocks: routineLeaf.questionLayoutBlocks, responseAreas: routineLeaf.responseAreas, geometry: routineGeometry
+  }).pseudocodeCompletion;
+  assert.match(routine.introText, /FUNCTION Dequeue RETURNS STRING DECLARE Item: STRING$/);
+  assert.equal(routine.orderedLines[0].text, "[BLANK_01] > 0 THEN");
+});
