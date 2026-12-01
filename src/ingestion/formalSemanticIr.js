@@ -20,8 +20,12 @@ function sha256(value) {
 
 function traceId(trace) {
   if (!trace) return null;
-  return [trace.page ?? trace.pageNumber, trace.blockIndex, trace.lineIndex, trace.spanIndex, trace.tokenIndex ?? 0]
-    .map((value) => value ?? "?").join(":");
+  const coordinates = [trace.page ?? trace.pageNumber, trace.blockIndex, trace.lineIndex, trace.spanIndex, trace.tokenIndex ?? 0];
+  if (!coordinates.every((value) =>
+    (typeof value === "number" || (typeof value === "string" && /^\d+(?:\.\d+)?$/.test(value)))
+    && Number.isFinite(Number(value)) && Number(value) >= 0
+  ) || Number(coordinates[0]) < 1) return null;
+  return coordinates.map(Number).join(":");
 }
 
 function mergeBbox(left, right) {
@@ -472,6 +476,52 @@ function markValueItemsForLeaf(geometry, leaf) {
   return markItems.filter((item) => leafBlockIndexes.has(Number(item.blockIndex))
     && Number(item.pageNumber) >= Number(leaf.pageStart)
     && Number(item.pageNumber) <= Number(leaf.pageEnd));
+}
+
+function reconcileCompetingMarkOwners(geometry, question) {
+  const leaves = question.leafQuestions || [];
+  const original = new Map(leaves.map(leaf => [leaf, markValueItemsForLeaf(geometry, leaf)]));
+  const claims = [...original.values()].flat().map(traceId).filter(Boolean);
+  if (new Set(claims).size === claims.length || !question.markValidation?.valid) return original;
+
+  const native = new Map();
+  const allocations = [];
+  for (const page of geometry?.pages || []) {
+    for (const item of page.items || []) {
+      const sourceId = traceId({ ...item, pageNumber: page.pageNumber });
+      const entry = { ...item, pageNumber: Number(page.pageNumber) };
+      if (/^\[\d+\]$/.test(item.text) && item.x >= 0.82 * page.width) {
+        if (!Number.isSafeInteger(item.globalOrder) && page.pageNumber >= question.pageStart
+          && page.pageNumber <= question.pageEnd) return original;
+        allocations.push({ sourceId, entry });
+      }
+      if (!sourceId || item.sourceGeometryVerified !== true || !Number.isSafeInteger(item.globalOrder)) continue;
+      native.set(sourceId, native.has(sourceId) ? null : entry);
+    }
+  }
+  const starts = leaves.map(leaf => {
+    const label = leaf.hierarchyLabels?.subpart || leaf.hierarchyLabels?.part;
+    if (label?.sourceSpanIds?.length !== 1) return undefined;
+    return native.get(label.sourceSpanIds[0])?.globalOrder;
+  });
+  const boundary = native.get(question.nextQuestionBoundary?.boundaryMarkerSpanId)?.globalOrder;
+  if (!Number.isSafeInteger(boundary) || starts.some((order, index) =>
+    !Number.isSafeInteger(order) || order >= (starts[index + 1] ?? boundary)
+  )) return original;
+
+  const selected = new Map();
+  for (const [index, leaf] of leaves.entries()) {
+    const end = starts[index + 1] ?? boundary;
+    const visible = allocations.filter(({ entry }) =>
+      entry.globalOrder > starts[index] && entry.globalOrder < end
+    );
+    if (visible.length !== 1) return original;
+    const [{ sourceId, entry }] = visible;
+    if (native.get(sourceId) !== entry || Number(entry.text.slice(1, -1)) !== leaf.marks) return original;
+    selected.set(leaf, [entry]);
+  }
+  // Change ownership only when the whole allocation is independently recoverable.
+  return selected;
 }
 
 function responseTargetCount(leaf, semanticBlocks, pseudocodeCompletion) {
@@ -1209,7 +1259,10 @@ function buildFormalSemanticIR({ question, geometry, linearizeSourceLayout, sour
     ? question.parentContext.layoutBlocks
     : layoutParentBlocks;
   if (parentBlocks.length) {
-    const parentSpans = parentBlocks.flatMap((block) => sourceTraceIds(block));
+    // Shared context already owns these exact native spans.
+    const parentSpans = parentBlocks
+      .flatMap((block) => sourceTraceIds(block))
+      .filter((span) => !explicitSharedSpanSet.has(String(span)));
     const parentContextNode = factory({
       nodeType: "QUESTION_CONTEXT",
       ownerQuestionId: question.id,
@@ -1247,12 +1300,13 @@ function buildFormalSemanticIR({ question, geometry, linearizeSourceLayout, sour
     };
   }
   let semanticOrder = nodes.length;
+  const marksByLeaf = reconcileCompetingMarkOwners(geometry, question);
   for (const leaf of question.leafQuestions || []) {
     const context = (question.nestedSharedContexts || []).find((entry) => (entry.memberChildIds || []).includes(leaf.id));
     const contextNode = context ? contextNodes.get(context.contextId) : null;
     const partKey = String(leaf.sectionPath?.[1] || "").toLowerCase();
     const partGroup = partGroups.get(partKey) || root;
-    const markValueItems = markValueItemsForLeaf(geometry, leaf);
+    const markValueItems = marksByLeaf.get(leaf);
     const leafNode = factory({
       nodeType: "QUESTION_LEAF",
       ownerQuestionId: leaf.id,
@@ -1714,11 +1768,7 @@ function buildFormalSemanticIR({ question, geometry, linearizeSourceLayout, sour
         marks: entry.marks,
         bbox: entry.bbox || null,
         source: entry.source || null,
-        // Response-area provenance already uses the canonical five-part
-        // source span identity in `source.sourceSpanIds`.  Falling back to
-        // traceId(source) here manufactures `?:?:?:?:0` for synthetic
-        // structured areas (notably Q1(b)'s verified working region), which
-        // falsely looks source-bound while being impossible to audit.
+        // A geometry-only area keeps its box and identity without claiming a PDF text span.
         sourceSpanId: entry.source
           ? (entry.source.sourceSpanIds?.[0] || traceId(entry.source))
           : null,

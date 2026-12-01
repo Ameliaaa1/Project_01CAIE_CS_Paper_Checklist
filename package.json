@@ -13,7 +13,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "test": "npm run test:server-entrypoint && npm run test:browser-data-load && npm run test:question-index-build && npm run test:vercel-routing && npm run test:static-access && npm run test:deployment-smoke && npm run test:auth-session && npm run test:auth-database && npm run test:question-search && npm run test:payment-provider-disabled && npm run test:runtime-environment-resolution && npm run test:rate-csrf && npm run test:production-config && npm run test:documentation-validation && npm run test:promotion-validator && npm run test:bootstrap-package && npm run test:production-bootstrap && npm run test:db-c1-human-acceptance && npm run test:db-c1-runtime-hardening && npm run test:db-c2-retention && npm run test:rag-a0-retrieval-contract && npm run test:rag-a1-a3-input-quality && npm run test:ingestion-framework && npm run test:pr074-response-row-layout && npm run test:question-rendering-contract && npm run test:child-id-stabilization",
+    "test": "npm run test:server-entrypoint && npm run test:browser-data-load && npm run test:question-index-build && npm run test:vercel-routing && npm run test:static-access && npm run test:deployment-smoke && npm run test:auth-session && npm run test:auth-database && npm run test:question-search && npm run test:payment-provider-disabled && npm run test:runtime-environment-resolution && npm run test:rate-csrf && npm run test:production-config && npm run test:documentation-validation && npm run test:promotion-validator && npm run test:bootstrap-package && npm run test:production-bootstrap && npm run test:db-c1-human-acceptance && npm run test:db-c1-runtime-hardening && npm run test:db-c2-retention && npm run test:rag-a0-retrieval-contract && npm run test:rag-a1-a3-input-quality && npm run test:ingestion-framework && npm run test:pr074-response-row-layout && npm run test:question-rendering-contract && npm run test:child-id-stabilization && npm run test:paper-corpus && npm run test:source-layout",
     "test:database-rehearsal": "npm run test:billing-schema-extension && npm run test:db-a5-s1-purchase-entitlement",
     "test:db-c1-human-acceptance": "node tests/db-c1-human-acceptance-remediation.test.js",
     "test:db-c1-runtime-hardening": "node tests/db-c1-runtime-hardening.test.js",
@@ -53,7 +53,10 @@
     "capture:remote-history": "node scripts/capture-remote-history.js",
     "verify:pr06c-r3": "node scripts/verify-pr06c-r3-contract.js",
     "validate:docs": "node scripts/validate-documentation.js --mode full",
-    "validate:docs:changed": "node scripts/validate-documentation.js --mode changed"
+    "validate:docs:changed": "node scripts/validate-documentation.js --mode changed",
+    "validate:paper-corpus": "node scripts/validate-paper-corpus.js",
+    "test:paper-corpus": "node --test tests/paper-corpus-validation.test.js",
+    "test:source-layout": "node tests/source-layout-semantic-linearization.test.js"
   },
   "engines": {
     "node": ">=18"

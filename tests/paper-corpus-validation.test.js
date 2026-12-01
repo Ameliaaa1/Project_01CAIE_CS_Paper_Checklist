@@ -1,0 +1,123 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const { test } = require("node:test");
+const { inventory, summarize } = require("../scripts/validate-paper-corpus");
+
+test("inventory selects the subject copy only after verifying duplicate bytes", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paper-corpus-inventory-"));
+  const write = async (relative, bytes) => {
+    const absolute = path.join(root, relative);
+    await fs.mkdir(path.dirname(absolute), { recursive: true });
+    await fs.writeFile(absolute, bytes);
+  };
+  try {
+    const canonical = "caie-igcse-0478/2025-May-June/0478_s25_qp_12.pdf";
+    const replica = "2025-May-June/0478_s25_qp_12.pdf";
+    await write(canonical, "paper bytes");
+    await write(replica, "paper bytes");
+    await write("caie-as-a-level-9618/2025 May June/9618_s25_in_21.pdf", "insert bytes");
+    await write("other/9709_s25_qp_11.pdf", "out-of-scope bytes");
+    const first = await inventory(root);
+    assert.deepEqual(first.documents.map(paper => paper.sourcePath), [canonical]);
+    assert.equal(first.duplicateCopies.length, 1);
+    assert.equal(first.auxiliary.length, 1);
+    assert.deepEqual(first.conflicts, []);
+    await write(replica, "different paper bytes");
+    const second = await inventory(root);
+    assert.equal(second.conflicts[0].identity, "0478_s25_qp_12.pdf");
+    assert.deepEqual(second.documents, []);
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test("error buckets count papers once even when a validator reports multiple nodes", () => {
+  const failure = { code: "DUPLICATE_SOURCE_SPAN_OWNER" };
+  const records = [
+    { status: "BLOCKED", paperId: "0478_s25_qp_12", questions: [{ findings: [failure, failure] }] },
+    { status: "PASS", paperId: "9618_s25_qp_43", questions: [{ findings: [] }] }
+  ];
+  const summary = summarize(records);
+  assert.equal(summary.total, 2);
+  assert.equal(summary.passed, 1);
+  assert.equal(summary.blocked, 1);
+  assert.deepEqual(summary.blockedPapersByError, { DUPLICATE_SOURCE_SPAN_OWNER: 1 });
+  assert.deepEqual(summary.bySyllabusAndPaper["9618-paper-4"], { total: 1, passed: 1, blocked: 0 });
+});
+
+test("real QP preserves shared context owners and keeps layout-only response areas without placeholder spans", async () => {
+  const {
+    extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership
+  } = require("../src/ingestion");
+  const sourceFile = path.resolve(__dirname, "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 May June/9618_s21_qp_11.pdf");
+  const geometry = await extractPdfGeometry(sourceFile);
+  const questions = sliceQuestionPaper(geometry, { paperId: "9618_s21_qp_11" });
+  const question1 = questions.find(question => question.questionNumber === "1");
+  assert.ok(question1?.nestedSharedContexts.length, "Q1 must have shared source context");
+  const ir1 = buildFormalSemanticIR({ question: question1, geometry, linearizeSourceLayout });
+  const owners = ir1.nodes.filter(node => node.sourceOwning && node.nodeType === "SHARED_CONTEXT");
+  assert.deepEqual(owners.flatMap(node => node.sourceSpanIds).sort(),
+    question1.nestedSharedContexts.flatMap(context => context.sourceSpanIds).sort());
+  assert.equal(validateSourceOwnership(ir1).duplicateSourceSpanOwnerCount, 0);
+
+  const question2 = questions.find(question => question.questionNumber === "2");
+  assert.ok(question2);
+  const ir2 = buildFormalSemanticIR({ question: question2, geometry, linearizeSourceLayout });
+  const layoutTargets = ir2.nodes.filter(node =>
+    node.physicalResponseAreas?.some(area => area.source?.detection === "layout_keyword"));
+  assert.ok(layoutTargets.length, "Q2 must have an original layout-only response area");
+  for (const target of layoutTargets) {
+    assert.equal(target.verificationStatus, "SOURCE_BOUND_UNVERIFIED");
+    assert.ok(target.physicalResponseAreas.some(area => area.sourceSpanId === null && area.bbox));
+  }
+  assert.equal(validateSourceOwnership(ir2).placeholderSourceIdentityCount, 0);
+});
+
+test("comparison rejects a substituted PDF and detects a new question-level diagnostic on an already blocked paper", () => {
+  const { compareRuns } = require("../scripts/validate-paper-corpus");
+  const spec = { schemaVersion: 1, validationMode: "real", coverage: "ALL_CANONICAL_QP", inventoryBlocked: false };
+  const row = {
+    paperId: "9618_s21_qp_11", sourcePdfSha256: "same", status: "BLOCKED",
+    questions: [{ questionId: "Q1", findings: [{ layer: "slicer", code: "FIRST" }] }]
+  };
+  const before = { ...spec, records: [row] };
+  const after = structuredClone(before);
+  after.records[0].questions[0].findings = [{ layer: "slicer", code: "SECOND" }];
+  assert.deepEqual(compareRuns(before, after).questionChanges, [
+    { questionId: "Q1", cleared: ["slicer:FIRST"], introduced: ["slicer:SECOND"] }
+  ]);
+  after.records[0].sourcePdfSha256 = "different";
+  assert.throws(() => compareRuns(before, after), /PDF identity does not match/);
+});
+
+test("marks at a table end and on the continuation page retain their respective leaves", async () => {
+  const {
+    extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership
+  } = require("../src/ingestion");
+  const sourceFile = path.resolve(__dirname, "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2019-March/0478_m19_qp_12.pdf");
+  const geometry = await extractPdfGeometry(sourceFile);
+  const questions = sliceQuestionPaper(geometry, { paperId: "0478_m19_qp_12" });
+  const q4 = questions.find(question => question.questionNumber === "4");
+  assert.ok(q4);
+  const ir = buildFormalSemanticIR({ question: q4, geometry, linearizeSourceLayout });
+  const allocations = ir.nodes.filter(node => node.nodeType === "MARK_VALUE_SOURCE");
+  const byLeaf = new Map(allocations.map(node => [node.ownerQuestionId, [node.markValue, node.sourcePageNumbers[0]]]));
+  assert.deepEqual(byLeaf.get(q4.id + "-B"), [5, 5]);
+  assert.deepEqual(byLeaf.get(q4.id + "-C"), [4, 6]);
+  assert.equal(allocations.length, 5);
+  assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
+
+  const tableAllocation = allocations.find(node => node.ownerQuestionId === q4.id + "-B");
+  const unreliable = structuredClone(geometry);
+  const actualMark = unreliable.pages[4].items.find(item =>
+    [item.pageNumber, item.blockIndex, item.lineIndex, item.spanIndex, item.tokenIndex].join(":")
+      === tableAllocation.sourceSpanIds[0]);
+  assert.ok(actualMark);
+  actualMark.sourceGeometryVerified = false;
+  const unproven = buildFormalSemanticIR({ question: q4, geometry: unreliable, linearizeSourceLayout });
+  assert.ok(validateSourceOwnership(unproven).duplicateSourceSpanOwnerCount > 0);
+});
