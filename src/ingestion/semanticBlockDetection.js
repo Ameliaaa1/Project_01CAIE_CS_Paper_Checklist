@@ -364,6 +364,10 @@ function derivePseudocodeBlock(question, geometry, ownerId) {
     ownerId,
     semanticText: completion.semanticText,
     sourceTraceIds: completion.orderedLines.flatMap((line) => (line.sourceTrace || []).map(traceId)).filter(Boolean),
+    verifiedOwnershipSpanIds: [...new Set([
+      ...(completion.verifiedOwnershipSpanIds || []),
+      ...(completion.expressionGrid?.rows || []).flatMap(row => row.expression.sourceSpanIds),
+    ])],
     sourcePages: completion.pageNumbers,
     responseSlots,
     slotCount: responseSlots.length,
@@ -466,12 +470,21 @@ function detectMeaningfulElements({ question, semanticBlocks = [], geometry }) {
     const found = sourceItems.filter(matches);
     return found.length === 1 ? found[0].item : null;
   };
+  const codeClaims = new Map();
+  for (const block of semanticBlocks.filter(block => block.semanticBlockType === "PSEUDOCODE_COMPLETION" && block.ownerId === question.id)) {
+    const projected = new Set(block.sourceTraceIds || []);
+    for (const span of new Set(block.verifiedOwnershipSpanIds || [])) {
+      if (projected.has(span)) codeClaims.set(span, (codeClaims.get(span) || 0) + 1);
+    }
+  }
   for (const block of semanticBlocks) {
     // Structured blocks are semantic views over authoritative source elements.
     // They must not create a second source-ownership universe for the same
     // spans; their typed nodes are linked back to these elements downstream.
     if (structuredTypes.has(block.semanticBlockType)) continue;
     for (const sourceSpanId of block.sourceTraceIds || []) {
+      if (block.semanticBlockType === "PLAIN_TEXT" && block.ownerId === question.id
+        && codeClaims.get(sourceSpanId) === 1 && itemForSpan(sourceSpanId, true)?.sourceGeometryVerified === true) continue;
       const parts = sourceSpanId.split(":");
       const trace = { page: Number(parts[0]), blockIndex: Number(parts[1]), lineIndex: Number(parts[2]), spanIndex: Number(parts[3]), tokenIndex: Number(parts[4]) };
       const page = pageForTrace(trace, geometry);

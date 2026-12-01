@@ -146,3 +146,19 @@ and split assignments still need separate source roles. See the local
 `data/phase1-wave3-remaining-owner-conflicts-r3.json` and
 `data/phase1-wave3-layout-observations-r2.json` for the candidate source spans
 and native page geometry. Wave 3 remains open.
+
+## Wave 3 closure
+
+`data/phase1-wave3-final.json` compares the 216 source PDF identities and
+1,690 question IDs against the checkpoint. The composite corpus gate reports
+65 passing and 151 blocked papers, with zero introduced question diagnostics
+or newly blocked papers. Both ownership diagnostics targeted by Wave 3
+are zero across the corpus.
+
+The list preamble keeps its native LIST and continuation spans and the five
+editable rows keep their original source links. Code ownership now requires
+a bound code role on the original row, including a native assignment contour
+when the printed operator is vector art. The expression grid keeps printed
+results with their original sources and emits only editable expressions in the
+code-line projection. This wave establishes ownership while lexical and
+reconstruction validation continue to report their own findings.

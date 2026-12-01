@@ -1,4 +1,5 @@
 const crypto = require("node:crypto");
+const { pseudocodeDisplayText } = require("./pseudocodeExpressionGrid");
 
 const FORMAL_IR_SCHEMA_VERSION = "2.1";
 
@@ -1909,13 +1910,20 @@ function buildFormalSemanticIR({ question, geometry, linearizeSourceLayout, sour
       });
       const codeSourceSpanIds = pc.orderedLines.flatMap((line) => sourceTraceIds(line.sourceTrace));
       const firstCodeBlockIndex = codeSourceSpanIds.map(sourceSpanBlockIndex).filter(Number.isFinite).sort((a, b) => a - b)[0] ?? Number.MAX_SAFE_INTEGER;
+      const exactIntroSpanIds = pc.introSourceSpanIds ? new Set(pc.introSourceSpanIds) : null;
       const introSourceEntries = String(pc.introText || "").trim()
         ? sourceMeaningfulNodes.filter((entry) => entry.node.ownerQuestionId === leaf.id
           && ["PLAIN_TEXT", "PSEUDOCODE_BLOCK"].includes(entry.node.elementType)
-          && (entry.node.sourceSpanIds || []).some((span) => Number(sourceSpanBlockIndex(span)) < firstCodeBlockIndex))
+          && (entry.node.sourceSpanIds || []).some((span) => exactIntroSpanIds
+            ? exactIntroSpanIds.has(span) : Number(sourceSpanBlockIndex(span)) < firstCodeBlockIndex))
         : [];
       const introSourceSpanIds = [...new Set(introSourceEntries.flatMap((entry) => entry.node.sourceSpanIds || []))];
-      const astSourceSpanIds = [...new Set([...introSourceSpanIds, ...codeSourceSpanIds])];
+      const gridContextSpanIds = pc.expressionGrid ? [
+        ...pc.expressionGrid.header.expression.sourceSpanIds,
+        ...pc.expressionGrid.header.result.sourceSpanIds,
+        ...pc.expressionGrid.rows.flatMap(row => row.result.sourceSpanIds),
+      ] : [];
+      const astSourceSpanIds = [...new Set([...introSourceSpanIds, ...codeSourceSpanIds, ...gridContextSpanIds])];
       const astDerivedFromNodeIds = sourceOwnerIdsForSpans(sourceMeaningfulNodes, astSourceSpanIds);
       const pseudoNode = factory({
         nodeType: "PSEUDOCODE_AST",
@@ -1931,6 +1939,7 @@ function buildFormalSemanticIR({ question, geometry, linearizeSourceLayout, sour
         introSourceSpanIds,
         introSourceOwnerNodeIds: introSourceEntries.map((entry) => entry.node.nodeId),
         semanticText: pc.semanticText,
+        ...(pc.expressionGrid ? { expressionGrid: pc.expressionGrid } : {}),
         lines: pc.orderedLines,
         orderedLines: pc.orderedLines,
         pseudocodeCompletion: {
@@ -2629,7 +2638,7 @@ function formalTableRowsStructurallyValid(nodes, table) {
 function buildRetrievalText({ leaf, semanticBlocks = [], tables = [], lists = [], pseudocode = null }) {
   const parts = [];
   if (leaf.contextText) parts.push(String(leaf.contextText).trim());
-  if (pseudocode) parts.push(pseudocode.introText, pseudocode.semanticText);
+  if (pseudocode) parts.push(pseudocode.introText, pseudocodeDisplayText(pseudocode));
   else {
     for (const block of semanticBlocks) {
       if (block.semanticBlockType === "BINARY_ARITHMETIC" && block.retrievalText) parts.push(block.retrievalText);
@@ -2723,7 +2732,7 @@ function buildRetrievalTextFromFormalIr({ nodes, leafNode }) {
     return (left.semanticOrder || 0) - (right.semanticOrder || 0);
   };
   const render = (node) => {
-    if (node.nodeType === "PSEUDOCODE_AST") return [node.introText, node.semanticText].filter(Boolean).join(" ");
+    if (node.nodeType === "PSEUDOCODE_AST") return [node.introText, pseudocodeDisplayText(node)].filter(Boolean).join(" ");
     if (node.nodeType === "TABLE") {
       const rows = descendants.filter((candidate) => candidate.nodeType === "TABLE_ROW" && candidate.parentNodeId === node.nodeId).sort((left, right) => left.rowIndex - right.rowIndex);
       const header = (node.headerLabels || []).filter(Boolean).join(" ");
@@ -2776,7 +2785,7 @@ function retrievalSourcePosition(node) {
 }
 
 function retrievalNodeRenderForValidation(node, scopeNodes, leafNode) {
-  if (node?.nodeType === "PSEUDOCODE_AST") return [node.introText, node.semanticText].filter(Boolean).join(" ");
+  if (node?.nodeType === "PSEUDOCODE_AST") return [node.introText, pseudocodeDisplayText(node)].filter(Boolean).join(" ");
   if (node?.nodeType === "TABLE") {
     const rows = scopeNodes.filter((candidate) => candidate.nodeType === "TABLE_ROW" && candidate.parentNodeId === node.nodeId)
       .sort((left, right) => left.rowIndex - right.rowIndex);
