@@ -264,7 +264,21 @@ test("numbered tasks in pre-release material do not start exam questions", async
   assert.deepEqual(q1.markValidation, { declared: 20, leafSum: 20, valid: true });
   assert.deepEqual(q1.leafQuestions.map(leaf => leaf.sectionPath.join(".")), ["1.a.i", "1.a.ii", "1.b", "1.c", "1.d"]);
   assert.match(q1.leafQuestions[0].questionText, /array you used for Task 1/);
-  assert.ok(q1.leafQuestions.some(leaf => leaf.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT")));
+  assert.equal(q1.preReleaseContext.kind, "PRE_RELEASE_SECTION");
+  assert.deepEqual(q1.preReleaseContext.sourcePages, [2]);
+  assert.match(q1.preReleaseContext.text, /Use the pre-release material.* to answer Question 1/);
+  assert.deepEqual(q1.leafQuestions.find(leaf => leaf.sectionPath.join(".") === "1.b").contextDependency,
+    { kind: "PRE_RELEASE_SECTION", taskNumbers: ["2"] });
+  assert.ok(!q1.leafQuestions.some(leaf => leaf.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT")));
+
+  const noNotice = structuredClone(geometry);
+  const preamble = noNotice.pages.find(page => page.pageNumber === 2);
+  const instruction = preamble.items.find(item => item.text === "Use");
+  assert.ok(instruction);
+  instruction.text = "Read";
+  assert.ok(sliceQuestionPaper(noNotice, { paperId: "0478_s19_qp_21" })
+    .find(question => question.questionNumber === "1")
+    .leafQuestions.some(leaf => leaf.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT")));
 });
 
 test("sibling labels are distinguished from displaced references and table symbols", async () => {
@@ -688,4 +702,56 @@ test("multiple proved expression slots share their printed row without claiming 
   assert.ok(codeNodes.every((line) => !line.sourceSpanIds.some((span) => rightSpans.has(span))));
   assert.equal(validateSourceOwnership(ir).status, "PASS");
   assert.equal(validateSourceBoundSemanticEvidence(ir).status, "PASS");
+});
+
+test("a modifier references an earlier leaf with a sourced algorithm", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2021-May-June/0478_s21_qp_22.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "0478_s21_qp_22" }).find(row => row.questionNumber === "2");
+  const [algorithm, modifier] = question.leafQuestions;
+  assert.match(algorithm.questionText, /^Write an algorithm in pseudocode/);
+  assert.match(modifier.questionText, /the algorithm could be changed/);
+  assert.equal(modifier.contextDependency?.kind, "EARLIER_LEAF");
+  assert.equal(modifier.contextDependency.sources[0].leafQuestionId, algorithm.id);
+  assert.equal(modifier.contextDependency.sources[0].contentRole, "LEARNER_ALGORITHM_SPECIFICATION");
+  assert.ok(modifier.contextDependency.sources[0].sourceSpanIds.length > 5);
+  assert.ok(!modifier.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT"));
+  const ambiguousGeometry = structuredClone(geometry);
+  const lead = algorithm.questionLayoutBlocks[0].sourceTrace.find(trace => trace.text === "Write");
+  assert.ok(lead);
+  const page = ambiguousGeometry.pages.find(row => row.pageNumber === lead.page);
+  const at = page.items.findIndex(item => item.blockIndex === lead.blockIndex && item.lineIndex === lead.lineIndex
+    && item.spanIndex === lead.spanIndex && item.tokenIndex === lead.tokenIndex);
+  assert.notEqual(at, -1);
+  page.items.splice(at, 0, { ...page.items[at] });
+  const ambiguous = sliceQuestionPaper(ambiguousGeometry, { paperId: "0478_s21_qp_22" })
+    .find(row => row.questionNumber === "2").leafQuestions.find(leaf => leaf.sectionPath.at(-1) === "b");
+  assert.equal(ambiguous.contextDependency, undefined);
+  assert.ok(ambiguous.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT"));
+});
+
+test("a definite reference to a programmer requires an introduction", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 May June/9618_s22_qp_22.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const detect = source => sliceQuestionPaper(source, { paperId: "9618_s22_qp_22" })
+    .find(question => question.questionNumber === "1").leafQuestions.find(leaf => leaf.sectionPath.at(-1) === "a");
+  const local = detect(geometry);
+  assert.match(local.questionText, /^A programmer.* The programmer/);
+  assert.ok(!local.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT"));
+  const traces = local.questionLayoutBlocks[0].sourceTrace;
+  const secondSentence = traces.findIndex((trace, index) => trace.text === "The" && traces[index + 1]?.text === "programmer");
+  assert.ok(secondSentence > 0);
+  const key = (page, item) => [page, item.blockIndex, item.lineIndex, item.spanIndex, item.tokenIndex].join(":");
+  const removed = new Set(traces.slice(0, secondSentence).map(trace => key(trace.page, trace)));
+  const withoutIntroduction = structuredClone(geometry);
+  for (const page of withoutIntroduction.pages) {
+    page.items = page.items.filter(item => !removed.has(key(page.pageNumber, item)));
+  }
+  const unresolved = detect(withoutIntroduction);
+  assert.match(unresolved.questionText, /^The programmer/);
+  assert.ok(unresolved.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT"));
 });

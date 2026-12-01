@@ -176,3 +176,19 @@ slot remains two physical delimiters. Same-line slots keep distinct native
 span IDs and response-area links. In two-column expression grids, the
 printed result remains in its own cell even when the expression has several
 writable operands. HR-04, HR-06 and HR-07 retain their original slot counts.
+
+## Wave 5 closure
+
+`data/phase1-wave5-context.json` reports 209 of 216 passing papers with zero
+missing-context findings and zero regressions. The seven remaining papers
+carry glyph findings. The per-leaf source review in
+`data/phase1-wave5-context-binding-ledger.json` covers all 356 previous
+context findings. Local prompt content suffices for 327. The printed
+Section A notice and earlier task material bind 16. A prior leaf with
+verified spans supplies context for 13. The cohort contains no verified
+physical parent preamble that was dropped from its leaf records.
+
+An unbound earlier-leaf reference or a missing pre-release notice still
+blocks. Cross-leaf references retain the earlier source owner. A learner
+algorithm is represented by the earlier task specification and its writable
+area, with its original source link.

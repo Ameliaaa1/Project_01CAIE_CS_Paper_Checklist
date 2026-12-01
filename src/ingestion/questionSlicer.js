@@ -2,6 +2,7 @@ const { displayPageText, isBackMatterText } = require("./pdfGeometry");
 const { normalizeQuestionLayoutBlocks, normalizeQuestionText } = require("./questionTextNormalization");
 const { serializeCanonicalQuestionText } = require("./canonicalQuestionBoundaryContract");
 const { buildSemanticMetadata } = require("./semanticBlockDetection");
+const { classifyParentApplicability } = require("./parentPreambleApplicability");
 
 function sliceQuestionPaper(geometry, options = {}) {
   const maxQuestions = Number(options.maxQuestions || 30);
@@ -19,14 +20,16 @@ function sliceQuestionPaper(geometry, options = {}) {
     }
   }
 
+  const sectionContext = markers.length ? sourcePreReleaseContext(geometry.pages, markers[0]) : null;
   return markers
     .map((marker, index) => {
+      const preReleaseContext = index === 0 ? sectionContext : null;
       const next = markers[index + 1] || null;
       const items = itemsBetweenMarkers(questionContentPages(geometry.pages), marker, next);
       const text = cleanQuestionText(displayTextForItems(items));
       const semanticLayout = semanticLayoutForItems(items, { role: "question" });
       const id = questionId(paperGroupId, [String(marker.number)]);
-      const leafQuestions = splitLeafQuestions({
+      const slicedLeaves = splitLeafQuestions({
         id,
         paperGroupId,
         questionNumber: String(marker.number),
@@ -35,9 +38,10 @@ function sliceQuestionPaper(geometry, options = {}) {
         text,
         geometry
       });
-      const parentContext = leafQuestions.some((leaf) => leaf.id.endsWith("-STEM"))
+      const parentContext = slicedLeaves.some((leaf) => leaf.id.endsWith("-STEM"))
         ? { status: "NOT_APPLICABLE", text: "", layoutBlocks: [], sourceSpanIds: [], sourcePages: [] }
         : parentContextForItems(items, marker);
+      const leafQuestions = bindLeafContext({ leaves: slicedLeaves, items, parentContext, marker, preReleaseContext });
       const pageRange = pageRangeForItems(items, marker.pageNumber);
       const marks = estimateMarks(text, items, { expectedMarkCount: leafQuestions.length });
       const markValidation = {
@@ -101,6 +105,7 @@ function sliceQuestionPaper(geometry, options = {}) {
         issues,
         reviewStatus: reviewStatus(confidence, issues),
         parentContext,
+        ...(preReleaseContext ? { preReleaseContext } : {}),
         leafQuestions: enrichedLeafQuestions,
         layoutBlocks: semanticLayout.blocks,
         layoutDiagnostics: semanticLayout.diagnostics,
@@ -131,6 +136,143 @@ function parentContextForItems(items, topLevelMarker) {
     sourceSpanIds: [...new Set(traces.map(sourceTraceId))],
     sourcePages: [...new Set(parentItems.map((item) => item.pageNumber).filter(Number.isInteger))].sort((a, b) => a - b)
   };
+}
+
+function sourcePreReleaseContext(pages, marker) {
+  // These instructions precede a numbered question and are addressed to it
+  // explicitly. "Task n" alone provides no evidence of a pre-release section.
+  const preceding = questionContentPages(pages).flatMap(page => page.items || [])
+    .filter(item => item.globalOrder < marker.globalOrder && item.regionType === "content")
+    .sort((a, b) => a.globalOrder - b.globalOrder);
+  const section = preceding.findIndex((item, index) => /^section$/i.test(item.text)
+    && /^a$/i.test(preceding[index + 1]?.text || "")
+    && item.pageNumber === preceding[index + 1].pageNumber
+    && item.blockIndex === preceding[index + 1].blockIndex
+    && item.lineIndex === preceding[index + 1].lineIndex);
+  if (section < 0) return null;
+  const source = preceding.slice(section);
+  const spanIds = source.map(sourceItemId);
+  if (new Set(spanIds).size !== spanIds.length) return null;
+  const text = cleanQuestionText(displayTextForItems(source));
+  const notice = text.match(/\bdo not attempt tasks? ([\d,\sand]+) now\.\s*use the pre[-‑ ]release material [^.]*?to answer question (\d+)\b/i);
+  if (!notice || Number(notice[2]) !== marker.number
+    || !/^section a\b/i.test(text) || /\bsection b\b/i.test(text)
+    || !source.every(item => item.sourceGeometryVerified === true)) return null;
+  return {
+    kind: "PRE_RELEASE_SECTION",
+    text,
+    taskNumbers: [...new Set(notice[1].match(/\d+/g) || [])],
+    sourceSpanIds: spanIds,
+    sourcePages: [...new Set(source.map(item => item.pageNumber))]
+  };
+}
+
+const CONTEXTUAL_OBJECTS = /\b(?:the|this|that)\s+(image file|programmer|hospital|secure connection)\b/gi;
+const OBJECT_INTRODUCTIONS = {
+  "image file": /\b(?:an?|each|one)\s+(?:(?:digital|bitmap|compressed)\s+)?image(?:\s+file)?\b/i,
+  programmer: /\b(?:a|each|one)\s+(?:computer\s+)?programmer\b/i,
+  hospital: /\b(?:a|each|one)\s+(?:local\s+)?hospital\b/i,
+  "secure connection": /\b(?:a|each|one)\s+secure connection\b/i
+};
+
+function unresolvedContextualObjects(text) {
+  const unresolved = [...text.matchAll(CONTEXTUAL_OBJECTS)].filter(reference => {
+    const object = reference[1].toLowerCase();
+    const prior = text.slice(0, reference.index);
+    if (OBJECT_INTRODUCTIONS[object].test(prior)) return false;
+    // Image-file vocabulary in a definition/matching table is a description
+    // of an arbitrary file, as distinct from a scenario-specific file.
+    const next = text.slice(reference.index + reference[0].length);
+    const matchingDefinition = /\b(?:term|definition)\b.*\bdefinition\b/i.test(prior)
+      && /^\s*,?\s*(?:e\.g\.|such as|for example)/i.test(next);
+    return !(object === "image file" && matchingDefinition);
+  });
+  return [...new Set(unresolved.map(reference => reference[1].toLowerCase()))];
+}
+
+function sourceContextRequirement(text) {
+  const tasks = [...new Set([...text.matchAll(/\btask\s+(\d+)\b/gi)].map(match => match[1]))];
+  if (tasks.length) return { kind: "PRE_RELEASE_TASK", tasks };
+  const parts = [...new Set([...text.matchAll(/\b(?:in|from|for|of)\s+(?:your answer (?:in|to)\s+)?part\s*\(([a-h])\)/gi)]
+    .map(match => match[1].toLowerCase()))];
+  if (parts.length) return { kind: "EARLIER_PART", parts };
+
+  // An instruction that changes an existing algorithm must identify it.
+  // Definite nouns in a local answer-format instruction are not references.
+  const modify = /\b(?:change|extend|modify|amend|adapt|alter)\s+(?:the|this)\s+(?:corrected\s+)?(?:pseudocode\s+)?algorithm\b|\b(?:the|this)\s+(?:pseudocode\s+)?algorithm\s+(?:(?:could|should|must|can|would)\s+be|(?:needs|is)\s+to\s+be)\s+(?:changed|extended|modified|amended|adapted|altered)\b/i;
+  const localAlgorithm = /\b(?:an?\s+algorithm|(?:the|this)\s+algorithm\s+(?:below|shown|[\w ]{0,24}is\s+(?:expressed|shown)))\b/i;
+  if (modify.test(text) && !localAlgorithm.test(text)) return { kind: "EXISTING_ALGORITHM" };
+  const objects = unresolvedContextualObjects(text);
+  return objects.length ? { kind: "CONTEXTUAL_OBJECT", objects } : null;
+}
+
+function bindLeafContext({ leaves, items, parentContext, marker, preReleaseContext }) {
+  const uniqueVerifiedSpans = new Map();
+  for (const item of items) {
+    const id = sourceItemId(item);
+    uniqueVerifiedSpans.set(id, !uniqueVerifiedSpans.has(id) && item.sourceGeometryVerified === true);
+  }
+  const hasSource = id => uniqueVerifiedSpans.get(id) === true;
+  const descendants = leaves.filter(leaf => leaf.sectionPath.length > 1 && !leaf.id.endsWith("-STEM"));
+  // Inspect the bounds between original markers. The single-part result is
+  // its own content and must never be interpreted as missing shared text.
+  const parentStatus = descendants.length && parentContext.status === "PRESENT" ? classifyParentApplicability({
+    question: { questionNumber: String(marker.number), sourceSpans: items },
+    children: descendants,
+    canonicalParent: parentContext
+  }).status : "NOT_APPLICABLE";
+  const leafTraceIds = (leaf, layoutField) => {
+    const spans = [...new Set((leaf[layoutField] || []).flatMap(block => block.sourceTrace || []).map(sourceTraceId))];
+    return spans.every(hasSource) ? spans : [];
+  };
+  return leaves.map((leaf, index) => {
+    const parentSpans = leafTraceIds(leaf, "contextLayoutBlocks");
+    if (leaf.contextText && parentSpans.length) return leaf;
+    const requirement = sourceContextRequirement(leaf.questionText);
+    if (!requirement && parentStatus !== "PRESENT") return leaf;
+    const earlier = leaves.slice(0, index);
+    const mentionsPrintedAlgorithm = candidate => /\b(?:an?\s+(?:pseudocode\s+)?algorithm|algorithm\s+(?:shown|below))\b/i.test(candidate.questionText)
+      && candidate.questionLayoutBlocks.some(block => block.type === "code");
+    const specifiesLearnerAlgorithm = candidate => /\b(?:write|design|develop|construct|produce)\s+an?\s+algorithm\s+(?:in|using)\s+pseudocode\s+to(?::|\s)/i.test(candidate.questionText)
+      && candidate.responseAreas.some(area => area.source?.sourceGeometryVerified === true);
+    const matchingLeaves = requirement?.kind === "EARLIER_PART"
+      ? earlier.filter(candidate => requirement.parts.includes(candidate.sectionPath[1]))
+      : requirement?.kind === "EXISTING_ALGORITHM"
+        ? earlier.filter(candidate => mentionsPrintedAlgorithm(candidate) || specifiesLearnerAlgorithm(candidate))
+        : requirement?.kind === "CONTEXTUAL_OBJECT"
+          ? earlier.filter(candidate => requirement.objects.every(object => OBJECT_INTRODUCTIONS[object].test(candidate.questionText)))
+          : [];
+    const sources = matchingLeaves.map(candidate => ({
+      leafQuestionId: candidate.id,
+      sourceSpanIds: leafTraceIds(candidate, "questionLayoutBlocks"),
+      ...(requirement.kind === "EXISTING_ALGORITHM" ? {
+        contentRole: specifiesLearnerAlgorithm(candidate) ? "LEARNER_ALGORITHM_SPECIFICATION" : "PRINTED_ALGORITHM"
+      } : {})
+    })).filter(row => row.sourceSpanIds.length);
+    const completeEarlierReference = requirement?.kind === "EARLIER_PART"
+      && requirement.parts.every(part => matchingLeaves.some(candidate => candidate.sectionPath[1] === part
+        && sources.some(source => source.leafQuestionId === candidate.id)));
+    if (completeEarlierReference || (sources.length === 1 && ["EXISTING_ALGORITHM", "CONTEXTUAL_OBJECT"].includes(requirement?.kind))) {
+      return { ...leaf, contextDependency: { kind: "EARLIER_LEAF", sources } };
+    }
+    if (requirement?.kind === "PRE_RELEASE_TASK" && preReleaseContext
+      && requirement.tasks.every(task => preReleaseContext.taskNumbers.includes(task))) {
+      return { ...leaf, contextDependency: { kind: preReleaseContext.kind, taskNumbers: requirement.tasks } };
+    }
+    // A shared introduction already embedded in the source is reused as a
+    // reference; its spans must not acquire a second owner under the leaf.
+    const shared = parentContext.sourceSpanIds || [];
+    if (parentStatus === "PRESENT" && shared.length && shared.every(hasSource) && !leaf.contextText) {
+      const contextText = parentContext.text;
+      const displayText = [contextText, leaf.questionText].filter(Boolean).join("\n");
+      return { ...leaf, contextText, displayText, searchText: searchText(displayText),
+        contextLayoutBlocks: parentContext.layoutBlocks,
+        layoutBlocks: [...parentContext.layoutBlocks, ...leaf.questionLayoutBlocks] };
+    }
+    const issues = [...leaf.issues, issue("P0", "MISSING_PARENT_CONTEXT", "Leaf question requires source-bound context.")];
+    const confidence = withOverall({ ...leaf.confidence, text: Math.min(leaf.confidence.text, 0.55), structure: 0.35 });
+    return { ...leaf, issues, confidence, reviewStatus: reviewStatus(confidence, issues) };
+  });
 }
 
 function sourceTraceId(trace) {
@@ -398,7 +540,7 @@ function leafQuestion({ paperGroupId, parentQuestionId, sectionPath, depth, item
   const responseAreas = responseAreasForItems(items, { marks, visual, geometry });
   const responseAreaStatus = responseAreaStatusForLeaf({ marks, responseAreas });
   const issues = leafIssues({ items, contextText, questionText, visual, responseAreas });
-  const confidence = estimateLeafConfidence({ items, contextText, questionText, marks, issues, visual });
+  const confidence = estimateLeafConfidence({ items, questionText, marks, issues, visual });
   const contextLayout = semanticLayoutForItems(contextItems, { role: "context" });
   const rawQuestionLayout = semanticLayoutForItems(items, { role: "question" });
   const questionLayout = { ...rawQuestionLayout, blocks: normalizeQuestionLayoutBlocks(rawQuestionLayout.blocks, normalization).blocks };
@@ -552,7 +694,7 @@ function estimateQuestionConfidence({ text, marker, next, items, issues, markVal
   return withOverall(breakdown);
 }
 
-function estimateLeafConfidence({ items, contextText, questionText, marks, issues, visual }) {
+function estimateLeafConfidence({ items, questionText, marks, issues, visual }) {
   const hasP0 = issues.some((issue) => issue.severity === "P0");
   const breakdown = {
     marker: items[0] ? 0.98 : 0.25,
@@ -562,7 +704,6 @@ function estimateLeafConfidence({ items, contextText, questionText, marks, issue
     layout: visual.hasVisualContent && !visual.questionImagePath ? 0.55 : 0.95,
     structure: hasP0 ? 0.35 : 0.98
   };
-  if (needsContext(questionText) && !contextText) breakdown.text = Math.min(breakdown.text, 0.55);
   return withOverall(breakdown);
 }
 
@@ -592,7 +733,6 @@ function parentIssues({ text, markValidation, leafQuestions }) {
 function leafIssues({ items, contextText, questionText, visual, responseAreas = [] }) {
   const issues = [];
   if (!items.length) issues.push(issue("P0", "QUESTION_PAGE_RANGE_INVALID", "Leaf question has no assigned text blocks."));
-  if (needsContext(questionText) && !contextText) issues.push(issue("P0", "MISSING_PARENT_CONTEXT", "Leaf question requires parent context."));
   if (hasCorruptPdfText(questionText) || hasCorruptPdfText(contextText)) issues.push(issue("P0", "SUSPICIOUS_GLYPHS", "Leaf text contains suspicious PDF glyphs."));
   if (isBackMatterText(questionText)) issues.push(issue("P0", "BACK_MATTER_INCLUDED", "Leaf text includes copyright back matter."));
   if (visual.hasVisualContent && !visual.questionImagePath) issues.push(issue("P0", "VISUAL_CROP_MISSING", "Visual question is missing a crop path."));
@@ -1031,17 +1171,6 @@ function pathKeyToSectionPath(pathKey) {
 
 function cropNameFromSectionPath(sectionPath) {
   return `Q${sectionPath.map((item) => String(item).toUpperCase()).join("-")}`;
-}
-
-function needsContext(questionText) {
-  if (typeof questionText === "string") {
-    const normalized = questionText.replace(/[ \t\r\n]+/g, " ")
-      .replace(/^ | $/g, "").replace(/[A-Z]/g, letter => letter.toLowerCase());
-    // The prompt introduces the search locally. Its second sentence specifies the answer format.
-    const completeSearchPrompt = /^(?:describe|explain) the (?:performance|time complexity) of a (?:binary|linear) search in relation to the number of (?:data )?items in the array being searched\. refer to big o notation in your answer\.$/;
-    if (completeSearchPrompt.test(normalized)) return false;
-  }
-  return /\b(size|number|method|choice|answer|this|the image file|the programmer|the hospital|secure connection)\b/i.test(questionText);
 }
 
 function responseAreasForItems(items, options = {}) {
