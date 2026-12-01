@@ -454,8 +454,17 @@ function markerItems(items, regex) {
       const match = String(item.text || "").match(regex);
       return match ? { ...item, markerLabel: match[1].toLowerCase() } : null;
     })
-    .filter((item) => item && isStructuralLeafMarker(item))
+    .filter((item) => item && isStructuralLeafMarker(item) && !isInlinePartReference(item, items))
     .sort((a, b) => a.globalOrder - b.globalOrder);
+}
+
+function isInlinePartReference(marker, items) {
+  if (marker.blockIndex == null || marker.lineIndex == null) return false;
+  const row = sameSourceLineItems(marker, items.filter(item => item.pageNumber === marker.pageNumber));
+  const position = row.findIndex(item => item.globalOrder === marker.globalOrder);
+  if (position <= 0) return false;
+  const previous = row[position - 1];
+  return previous?.regionType === "content" && /^(?:sub)?parts?$/i.test(previous.text);
 }
 
 function isStructuralLeafMarker(item) {

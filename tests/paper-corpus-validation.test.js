@@ -121,3 +121,20 @@ test("marks at a table end and on the continuation page retain their respective 
   const unproven = buildFormalSemanticIR({ question: q4, geometry: unreliable, linearizeSourceLayout });
   assert.ok(validateSourceOwnership(unproven).duplicateSourceSpanOwnerCount > 0);
 });
+
+test("a wrapped part reference retains its text and does not introduce another leaf", async () => {
+  const {
+    extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership
+  } = require("../src/ingestion");
+  const sourceFile = path.resolve(__dirname, "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2020-May-June /0478_s20_qp_23.pdf");
+  const geometry = await extractPdfGeometry(sourceFile);
+  const questions = sliceQuestionPaper(geometry, { paperId: "0478_s20_qp_23" });
+  const q4 = questions.find(question => question.questionNumber === "4");
+  assert.ok(q4);
+  assert.deepEqual(q4.leafQuestions.map(leaf => leaf.sectionPath), [["4", "a"], ["4", "b"]]);
+  assert.match(q4.leafQuestions[1].questionText, /named in part \(a\) and in each case/);
+  assert.equal(q4.markValidation.valid, true);
+  const ir = buildFormalSemanticIR({ question: q4, geometry, linearizeSourceLayout });
+  const owners = validateSourceOwnership(ir).duplicateSourceSpanOwners;
+  assert.ok(!owners.some(row => row.sourceSpanId === "10:7:0:1:0"));
+});
