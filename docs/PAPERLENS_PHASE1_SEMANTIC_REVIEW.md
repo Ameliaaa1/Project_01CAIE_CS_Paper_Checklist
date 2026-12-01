@@ -201,3 +201,24 @@ The seven outstanding glyph cases have native font evidence on their original
 pages. Accented Latin terms and the printed null-pointer notation retain
 their original Unicode in the canonical text. An ambiguous or missing font
 mapping leaves the suspicious-glyph check active.
+
+## Human Gate #1
+
+The final inventory found 216 QPs with no source inventory blocks. The final
+full run and reproducibility check contain the same question identities,
+findings and 1,690 Formal IR hashes. All 28 automated test scripts passed.
+Full documentation validation reported zero blocking findings.
+
+Candidate v2 uses the matched source QPs and mark schemes. All 1,690 entries
+passed the rendering contract and rendering quality checks, with zero
+warnings and zero blocks. The existing mark-scheme extractor yielded
+5,156 entries, of which 5,140 mapped to candidate questions or leaves.
+Two questions carry the explicit `NO_MAPPING_PRESENT` status. The preview
+retains the unmatched records without inventing a question association.
+
+The gitignored bundle is under `output/candidate-v2/`. The 20-question
+review packet at `data/human-gate1-spotcheck-packet.md` includes the
+regression anchors, repairs across Waves 3–6 and the cross-modal Paper 3,
+Paper 4 and 0478 samples. Its earlier-leaf context sample references an
+original task specification, and a separate control preserves a printed
+parent stem. The gate state is `AWAITING_HUMAN_GATE_1_REVIEW`.

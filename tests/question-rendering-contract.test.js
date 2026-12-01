@@ -5,6 +5,7 @@ const {
   buildQuestionRenderingContract,
   createMarkSchemeMapping,
   evaluateRenderingContractGate,
+  evaluateRenderingQuality,
   isSupportedContractVersion,
   renderingContractSemanticHash,
   validateQuestionRenderingContract
@@ -120,8 +121,6 @@ assert.equal(isSupportedContractVersion("1.9.0"), true);
 assert.equal(isSupportedContractVersion("2.0.0"), false);
 assert.equal(renderingContractSemanticHash([contract]), renderingContractSemanticHash([structuredClone(contract)]));
 
-process.stdout.write("Question rendering contract tests passed.\n");
-
 function leaf(suffix, questionNumber, sectionPath, text, marks, page) {
   return {
     id: `0478-2023-ON-13-Q2-${suffix}`,
@@ -144,3 +143,51 @@ function block(type, text, page, spanId) {
 function trace(page, id = "source", text = "source", blockIndex = 1) {
   return { id, page, blockIndex, lineIndex: 0, spanIndex: 0, text };
 }
+
+const repeatedSibling = structuredClone(contract);
+repeatedSibling.children = repeatedSibling.children.slice(0, 2);
+const samplePrefix = "The accumulator currently contains the following binary value.";
+repeatedSibling.children.forEach((child, index) => {
+  const page = child.sourceTrace.questionPaper.sourcePages[0];
+  child.text = samplePrefix + (index ? " State the value after shift right." : " State the value after shift left.");
+  child.layoutBlocks = [{
+    type: "paragraph",
+    text: child.text,
+    sourceTrace: child.text.split(" ").map((text, tokenIndex) => ({
+      text, page, blockIndex: index + 8, lineIndex: 0, spanIndex: 0, tokenIndex, sourceGeometryVerified: true,
+      bbox: { xMin: 90 + tokenIndex * 10, xMax: 98 + tokenIndex * 10, yMin: 20, yMax: 32 }
+    }))
+  }];
+});
+assert.equal(evaluateRenderingQuality(repeatedSibling).checks.childBoundariesValid, true,
+  "two independently printed sibling preambles must keep distinct owners");
+
+// Flat display order of a real table may differ from the source-backed
+// cell order. This check preserves token multiplicity, while the layout
+// itself remains the authority for how table cells are rendered.
+const reorderedLayout = structuredClone(repeatedSibling);
+const tableBlock = reorderedLayout.children[1].layoutBlocks[0];
+const originalTokens = tableBlock.sourceTrace;
+[originalTokens.at(-3).text, originalTokens.at(-2).text] = [originalTokens.at(-2).text, originalTokens.at(-3).text];
+tableBlock.text = originalTokens.map(trace => trace.text).join(" ");
+assert.equal(evaluateRenderingQuality(reorderedLayout).checks.childBoundariesValid, true,
+  "different table reading orders with the same native token occurrences must not imply sibling leakage");
+
+const copiedBody = structuredClone(repeatedSibling);
+copiedBody.children[0].text += " " + copiedBody.children[1].text;
+assert.equal(evaluateRenderingQuality(copiedBody).checks.childBoundariesValid, false,
+  "a copied successor body is still blocked when native traces do not cover it");
+
+const duplicateTraces = structuredClone(repeatedSibling);
+const [priorBlock, nextBlock] = duplicateTraces.children.map(child => child.layoutBlocks[0]);
+nextBlock.sourceTrace[0] = { ...priorBlock.sourceTrace[0] };
+duplicateTraces.children[1].sourceTrace.questionPaper.sourcePages.push(priorBlock.sourceTrace[0].page);
+assert.equal(evaluateRenderingQuality(duplicateTraces).checks.childBoundariesValid, false,
+  "even one duplicated native trace must not authorize repeated sibling text");
+
+const unverifiedTrace = structuredClone(repeatedSibling);
+delete unverifiedTrace.children[0].layoutBlocks[0].sourceTrace[0].sourceGeometryVerified;
+assert.equal(evaluateRenderingQuality(unverifiedTrace).checks.childBoundariesValid, false,
+  "layout traces without native verification must preserve the boundary block");
+
+process.stdout.write("Question rendering contract tests passed.\n");

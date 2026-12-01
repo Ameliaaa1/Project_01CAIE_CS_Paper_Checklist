@@ -353,8 +353,46 @@ function hasSiblingLeakage(children) {
     const next = children[index + 1];
     if (!next) return false;
     const nextText = layoutPlainText(next.layoutBlocks) || next.text;
-    return significantTextIncluded(child.text, nextText);
+    return significantTextIncluded(child.text, nextText) && !independentRepeatedSource(child, next);
   });
+}
+
+function independentRepeatedSource(child, next) {
+  const leftReference = child.sourceTrace?.questionPaper;
+  const rightReference = next.sourceTrace?.questionPaper;
+  if (!hasSourceReference(leftReference) || !hasSourceReference(rightReference)
+    || leftReference.paperId !== rightReference.paperId || leftReference.fileHash !== rightReference.fileHash) return false;
+
+  // The display projection can reorder a native table's cells. Verify
+  // every printed token occurrence; the original layout trace still
+  // carries cell order. A text addition or repeated token is unsupported.
+  const tokenMultiset = text => (normalizeText(text).match(/[\p{L}\p{N}_]+/gu) || []).sort().join(" ");
+  const bodySpans = (candidate, reference) => {
+    const blocks = candidate.layoutBlocks || [];
+    const traces = blocks.flatMap(block => block.sourceTrace || []);
+    const nativeText = tokenMultiset(traces.map(trace => trace.text).join(" "));
+    if (!nativeText || tokenMultiset(candidate.text) !== nativeText
+      || tokenMultiset(layoutPlainText(blocks)) !== nativeText) return null;
+    const ids = new Set();
+    for (const trace of traces) {
+      const tuple = [trace.page, trace.blockIndex, trace.lineIndex, trace.spanIndex, trace.tokenIndex];
+      const box = trace.bbox;
+      if (trace.sourceGeometryVerified !== true || !tuple.every(Number.isInteger)
+        || !reference.sourcePages.includes(trace.page) || !box
+        || ![box.xMin, box.xMax, box.yMin, box.yMax].every(Number.isFinite)) return null;
+      const id = tuple.join(":");
+      if (ids.has(id)) return null;
+      ids.add(id);
+    }
+    return ids;
+  };
+
+  // Identical words can be printed twice. Require two fully traceable text
+  // bodies with disjoint PDF token identities before rejecting a textual
+  // prefix hit as a false positive. Partial traces still fail closed.
+  const left = bodySpans(child, leftReference);
+  const right = bodySpans(next, rightReference);
+  return Boolean(left && right && [...left].every(id => !right.has(id)));
 }
 
 function detectNextQuestionLeakage(children, nextQuestion) {
@@ -386,7 +424,12 @@ function deepRenderingContractProjection(entry) {
 }
 
 function renderingContractSemanticHash(entries) {
-  return crypto.createHash("sha256").update(stableStringify((entries || []).map(deepRenderingContractProjection))).digest("hex");
+  const hash = crypto.createHash("sha256").update("[");
+  for (const [index, entry] of (entries || []).entries()) {
+    if (index > 0) hash.update(",");
+    hash.update(stableStringify(deepRenderingContractProjection(entry)));
+  }
+  return hash.update("]").digest("hex");
 }
 
 function stableStringify(value) {
