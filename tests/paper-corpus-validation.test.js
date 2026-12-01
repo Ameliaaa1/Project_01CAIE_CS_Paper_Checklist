@@ -223,3 +223,28 @@ test("printed declarations remain code and do not consume the first writable slo
   assert.match(routine.introText, /FUNCTION Dequeue RETURNS STRING DECLARE Item: STRING$/);
   assert.equal(routine.orderedLines[0].text, "[BLANK_01] > 0 THEN");
 });
+
+test("an instruction to complete a trace table does not create a pseudocode editor", async () => {
+  const {
+    extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout,
+    buildFormalSemanticIR, validateSourceOwnership
+  } = require("../src/ingestion");
+  const source = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2024-Oct-Nov/0478_w24_qp_21.pdf");
+  const geometry = await extractPdfGeometry(source);
+  const question = sliceQuestionPaper(geometry, { paperId: "0478_w24_qp_21" })
+    .find(row => row.questionNumber === "9");
+  assert.ok(question);
+  const traceTable = question.leafQuestions.find(row => row.id.endsWith("-C"));
+  assert.ok(traceTable);
+  assert.match(traceTable.questionText, /^Complete the trace table for the corrected algorithm/);
+  assert.match(traceTable.questionText, /Temperature OUTPUT/);
+  assert.equal(traceTable.responseCapability, "TABLE_RESPONSE");
+  assert.ok(traceTable.responseAreas.length);
+  assert.ok(traceTable.semanticBlocks.some(block => block.semanticBlockType === "TABLE"));
+  assert.ok(!traceTable.semanticBlocks.some(block => block.semanticBlockType === "PSEUDOCODE_COMPLETION"));
+
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  assert.ok(!ir.nodes.some(node => node.nodeType === "PSEUDOCODE_AST" && node.ownerQuestionId === traceTable.id));
+  assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
+});

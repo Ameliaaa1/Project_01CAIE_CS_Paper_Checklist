@@ -1,4 +1,5 @@
 const {
+  hasPseudocodeCompletionPrompt,
   linearizeSourceLayout,
   nestedMultipartSharedContexts,
 } = require("./sourceLayoutSemanticLinearization");
@@ -418,7 +419,7 @@ function responseCapabilityForLeaf(question, semanticBlocks = []) {
   let conflicts = [];
   if (binary) { capability = "OTHER_STRUCTURED_RESPONSE"; semanticBlockType = "BINARY_ARITHMETIC"; }
   else if (labeled) { capability = "STRUCTURED_TEXT_RESPONSE"; semanticBlockType = "LABELED_RESPONSE_GROUP"; }
-  else if (pseudocode || /\b(?:complete|fill)\b[\s\S]{0,100}\b(?:pseudocode|algorithm)\b/i.test(text)) {
+  else if (pseudocode || hasPseudocodeCompletionPrompt(text, 100)) {
     capability = "PSEUDOCODE_EDITOR"; semanticBlockType = pseudocode ? "PSEUDOCODE_COMPLETION" : "PSEUDOCODE_BLOCK"; responseMode = pseudocode ? "ORDERED_INLINE_CODE_SLOTS" : null;
   } else if (/\bwrite\s+(?:a\s+)?program|save\s+(?:the\s+)?program|submit\s+(?:your\s+)?program/i.test(text)
     && /\bprogram(?:ming)?\b|\bcode\b/i.test(text)) capability = "EXECUTABLE_CODE_WORKSPACE";

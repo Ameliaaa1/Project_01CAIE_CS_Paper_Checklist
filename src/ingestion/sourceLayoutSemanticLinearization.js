@@ -122,9 +122,19 @@ function traceSpanKey(trace) {
   return [traceLineKey(trace), trace.spanIndex, trace.tokenIndex ?? 0].join(":");
 }
 
+function hasPseudocodeCompletionPrompt(text, maxDistance = 80) {
+  const tableObject = /^\s+(?:in\s+)?(?:(?:the|a|this|given|following)\s+)*(?:trace\s+)?table\b/i;
+  for (const action of text.matchAll(/\b(?:complete|fill)\b/gi)) {
+    const remainder = text.slice(action.index + action[0].length);
+    const codeIndex = remainder.search(/\b(?:pseudocode|algorithm)\b/i);
+    if (codeIndex >= 0 && codeIndex <= maxDistance && !tableObject.test(remainder)) return true;
+  }
+  return false;
+}
+
 function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geometry = null } = {}) {
   const blockText = compact(blocks.map((block) => block.text || "").join(" "));
-  const promptDetected = /\b(?:complete|fill)\b[\s\S]{0,80}\b(?:pseudocode|algorithm)\b/i.test(blockText);
+  const promptDetected = hasPseudocodeCompletionPrompt(blockText);
   if (!promptDetected || !responseAreas.length || !geometry) return null;
 
   const traceKeys = new Set((blocks || []).flatMap((block) => block.sourceTrace || []).map(traceLineKey));
@@ -147,7 +157,7 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
       || Number(right.sourceY) - Number(left.sourceY)
       || Number(left.xMin) - Number(right.xMin));
 
-  const promptLineIndex = selectedLines.findIndex((line) => /\b(?:complete|fill)\b[\s\S]{0,80}\b(?:pseudocode|algorithm)\b/i.test(line.text));
+  const promptLineIndex = selectedLines.findIndex((line) => hasPseudocodeCompletionPrompt(line.text));
   const codeCandidateLines = selectedLines.slice(promptLineIndex >= 0 ? promptLineIndex + 1 : 0);
   let firstCodeIndex = codeCandidateLines.findIndex((line) => /←|\b(?:OUTPUT|INPUT|REPEAT|IF|ENDIF|THEN)\b/i.test(line.text)
     || sourceAreaByKey.has(traceLineKey({ page: line.pageNumber, blockIndex: line.blockIndex, lineIndex: line.lineIndex })));
@@ -500,6 +510,7 @@ function linearizeSourceLayout({ blocks = [], responseAreas = [], geometry = nul
 }
 
 module.exports = {
+  hasPseudocodeCompletionPrompt,
   linearizeSourceLayout,
   moduleTableFromGeometry,
   nestedMultipartSharedContexts,
