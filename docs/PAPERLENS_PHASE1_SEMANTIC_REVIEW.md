@@ -108,3 +108,41 @@ the integrated branch until the incompatible runtime behavior is resolved.
   Q1 and Q2 text exposes missing-context diagnostics on this same paper.
   Q1 explicitly refers to pre-release tasks and needs source-backed linkage.
   Q2's context diagnostic requires a separate applicability check.
+
+## Wave 3 checkpoint
+
+The cleaned inventory contains 216 readable QPs. Comparing the same PDF hashes
+and 1,690 question IDs with `data/phase1-step0-baseline.json` produced 64 passing
+papers and 152 blocked in `data/phase1-wave3-checkpoint-r1.json`. No paper became
+blocked and no question ID or question-level diagnostic was added or removed
+except for cleared diagnostics. Duplicate span ownership fell from 42 papers
+to 13. Multiple ownership of the same source element fell from 3 papers to 0.
+
+| Source correction | Passing | Blocked | Papers with duplicate span ownership |
+| --- | ---: | ---: | ---: |
+| Clean baseline | 60 | 156 | 42 |
+| Structural labels, references and nested context | 61 | 155 | 39 |
+| Answer field labels and printed choice boundaries | 62 | 154 | 32 |
+| Final-question mark intervals and printed code lines | 63 | 153 | 17 |
+| Right-margin marks and flowchart response boundaries | 64 | 152 | 14 |
+| Page headers, dotted rows and independently recovered leaf marks | 64 | 152 | 13 |
+
+The HR-01 mark split remains intact. HC-01 and HC-02 retain their question and
+leaf boundaries; the mark intervals recover the printed [3] for HC-01 (e) and
+[2] for HC-02 (a)(i). The same source check recovers HR-02 (a) and (b), each [4].
+HR-03 now excludes the machine-font page header. Its five printed allocations
+are [2], [2], [3], [4] and [3] on physical pages 12, 12, 12, 13 and 14.
+HR-04 retains its observed slots and printed lines with one fewer duplicate
+owner. Its remaining split assignment and its lexical findings still need
+source-backed reconstruction. The branch-level comparison records existing
+findings on these questions.
+
+Residual ownership collisions are confined to projections of printed code,
+including native drawing fragments, a two-column expression table, and a
+bullet-list preamble that was interpreted as code. The W22 Paper 32 Q11(b)
+original has five writable rows printed as wide ellipsis runs.
+The rows now retain native spans and produce five writable slots; the list
+and split assignments still need separate source roles. See the local
+`data/phase1-wave3-remaining-owner-conflicts-r3.json` and
+`data/phase1-wave3-layout-observations-r2.json` for the candidate source spans
+and native page geometry. Wave 3 remains open.

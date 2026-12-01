@@ -456,13 +456,26 @@ function leafQuestion({ paperGroupId, parentQuestionId, sectionPath, depth, item
 }
 
 function markerItems(items, regex) {
-  return items
+  const candidates = items
     .map((item) => {
       const match = String(item.text || "").match(regex);
       return match ? { ...item, markerLabel: match[1].toLowerCase() } : null;
     })
     .filter((item) => item && isStructuralLeafMarker(item) && !isInlinePartReference(item, items))
     .sort((a, b) => a.globalOrder - b.globalOrder);
+  const accepted = [];
+  for (const marker of candidates) {
+    // A displaced repeat cannot open a second leaf with the same identifier.
+    // Uppercase table symbols also cannot follow an established lower-case
+    // label rail at a different indentation.
+    const displaced = accepted.some(previous => previous.pageNumber === marker.pageNumber
+      && previous.sourceGeometryVerified === true && marker.sourceGeometryVerified === true
+      && Number(marker.x) - Number(previous.x) > 8
+      && (previous.markerLabel === marker.markerLabel
+        || (previous.text === previous.text.toLowerCase() && marker.text !== marker.text.toLowerCase())));
+    if (!displaced) accepted.push(marker);
+  }
+  return accepted;
 }
 
 function isInlinePartReference(marker, items) {
@@ -709,7 +722,8 @@ function semanticLines(items) {
 
   const usableGroups = groups.map((group) => {
     const sorted = group.items.sort((a, b) => Number(a.x || 0) - Number(b.x || 0));
-    const contentTokens = sorted.filter((item) => !isLayoutStructuralToken(item) && !/^\[\d{1,2}\]$/.test(String(item.text || "")));
+    const contentTokens = sorted.filter((item, index) => !isLayoutStructuralToken(item, sorted.slice(0, index))
+      && !/^\[\d{1,2}\]$/.test(String(item.text || "")));
     const text = joinLayoutTokens(contentTokens.map((item) => item.text));
     const bullet = /^(?:•\s*|[-–]\s+)/.test(text);
     const cleanText = bullet ? text.replace(/^(?:•\s*|[-–]\s+)/, "").trim() : text;
@@ -722,6 +736,8 @@ function semanticLines(items) {
       xMin,
       code: contentTokens.some((item) => /Courier|Mono|Code/i.test(String(item.font || "")))
         || /^(?:\d+\s+)?(?:DECLARE|CONSTANT|IF|ELSE|ENDIF|WHILE|ENDWHILE|FOR|NEXT|CASE|ENDCASE|PROCEDURE|FUNCTION|INPUT|OUTPUT|RETURN)\b/.test(cleanText)
+        || /^(?:\d+\s+)?(?:ENDPROCEDURE|ENDFUNCTION|ENDTYPE)$/.test(cleanText)
+        || /^(?:\d+\s+)?(?:OPENFILE|CLOSEFILE|READFILE|WRITEFILE|SEEK|GETRECORD|PUTRECORD)\s+(?:"[^"]+"|[A-Za-z_]\w*(?:,|$))/.test(cleanText)
         || isMathematicalLayoutLine(cleanText),
       sourceBlocks: [...new Set(contentTokens.map((item) => item.blockIndex).filter((value) => value !== null && value !== undefined))]
     };
@@ -739,9 +755,16 @@ function isMathematicalLayoutLine(text) {
   return /(?:=|≤|≥|≠|∫|∑|√|→|←|\^\d|\b(?:sin|cos|tan|log|ln)\b)/.test(value);
 }
 
-function isLayoutStructuralToken(item) {
+function isLayoutStructuralToken(item, precedingItems) {
   const text = String(item.text || "").trim();
-  if (/^\([a-h]\)$/i.test(text) || /^\([ivx]+\)$/i.test(text)) return true;
+  if (/^\((?:[a-h]|[ivx]+)\)$/i.test(text)) {
+    // Native tokens following prose on the same source line are references,
+    // even when their spelling matches a structural label.
+    const inProse = item.sourceGeometryVerified === true && precedingItems.some(previous =>
+      previous.sourceGeometryVerified === true && previous.blockIndex === item.blockIndex
+      && previous.lineIndex === item.lineIndex && /[a-z]$/i.test(previous.text));
+    return !inProse;
+  }
   return /^\d{1,2}$/.test(text) && Number(item.x || 0) < Number(item.pageWidth || 595) * 0.11;
 }
 
@@ -991,7 +1014,7 @@ function visualInfo(pathKey, items, paperGroupId = "paper") {
   let visualType = null;
   if (/\btick\b|one box/i.test(text)) visualType = "tick_box";
   if (/\bcomplete the table\b|\btable\b/i.test(text)) visualType = "table";
-  if (/\bdiagram\b|annotate/i.test(text)) visualType = "diagram";
+  if (/\bdiagram\b|annotate|\b(?:draw|complete)\s+(?:(?:the|a|this|given|following|program)\s+)*flowchart\b/i.test(text)) visualType = "diagram";
   const structuralSignal = items.some((item) => ["answer_line", "answer_line_label"].includes(item.regionType)) || items.filter((item) => String(item.text || "").length <= 4).length >= 4;
   const hasVisual = Boolean(visualType) && structuralSignal;
   return {

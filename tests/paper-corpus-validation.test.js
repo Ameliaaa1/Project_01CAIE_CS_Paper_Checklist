@@ -266,3 +266,205 @@ test("numbered tasks in pre-release material do not start exam questions", async
   assert.match(q1.leafQuestions[0].questionText, /array you used for Task 1/);
   assert.ok(q1.leafQuestions.some(leaf => leaf.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT")));
 });
+
+test("sibling labels are distinguished from displaced references and table symbols", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership, validateSourceBoundSemanticEvidence } = require("../src/ingestion");
+  const root = path.resolve(__dirname, "../public/textbook_syllabus/pastpaper");
+  for (const [file, paperId, number, expected, retained] of [
+    ["caie-igcse-0478/2021-March/0478_m21_qp_12.pdf", "0478_m21_qp_12", "5", ["a", "b"], /\(H\)/],
+    ["caie-igcse-0478/2023-Oct-Nov/0478_w23_qp_23.pdf", "0478_w23_qp_23", "4", ["a", "b", "c"], /\(a\)/],
+    ["caie-as-a-level-9618/2025 Oct Nov/9618_w25_qp_23.pdf", "9618_w25_qp_23", "2", ["a", "b"], /\(a\)/],
+  ]) {
+    const geometry = await extractPdfGeometry(path.join(root, file));
+    const question = sliceQuestionPaper(geometry, { paperId }).find(row => row.questionNumber === number);
+    assert.ok(question);
+    assert.deepEqual(question.leafQuestions.map(leaf => leaf.sectionPath[1]), expected);
+    assert.match(question.leafQuestions[1].questionText, retained);
+    const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+    assert.equal(validateSourceOwnership(ir).multiplyOwnedConflictCount, 0);
+    const completion = ir.nodes.find(node => node.nodeType === "PSEUDOCODE_AST" && node.ownerQuestionId === question.leafQuestions[1].id);
+    if (!completion) continue;
+    assert.match(completion.introText, /given in \(a\)/);
+    assert.ok(question.leafQuestions[1].questionLayoutBlocks.some(block => block.sourceTrace.some(trace => trace.text === "(a)")));
+    assert.equal(validateSourceBoundSemanticEvidence(ir).status, "PASS");
+  }
+});
+
+test("a nested subpart label belongs to its structural node and is excluded from shared context", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2020-May-June /0478_s20_qp_12.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "0478_s20_qp_12" }).find(row => row.questionNumber === "4");
+  assert.ok(question);
+  const labels = new Set(question.leafQuestions.flatMap(leaf => leaf.hierarchyLabels.subpart?.sourceSpanIds || []));
+  assert.equal(labels.size, 2);
+  const context = question.nestedSharedContexts.find(row => row.memberChildIds.length === 2);
+  assert.ok(context);
+  assert.match(context.text, /draw the single logic gate/);
+  assert.ok(context.sourceSpanIds.every(span => !labels.has(span)));
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
+});
+
+test("a PDF response label has one typed owner and retains its raw layout span", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2024-Oct-Nov/0478_w24_qp_21.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "0478_w24_qp_21" }).find(row => row.questionNumber === "6");
+  assert.ok(question);
+  const leaf = question.leafQuestions.find(row => row.sectionPath.at(-1) === "c");
+  const field = leaf.semanticBlocks.find(block => block.semanticBlockType === "LABELED_RESPONSE_GROUP").fields.find(row => row.label === "A");
+  assert.ok(field.labelSourceSpanIds.length);
+  assert.ok(field.responseAreaSourceSpanIds.length);
+  assert.ok(leaf.semanticBlocks.some(block => block.semanticBlockType === "PLAIN_TEXT"
+    && field.labelSourceSpanIds.every(span => block.sourceTraceIds.includes(span))));
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  for (const span of field.labelSourceSpanIds) {
+    const owners = ir.nodes.filter(node => node.sourceOwning && node.sourceSpanIds.includes(span));
+    assert.deepEqual(owners.map(node => [node.elementType, node.ownerQuestionId, node.sourceText]),
+      [["LABELED_RESPONSE_FIELD_LABEL", leaf.id, field.label]]);
+  }
+  assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
+});
+
+test("printed pseudocode choices retain their selection mode and do not own writable code", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2024-Oct-Nov/0478_w24_qp_22.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "0478_w24_qp_22" }).find(row => row.questionNumber === "2");
+  assert.ok(question);
+  const [leaf] = question.leafQuestions;
+  assert.match(leaf.questionText, /one box to complete this sentence\. A pseudocode example/);
+  assert.match(leaf.questionText, /CALL Sorting/);
+  assert.equal(leaf.responseCapability, "SINGLE_CHOICE");
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  assert.ok(!ir.nodes.some(node => node.nodeType === "PSEUDOCODE_AST"));
+  assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
+});
+
+test("the final question binds each printed mark to its verified leaf interval", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2021-Oct-Nov/0478_w21_qp_13.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "0478_w21_qp_13" }).at(-1);
+  assert.equal(question.questionNumber, "10");
+  assert.equal(question.nextQuestionBoundary.type, "DOCUMENT_END");
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  const marks = ir.nodes.filter(node => node.nodeType === "MARK_VALUE_SOURCE");
+  assert.deepEqual(marks.map(node => node.ownerQuestionId), question.leafQuestions.map(leaf => leaf.id));
+  assert.deepEqual(marks.map(node => node.sourceText), ["[1]", "[1]", "[3]"]);
+  assert.equal(new Set(marks.flatMap(node => node.sourceSpanIds)).size, marks.length);
+  assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
+});
+
+test("file operations in a completion have code owners and keep their printed operands", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership, validateSourceBoundSemanticEvidence } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2025 May June/9618_s25_qp_32.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "9618_s25_qp_32" }).find(row => row.questionNumber === "13");
+  assert.ok(question);
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  const ast = ir.nodes.find(node => node.nodeType === "PSEUDOCODE_AST");
+  assert.ok(ast);
+  assert.deepEqual(ast.orderedLines.filter(line => /^(?:OPENFILE|SEEK|GETRECORD|CLOSEFILE)\b/.test(line.fixedText))
+    .map(line => line.fixedText), [
+    'OPENFILE "StoredResults.dat" FOR RANDOM',
+    'SEEK "CurrentResults.dat", Position',
+    'GETRECORD "CurrentResults.dat", Grade',
+    'CLOSEFILE "CurrentResults.dat"',
+    'CLOSEFILE "StoredResults.dat"'
+  ]);
+  assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
+  assert.equal(validateSourceBoundSemanticEvidence(ir).status, "PASS");
+});
+
+test("a right margin allocation on a code row is owned only by the mark node", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2023 May June/9618_s23_qp_23.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "9618_s23_qp_23" }).find(row => row.questionNumber === "2");
+  assert.ok(question);
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  const ast = ir.nodes.find(node => node.nodeType === "PSEUDOCODE_AST");
+  assert.ok(ast);
+  assert.deepEqual(ast.orderedLines.map(line => line.text), ["IF [BLANK_01] THEN"]);
+  const mark = ir.nodes.find(node => node.nodeType === "MARK_VALUE_SOURCE" && node.ownerQuestionId === ast.ownerQuestionId);
+  assert.ok(mark);
+  assert.equal(mark.sourceText, "[2]");
+  assert.ok(mark.sourceSpanIds.length);
+  assert.ok(!mark.sourceSpanIds.some(span => ast.sourceSpanIds.includes(span)));
+  assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
+});
+
+test("completing a flowchart that represents an algorithm does not create a code editor", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2024 May June/9618_s24_qp_22.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "9618_s24_qp_22" }).find(row => row.questionNumber === "2");
+  assert.ok(question);
+  const leaf = question.leafQuestions[0];
+  assert.match(leaf.questionText, /Complete the program flowchart/);
+  assert.equal(leaf.responseCapability, "DIAGRAM_RESPONSE");
+  assert.ok(leaf.questionLayoutBlocks.some(block => block.text === "START" && block.page === 5));
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  assert.ok(!ir.nodes.some(node => node.nodeType === "PSEUDOCODE_AST" && node.ownerQuestionId === leaf.id));
+  assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
+});
+
+test("repeated machine-font headers do not leak into a preceding pseudocode completion", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2025 Oct Nov/9618_w25_qp_21.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const header = geometry.pages[6].items.find(item => item.text === "DFD");
+  assert.equal(header?.regionType, "header");
+  const question = sliceQuestionPaper(geometry, { paperId: "9618_w25_qp_21" }).find(row => row.questionNumber === "4");
+  assert.ok(question);
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  const ast = ir.nodes.find(node => node.nodeType === "PSEUDOCODE_AST");
+  assert.ok(ast);
+  assert.equal(ast.orderedLines.at(-1).fixedText, "ENDPROCEDURE");
+  assert.equal(ast.responseSlots.length, 18);
+  assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
+});
+
+test("standalone wide ellipsis runs retain exact source and become writable rows", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 Oct Nov/9618_w22_qp_32.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const runs = geometry.pages[10].items.filter(item => /^…{4,}\.?$/.test(item.text));
+  assert.equal(runs.length, 5);
+  assert.ok(runs.every(item => item.regionType === "answer_line" && item.sourceSpanText === item.text));
+  const question = sliceQuestionPaper(geometry, { paperId: "9618_w22_qp_32" }).find(row => row.questionNumber === "11");
+  const leaf = question.leafQuestions.find(row => row.sectionPath.at(-1) === "b");
+  assert.equal(leaf.responseAreas.length, runs.length);
+  const completion = linearizeSourceLayout({
+    blocks: leaf.questionLayoutBlocks, responseAreas: leaf.responseAreas, geometry
+  }).pseudocodeCompletion;
+  assert.equal(completion.responseSlots.length, runs.length);
+  assert.ok(completion.responseSlots.every((slot, index) => slot.sourceResponseAreaId === leaf.responseAreas[index].id));
+});
+
+test("a header on the next page cannot supply the preceding question's allocations", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership } = require("../src/ingestion");
+  const file = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2025 Oct Nov/9618_w25_qp_13.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "9618_w25_qp_13" }).find(row => row.questionNumber === "7");
+  assert.ok(question);
+  const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+  const marks = ir.nodes.filter(node => node.nodeType === "MARK_VALUE_SOURCE");
+  assert.deepEqual(marks.map(node => node.ownerQuestionId), question.leafQuestions.map(leaf => leaf.id));
+  assert.deepEqual(marks.map(node => node.sourceText), ["[2]", "[2]", "[3]", "[4]", "[3]"]);
+  assert.deepEqual(marks.map(node => node.sourcePageNumbers[0]), [12, 12, 12, 13, 14]);
+  assert.equal(question.leafQuestions.at(-1).pageEnd, 14);
+  assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
+});

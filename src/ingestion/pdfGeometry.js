@@ -603,6 +603,10 @@ function classifyRegion(item, pageWidth, pageHeight, repeatedFooterKeys = new Se
   if (/^\*\s*(?:\d\s*){8,16}\*$/.test(text)) return "barcode";
   if (isMachineReadableBarcode(item, pageWidth, pageHeight)) return "barcode";
   if (isLegacyControlBarcodeGlyph(item)) return "barcode";
+  if (item.font === "AllAndNone" && item.sourceGeometryVerified === true
+    && item.bboxTopLeft?.[3] <= pageHeight * 0.06 && /^[A-Z]{2,4}$/.test(text)) return "header";
+  if (item.sourceGeometryVerified === true && item.width >= pageWidth * 0.25
+    && /^…{4,}\.?$/.test(sourceSpanText.trim()) && text === sourceSpanText.trim()) return "answer_line";
   if (isAnswerLine(text)) return "answer_line";
   if (isInlineAnswerLineLabelArtifact(item, pageWidth, pageHeight)) return "answer_line_label";
   if ((item.x < 20 || item.x > pageWidth - 20) && item.height > pageHeight * 0.5) return "margin";

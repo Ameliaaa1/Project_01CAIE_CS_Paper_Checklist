@@ -482,10 +482,15 @@ function reconcileCompetingMarkOwners(geometry, question) {
   const leaves = question.leafQuestions || [];
   const original = new Map(leaves.map(leaf => [leaf, markValueItemsForLeaf(geometry, leaf)]));
   const claims = [...original.values()].flat().map(traceId).filter(Boolean);
-  if (new Set(claims).size === claims.length || !question.markValidation?.valid) return original;
+  const completeClaims = leaves.every(leaf => {
+    const amount = original.get(leaf).reduce((sum, item) => sum + Number(item.text.slice(1, -1)), 0);
+    return amount === Number(leaf.marks || 0);
+  });
+  if (!question.markValidation?.valid || (completeClaims && new Set(claims).size === claims.length)) return original;
 
   const native = new Map();
   const allocations = [];
+  let lastNativeOrder = -1;
   for (const page of geometry?.pages || []) {
     for (const item of page.items || []) {
       const sourceId = traceId({ ...item, pageNumber: page.pageNumber });
@@ -496,6 +501,7 @@ function reconcileCompetingMarkOwners(geometry, question) {
         allocations.push({ sourceId, entry });
       }
       if (!sourceId || item.sourceGeometryVerified !== true || !Number.isSafeInteger(item.globalOrder)) continue;
+      lastNativeOrder = Math.max(lastNativeOrder, item.globalOrder);
       native.set(sourceId, native.has(sourceId) ? null : entry);
     }
   }
@@ -504,7 +510,10 @@ function reconcileCompetingMarkOwners(geometry, question) {
     if (label?.sourceSpanIds?.length !== 1) return undefined;
     return native.get(label.sourceSpanIds[0])?.globalOrder;
   });
-  const boundary = native.get(question.nextQuestionBoundary?.boundaryMarkerSpanId)?.globalOrder;
+  const end = question.nextQuestionBoundary;
+  const boundary = end?.type === "DOCUMENT_END" && end.boundaryMarkerSpanId === null
+    ? lastNativeOrder + 1
+    : native.get(end?.boundaryMarkerSpanId)?.globalOrder;
   if (!Number.isSafeInteger(boundary) || starts.some((order, index) =>
     !Number.isSafeInteger(order) || order >= (starts[index + 1] ?? boundary)
   )) return original;

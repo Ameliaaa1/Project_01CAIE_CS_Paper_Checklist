@@ -427,7 +427,7 @@ function responseCapabilityForLeaf(question, semanticBlocks = []) {
   else if (/\btick\s+(?:one|1)\b|\bone\s+box\b/i.test(text)) { capability = "SINGLE_CHOICE"; semanticBlockType = "CHOICE_GROUP"; }
   else if (/\bclass\s+diagram\b/i.test(text)) { capability = "CLASS_DIAGRAM_RESPONSE"; semanticBlockType = "CLASS_DIAGRAM"; }
   else if (/\bcomplete\s+(?:the|this)\s+table\b|\btable\b/i.test(text) && question?.responseAreas?.length) { capability = "TABLE_RESPONSE"; semanticBlockType = "TABLE"; }
-  else if (/\b(?:draw|sketch|plot|annotate|shade)\b|\bdiagram\b|\bgraph\b/i.test(text)) { capability = /\bgraph\b/i.test(text) ? "GRAPH_RESPONSE" : "DIAGRAM_RESPONSE"; semanticBlockType = "DIAGRAM_OR_VISUAL_RESPONSE"; }
+  else if (question?.visualType === "diagram" || /\b(?:draw|sketch|plot|annotate|shade)\b|\bdiagram\b|\bgraph\b/i.test(text)) { capability = /\bgraph\b/i.test(text) ? "GRAPH_RESPONSE" : "DIAGRAM_RESPONSE"; semanticBlockType = "DIAGRAM_OR_VISUAL_RESPONSE"; }
   else if (/\[BLANK_\d+\]/.test(text) || /\bcomplete\s+the\s+statements\b/i.test(text)) { capability = "INLINE_BLANK"; semanticBlockType = "INLINE_BLANK_GROUP"; }
   else if (/\b(?:formula|equation|calculate|derive)\b/i.test(text)) { capability = "FORMULA_RESPONSE"; semanticBlockType = "FORMULA_OR_SYMBOLIC_EXPRESSION"; }
   else if (/\b(?:explain|describe|state|identify|give|suggest|convert|perform|show)\b/i.test(text) || question?.responseAreas?.length) capability = "TEXT_RESPONSE";
@@ -451,16 +451,20 @@ function responseCapabilityForLeaf(question, semanticBlocks = []) {
 
 function detectMeaningfulElements({ question, semanticBlocks = [], geometry }) {
   const elements = [];
+  const fieldLabelClaims = new Map();
   const structuredTypes = new Set(["BINARY_ARITHMETIC", "LABELED_RESPONSE_GROUP", "TABLE", "CLASS_DIAGRAM", "DIAGRAM_OR_VISUAL_RESPONSE"]);
   const sourceItems = geometry?.pages?.flatMap((page) => (page.items || []).map((item) => ({ page, item }))) || [];
-  const itemForSpan = (spanId) => {
+  const itemForSpan = (spanId, requireUnique = false) => {
     const parts = String(spanId || "").split(":").map(Number);
     if (parts.length < 5 || parts.some((part) => !Number.isFinite(part))) return null;
-    return sourceItems.find(({ page, item }) => Number(page.pageNumber) === parts[0]
+    const matches = ({ page, item }) => Number(page.pageNumber) === parts[0]
       && Number(item.blockIndex) === parts[1]
       && Number(item.lineIndex) === parts[2]
       && Number(item.spanIndex) === parts[3]
-      && Number(item.tokenIndex || 0) === parts[4])?.item || null;
+      && Number(item.tokenIndex || 0) === parts[4];
+    if (!requireUnique) return sourceItems.find(matches)?.item || null;
+    const found = sourceItems.filter(matches);
+    return found.length === 1 ? found[0].item : null;
   };
   for (const block of semanticBlocks) {
     // Structured blocks are semantic views over authoritative source elements.
@@ -499,6 +503,16 @@ function detectMeaningfulElements({ question, semanticBlocks = [], geometry }) {
     for (const field of block.fields || []) {
       const spanIds = (field.labelSourceSpanIds || []).map(fullSourceSpanId).filter(Boolean);
       if (!spanIds.length) continue;
+      const sourceTokens = spanIds.map(id => itemForSpan(id, true));
+      const independentlyBound = block.ownerId === question.id
+        && field.labelSourceEvidence?.sourceGeometryVerified === true
+        && sourceTokens.every(token => token?.sourceGeometryVerified === true)
+        && compact(sourceTokens.map(token => token.text).join(" ")) === compact(field.label);
+      for (const id of new Set(spanIds)) {
+        const claims = fieldLabelClaims.get(id) || [];
+        claims.push(independentlyBound);
+        fieldLabelClaims.set(id, claims);
+      }
       elements.push({
         elementId: `ME-${question.id}-LABEL-${field.fieldId || field.label.replace(/\W+/g, "-")}`,
         elementType: "LABELED_RESPONSE_FIELD_LABEL",
@@ -548,7 +562,13 @@ function detectMeaningfulElements({ question, semanticBlocks = [], geometry }) {
       ownershipStatus: area.ownerQuestionId && area.ownerQuestionId !== question.id ? "CONFLICT" : "ASSIGNED",
     });
   }
-  return elements;
+  // Keep the exact field-label owner and the unchanged raw layout view.
+  // An ambiguous label claim stays visible to the ownership validator.
+  return elements.filter(element => {
+    if (element.elementType !== "PLAIN_TEXT" || element.ownerId !== question.id) return true;
+    const claims = fieldLabelClaims.get(element.sourceSpanId);
+    return !(claims?.length === 1 && claims[0]);
+  });
 }
 
 function validateCoordinateSpace({ semanticBlocks = [], meaningfulElements = [] } = {}) {

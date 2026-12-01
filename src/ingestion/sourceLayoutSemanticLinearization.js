@@ -69,6 +69,10 @@ function geometryLineGroups(geometry, pageNumber, { includeAnswerLines = false }
   for (const item of page.items || []) {
     if (["answer_line_label", "response_area_label", "footer", "header", "barcode", "margin"].includes(item.regionType)) continue;
     if (!includeAnswerLines && item.regionType === "answer_line") continue;
+    // A verified allocation at the paper's mark rail can share a native
+    // line with an answer slot. Its text and span belong to mark attribution.
+    if (item.regionType === "content" && item.sourceGeometryVerified === true
+      && item.x >= 0.82 * page.width && /^\[\d{1,2}\]$/.test(item.text)) continue;
     const key = `${item.blockIndex}:${item.lineIndex}`;
     const group = groups.get(key) || [];
     group.push(item);
@@ -123,11 +127,13 @@ function traceSpanKey(trace) {
 }
 
 function hasPseudocodeCompletionPrompt(text, maxDistance = 80) {
-  const tableObject = /^\s+(?:in\s+)?(?:(?:the|a|this|given|following)\s+)*(?:trace\s+)?table\b/i;
+  const nonCodeObject = /^\s+(?:in\s+)?(?:(?:the|a|this|given|following)\s+)*(?:(?:trace\s+)?table|(?:program\s+)?flowchart)\b/i;
   for (const action of text.matchAll(/\b(?:complete|fill)\b/gi)) {
-    const remainder = text.slice(action.index + action[0].length);
+    // The object of a completion instruction must be in the same sentence.
+    // A later reference to printed pseudocode can describe a choice instead.
+    const remainder = text.slice(action.index + action[0].length).split(/[.!?](?=\s|$)/, 1)[0];
     const codeIndex = remainder.search(/\b(?:pseudocode|algorithm)\b/i);
-    if (codeIndex >= 0 && codeIndex <= maxDistance && !tableObject.test(remainder)) return true;
+    if (codeIndex >= 0 && codeIndex <= maxDistance && !nonCodeObject.test(remainder)) return true;
   }
   return false;
 }
@@ -188,17 +194,9 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
   let slotNumber = 0;
   const responseSlots = [];
   const orderedLines = codeLines.map((line, index) => {
-    const page = (geometry.pages || []).find((entry) => Number(entry.pageNumber) === Number(line.pageNumber));
     const key = traceLineKey({ page: line.pageNumber, blockIndex: line.blockIndex, lineIndex: line.lineIndex });
     const sourceArea = sourceAreaByKey.get(key) || null;
-    const items = (page?.items || []).filter((item) => traceLineKey({
-      page: line.pageNumber,
-      blockIndex: item.blockIndex,
-      lineIndex: item.lineIndex,
-    }) === key && ["content", "answer_line"].includes(item.regionType))
-      .sort((left, right) => Number(left.x) - Number(right.x)
-        || Number(left.spanIndex) - Number(right.spanIndex)
-        || Number(left.tokenIndex) - Number(right.tokenIndex));
+    const items = line.sourceTrace.filter(item => ["content", "answer_line"].includes(item.regionType));
     const tokens = [];
     for (const item of items) {
       if (item.regionType === "answer_line") {
@@ -274,6 +272,9 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
 function nestedMultipartSharedContexts({ question = null, geometry = null } = {}) {
   if (!question || !geometry) return [];
   const leaves = question.leafQuestions || [];
+  const labelSpanIds = new Set(leaves.flatMap(leaf =>
+    [leaf.hierarchyLabels?.part, leaf.hierarchyLabels?.subpart].flatMap(label => label?.sourceSpanIds || [])
+  ));
   const groups = new Map();
   for (const leaf of leaves) {
     const match = String(leaf.id || "").match(/^(.*)-([A-Z])-([IVX]+)$/);
@@ -297,6 +298,7 @@ function nestedMultipartSharedContexts({ question = null, geometry = null } = {}
     const items = (page?.items || []).filter((item) => Number(item.blockIndex) > previousBlock
       && Number(item.blockIndex) < firstMemberBlock
       && item.regionType === "content"
+      && !labelSpanIds.has([firstMemberPage, item.blockIndex, item.lineIndex, item.spanIndex, item.tokenIndex].join(":"))
       && !/^\[\d+\]$/.test(compact(item.text))
       && compact(item.text).toLowerCase() !== `(${group.major.toLowerCase()})`);
     const lineGroups = new Map();
