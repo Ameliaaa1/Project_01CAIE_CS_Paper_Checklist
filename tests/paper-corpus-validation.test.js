@@ -138,3 +138,40 @@ test("a wrapped part reference retains its text and does not introduce another l
   const owners = validateSourceOwnership(ir).duplicateSourceSpanOwners;
   assert.ok(!owners.some(row => row.sourceSpanId === "10:7:0:1:0"));
 });
+
+test("a self-contained search prompt does not require shared context", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const root = path.resolve(__dirname, "../public/textbook_syllabus/pastpaper");
+  const q10Geometry = await extractPdfGeometry(path.join(root, "caie-as-a-level-9618/2024 May June/9618_s24_qp_31.pdf"));
+  const q10 = sliceQuestionPaper(q10Geometry, { paperId: "9618_s24_qp_31" }).find(question => question.questionNumber === "10");
+  assert.ok(q10);
+  const leaf = q10.leafQuestions.find(question => question.sectionPath.join(".") === "10.c");
+  assert.ok(leaf);
+  assert.match(leaf.questionText, /number of data items in the array being searched/);
+  assert.equal(leaf.contextText, "");
+  assert.equal(leaf.marks, 2);
+  assert.deepEqual(leaf.issues, []);
+  assert.equal(leaf.reviewStatus, "AUTO_CANDIDATE");
+  assert.equal(q10.reviewStatus, "AUTO_CANDIDATE");
+
+  const q2Geometry = await extractPdfGeometry(path.join(root, "caie-igcse-0478/2022-Oct-Nov/0478_w22_qp_23.pdf"));
+  const q2 = sliceQuestionPaper(q2Geometry, { paperId: "0478_w22_qp_23" }).find(question => question.questionNumber === "2");
+  const dependent = q2.leafQuestions.find(question => question.sectionPath.join(".") === "2.b");
+  assert.match(dependent.questionText, /the algorithm could be changed to output the number/);
+  assert.match(dependent.contextText, /An algorithm has been written to/);
+
+  // Remove the bound shared introduction from a disposable copy to exercise the negative.
+  const contextSpans = new Set(q2.parentContext.sourceSpanIds);
+  assert.ok(contextSpans.size);
+  const noContext = structuredClone(q2Geometry);
+  for (const page of noContext.pages) {
+    page.items = page.items.filter(item => !contextSpans.has(
+      [page.pageNumber, item.blockIndex, item.lineIndex, item.spanIndex, item.tokenIndex].join(":")
+    ));
+  }
+  const rebuilt = sliceQuestionPaper(noContext, { paperId: "0478_w22_qp_23" }).find(question => question.questionNumber === "2");
+  const missing = rebuilt.leafQuestions.find(question => question.sectionPath.join(".") === "2.b");
+  assert.equal(missing.questionText, dependent.questionText);
+  assert.equal(missing.contextText, "");
+  assert.ok(missing.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT"));
+});

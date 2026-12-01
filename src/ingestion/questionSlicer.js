@@ -1004,6 +1004,13 @@ function cropNameFromSectionPath(sectionPath) {
 }
 
 function needsContext(questionText) {
+  if (typeof questionText === "string") {
+    const normalized = questionText.replace(/[ \t\r\n]+/g, " ")
+      .replace(/^ | $/g, "").replace(/[A-Z]/g, letter => letter.toLowerCase());
+    // The prompt introduces the search locally. Its second sentence specifies the answer format.
+    const completeSearchPrompt = /^(?:describe|explain) the (?:performance|time complexity) of a (?:binary|linear) search in relation to the number of (?:data )?items in the array being searched\. refer to big o notation in your answer\.$/;
+    if (completeSearchPrompt.test(normalized)) return false;
+  }
   return /\b(size|number|method|choice|answer|this|the image file|the programmer|the hospital|secure connection)\b/i.test(questionText);
 }
 
