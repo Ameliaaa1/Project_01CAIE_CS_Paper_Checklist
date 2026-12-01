@@ -192,3 +192,12 @@ An unbound earlier-leaf reference or a missing pre-release notice still
 blocks. Cross-leaf references retain the earlier source owner. A learner
 algorithm is represented by the earlier task specification and its writable
 area, with its original source link.
+
+## Wave 6 closure
+
+`data/phase1-final-216-pass.json` reports 216 of 216 papers and 1,690
+questions, with zero blocking findings and zero regressions against Wave 5.
+The seven outstanding glyph cases have native font evidence on their original
+pages. Accented Latin terms and the printed null-pointer notation retain
+their original Unicode in the canonical text. An ambiguous or missing font
+mapping leaves the suspicious-glyph check active.

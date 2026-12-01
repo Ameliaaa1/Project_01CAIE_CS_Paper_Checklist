@@ -49,8 +49,9 @@ function sliceQuestionPaper(geometry, options = {}) {
         leafSum: leafQuestions.reduce((sum, leafQuestion) => sum + (leafQuestion.marks || 0), 0),
         valid: marks !== null && marks === leafQuestions.reduce((sum, leafQuestion) => sum + (leafQuestion.marks || 0), 0)
       };
-      const issues = parentIssues({ text, markValidation, leafQuestions });
-      const confidence = estimateQuestionConfidence({ text, marker, next, items, issues, markValidation });
+      const corruptGlyphs = hasCorruptSourceGlyphs(text, items);
+      const issues = parentIssues({ text, corruptGlyphs, markValidation, leafQuestions });
+      const confidence = estimateQuestionConfidence({ text, corruptGlyphs, marker, next, items, issues, markValidation });
       const semanticMetadata = buildSemanticMetadata({
         questionId: id,
         questionText: text,
@@ -539,8 +540,11 @@ function leafQuestion({ paperGroupId, parentQuestionId, sectionPath, depth, item
   const displayText = [contextText, questionText].filter(Boolean).join("\n");
   const responseAreas = responseAreasForItems(items, { marks, visual, geometry });
   const responseAreaStatus = responseAreaStatusForLeaf({ marks, responseAreas });
-  const issues = leafIssues({ items, contextText, questionText, visual, responseAreas });
-  const confidence = estimateLeafConfidence({ items, questionText, marks, issues, visual });
+  const scopedText = `${contextText} ${questionText}`;
+  const corruptGlyphs = hasCorruptSourceGlyphs(questionText, items, scopedText)
+    || hasCorruptSourceGlyphs(contextText, contextItems, scopedText);
+  const issues = leafIssues({ items, questionText, corruptGlyphs, visual, responseAreas });
+  const confidence = estimateLeafConfidence({ items, questionText, corruptGlyphs, marks, issues, visual });
   const contextLayout = semanticLayoutForItems(contextItems, { role: "context" });
   const rawQuestionLayout = semanticLayoutForItems(items, { role: "question" });
   const questionLayout = { ...rawQuestionLayout, blocks: normalizeQuestionLayoutBlocks(rawQuestionLayout.blocks, normalization).blocks };
@@ -680,12 +684,12 @@ function isArrayIndexToken(text, token, tokens, index) {
   return false;
 }
 
-function estimateQuestionConfidence({ text, marker, next, items, issues, markValidation }) {
+function estimateQuestionConfidence({ text, corruptGlyphs, marker, next, items, issues, markValidation }) {
   const hasP0 = issues.some((issue) => issue.severity === "P0");
   const breakdown = {
     marker: marker ? 0.98 : 0.2,
     boundary: items.length ? 0.96 : 0.35,
-    text: text.length >= 160 && !hasCorruptPdfText(text) ? 0.96 : text.length >= 80 ? 0.72 : 0.35,
+    text: text.length >= 160 && !corruptGlyphs ? 0.96 : text.length >= 80 ? 0.72 : 0.35,
     marks: markValidation.valid ? 0.99 : 0.35,
     layout: items.length >= 8 ? 0.92 : 0.45,
     structure: hasP0 ? 0.35 : 0.96
@@ -694,12 +698,12 @@ function estimateQuestionConfidence({ text, marker, next, items, issues, markVal
   return withOverall(breakdown);
 }
 
-function estimateLeafConfidence({ items, questionText, marks, issues, visual }) {
+function estimateLeafConfidence({ items, questionText, corruptGlyphs, marks, issues, visual }) {
   const hasP0 = issues.some((issue) => issue.severity === "P0");
   const breakdown = {
     marker: items[0] ? 0.98 : 0.25,
     boundary: items.length ? 0.98 : 0.35,
-    text: questionText.length >= 20 && !hasCorruptPdfText(questionText) ? 0.97 : 0.45,
+    text: questionText.length >= 20 && !corruptGlyphs ? 0.97 : 0.45,
     marks: Number.isInteger(marks) && marks > 0 ? 0.99 : 0.5,
     layout: visual.hasVisualContent && !visual.questionImagePath ? 0.55 : 0.95,
     structure: hasP0 ? 0.35 : 0.98
@@ -719,10 +723,10 @@ function withOverall(breakdown) {
   return { ...breakdown, overall: breakdown.structure <= 0.35 ? Math.min(overall, 0.69) : overall };
 }
 
-function parentIssues({ text, markValidation, leafQuestions }) {
+function parentIssues({ text, corruptGlyphs, markValidation, leafQuestions }) {
   const issues = [];
   if (!markValidation.valid) issues.push(issue("P0", "MARK_SUM_MISMATCH", "Parent marks do not equal leaf marks."));
-  if (hasCorruptPdfText(text)) issues.push(issue("P0", "SUSPICIOUS_GLYPHS", "Question text contains suspicious PDF glyphs."));
+  if (corruptGlyphs) issues.push(issue("P0", "SUSPICIOUS_GLYPHS", "Question text contains suspicious PDF glyphs."));
   if (isBackMatterText(text)) issues.push(issue("P0", "BACK_MATTER_INCLUDED", "Question text includes copyright back matter."));
   if (leafQuestions.some((leaf) => leaf.reviewStatus === "BLOCKED")) {
     issues.push(issue("P0", "LEAF_VALIDATION_FAILED", "At least one leaf question is blocked."));
@@ -730,10 +734,10 @@ function parentIssues({ text, markValidation, leafQuestions }) {
   return issues;
 }
 
-function leafIssues({ items, contextText, questionText, visual, responseAreas = [] }) {
+function leafIssues({ items, questionText, corruptGlyphs, visual, responseAreas = [] }) {
   const issues = [];
   if (!items.length) issues.push(issue("P0", "QUESTION_PAGE_RANGE_INVALID", "Leaf question has no assigned text blocks."));
-  if (hasCorruptPdfText(questionText) || hasCorruptPdfText(contextText)) issues.push(issue("P0", "SUSPICIOUS_GLYPHS", "Leaf text contains suspicious PDF glyphs."));
+  if (corruptGlyphs) issues.push(issue("P0", "SUSPICIOUS_GLYPHS", "Leaf text contains suspicious PDF glyphs."));
   if (isBackMatterText(questionText)) issues.push(issue("P0", "BACK_MATTER_INCLUDED", "Leaf text includes copyright back matter."));
   if (visual.hasVisualContent && !visual.questionImagePath) issues.push(issue("P0", "VISUAL_CROP_MISSING", "Visual question is missing a crop path."));
   if (looksLikeFillBlank(questionText) && !questionText.includes("[BLANK_") && responseAreas.length === 0) issues.push(issue("P0", "MISSING_RESPONSE_AREAS", "Fill-in question is missing response area markers."));
@@ -773,7 +777,7 @@ function displayTextForItems(items, options = {}) {
       && item.regionType === "answer_line"
       && /\.{6,}/.test(String(item.text || ""))
     ))
-    .map((item) => item.text)
+    .map((item) => options.glyphDiagnostic?.(item) ?? item.text)
     .join(" ");
 }
 
@@ -1094,6 +1098,30 @@ function roundLayoutNumber(value) {
 function hasCorruptPdfText(value) {
   const suspicious = String(value || "").match(/[ĬĀĂĄĈĊČĎĐĒĔĖĘĚĜĞĠĢĤĦĨĪĬÎÏÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïú¾´õùûþ¸¶¬¦¤ªºµ·¿À-ÖØ-Þ]/g) || [];
   return suspicious.length > 0;
+}
+
+function hasCorruptSourceGlyphs(text, items, scopedText = text) {
+  if (!hasCorruptPdfText(text)) return false;
+  const linkedListContext = /\b(?:linked lists?|null pointers?)\b/i.test(scopedText);
+  const diagnosticText = cleanQuestionText(displayTextForItems(items, {
+    glyphDiagnostic: (item) => {
+      if (!item.sourceGeometryVerified || !item.verifiedGlyphs?.length) return item.text;
+      // Diagnostic-only masking. Preserve the native Unicode in every
+      // canonical, retrieval and rendering representation.
+      const chars = [...item.text];
+      const latinTerm = (item.text.match(/[a-z]/g) || []).length >= 2 && /^[\p{Script=Latin}\p{M}-]+$/u.test(item.text);
+      for (const { index, text: glyph } of item.verifiedGlyphs) {
+        if (chars[index] !== glyph) continue;
+        if (glyph === "Ø" && item.text === "Ø" && linkedListContext) {
+          chars[index] = "X";
+          continue;
+        }
+        if (latinTerm && /^[a-z]\p{M}+$/iu.test(glyph.normalize("NFD"))) chars[index] = "x";
+      }
+      return chars.join("");
+    },
+  }));
+  return hasCorruptPdfText(diagnosticText);
 }
 
 function isPseudocodeLineMistakenForQuestion(text) {

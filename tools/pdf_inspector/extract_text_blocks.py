@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +16,7 @@ def span_text(span: dict[str, Any]) -> str:
     return "".join(str(char.get("c", "")) for char in span.get("chars", []))
 
 
-def span_chars(span: dict[str, Any]) -> list[dict[str, Any]]:
+def span_chars(span: dict[str, Any], glyph_proofs: dict) -> list[dict[str, Any]]:
     """Return raw character geometry for independent source binding.
 
     PyMuPDF's span bbox covers the whole source span.  For mixed text/answer
@@ -29,11 +31,157 @@ def span_chars(span: dict[str, Any]) -> list[dict[str, Any]]:
         bbox = char.get("bbox")
         if not value or not bbox or len(bbox) != 4:
             continue
+        proof = glyph_proofs.get((span.get("font"), value, tuple(char.get("origin") or ())))
         records.append({
             "text": value,
             "bbox": [float(value) for value in bbox],
+            **({"fontGlyphEvidence": proof} if proof else {}),
         })
     return records
+
+
+def could_be_legitimate_non_ascii(text: str) -> bool:
+    if text == "Ø":
+        return True
+    if text.isascii():
+        return False
+    decomposed = unicodedata.normalize("NFD", text)
+    return len(decomposed) > 1 and decomposed[0].isascii() and decomposed[0].isalpha() and all(
+        unicodedata.combining(mark) for mark in decomposed[1:]
+    )
+
+
+def identity_glyph_map(document: pymupdf.Document, font_xref: int) -> dict[int, str]:
+    """Resolve ToUnicode destinations through the loaded font's actual CID-to-GID mapping."""
+    if document.xref_get_key(font_xref, "Encoding") != ("name", "/Identity-H"):
+        return {}
+    kind, key = document.xref_get_key(font_xref, "ToUnicode")
+    if kind != "xref":
+        return {}
+    cmap = document.xref_stream(int(key.split()[0])).decode("ascii")
+    cmap = re.sub(r"%[^\r\n]*", "", cmap)
+    blocks = re.findall(r"(\d+)\s+begin(bfchar|bfrange)(.*?)end\2", cmap, re.S)
+    if "usecmap" in cmap or len(blocks) != len(re.findall(r"\bbegin(?:bfchar|bfrange)\b", cmap)):
+        return {}
+    cid_destinations: dict[int, str] = {}
+    hex_token = r"<([a-fA-F0-9]+)>"
+    for count, block_type, body in blocks:
+        pattern = f"{hex_token}\\s*{hex_token}" if block_type == "bfchar" else (
+            f"{hex_token}\\s*{hex_token}\\s*(?:{hex_token}|\\[([^]]*)\\])"
+        )
+        if re.sub(pattern, "", body).strip():
+            return {}
+        entries = re.findall(pattern, body)
+        if len(entries) != int(count):
+            return {}
+        for entry in entries:
+            first = int(entry[0], 16)
+            if block_type == "bfchar":
+                targets = [entry[1]]
+            else:
+                last, initial, destinations = int(entry[1], 16), entry[2], entry[3]
+                if first > last or last > 0xFFFF:
+                    return {}
+                if destinations:
+                    targets = re.findall(hex_token, destinations)
+                    if re.sub(hex_token, "", destinations).strip():
+                        return {}
+                else:
+                    byte_count = len(initial) // 2
+                    start = int(initial, 16)
+                    targets = [(start + offset).to_bytes(byte_count, "big").hex() for offset in range(last - first + 1)]
+                if len(targets) != last - first + 1:
+                    return {}
+            for offset, target in enumerate(targets):
+                cid = first + offset
+                if cid in cid_destinations or cid > 0xFFFF:
+                    return {}
+                cid_destinations[cid] = bytes.fromhex(target).decode("utf-16-be")
+    if not cid_destinations:
+        return {}
+
+    # Identity-H establishes the CID, whereas the loaded PDF font resolves
+    # the actual GID. In particular, CID-keyed CFF fonts need not be identity
+    # indexed by glyph, even when their PDF encoding is Identity-H.
+    pdf = pymupdf._as_pdf_document(document)
+    font_object = pymupdf.mupdf.pdf_load_object(pdf, font_xref)
+    desc = pymupdf.mupdf.ll_pdf_load_font(pdf.m_internal, None, font_object.m_internal)
+    if desc is None:
+        return {}
+    destinations: dict[int, set[str]] = {}
+    try:
+        for cid, text in cid_destinations.items():
+            gid = pymupdf.mupdf.ll_pdf_font_cid_to_gid(desc, cid)
+            if gid > 0:
+                destinations.setdefault(gid, set()).add(text)
+    finally:
+        pymupdf.mupdf.ll_pdf_drop_font(desc)
+    return {gid: next(iter(values)) for gid, values in destinations.items() if len(values) == 1}
+
+
+def font_resource_proofs(document: pymupdf.Document, xref: int) -> tuple[Any, dict[int, str]]:
+    try:
+        _, _, _, content = document.extract_font(xref)
+        if not content:
+            return None, {}
+        font = pymupdf.Font(fontbuffer=content)
+    except (ValueError, RuntimeError):
+        return None, {}
+    try:
+        return font, identity_glyph_map(document, xref)
+    except (AttributeError, OverflowError, TypeError, ValueError, RuntimeError):
+        return font, {}
+
+
+def visible_font_glyph_proofs(page: pymupdf.Page, raw: dict, font_cache: dict) -> dict:
+    candidates = set()
+    for block in raw.get("blocks", []):
+        for line in block.get("lines", []):
+            for span in line.get("spans", []):
+                for char in span.get("chars", []):
+                    value = char.get("c", "")
+                    if could_be_legitimate_non_ascii(value):
+                        candidates.add((span.get("font"), value, tuple(char.get("origin") or ())))
+    if not candidates:
+        return {}
+    face_xrefs: dict[str, set[int]] = {}
+    for xref, _, _, face, *_ in page.get_fonts(full=True):
+        face_xrefs.setdefault(face.split("+")[-1], set()).add(xref)
+    proofs: dict = {}
+    conflicts: set = set()
+    for span in page.get_texttrace():
+        if span["type"] != 0 or span["opacity"] <= 0:
+            continue
+        face = span["font"]
+        for unicode_value, glyph_id, origin, _ in span["chars"]:
+            if glyph_id <= 0 or not 0 <= unicode_value <= 0x10FFFF:
+                continue
+            value = chr(unicode_value)
+            key = (face, value, tuple(origin))
+            if key not in candidates:
+                continue
+            evidence = []
+            matching_xrefs = face_xrefs.get(face, set())
+            for xref in sorted(matching_xrefs):
+                if xref not in font_cache:
+                    font_cache[xref] = font_resource_proofs(page.parent, xref)
+                font, identity_map = font_cache[xref]
+                embedded_gid = font.has_glyph(unicode_value, fallback=False) if font is not None else 0
+                if embedded_gid == glyph_id and identity_map.get(glyph_id, value) == value:
+                    method = "EMBEDDED_FONT_CMAP"
+                elif not embedded_gid and identity_map.get(glyph_id) == value:
+                    method = "IDENTITY_FONT_TO_UNICODE"
+                else:
+                    continue
+                evidence.append({"fontXref": xref, "mapping": method})
+            if not evidence or len(evidence) != len(matching_xrefs):
+                conflicts.add(key)
+                continue
+            proof = {"glyphId": glyph_id, "fontMappings": evidence}
+            if key in proofs and proofs[key] != proof:
+                conflicts.add(key)
+            proofs[key] = proof
+    return {key: proof for key, proof in proofs.items() if key not in conflicts}
 
 
 def rotate_point(x: float, y: float, width: float, height: float, rotation: int) -> tuple[float, float]:
@@ -115,11 +263,13 @@ def extract_text_blocks(pdf_path: Path) -> dict[str, Any]:
 
     pages: list[dict[str, Any]] = []
     with pymupdf.open(pdf_path) as document:
+        font_cache: dict = {}
         for page_index, page in enumerate(document, start=1):
             rotation = int(page.rotation or 0) % 360
             raw_width = float(page.mediabox.width)
             raw_height = float(page.mediabox.height)
             raw = page.get_text("rawdict", sort=True)
+            glyph_proofs = visible_font_glyph_proofs(page, raw, font_cache)
             spans: list[dict[str, Any]] = []
             for block_index, block in enumerate(raw.get("blocks", [])):
                 if block.get("type") != 0:
@@ -133,7 +283,7 @@ def extract_text_blocks(pdf_path: Path) -> dict[str, Any]:
                         spans.append(rotated_span({
                             "text": text,
                             "rawText": raw_text,
-                            "chars": span_chars(span),
+                            "chars": span_chars(span, glyph_proofs),
                             "font": span.get("font"),
                             "size": span.get("size"),
                             "bbox": span.get("bbox"),

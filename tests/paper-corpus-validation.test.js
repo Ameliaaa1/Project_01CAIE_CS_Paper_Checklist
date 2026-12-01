@@ -755,3 +755,35 @@ test("a definite reference to a programmer requires an introduction", async () =
   assert.match(unresolved.questionText, /^The programmer/);
   assert.ok(unresolved.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT"));
 });
+
+test("native font evidence preserves accented words and linked-list null notation", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const cases = [
+    ["caie-igcse-0478/2024-May-June/0478_s24_qp_23.pdf", "8", ["Aérospatiale-BAC"]],
+    ["caie-igcse-0478/2024-Oct-Nov/0478_w24_qp_21.pdf", "10", ["Comté", "Gruyère"]],
+    ["caie-as-a-level-9618/2021 May June/9618_s21_qp_21.pdf", "6", ["Ø"]],
+    ["caie-as-a-level-9618/2021 May June/9618_s21_qp_23.pdf", "6", ["Ø"]],
+    ["caie-as-a-level-9618/2022 Oct Nov/9618_w22_qp_21.pdf", "4", ["Ø"]],
+    ["caie-as-a-level-9618/2023 Oct Nov/9618_w23_qp_22.pdf", "3", ["Ø"]],
+    ["caie-as-a-level-9618/2024 May June/9618_s24_qp_21.pdf", "3", ["Ø"]],
+  ];
+  for (const [filename, questionNumber, expectedTexts] of cases) {
+    const paperId = path.basename(filename, ".pdf");
+    const file = path.resolve(__dirname, "../public/textbook_syllabus/pastpaper", filename);
+    const geometry = await extractPdfGeometry(file);
+    const getQuestion = () => sliceQuestionPaper(geometry, { paperId }).find((entry) => entry.questionNumber === questionNumber);
+    const question = getQuestion();
+    assert.ok(question, paperId);
+    const suspicious = (entry) => entry.issues.some((issue) => issue.code === "SUSPICIOUS_GLYPHS");
+    assert.ok([question, ...question.leafQuestions].every((entry) => !suspicious(entry)), paperId);
+    for (const expected of expectedTexts) {
+      assert.ok(question.text.includes(expected), paperId);
+      const sources = geometry.pages
+        .slice(question.pageStart - 1, question.pageEnd)
+        .flatMap((page) => page.items).filter((item) => item.text === expected);
+      assert.ok(sources.some((source) => source.verifiedGlyphs?.some((glyph) => glyph.glyphId > 0 && glyph.fontMappings.length)), paperId);
+      for (const source of sources) delete source.verifiedGlyphs;
+    }
+    assert.ok(suspicious(getQuestion()), `${paperId} must block when the font evidence is missing`);
+  }
+});

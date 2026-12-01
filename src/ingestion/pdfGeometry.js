@@ -299,8 +299,14 @@ function spanToItems(span, pageHeight, pageNumber = null) {
     const tokenX1 = sourceBbox ? sourceBbox.xMax : Number(x0) + token.end * charWidth;
     const tokenY1 = sourceBbox ? sourceBbox.yMax : Number(y1);
     if (rawIndex >= 0) rawCursor = charEnd;
+    const verifiedGlyphs = sourceChars.filter((entry) => entry.fontGlyphEvidence).map((entry) => ({
+      index: sourceChars.indexOf(entry),
+      text: entry.text,
+      ...entry.fontGlyphEvidence,
+    }));
     return {
       text: token.text,
+      ...(verifiedGlyphs.length && sourceChars.map((char) => char.text).join("") === token.text ? { verifiedGlyphs } : {}),
       sourceSpanText: text,
       pageNumber,
       x: tokenX0,
