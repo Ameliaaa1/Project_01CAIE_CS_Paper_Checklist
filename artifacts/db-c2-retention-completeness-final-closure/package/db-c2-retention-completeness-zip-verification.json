@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-08-12T15:40:24.823Z",
+  "debugZip": {
+    "path": "artifacts/db-c2-retention-completeness-final-closure/package/db-c2-retention-completeness-debug-json.zip",
+    "sizeBytes": 11697,
+    "sha256": "6207115303379d4bf68912779cc17616526baade1f009658652c9adbf5ca5b33",
+    "fileReadable": true,
+    "parseStatus": "NOT_APPLICABLE",
+    "jsonValid": null,
+    "expectedEntryCount": 10,
+    "actualEntryCount": 10,
+    "expectedEntries": [
+      "artifacts/db-c2-retention-completeness-final-closure/baseline/db-c2-retention-remediation-baseline.json",
+      "artifacts/db-c2-retention-completeness-final-closure/db-c2/db-c2-final-preproduction-freeze-closure-report.json",
+      "artifacts/db-c2-retention-completeness-final-closure/human/db-c2-retention-approval-continuity-verification.json",
+      "artifacts/db-c2-retention-completeness-final-closure/package/db-c2-retention-completeness-final-manifest-verification.json",
+      "artifacts/db-c2-retention-completeness-final-closure/package/db-c2-retention-completeness-final-manifest.json",
+      "artifacts/db-c2-retention-completeness-final-closure/retention/db-c2-final-data-retention-contract-validation.json",
+      "artifacts/db-c2-retention-completeness-final-closure/retention/db-c2-final-data-retention-contract.json",
+      "artifacts/db-c2-retention-completeness-final-closure/roadmap/db-c2-final-roadmap.json",
+      "artifacts/db-c2-retention-completeness-final-closure/validation/db-c2-retention-targeted-regression.json",
+      "artifacts/db-c2-retention-completeness-final-closure/validation/db-c2-runtime-retention-consistency-audit.json"
+    ],
+    "unexpectedEntries": [],
+    "missingEntries": [],
+    "entriesMatch": true
+  },
+  "completeZip": {
+    "path": "artifacts/db-c2-retention-completeness-final-closure/package/db-c2-retention-completeness-complete-evidence.zip",
+    "sizeBytes": 17220,
+    "sha256": "b6c65821d5d95f576cf06aeb2753fa87eddefd540cd349260d57286d8f1d8aab",
+    "fileReadable": true,
+    "parseStatus": "NOT_APPLICABLE",
+    "jsonValid": null,
+    "expectedEntryCount": 15,
+    "actualEntryCount": 15,
+    "expectedEntries": [
+      "artifacts/db-c1-db-c2-final-approved-closure/gate/db-c1-db-c2-final-closure-gate.json",
+      "artifacts/db-c1-db-c2-final-approved-closure/human/db-c1-db-c2-final-combined-human-decision.json",
+      "artifacts/db-c1-db-c2-final-approved-closure/package/db-c1-db-c2-final-closure-manifest-verification.json",
+      "artifacts/db-c1-db-c2-final-approved-closure/package/db-c1-db-c2-final-closure-zip-verification.json",
+      "artifacts/db-c1-db-c2-final-approved-closure/retention/db-c2-approved-data-retention-contract.json",
+      "artifacts/db-c2-retention-completeness-final-closure/baseline/db-c2-retention-remediation-baseline.json",
+      "artifacts/db-c2-retention-completeness-final-closure/db-c2/db-c2-final-preproduction-freeze-closure-report.json",
+      "artifacts/db-c2-retention-completeness-final-closure/human/db-c2-retention-approval-continuity-verification.json",
+      "artifacts/db-c2-retention-completeness-final-closure/package/db-c2-retention-completeness-final-manifest-verification.json",
+      "artifacts/db-c2-retention-completeness-final-closure/package/db-c2-retention-completeness-final-manifest.json",
+      "artifacts/db-c2-retention-completeness-final-closure/retention/db-c2-final-data-retention-contract-validation.json",
+      "artifacts/db-c2-retention-completeness-final-closure/retention/db-c2-final-data-retention-contract.json",
+      "artifacts/db-c2-retention-completeness-final-closure/roadmap/db-c2-final-roadmap.json",
+      "artifacts/db-c2-retention-completeness-final-closure/validation/db-c2-retention-targeted-regression.json",
+      "artifacts/db-c2-retention-completeness-final-closure/validation/db-c2-runtime-retention-consistency-audit.json"
+    ],
+    "unexpectedEntries": [],
+    "missingEntries": [],
+    "entriesMatch": true
+  },
+  "forbiddenArtifactCount": 0,
+  "unexpectedArtifactCount": 0,
+  "unregisteredArtifactCount": 0,
+  "dsStoreArtifactCount": 0,
+  "status": "PASS"
+}

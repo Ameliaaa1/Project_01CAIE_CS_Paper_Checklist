@@ -1,0 +1,125 @@
+{
+  "stage": "DB-C2",
+  "generatedAt": "2026-08-12T15:40:24.823Z",
+  "contract": {
+    "path": "artifacts/db-c2-retention-completeness-final-closure/retention/db-c2-final-data-retention-contract.json",
+    "sizeBytes": 6304,
+    "sha256": "77b322aba58f73a373846fb3ca8aa2a9bc99800ddc990ec429ef3f15fafb45dd",
+    "fileReadable": true,
+    "parseStatus": "PASS",
+    "jsonValid": true
+  },
+  "requiredPolicyCategories": [
+    {
+      "category": "account",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "credentials",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "sessions",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "searchHistory",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "anonymousSearchAnalytics",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "learningHistory",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "temporaryAiConversation",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "savedAiConversation",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "aiEvaluationData",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "purchase",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "entitlement",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "billingEvent",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "audit",
+      "present": true,
+      "complete": true
+    },
+    {
+      "category": "backup",
+      "present": true,
+      "complete": true
+    }
+  ],
+  "requiredPolicyCategoryCount": 14,
+  "representedPolicyCategoryCount": 14,
+  "entitlementLifecycleConsistency": "PASS",
+  "accountDeletionSemantics": "PASS",
+  "anonymousSearchAnalyticsDeidentificationBoundary": "PASS",
+  "aiEvaluationDeidentificationBoundary": "PASS",
+  "schemaIdentity": "PASS",
+  "migrationIdentity": "PASS",
+  "targetedRegression": {
+    "path": "artifacts/db-c2-retention-completeness-final-closure/validation/db-c2-retention-targeted-regression.json",
+    "sizeBytes": 1106,
+    "sha256": "31eed334a84dbaa3c31fe46ac94c623dbd1a7e056b5e566bd0a318f0afe64efe",
+    "fileReadable": true,
+    "parseStatus": "PASS",
+    "jsonValid": true
+  },
+  "runtimeConsistencyAudit": {
+    "path": "artifacts/db-c2-retention-completeness-final-closure/validation/db-c2-runtime-retention-consistency-audit.json",
+    "sizeBytes": 3011,
+    "sha256": "7aab6da46b248c94d380085c1ed315139dea084426580ccb645d039f6a3f4ed3",
+    "fileReadable": true,
+    "parseStatus": "PASS",
+    "jsonValid": true
+  },
+  "productRetentionPolicyDefined": true,
+  "productRetentionPolicyApproved": true,
+  "productPolicyAmbiguityCount": 0,
+  "unresolvedProductPolicyCount": 0,
+  "legalRetentionFinalized": false,
+  "productionLegalRetentionOverrideRequired": true,
+  "legalDeferralClassification": "DEFERRED_NON_BLOCKING_FOR_DB_C2",
+  "status": "PASS",
+  "productionDatabaseCreated": false,
+  "productionDatabaseConnected": false,
+  "productionDatabaseUsed": false,
+  "productionMigration": false,
+  "productionWrite": false,
+  "productionRuntimeCutover": false,
+  "legacyDynamicStoreRetired": false,
+  "vercelProductionDeployment": false,
+  "paymentProviderRuntimeEnabled": false
+}

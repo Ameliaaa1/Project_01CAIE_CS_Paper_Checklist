@@ -1,0 +1,95 @@
+{
+  "generatedAt": "2026-08-12T15:40:24.823Z",
+  "dbC1Closed": true,
+  "dbC2FormalEntryAllowed": true,
+  "productRetentionPolicyDefined": true,
+  "productRetentionPolicyApproved": true,
+  "productPolicyAmbiguityCount": 0,
+  "unresolvedProductPolicyCount": 0,
+  "preProductionFreezeCompleted": true,
+  "manifestVerification": "PASS",
+  "zipVerification": "PASS",
+  "blockerCount": 0,
+  "legalRetentionFinalized": false,
+  "productionLegalRetentionOverrideRequired": true,
+  "deferredProductionBlocker": {
+    "code": "PRODUCTION_LEGAL_RETENTION_FINALIZATION_REQUIRED",
+    "classification": "DEFERRED_NON_BLOCKING_FOR_DB_C2"
+  },
+  "artifacts": {
+    "contract": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/retention/db-c2-final-data-retention-contract.json",
+      "sizeBytes": 6304,
+      "sha256": "77b322aba58f73a373846fb3ca8aa2a9bc99800ddc990ec429ef3f15fafb45dd",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    },
+    "validation": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/retention/db-c2-final-data-retention-contract-validation.json",
+      "sizeBytes": 3401,
+      "sha256": "bd25a0003849a102c05ad76a90e6ea8fe13c780a439b257b0097fc44267a8964",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    },
+    "closure": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/db-c2/db-c2-final-preproduction-freeze-closure-report.json",
+      "sizeBytes": 1361,
+      "sha256": "85cd40fa8af8a143c2200629daf83f0c7f754669cb8489ef968c70b7fcf5a755",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    },
+    "manifest": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/package/db-c2-retention-completeness-final-manifest.json",
+      "sizeBytes": 3854,
+      "sha256": "1f56bf0bce7e6256263d7ed60b2ac6755c3955ebfa4f121018a921d4433f7826",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    },
+    "manifestVerification": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/package/db-c2-retention-completeness-final-manifest-verification.json",
+      "sizeBytes": 2538,
+      "sha256": "5e2d47432ea0728760ffce1121c96d50ab914c64a7ee858bc4fac75aa0d5cf25",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    },
+    "debugZip": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/package/db-c2-retention-completeness-debug-json.zip",
+      "sizeBytes": 11697,
+      "sha256": "6207115303379d4bf68912779cc17616526baade1f009658652c9adbf5ca5b33",
+      "fileReadable": true,
+      "parseStatus": "NOT_APPLICABLE",
+      "jsonValid": null
+    },
+    "completeZip": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/package/db-c2-retention-completeness-complete-evidence.zip",
+      "sizeBytes": 17220,
+      "sha256": "b6c65821d5d95f576cf06aeb2753fa87eddefd540cd349260d57286d8f1d8aab",
+      "fileReadable": true,
+      "parseStatus": "NOT_APPLICABLE",
+      "jsonValid": null
+    },
+    "zipVerification": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/package/db-c2-retention-completeness-zip-verification.json",
+      "sizeBytes": 4089,
+      "sha256": "f6920b90dfbd03beb01dfe1491456c3dd9d78283b01651fd0d140a4d1cbef83e",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    }
+  },
+  "status": "PASS_DB_C2_PREPRODUCTION_DATABASE_FREEZE_COMPLETED",
+  "productionDatabaseCreated": false,
+  "productionDatabaseConnected": false,
+  "productionDatabaseUsed": false,
+  "productionMigration": false,
+  "productionWrite": false,
+  "productionRuntimeCutover": false,
+  "legacyDynamicStoreRetired": false,
+  "vercelProductionDeployment": false,
+  "paymentProviderRuntimeEnabled": false
+}

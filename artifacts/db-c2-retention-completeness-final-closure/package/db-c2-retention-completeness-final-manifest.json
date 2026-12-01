@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-08-12T15:40:24.823Z",
+  "scope": "FINALIZED_PRE_MANIFEST_EVIDENCE_ONLY",
+  "exclusions": {
+    "self": "NO_SELF_REFERENCE",
+    "zipFiles": "GENERATED_AFTER_MANIFEST",
+    "zipVerification": "GENERATED_AFTER_ZIPS",
+    "deliveryAndGate": "GENERATED_AFTER_PACKAGE_VERIFICATION"
+  },
+  "artifactCount": 8,
+  "artifacts": {
+    "artifacts/db-c2-retention-completeness-final-closure/baseline/db-c2-retention-remediation-baseline.json": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/baseline/db-c2-retention-remediation-baseline.json",
+      "sizeBytes": 1697,
+      "sha256": "c787ea9afb293e85e10eeb59f718cda0c073cfcd6c5baecc333a78e89c63fe7a",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    },
+    "artifacts/db-c2-retention-completeness-final-closure/retention/db-c2-final-data-retention-contract.json": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/retention/db-c2-final-data-retention-contract.json",
+      "sizeBytes": 6304,
+      "sha256": "77b322aba58f73a373846fb3ca8aa2a9bc99800ddc990ec429ef3f15fafb45dd",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    },
+    "artifacts/db-c2-retention-completeness-final-closure/validation/db-c2-retention-targeted-regression.json": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/validation/db-c2-retention-targeted-regression.json",
+      "sizeBytes": 1106,
+      "sha256": "31eed334a84dbaa3c31fe46ac94c623dbd1a7e056b5e566bd0a318f0afe64efe",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    },
+    "artifacts/db-c2-retention-completeness-final-closure/validation/db-c2-runtime-retention-consistency-audit.json": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/validation/db-c2-runtime-retention-consistency-audit.json",
+      "sizeBytes": 3011,
+      "sha256": "7aab6da46b248c94d380085c1ed315139dea084426580ccb645d039f6a3f4ed3",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    },
+    "artifacts/db-c2-retention-completeness-final-closure/retention/db-c2-final-data-retention-contract-validation.json": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/retention/db-c2-final-data-retention-contract-validation.json",
+      "sizeBytes": 3401,
+      "sha256": "bd25a0003849a102c05ad76a90e6ea8fe13c780a439b257b0097fc44267a8964",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    },
+    "artifacts/db-c2-retention-completeness-final-closure/human/db-c2-retention-approval-continuity-verification.json": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/human/db-c2-retention-approval-continuity-verification.json",
+      "sizeBytes": 1808,
+      "sha256": "a260e400ece8a75cc3532ead13af8fb3e69639e6b7c7a26c928f364e9d443167",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    },
+    "artifacts/db-c2-retention-completeness-final-closure/db-c2/db-c2-final-preproduction-freeze-closure-report.json": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/db-c2/db-c2-final-preproduction-freeze-closure-report.json",
+      "sizeBytes": 1361,
+      "sha256": "85cd40fa8af8a143c2200629daf83f0c7f754669cb8489ef968c70b7fcf5a755",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    },
+    "artifacts/db-c2-retention-completeness-final-closure/roadmap/db-c2-final-roadmap.json": {
+      "path": "artifacts/db-c2-retention-completeness-final-closure/roadmap/db-c2-final-roadmap.json",
+      "sizeBytes": 988,
+      "sha256": "7512458c9fd24543ce249db6207c74ad1d749465f671adf4548b21e3cbaae970",
+      "fileReadable": true,
+      "parseStatus": "PASS",
+      "jsonValid": true
+    }
+  },
+  "status": "PASS"
+}

@@ -4,6 +4,10 @@ const { createSecureToken, hashToken } = require("./auth");
 const { memory } = require("./localStore");
 const { findUserById } = require("./users");
 
+const MAX_ACTIVE_SESSIONS_PER_USER = 3;
+const SESSION_OVERFLOW_POLICY = "REVOKE_OLDEST_ACTIVE";
+const SESSION_TRANSACTION_RETRY_LIMIT = 4;
+
 function clientAddress(req) {
   return String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
 }
@@ -16,18 +20,52 @@ async function createSession(userId, req, maxAgeSeconds) {
   const prisma = getPrisma();
 
   if (prisma) {
-    await prisma.session.create({
-      data: {
-        userId,
-        tokenHash,
-        expiresAt,
-        ipAddress: clientAddress(req),
-        userAgent: String(req.headers["user-agent"] || "").slice(0, 512)
+    await withSessionTransactionRetry(() => prisma.$transaction(async (transaction) => {
+      const lockedUsers = await transaction.$queryRaw`
+        SELECT "id"
+        FROM "User"
+        WHERE "id" = ${userId} AND "deletedAt" IS NULL
+        FOR UPDATE
+      `;
+      if (lockedUsers.length !== 1) {
+        const error = new Error("Session owner is unavailable.");
+        error.status = 404;
+        throw error;
       }
-    });
+      const activeSessions = await transaction.session.findMany({
+        where: { userId, revokedAt: null, expiresAt: { gt: now } },
+        select: { id: true },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }]
+      });
+      const revokeCount = Math.max(0, activeSessions.length - (MAX_ACTIVE_SESSIONS_PER_USER - 1));
+      if (revokeCount > 0) {
+        await transaction.session.updateMany({
+          where: { id: { in: activeSessions.slice(0, revokeCount).map((session) => session.id) }, revokedAt: null },
+          data: { revokedAt: now }
+        });
+      }
+      await transaction.session.create({
+        data: {
+          userId,
+          tokenHash,
+          expiresAt,
+          ipAddress: clientAddress(req),
+          userAgent: String(req.headers["user-agent"] || "").slice(0, 512)
+        }
+      });
+    }, { isolationLevel: "ReadCommitted", maxWait: 5000, timeout: 30000 }));
     return token;
   }
 
+  const activeSessions = memory.sessions
+    .filter((session) => session.userId === userId && !session.revokedAt && new Date(session.expiresAt) > now)
+    // Preserve insertion order when multiple sessions share the same millisecond.
+    .sort((left, right) => String(left.createdAt).localeCompare(String(right.createdAt)));
+  const revokeCount = Math.max(0, activeSessions.length - (MAX_ACTIVE_SESSIONS_PER_USER - 1));
+  for (const session of activeSessions.slice(0, revokeCount)) {
+    session.revokedAt = now.toISOString();
+    session.updatedAt = session.revokedAt;
+  }
   memory.sessions.push({
     id: crypto.randomUUID(),
     userId,
@@ -40,6 +78,25 @@ async function createSession(userId, req, maxAgeSeconds) {
     updatedAt: now.toISOString()
   });
   return token;
+}
+
+function isRetryableSessionTransactionError(error) {
+  if (["P2034", "P1001", "P1002"].includes(error?.code)) return true;
+  return error?.code === "P2028" && /closed transaction|transaction.*(?:expired|not found)|old closed transaction/i.test(String(error?.message || ""));
+}
+
+async function withSessionTransactionRetry(operation, options = {}) {
+  const retryLimit = options.retryLimit || SESSION_TRANSACTION_RETRY_LIMIT;
+  const sleep = options.sleep || ((delayMs) => new Promise((resolve) => setTimeout(resolve, delayMs)));
+  for (let attempt = 1; attempt <= retryLimit; attempt += 1) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (!isRetryableSessionTransactionError(error) || attempt === retryLimit) throw error;
+      await sleep(attempt * 75);
+    }
+  }
+  throw new Error("Session transaction retry budget exhausted.");
 }
 
 async function authenticatedUserFromToken(token) {
@@ -105,8 +162,12 @@ async function deleteSessionToken(token) {
 }
 
 module.exports = {
+  MAX_ACTIVE_SESSIONS_PER_USER,
+  SESSION_OVERFLOW_POLICY,
   createSession,
   authenticatedUserFromToken,
   deleteSessionToken,
-  revokeSessionToken
+  revokeSessionToken,
+  isRetryableSessionTransactionError,
+  withSessionTransactionRetry
 };

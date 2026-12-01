@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paperlens.local/contracts/retrieval/retrieval-record-v1.schema.json",
+  "title": "PaperLens Retrieval Record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "identity", "content", "metadata", "sourceReferences", "multimodal", "provenance"],
+  "properties": {
+    "contractVersion": { "const": "RAG-RETRIEVAL-RECORD-1.0" },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questionId", "paperId", "syllabusId", "syllabusCode", "year", "session", "component", "questionReference"],
+      "properties": {
+        "questionId": { "type": "string", "minLength": 1 },
+        "paperId": { "type": "string", "minLength": 1 },
+        "syllabusId": { "type": "string", "minLength": 1 },
+        "syllabusCode": { "type": "string", "pattern": "^[0-9]{4}$" },
+        "year": { "type": "integer", "minimum": 1990, "maximum": 2100 },
+        "session": { "enum": ["FM", "MJ", "ON"] },
+        "component": { "type": "string", "pattern": "^[0-9]{2}$" },
+        "questionReference": { "type": "string", "minLength": 1 }
+      }
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questionText", "subQuestionStructure", "markSchemeText", "language"],
+      "properties": {
+        "questionText": { "type": "string", "minLength": 1 },
+        "subQuestionStructure": { "type": "array", "items": { "type": "object" } },
+        "markSchemeText": { "type": ["string", "null"] },
+        "language": { "const": "en" }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topic", "knowledgePoints", "difficulty", "questionType", "enrichmentStatus"],
+      "properties": {
+        "topic": { "type": ["string", "null"] },
+        "knowledgePoints": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "difficulty": { "type": ["string", "null"] },
+        "questionType": { "type": ["string", "null"] },
+        "enrichmentStatus": { "enum": ["CANONICAL", "NOT_AVAILABLE_IN_CANONICAL_SOURCE"] }
+      }
+    },
+    "sourceReferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questionPaper", "markScheme"],
+      "properties": {
+        "questionPaper": { "$ref": "#/$defs/sourceReference" },
+        "markScheme": { "$ref": "#/$defs/sourceReference" }
+      }
+    },
+    "multimodal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["imageReferences", "tableReferences", "diagramReferences", "ocrTextRelationship"],
+      "properties": {
+        "imageReferences": { "type": "array", "items": { "$ref": "#/$defs/assetReference" } },
+        "tableReferences": { "type": "array", "items": { "$ref": "#/$defs/assetReference" } },
+        "diagramReferences": { "type": "array", "items": { "$ref": "#/$defs/assetReference" } },
+        "ocrTextRelationship": { "const": "SUPPLEMENTAL_NEVER_REPLACES_CANONICAL_TEXT" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonicalSourcePath", "canonicalSourceSha256", "canonicalRecordId", "derivationMode"],
+      "properties": {
+        "canonicalSourcePath": { "type": "string", "minLength": 1 },
+        "canonicalSourceSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "canonicalRecordId": { "type": "string", "minLength": 1 },
+        "derivationMode": { "const": "READ_ONLY_DETERMINISTIC_PROJECTION" }
+      }
+    }
+  },
+  "$defs": {
+    "sourceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paperId", "storageKey", "url", "pages", "pageStart", "pageEnd", "fileHash"],
+      "properties": {
+        "paperId": { "type": "string" },
+        "storageKey": { "type": "string" },
+        "url": { "type": "string" },
+        "pages": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "uniqueItems": true },
+        "pageStart": { "type": ["integer", "null"], "minimum": 1 },
+        "pageEnd": { "type": ["integer", "null"], "minimum": 1 },
+        "fileHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "assetReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assetId", "sourcePage", "bbox", "sourceHash"],
+      "properties": {
+        "assetId": { "type": "string" },
+        "sourcePage": { "type": "integer", "minimum": 1 },
+        "bbox": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }, { "type": "number" }], "minItems": 4, "maxItems": 4 },
+        "sourceHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    }
+  }
+}

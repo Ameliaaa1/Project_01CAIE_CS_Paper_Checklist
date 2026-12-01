@@ -1,0 +1,99 @@
+{
+  "stage": "DB-C2",
+  "generatedAt": "2026-08-12T15:40:24.823Z",
+  "entitlement": {
+    "persistence": "DERIVED_NOT_STORED",
+    "accountBinding": "Purchase.userId_TO_User.id",
+    "paidStatePredicate": "Purchase.status_EQUALS_PAID",
+    "activeAccountAccessGuard": true,
+    "deletedAccountAccessDenied": true,
+    "crossAccountInheritanceTest": "PASS",
+    "evidence": [
+      {
+        "path": "prisma/schema.prisma",
+        "sha256": "d33fcc99efca315f44fd9078352173814ba420eda26cfe3c696ac805175ff13f",
+        "relevantLines": [
+          {
+            "line": 50,
+            "text": "purchases        Purchase[]"
+          },
+          {
+            "line": 101,
+            "text": "user                    User                   @relation(fields: [userId], references: [id], onDelete: Restrict)"
+          }
+        ]
+      },
+      {
+        "path": "src/server/purchases.js",
+        "sha256": "fb946e91d74483a94f0ce356009dc63683014237958c594de134350968e44074",
+        "relevantLines": [
+          {
+            "line": 22,
+            "text": "where: { userId: id, status: \"PAID\" },"
+          },
+          {
+            "line": 28,
+            "text": "hasPaidEntitlement: paidPurchases.length > 0,"
+          }
+        ]
+      },
+      {
+        "path": "src/server/users.js",
+        "sha256": "9e92e30f0edb8b8aae5d651bdecb0d9698ad2b36e83ead3f024e1c2cac472c88",
+        "relevantLines": [
+          {
+            "line": 62,
+            "text": "where: { id: String(id || \"\"), deletedAt: null },"
+          },
+          {
+            "line": 145,
+            "text": "where: { email, deletedAt: null, status: \"ACTIVE\" },"
+          }
+        ]
+      },
+      {
+        "path": "src/server/questionSearches.js",
+        "sha256": "bdc5c5322d01a367d240e37be1eab372fc7f3bbc8d36ef44e92023add359e993",
+        "relevantLines": [
+          {
+            "line": 179,
+            "text": "'SELECT \"id\" FROM \"User\" WHERE \"id\" = $1 AND \"deletedAt\" IS NULL FOR UPDATE',"
+          }
+        ]
+      }
+    ]
+  },
+  "dataStores": {
+    "identifiableSearchHistory": {
+      "model": "QuestionSearch",
+      "userIdStored": true,
+      "onDelete": "SET_NULL",
+      "classification": "IDENTIFIABLE_ACCOUNT_HISTORY"
+    },
+    "anonymousSearchAnalytics": {
+      "modelPresent": false,
+      "longTermRecordPresent": false
+    },
+    "aiConversation": {
+      "modelPresent": false,
+      "persistedRecordPresent": false
+    },
+    "aiEvaluationData": {
+      "modelPresent": false,
+      "longTermRecordPresent": false
+    }
+  },
+  "implementationConflictCount": 0,
+  "newProductDecisionRequired": false,
+  "runtimeCodeChangeRequired": false,
+  "status": "PASS",
+  "productionDatabaseCreated": false,
+  "productionDatabaseConnected": false,
+  "productionDatabaseUsed": false,
+  "productionMigration": false,
+  "productionWrite": false,
+  "productionRuntimeCutover": false,
+  "legacyDynamicStoreRetired": false,
+  "vercelProductionDeployment": false,
+  "paymentProviderRuntimeEnabled": false
+}

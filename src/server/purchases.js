@@ -52,6 +52,12 @@ async function hasPaidEntitlement(userId, options = {}) {
   return (await getUserPurchaseStatus(userId, options)).hasPaidEntitlement;
 }
 
+async function requestCustomerRefund() {
+  const error = httpError("Customer-initiated refunds are not available.", 403);
+  error.code = "CUSTOMER_REFUND_NOT_ALLOWED";
+  throw error;
+}
+
 async function createSyntheticPurchase(
   { id, userId, amount = 0, currency = "usd" },
   options = {}
@@ -74,18 +80,28 @@ async function createSyntheticPurchase(
       }
       return { purchase: existing, createdNew: false };
     }
-    const purchase = await prisma.purchase.create({
-      data: {
-        id: purchaseId,
-        userId: ownerId,
-        provider: "TEST",
-        status: "PAID",
-        amount,
-        currency,
-        purchasedAt: new Date()
+    try {
+      const purchase = await prisma.purchase.create({
+        data: {
+          id: purchaseId,
+          userId: ownerId,
+          provider: "TEST",
+          status: "PAID",
+          amount,
+          currency,
+          purchasedAt: new Date()
+        }
+      });
+      return { purchase, createdNew: true };
+    } catch (error) {
+      if (error?.code !== "P2002") throw error;
+      const recovered = await prisma.purchase.findUnique({ where: { id: purchaseId } });
+      if (!recovered) throw error;
+      if (recovered.userId !== ownerId) {
+        throw httpError("Synthetic purchase does not belong to this account.", 403);
       }
-    });
-    return { purchase, createdNew: true };
+      return { purchase: recovered, createdNew: false, idempotentRecovery: true };
+    }
   }
 
   const existing = memory.purchases.find((purchase) => purchase.id === purchaseId);
@@ -113,5 +129,6 @@ async function createSyntheticPurchase(
 module.exports = {
   createSyntheticPurchase,
   getUserPurchaseStatus,
-  hasPaidEntitlement
+  hasPaidEntitlement,
+  requestCustomerRefund
 };

@@ -1,0 +1,44 @@
+{
+  "stage": "DB-C2",
+  "generatedAt": "2026-08-12T15:40:24.823Z",
+  "originalContract": {
+    "path": "artifacts/db-c1-db-c2-final-approved-closure/retention/db-c2-approved-data-retention-contract.json",
+    "sizeBytes": 3296,
+    "sha256": "723ec31c7bad7e5acec9e9fd8c274f29e15f85da1ddf7008ff3767b336f7acdf",
+    "fileReadable": true,
+    "parseStatus": "PASS",
+    "jsonValid": true
+  },
+  "remediatedContract": {
+    "path": "artifacts/db-c2-retention-completeness-final-closure/retention/db-c2-final-data-retention-contract.json",
+    "sizeBytes": 6304,
+    "sha256": "77b322aba58f73a373846fb3ca8aa2a9bc99800ddc990ec429ef3f15fafb45dd",
+    "fileReadable": true,
+    "parseStatus": "PASS",
+    "jsonValid": true
+  },
+  "reviewer": "Amelia Cai",
+  "reviewedAt": "2026-08-12T23:10:00+08:00",
+  "originalDecision": {
+    "path": "artifacts/db-c1-db-c2-final-approved-closure/human/db-c1-db-c2-final-combined-human-decision.json",
+    "sizeBytes": 1965,
+    "sha256": "85f660f3b09e5b840949d79424cb9c2961893a5d102421a5c16170d12603894a",
+    "fileReadable": true,
+    "parseStatus": "PASS",
+    "jsonValid": true,
+    "decision": "APPROVE_DB_C2_PRODUCT_DATA_RETENTION_CONTRACT"
+  },
+  "remediationClassification": "ARTIFACT_REPRESENTATION_COMPLETENESS_WITHIN_APPROVED_PRODUCT_BOUNDARY",
+  "changedProductChoiceCount": 0,
+  "unresolvedProductChoiceCount": 0,
+  "newHumanReviewRequired": false,
+  "approvedSemanticsPreserved": {
+    "accountLifecycle": true,
+    "deidentificationRequiredForLongTermAnalytics": true,
+    "purchaseRetentionDuration": "10_YEARS_AFTER_PURCHASE_FINALIZATION",
+    "billingEventRetentionDuration": "10_YEARS_AFTER_BILLING_EVENT_CREATION"
+  },
+  "targetContractSha256": "77b322aba58f73a373846fb3ca8aa2a9bc99800ddc990ec429ef3f15fafb45dd",
+  "verification": "PASS",
+  "status": "PASS"
+}

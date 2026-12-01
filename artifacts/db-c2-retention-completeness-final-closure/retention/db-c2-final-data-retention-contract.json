@@ -1,0 +1,162 @@
+{
+  "stage": "DB-C2",
+  "generatedAt": "2026-08-12T15:40:24.823Z",
+  "contractVersion": "DB-C2-RETENTION-2-COMPLETE",
+  "retentionOwner": "Product Owner",
+  "technicalImplementationOwner": "Platform Engineering",
+  "responsibilities": {
+    "productOwner": [
+      "DEFINE_RETENTION_REQUIREMENTS",
+      "APPROVE_DELETION_BEHAVIOR",
+      "APPROVE_ANONYMIZATION_RULES"
+    ],
+    "platformEngineering": [
+      "IMPLEMENT_DELETION_WORKFLOW",
+      "IMPLEMENT_ANONYMIZATION_PIPELINE",
+      "IMPLEMENT_RETENTION_ENFORCEMENT"
+    ]
+  },
+  "policies": {
+    "account": {
+      "retention": "ACCOUNT_LIFETIME",
+      "deletion": "PERMANENT_DELETE_NON_RECOVERABLE",
+      "restorationAllowed": false,
+      "newRegistrationCreatesNewIdentity": true,
+      "oldHistoryInherited": false
+    },
+    "credentials": {
+      "deletion": "IMMEDIATE_ON_ACCOUNT_DELETION"
+    },
+    "sessions": {
+      "inactivityRetention": "30_DAYS",
+      "absoluteMaximumRetention": "90_DAYS",
+      "accountDeletion": [
+        "REVOKE_ALL_SESSIONS",
+        "DELETE_SESSION_RECORDS"
+      ]
+    },
+    "searchHistory": {
+      "identifiableRetention": "ACCOUNT_LIFETIME_USER_CONTROLLED",
+      "userDeletionAllowed": true,
+      "accountDeletion": "DELETE_IDENTIFIABLE_HISTORY",
+      "anonymousAnalytics": "LONG_TERM_AFTER_DEIDENTIFICATION",
+      "dataClassification": "IDENTIFIABLE_ACCOUNT_HISTORY",
+      "longTermAnonymousAnalyticsIsSeparateDataset": true
+    },
+    "learningHistory": {
+      "retention": "ACCOUNT_LIFETIME",
+      "accountDeletion": "PERMANENT_DELETE"
+    },
+    "aiConversation": {
+      "temporaryRetention": "24_HOURS",
+      "savedRetention": "ACCOUNT_LIFETIME_USER_CONTROLLED",
+      "accountDeletion": "DELETE_IDENTIFIABLE_CONVERSATIONS",
+      "evaluationData": "LONG_TERM_AFTER_DEIDENTIFICATION"
+    },
+    "purchase": {
+      "separatedFromNormalUserHistoryDeletion": true,
+      "deletionOnAccountDeletion": false,
+      "retentionDuration": "10_YEARS_AFTER_PURCHASE_FINALIZATION"
+    },
+    "billingEvent": {
+      "separatedFromNormalUserHistoryDeletion": true,
+      "deletionOnAccountDeletion": false,
+      "retentionDuration": "10_YEARS_AFTER_BILLING_EVENT_CREATION"
+    },
+    "audit": {
+      "initialRetention": "2_YEARS"
+    },
+    "backup": {
+      "retention": "30_DAY_ROLLING_RETENTION",
+      "historicalSurgicalDeletionRequired": false
+    },
+    "anonymousSearchAnalytics": {
+      "retention": "LONG_TERM_AFTER_DEIDENTIFICATION",
+      "storageStatus": "NOT_IMPLEMENTED_NO_PERSISTED_ANALYTICS_RECORD",
+      "userIdAllowed": false,
+      "emailAllowed": false,
+      "directUserIdentifierAllowed": false,
+      "reidentifiableCombinationAllowed": false,
+      "reversibleMappingAllowed": false,
+      "sourceQuestionSearchRecordsRemainIdentifiableHistory": true
+    },
+    "temporaryAiConversation": {
+      "retention": "24_HOURS",
+      "storageStatus": "NOT_IMPLEMENTED_NO_PERSISTED_RECORD",
+      "accountDeletion": "DELETE_IDENTIFIABLE_CONVERSATIONS"
+    },
+    "savedAiConversation": {
+      "retention": "ACCOUNT_LIFETIME_USER_CONTROLLED",
+      "storageStatus": "NOT_IMPLEMENTED_NO_PERSISTED_RECORD",
+      "accountDeletion": "DELETE_IDENTIFIABLE_CONVERSATIONS"
+    },
+    "aiEvaluationData": {
+      "retention": "LONG_TERM_AFTER_DEIDENTIFICATION",
+      "storageStatus": "NOT_IMPLEMENTED_NO_PERSISTED_EVALUATION_RECORD",
+      "userIdAllowed": false,
+      "emailAllowed": false,
+      "directUserIdentifierAllowed": false,
+      "relinkableUserInformationAllowed": false,
+      "fullPersonalConversationAllowed": false,
+      "allowedNonRelinkableFields": [
+        "RETRIEVAL_LATENCY",
+        "QUESTION_IDS",
+        "RANKING_SCORES",
+        "MODEL_VERSION",
+        "SUCCESS_FAILURE_STATUS"
+      ]
+    },
+    "entitlement": {
+      "lifecycle": "ACCOUNT_LIFECYCLE",
+      "storageMechanism": "DERIVED_FROM_PAID_PURCHASE_BY_USER_ID_NO_ENTITLEMENT_TABLE",
+      "activeAccountEnforcement": "AUTHENTICATED_NON_DELETED_USER_REQUIRED_BEFORE_ACCESS",
+      "deletionBehavior": "ACCESS_TERMINATED_ACCOUNT_RECORD_AND_FINANCIAL_PURCHASE_FACTS_RETAINED",
+      "newAccountInheritanceAllowed": false,
+      "restorationAfterAccountDeletionAllowed": false,
+      "accessContinuationAfterAccountDeletion": false,
+      "sameEmailReregistrationRestoresEntitlement": false,
+      "transferAcrossUserIdsAllowed": false
+    }
+  },
+  "databaseEnforcement": {
+    "userCredentialOnUserDelete": "CASCADE",
+    "sessionOnUserDelete": "CASCADE",
+    "questionSearchOnUserDelete": "SET_NULL",
+    "purchaseOnUserDelete": "RESTRICT",
+    "billingEventOnPurchaseDelete": "RESTRICT",
+    "financialAuditEvidenceProtected": true
+  },
+  "productRetentionPolicyDefined": true,
+  "legalRetentionFinalized": false,
+  "legalDeferralsAreExplicit": true,
+  "unresolvedProductPolicyCount": 0,
+  "status": "APPROVED_PREPRODUCTION",
+  "productionDatabaseCreated": false,
+  "productionDatabaseConnected": false,
+  "productionDatabaseUsed": false,
+  "productionMigration": false,
+  "productionWrite": false,
+  "productionRuntimeCutover": false,
+  "legacyDynamicStoreRetired": false,
+  "vercelProductionDeployment": false,
+  "paymentProviderRuntimeEnabled": false,
+  "approvedBy": "Amelia Cai",
+  "approvedAt": "2026-08-12T23:10:00+08:00",
+  "contractStatus": "APPROVED_COMPLETE_PREPRODUCTION_PRODUCT_RETENTION_POLICY",
+  "productRetentionPolicyApproved": true,
+  "productionLegalRetentionOverrideRequired": true,
+  "remediationBasis": "COMPLETE_ALREADY_APPROVED_PRODUCT_POLICY_REPRESENTATION",
+  "actualImplementationBoundary": {
+    "accountDeletionMechanism": "SCHEMA_SUPPORTS_TERMINAL_RETAINED_STATE_AND_RUNTIME_DENIES_DELETED_ACCOUNTS",
+    "accountDeletionWorkflowStatus": "NOT_IMPLEMENTED_IN_CURRENT_RUNTIME",
+    "hardDeletionWithFinancialPurchase": "BLOCKED_BY_PURCHASE_USER_ON_DELETE_RESTRICT",
+    "entitlementPersistence": "NO_SEPARATE_MODEL_DERIVED_FROM_PAID_PURCHASE",
+    "identifiableSearchHistoryPersistence": "QUESTION_SEARCH_USER_ID_OPTIONAL_SET_NULL_ON_HARD_DELETE",
+    "anonymousSearchAnalyticsPersistence": "NOT_IMPLEMENTED",
+    "aiConversationPersistence": "NOT_IMPLEMENTED",
+    "aiEvaluationDataPersistence": "NOT_IMPLEMENTED"
+  },
+  "requiredPolicyCategoryCount": 14,
+  "productPolicyAmbiguityCount": 0,
+  "legalDeferralClassification": "DEFERRED_NON_BLOCKING_FOR_DB_C2"
+}

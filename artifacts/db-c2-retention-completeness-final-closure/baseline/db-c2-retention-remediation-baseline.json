@@ -1,0 +1,39 @@
+{
+  "stage": "DB-C2",
+  "revision": "RETENTION_CONTRACT_COMPLETENESS_REMEDIATION",
+  "generatedAt": "2026-08-12T15:40:24.823Z",
+  "repository": {
+    "branch": "main",
+    "localCommit": "f85b728e7f5b5b759ed69765cf4edf525658494c",
+    "upstream": "f65ab65525a9011b91823ff61520257a8460852f",
+    "aheadBehind": "0\t8",
+    "remotePushPerformed": false,
+    "remoteVerificationStatus": "NOT_EXECUTED_LOCAL_CLOSURE_ONLY"
+  },
+  "schemaSha256": "d33fcc99efca315f44fd9078352173814ba420eda26cfe3c696ac805175ff13f",
+  "migrationIdentities": {
+    "prisma/migrations/20260728133000_production_baseline/migration.sql": "87c08a3f67b0fa03ae368d3e846965efd6127747850d393af1d2e9f1d48d700b",
+    "prisma/migrations/20260729152000_billing_event_ledger_extension/migration.sql": "9271a4b21452c8940726f71f4356fd7d652f07976cf8fa09fcebc56e315cc6fd"
+  },
+  "historicalEvidence": {
+    "root": "artifacts/db-c1-db-c2-final-approved-closure",
+    "artifactCount": 16,
+    "contractSha256": "723ec31c7bad7e5acec9e9fd8c274f29e15f85da1ddf7008ff3767b336f7acdf",
+    "decisionSha256": "85f660f3b09e5b840949d79424cb9c2961893a5d102421a5c16170d12603894a",
+    "gateSha256": "7035eacc07724397085aa291547153974eded810161740f63493d928d1f954ea",
+    "immutableSnapshotRecorded": true
+  },
+  "dbC1Closed": true,
+  "dbC2FormalEntryAllowed": true,
+  "productionBoundaryClosed": true,
+  "status": "PASS",
+  "productionDatabaseCreated": false,
+  "productionDatabaseConnected": false,
+  "productionDatabaseUsed": false,
+  "productionMigration": false,
+  "productionWrite": false,
+  "productionRuntimeCutover": false,
+  "legacyDynamicStoreRetired": false,
+  "vercelProductionDeployment": false,
+  "paymentProviderRuntimeEnabled": false
+}

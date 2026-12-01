@@ -16,7 +16,12 @@ function httpError(message, status, code) {
 }
 
 function isTransactionConflict(error) {
-  return Boolean(error && error.code === "P2034");
+  if (!error) return false;
+  if (error.code === "P2034" || error.code === "P1001" || error.code === "P1002") return true;
+  return error.code === "P2028" &&
+    /transaction (?:not found|already closed)|old closed transaction|expired transaction/i.test(
+      String(error.message || "")
+    );
 }
 
 function wait(milliseconds) {
@@ -67,7 +72,10 @@ async function executeQuestionSearchTransaction(operation, options = {}) {
       sleep: options.sleep,
       onRetry(event) {
         retryEvents.push(event);
-        options.eventLogger?.({ event: "P2034_RETRY", ...event });
+        options.eventLogger?.({
+          event: event.errorCode === "P2034" ? "P2034_RETRY" : "DATABASE_CONNECTION_RETRY",
+          ...event
+        });
       }
     });
     return {
@@ -76,7 +84,10 @@ async function executeQuestionSearchTransaction(operation, options = {}) {
       metrics: {
         configuredRetryLimit: retryLimit,
         p2002Count: 0,
-        p2034Count: retryEvents.length,
+        p2034Count: retryEvents.filter((event) => event.errorCode === "P2034").length,
+        p2028Count: retryEvents.filter((event) => event.errorCode === "P2028").length,
+        p1001Count: retryEvents.filter((event) => event.errorCode === "P1001").length,
+        p1002Count: retryEvents.filter((event) => event.errorCode === "P1002").length,
         exhaustedRetryCount: 0,
         retryDelaysMs: retryEvents.map((event) => event.delayMs)
       }
@@ -85,13 +96,17 @@ async function executeQuestionSearchTransaction(operation, options = {}) {
     error.transactionMetrics = {
       configuredRetryLimit: retryLimit,
       p2002Count: 0,
-      p2034Count: retryEvents.length + (isTransactionConflict(error) ? 1 : 0),
+      p2034Count: retryEvents.filter((event) => event.errorCode === "P2034").length + (error.code === "P2034" ? 1 : 0),
+      p2028Count: retryEvents.filter((event) => event.errorCode === "P2028").length + (error.code === "P2028" ? 1 : 0),
+      p1001Count: retryEvents.filter((event) => event.errorCode === "P1001").length + (error.code === "P1001" ? 1 : 0),
+      p1002Count: retryEvents.filter((event) => event.errorCode === "P1002").length + (error.code === "P1002" ? 1 : 0),
       exhaustedRetryCount: isTransactionConflict(error) ? 1 : 0,
       retryDelaysMs: retryEvents.map((event) => event.delayMs)
     };
     if (isTransactionConflict(error)) {
       options.eventLogger?.({
-        event: "P2034_RETRY_EXHAUSTED",
+        event: error.code === "P2034" ? "P2034_RETRY_EXHAUSTED" : "DATABASE_TRANSACTION_RETRY_EXHAUSTED",
+        errorCode: error.code,
         retryCount,
         retryLimit
       });
@@ -217,7 +232,7 @@ async function recordQuestionSearchWithQuota({
     }, {
       isolationLevel: "ReadCommitted",
       maxWait: 5000,
-      timeout: 10000
+      timeout: 30000
     });
 
     try {
@@ -255,6 +270,9 @@ async function recordQuestionSearchWithQuota({
           configuredRetryLimit: transactionRetryLimit,
           p2002Count: 1,
           p2034Count: error.transactionMetrics?.p2034Count || 0,
+          p2028Count: error.transactionMetrics?.p2028Count || 0,
+          p1001Count: error.transactionMetrics?.p1001Count || 0,
+          p1002Count: error.transactionMetrics?.p1002Count || 0,
           exhaustedRetryCount: 0,
           retryDelaysMs: error.transactionMetrics?.retryDelaysMs || []
         }
@@ -283,6 +301,9 @@ async function recordQuestionSearchWithQuota({
         configuredRetryLimit: transactionRetryLimit,
         p2002Count: 0,
         p2034Count: 0,
+        p2028Count: 0,
+        p1001Count: 0,
+        p1002Count: 0,
         exhaustedRetryCount: 0,
         retryDelaysMs: []
       }
@@ -322,6 +343,9 @@ async function recordQuestionSearchWithQuota({
       configuredRetryLimit: transactionRetryLimit,
       p2002Count: 0,
       p2034Count: 0,
+      p2028Count: 0,
+      p1001Count: 0,
+      p1002Count: 0,
       exhaustedRetryCount: 0,
       retryDelaysMs: []
     }

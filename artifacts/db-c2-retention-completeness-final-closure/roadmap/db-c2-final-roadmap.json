@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-08-12T15:40:24.823Z",
+  "dbC1": "CLOSED",
+  "dbC2": {
+    "formalEntry": "PASS",
+    "retentionContract": "APPROVED_COMPLETE",
+    "schemaFreeze": "PASS",
+    "migrationFreeze": "PASS",
+    "portability": "PASS",
+    "backupRestore": "PASS",
+    "preProductionFreeze": "COMPLETED",
+    "closed": true
+  },
+  "deferred": {
+    "productionLegalRetentionFinalization": "DEFERRED_NON_BLOCKING_FOR_DB_C2",
+    "domesticProductionInfrastructure": true,
+    "productionMigration": true,
+    "productionRuntimeCutover": true,
+    "productionPaymentRuntime": true
+  },
+  "nextDatabaseStageRequiresNewAuthorization": true,
+  "status": "PASS",
+  "productionDatabaseCreated": false,
+  "productionDatabaseConnected": false,
+  "productionDatabaseUsed": false,
+  "productionMigration": false,
+  "productionWrite": false,
+  "productionRuntimeCutover": false,
+  "legacyDynamicStoreRetired": false,
+  "vercelProductionDeployment": false,
+  "paymentProviderRuntimeEnabled": false
+}
