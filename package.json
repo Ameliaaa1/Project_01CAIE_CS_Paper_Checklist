@@ -22,7 +22,7 @@
     "test:rag-a1-a3-input-quality": "node --test tests/rag-a1-a3-input-quality.test.js",
     "test:ingestion-framework": "node tests/ingestion-framework.test.js",
     "test:pr074-response-row-layout": "node tests/pr074-generalized-response-row-glyph-layout-refresh.test.js",
-    "test:question-rendering-contract": "node tests/question-rendering-contract.test.js",
+    "test:question-rendering-contract": "node --test tests/question-rendering-contract.test.js tests/candidate-presentation-metadata.test.js tests/candidate-rendering-flow.test.js",
     "test:child-id-stabilization": "node tests/child-id-stabilization.test.js",
     "test:server-entrypoint": "node tests/server-entrypoint.test.js",
     "test:browser-data-load": "node tests/browser-data-load.test.js",

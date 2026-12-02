@@ -14,6 +14,8 @@ const { extractMarkSchemeEntries } = require("../src/ingestion/documentProfile")
 const { buildFormalSemanticIR } = require("../src/ingestion/formalSemanticIr");
 const { linearizeSourceLayout, projectCandidatePseudocode } = require("../src/ingestion/sourceLayoutSemanticLinearization");
 const { questionPresentationRegions } = require("../src/ingestion/sourceLayoutRegions");
+const { buildCandidateRenderingFlow } = require("../src/ingestion/candidateRenderingFlow");
+const { applyCandidatePresentationMetadata } = require("../src/ingestion/candidatePresentationMetadata");
 const {
   buildQuestionRenderingContract, createMarkSchemeMapping, evaluateRenderingQuality,
   evaluateRenderingContractGate, renderingContractSemanticHash, validateQuestionRenderingContract,
@@ -307,6 +309,8 @@ function buildEntry(question, nextQuestion, paper, markSchemePaper, entriesByRef
     preReleaseContext: question.preReleaseContext || null,
     ...(standalone ? { contextDependency: originalLeaves[0].contextDependency || null } : {}),
   };
+  applyCandidatePresentationMetadata(entry, question, geometry);
+  entry.renderedFlow = buildCandidateRenderingFlow(entry, question, geometry);
   const renderingValidation = validateQuestionRenderingContract(entry);
   const quality = evaluateRenderingQuality(entry, { nextQuestion });
   const renderingGate = evaluateRenderingContractGate(entry);
@@ -368,7 +372,7 @@ async function buildPaperCandidate(root, { paper, scheme, record }) {
 
 function renderPrintedFigures(paper, previewDirectory) {
   const requests = paper.results.flatMap(result => result.entry.structures
-    .filter(region => region.projectionRole === "NATIVE_PRINTED_FIGURE")
+    .filter(region => ["NATIVE_PRINTED_FIGURE", "NATIVE_DRAWING_CANVAS"].includes(region.projectionRole))
     .map(region => {
       const box = region.sourceBbox;
       const filename = region.nodeId.replaceAll(":", "-") + ".png";

@@ -164,6 +164,7 @@ function sourcePreReleaseContext(pages, marker) {
   return {
     kind: "PRE_RELEASE_SECTION",
     text,
+    layoutBlocks: semanticLayoutForItems(source, { role: "context", preserveSourceLabels: true }).blocks,
     taskNumbers: [...new Set(notice[1].match(/\d+/g) || [])],
     sourceSpanIds: spanIds,
     sourcePages: [...new Set(source.map(item => item.pageNumber))]
@@ -881,7 +882,7 @@ function placeNativeListMarkers(items) {
 function semanticLayoutForItems(items, options = {}) {
   const role = options.role || "question";
   const included = semanticPromptItems(items).filter((item) => item.regionType === "content");
-  const lines = semanticLines(included);
+  const lines = semanticLines(included, options.preserveSourceLabels === true);
   const typicalGap = typicalSemanticLineGap(lines);
   const blocks = semanticBlocksFromLines(lines, { role, typicalGap });
   const includedDiagnostics = blocks.map((block, index) => ({
@@ -940,20 +941,17 @@ function isSemanticResponseCaption(caption, promptText) {
   return false;
 }
 
-function semanticLines(items) {
-  const ordered = [...items].sort((a, b) => {
-    const page = Number(a.pageNumber || 0) - Number(b.pageNumber || 0);
-    if (page) return page;
-    const top = itemTop(a) - itemTop(b);
-    if (Math.abs(top) > 3) return top;
-    return Number(a.x || 0) - Number(b.x || 0);
-  });
+function semanticLines(items, preserveSourceLabels) {
+  const baselineY = item => item.baselineY ?? itemBottom(item);
+  const ordered = [...items].sort((a, b) => Number(a.pageNumber || 0) - Number(b.pageNumber || 0)
+    || baselineY(a) - baselineY(b) || Number(a.x || 0) - Number(b.x || 0));
   const groups = [];
   ordered.forEach((item) => {
     const top = itemTop(item);
     let group = groups.at(-1);
-    if (!group || group.page !== item.pageNumber || Math.abs(group.top - top) > 3) {
-      group = { page: item.pageNumber, top, bottom: itemBottom(item), items: [] };
+    const baseline = baselineY(item);
+    if (!group || group.page !== item.pageNumber || baseline - group.baseline > 3) {
+      group = { page: item.pageNumber, baseline, top, bottom: itemBottom(item), items: [] };
       groups.push(group);
     }
     group.items.push(item);
@@ -963,37 +961,98 @@ function semanticLines(items) {
 
   const usableGroups = groups.map((group) => {
     const sorted = group.items.sort((a, b) => Number(a.x || 0) - Number(b.x || 0));
-    const contentTokens = sorted.filter((item, index) => !isLayoutStructuralToken(item, sorted.slice(0, index))
+    const contentTokens = preserveSourceLabels ? sorted : sorted.filter((item, index) => !isLayoutStructuralToken(item, sorted.slice(0, index))
       && (!isBracketedNumber(item) || (hasAllocationCoordinates(item) && !isSourceMarkAllocation(item, sorted))));
     const text = joinLayoutTokens(contentTokens.map((item) => item.text));
     const bullet = /^(?:•\s*|[-–]\s+)/.test(text);
     const cleanText = bullet ? text.replace(/^(?:•\s*|[-–]\s+)/, "").trim() : text;
     const xMin = contentTokens.length ? Math.min(...contentTokens.map((item) => Number(item.x || 0))) : 0;
+    const body = bullet ? [
+      { ...contentTokens[0], text: contentTokens[0].text.replace(/^(?:•|[-–])/, "").trim() },
+      ...contentTokens.slice(1),
+    ].filter(item => item.text) : contentTokens;
+    const substantive = body.filter(item => /[\p{L}\p{N}]/u.test(item.text));
+    const rowPrefix = printedCodeRowNumber(contentTokens[0], contentTokens[1]);
     return {
       ...group,
       items: contentTokens,
       text: cleanText,
       bullet,
       xMin,
-      code: contentTokens.some((item) => /Courier|Mono|Code/i.test(String(item.font || "")))
-        || /^(?:\d+\s+)?(?:DECLARE|CONSTANT|IF|ELSE|ENDIF|WHILE|ENDWHILE|FOR|NEXT|CASE|ENDCASE|PROCEDURE|FUNCTION|INPUT|OUTPUT|RETURN)\b/.test(cleanText)
-        || /^(?:\d+\s+)?(?:ENDPROCEDURE|ENDFUNCTION|ENDTYPE)$/.test(cleanText)
-        || /^(?:\d+\s+)?(?:OPENFILE|CLOSEFILE|READFILE|WRITEFILE|SEEK|GETRECORD|PUTRECORD)\s+(?:"[^"]+"|[A-Za-z_]\w*(?:,|$))/.test(cleanText)
-        || isMathematicalLayoutLine(cleanText),
+      runs: richTextRuns(body),
+      bodyX: Number(body[0]?.x ?? xMin),
+      rowPrefix,
+      code: !bullet && (body.length > 0 && (substantive.length ? substantive : body).every(isMonospace)
+        || /^(?:(?:\d|O)\d\s+)?(?:DECLARE|CONSTANT|IF|ELSE|ENDIF|WHILE|ENDWHILE|FOR|NEXT|CASE|ENDCASE|REPEAT|UNTIL|PROCEDURE|FUNCTION|INPUT|OUTPUT|RETURN)\b/.test(cleanText)
+        || /^(?:(?:\d|O)\d\s+)?(?:THEN|ENDPROCEDURE|ENDFUNCTION|ENDTYPE)$/.test(cleanText)
+        || /^(?:(?:\d|O)\d\s+)?(?:OPENFILE|CLOSEFILE|READFILE|WRITEFILE|SEEK|GETRECORD|PUTRECORD)\s+(?:"[^"]+"|[A-Za-z_]\w*(?:,|$))/.test(cleanText)
+        || isMathematicalLayoutLine(cleanText)),
       sourceBlocks: [...new Set(contentTokens.map((item) => item.blockIndex).filter((value) => value !== null && value !== undefined))]
     };
   }).filter((line) => line.text);
-  const baseline = usableGroups.length ? Math.min(...usableGroups.filter((line) => !line.bullet).map((line) => line.xMin)) : 0;
-  return usableGroups.map((line) => ({
-    ...line,
-    indentLevel: Math.max(0, Math.round((line.xMin - baseline) / 22))
-  }));
+  const baseline = Math.min(...usableGroups.filter(line => !line.bullet).map(line => line.xMin));
+  for (const line of usableGroups) line.indentLevel = Number.isFinite(baseline) ? Math.max(0, Math.round((line.xMin - baseline) / 22)) : 0;
+  for (let index = 0; index < usableGroups.length;) {
+    const first = usableGroups[index];
+    if (!first.rowPrefix) { index += 1; continue; }
+    let end = index + 1;
+    while (followingNumberedCodeRow(usableGroups[end - 1], usableGroups[end])) end += 1;
+    const rows = usableGroups.slice(index, end);
+    if (rows.length >= 3 && rows.some(row => row.code)) {
+      const codeLeft = Math.min(...rows.map(row => row.rowPrefix.bodyX).filter(Number.isFinite));
+      for (const row of rows) {
+        row.code = true;
+        row.verifiedCodeRow = true;
+        const bodyX = row.rowPrefix.bodyX ?? codeLeft;
+        row.indentLevel = Math.max(0, Math.round((bodyX - codeLeft) / (row.rowPrefix.charWidth * 2)));
+      }
+    }
+    index = end;
+  }
+  return usableGroups;
+}
+
+function printedCodeRowNumber(prefix, firstBodyToken) {
+  if (!/^(?:\d|O)\d$/.test(prefix?.text || "") || !Number.isFinite(prefix.width) || prefix.width <= 0) return null;
+  const charWidth = prefix.width / 2;
+  if (firstBodyToken && firstBodyToken.x - prefix.x - prefix.width < charWidth * 0.7) return null;
+  return { number: Number(prefix.text.replace(/^O/, "0")), rail: prefix.x, bodyX: firstBodyToken?.x ?? null, charWidth };
+}
+
+function followingNumberedCodeRow(previous, next) {
+  return previous?.rowPrefix && next?.rowPrefix
+    && next.rowPrefix.number === previous.rowPrefix.number + 1
+    && Math.abs(next.rowPrefix.rail - previous.rowPrefix.rail) <= 3
+    && (next.page === previous.page + 1 || next.page === previous.page && next.top - previous.top <= 60);
+}
+
+function isMonospace(item) {
+  return item.monospace === true || /Courier|Mono|Code/i.test(String(item.font || ""));
+}
+
+function richTextRuns(items) {
+  const runs = [];
+  for (const item of items) {
+    const last = runs.at(-1);
+    const separator = last && !/[([]$/.test(last.text) && !/^[,.;:!?%)\]]/.test(item.text) ? " " : "";
+    const bold = item.bold === true || /bold/i.test(String(item.font || ""));
+    const italic = item.italic === true || /italic|oblique/i.test(String(item.font || ""));
+    const code = isMonospace(item);
+    if (last && Boolean(last.bold) === bold && Boolean(last.italic) === italic && Boolean(last.code) === code) {
+      last.text += separator + item.text;
+    } else {
+      runs.push({ text: separator + item.text, ...(bold && { bold }), ...(italic && { italic }), ...(code && { code }) });
+    }
+  }
+  return runs;
 }
 
 function isMathematicalLayoutLine(text) {
   const value = String(text || "").trim();
   if (!value || /[.!?]$/.test(value) || value.split(/\s+/).length > 14) return false;
-  return /(?:=|≤|≥|≠|∫|∑|√|→|←|\^\d|\b(?:sin|cos|tan|log|ln)\b)/.test(value);
+  if (/^(?:(?:\d|O)\d\s+)?[A-Za-z_]\w*(?:\s*(?:\.\s*\w+|\[[^\]]*\]))*\s*(?:←|<-|:=)/.test(value)) return true;
+  return /(?:=|≤|≥|≠|∫|∑|√|→|\^\d|\b(?:sin|cos|tan|log|ln)\s*\()/.test(value)
+    && !/[a-z]{2,}\s+[a-z]{2,}\s+[a-z]{2,}/i.test(value);
 }
 
 function isLayoutStructuralToken(item, precedingItems) {
@@ -1033,12 +1092,20 @@ function semanticBlocksFromLines(lines, { role, typicalGap }) {
     const previousGap = previousLine && previousLine.page === line.page ? roundLayoutNumber(line.top - previousLine.top) : null;
     const nextGap = nextLine && nextLine.page === line.page ? roundLayoutNumber(nextLine.top - line.top) : null;
     const last = blocks.at(-1);
+    const lineEvidence = {
+      text: line.text,
+      runs: line.runs,
+      page: line.page,
+      bbox: bboxForLayoutLine(line),
+      sourceTrace: sourceTraceForLayoutLine(line),
+    };
     if (line.bullet) {
       const itemEvidence = {
-        text: line.text,
-        page: line.page,
-        bbox: bboxForLayoutLine(line),
-        sourceTrace: sourceTraceForLayoutLine(line),
+        ...lineEvidence,
+        runs: [...lineEvidence.runs],
+        sourceTrace: [...lineEvidence.sourceTrace],
+        bodyX: line.bodyX,
+        lines: [lineEvidence],
       };
       if (last?.type === "list" && last.page === line.page && last.indentLevel === line.indentLevel && previousGap <= continuationThreshold * 1.8) {
         last.items.push(line.text);
@@ -1054,29 +1121,38 @@ function semanticBlocksFromLines(lines, { role, typicalGap }) {
       }
       return;
     }
+    const currentListItem = last?.type === "list" ? last.itemEvidence.at(-1) : null;
+    if (currentListItem && !line.code && last.page === line.page
+      && previousGap !== null && previousGap <= continuationThreshold
+      && Math.abs(line.xMin - currentListItem.bodyX) <= 3) {
+      currentListItem.text = joinLayoutTokens([currentListItem.text, line.text]);
+      currentListItem.runs.push({ text: " " }, ...line.runs);
+      currentListItem.lines.push(lineEvidence);
+      currentListItem.sourceTrace.push(...lineEvidence.sourceTrace);
+      currentListItem.bbox = mergeLayoutBbox(currentListItem.bbox, lineEvidence.bbox);
+      last.items[last.items.length - 1] = currentListItem.text;
+      last.sourceTrace.push(...lineEvidence.sourceTrace);
+      last.bbox = mergeLayoutBbox(last.bbox, lineEvidence.bbox);
+      last.nextGap = nextGap;
+      return;
+    }
     if (line.code) {
-      if (last?.type === "code" && last.page === line.page && previousGap <= continuationThreshold * 1.8) {
-        last.lines.push({
-          text: line.text,
-          indentLevel: line.indentLevel,
-          page: line.page,
-          bbox: bboxForLayoutLine(line),
-          sourceTrace: sourceTraceForLayoutLine(line),
-        });
-        last.text = last.lines.map((entry) => `${"  ".repeat(entry.indentLevel)}${entry.text}`).join("\n");
+      const codeRow = {
+        ...lineEvidence,
+        indentLevel: line.indentLevel,
+        ...(line.verifiedCodeRow && { printedLineNumber: line.rowPrefix.number }),
+      };
+      const numberedContinuation = line.verifiedCodeRow && previousLine?.verifiedCodeRow && followingNumberedCodeRow(previousLine, line);
+      if (last?.type === "code" && last.page === line.page && (numberedContinuation || previousGap <= continuationThreshold * 1.8)) {
+        last.lines.push(codeRow);
+        last.text = last.lines.map(formattedCodeLayoutLine).join("\n");
         last.bbox = mergeLayoutBbox(last.bbox, bboxForLayoutLine(line));
         last.nextGap = nextGap;
         last.sourceTrace.push(...sourceTraceForLayoutLine(line));
       } else {
         blocks.push(layoutBlock("code", line, role, previousGap, nextGap, "monospace_or_pseudocode_line", {
-          text: `${"  ".repeat(line.indentLevel)}${line.text}`,
-          lines: [{
-            text: line.text,
-            indentLevel: line.indentLevel,
-            page: line.page,
-            bbox: bboxForLayoutLine(line),
-            sourceTrace: sourceTraceForLayoutLine(line),
-          }]
+          text: formattedCodeLayoutLine(codeRow),
+          lines: [codeRow],
         }));
       }
       return;
@@ -1085,18 +1161,33 @@ function semanticBlocksFromLines(lines, { role, typicalGap }) {
       && last.page === line.page
       && previousGap !== null
       && previousGap <= continuationThreshold
-      && Math.abs(last.indentLevel - line.indentLevel) <= 1;
+      && Math.abs(previousLine.xMin - line.xMin) <= 4
+      && (!/[.!?:]$/.test(previousLine.text) || previousLine.items.some(item =>
+        Number(item.x) + Number(item.width) >= Number(item.pageWidth || 595) * 0.88))
+      && !/^#[\da-f]{6}$/i.test(line.text);
     if (isContinuation) {
       last.text = joinLayoutTokens([last.text, line.text]);
+      last.runs.push({ text: " " }, ...line.runs);
+      last.lines.push(lineEvidence);
       last.bbox = mergeLayoutBbox(last.bbox, bboxForLayoutLine(line));
       last.nextGap = nextGap;
       last.classificationReason = "wrapped_line_continuation";
       last.sourceTrace.push(...sourceTraceForLayoutLine(line));
     } else {
-      blocks.push(layoutBlock("paragraph", line, role, previousGap, nextGap, previousGap > continuationThreshold ? "vertical_gap_paragraph_boundary" : "source_line_paragraph", { text: line.text }));
+      blocks.push(layoutBlock("paragraph", line, role, previousGap, nextGap, previousGap > continuationThreshold ? "vertical_gap_paragraph_boundary" : "source_line_paragraph", {
+        text: line.text,
+        runs: [...line.runs],
+        lines: [lineEvidence],
+      }));
     }
   });
   return blocks;
+}
+
+function formattedCodeLayoutLine(line) {
+  const indent = "  ".repeat(line.indentLevel);
+  if (!Number.isInteger(line.printedLineNumber)) return `${indent}${line.text}`;
+  return line.text.replace(/^((?:\d|O)\d)\s+/, `$1 ${indent}`);
 }
 
 function layoutBlock(type, line, role, previousGap, nextGap, classificationReason, extra) {
@@ -1177,6 +1268,10 @@ function sourceTraceForLayoutLine(line) {
     spanIndex: item.spanIndex ?? null,
     tokenIndex: item.tokenIndex ?? null,
     text: item.text,
+    ...(item.bold && { bold: true }),
+    ...(item.italic && { italic: true }),
+    ...(item.monospace && { monospace: true }),
+    ...(Number.isFinite(item.baselineY) && { baselineY: item.baselineY }),
     // Preserve enough geometry to partition structured children without
     // falling back to parent-level source evidence. These fields are
     // diagnostic metadata; trace identity remains the five-part tuple above.

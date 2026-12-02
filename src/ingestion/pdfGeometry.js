@@ -316,6 +316,7 @@ function spanToItems(span, pageHeight, pageNumber = null) {
       width: Math.max(1, tokenX1 - tokenX0),
       height: Math.max(1, tokenY1 - tokenY0),
       font: span.font || null,
+      ...spanTypography(span),
       size: Number(span.size || 0),
       bboxTopLeft: [tokenX0, tokenY0, tokenX1, tokenY1],
       geometrySource: sourceBbox ? "PYMUPDF_RAWDICT_CHAR_BBOX" : "SPAN_PROPORTIONAL_FALLBACK",
@@ -362,11 +363,23 @@ function spanToItem(span, pageHeight) {
     width: Math.max(0, Number(x1) - Number(x0)),
     height: Math.max(1, Number(y1) - Number(y0)),
     font: span.font || null,
+    ...spanTypography(span),
     size: Number(span.size || 0),
     bboxTopLeft: [Number(x0), Number(y0), Number(x1), Number(y1)],
     blockIndex: span.blockIndex,
     lineIndex: span.lineIndex,
     spanIndex: span.spanIndex
+  };
+}
+
+function spanTypography(span) {
+  const face = String(span.font || "");
+  const flags = Number(span.fontFlags) || 0;
+  return {
+    ...(flags & 16 || /bold/i.test(face) ? { bold: true } : {}),
+    ...(flags & 2 || /italic|oblique/i.test(face) ? { italic: true } : {}),
+    ...(flags & 8 || /courier|mono|code/i.test(face) ? { monospace: true } : {}),
+    ...(Array.isArray(span.origin) && Number.isFinite(span.origin[1]) ? { baselineY: span.origin[1] } : {}),
   };
 }
 

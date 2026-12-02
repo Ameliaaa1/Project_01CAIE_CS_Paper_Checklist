@@ -9,93 +9,15 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const data = path.join(root, "data");
-const preview = path.join(root, "output", "candidate-v2");
+const preview = path.join(root, "output", "candidate-v2-r3");
 const readJson = file => JSON.parse(readFileSync(file, "utf8"));
 const html = input => String(input ?? "").replace(/[&<>"']/g, character => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
-const title = "PaperLens · Human Gate #1 R2";
-
-function evidenceRows(audit) {
-  const branches = audit.evidence;
-  return [
-    ["符号字体", branches.geometry.report.symbolicAsciiEmissionCases],
-    ["页脚误删正文", branches.geometry.report.falseFooterCases],
-    ["后续章节标题", branches.boundary.report.audits.sectionTrailers.cases],
-    ["矢量赋值箭头", branches.pseudocode.report.findings.missingVectorArrow],
-    ["二维表格", branches.figures.report.findings.nativeRuledTableMissingStructuredCoverage],
-    ["正文方括号索引", branches.boundary.report.audits.nonRightBracketRemovals.cases],
-    ["画图作答区", branches.figures.report.findings.responseBoxOverlapsPromptOrOtherLeaf
-      .filter(row => row.areaType === "visual_response_area")],
-  ];
-}
-
-const rowQuestion = row => row.questionId || row.binding?.questionId;
-const rowPage = row => row.page || row.pageNumber || row.source?.[0]?.page;
-
-function priorReviewByQuestion(report) {
-  return new Map(report.split("\n").filter(line => /^\| \*\*\d{2}\*\*/.test(line)).map(line => {
-    const [identity, status, , discrepancy, pending] = line.split(" | ");
-    const id = identity.match(/`([^`]+)`/)?.[1];
-    if (!id || !status || !discrepancy || !pending) throw new Error("Original human review record cannot be located");
-    return [id, { status, discrepancy, pending: pending.replace(/ \|$/, "") }];
-  }));
-}
-
-function candidateContainsRepair(reason, evidence, entry) {
-  if (!entry) return false;
-  const page = rowPage(evidence);
-  const child = entry.children.find(item => item.id === (evidence.leafId || evidence.ownerQuestionId));
-  if (reason === "画图作答区") {
-    return (child?.responseAreas || entry.responseAreas || []).some(area => area.pageNumber === page
-      && area.source?.detection === "native_prompt_to_score_gap" && area.bbox
-      && area.bbox.yMin > area.source.promptBottomY && area.bbox.yMax < area.source.scoreTopY);
-  }
-  if (reason === "二维表格") {
-    return entry.structures.some(node => node.projectionRole === "SOURCE_GRID" && node.sourcePageNumbers.includes(page)
-      && node.rowCount === evidence.rowCount && node.columnCount === evidence.columnCount
-      && toArrayBounds(node.sourceBbox).every((value, axis) => Math.abs(value - evidence.bboxTopLeft[axis]) < 1));
-  }
-  if (reason === "矢量赋值箭头") {
-    return entry.structures.some(node => node.nodeType === "PSEUDOCODE_AST"
-      && node.orderedLines?.some(line => line.text.includes("←") && line.drawingOperator?.drawingId === evidence.drawingId));
-  }
-  if (reason === "正文方括号索引") return (child?.questionText || entry.parent.text || "").includes(evidence.value);
-  if (reason === "页脚误删正文") {
-    const normalize = text => String(text || "").replace(/\s+/g, " ").trim().toLowerCase();
-    const source = normalize(evidence.item?.sourceSpanText);
-    return source.length > 2 && [entry.parent.text, entry.preReleaseContext?.text, ...entry.children.map(item => item.questionText)]
-      .some(text => normalize(text).includes(source));
-  }
-  if (reason === "符号字体") {
-    return /[✓✔✗✘☐☑☒○•]/.test([child?.questionText || "", entry.parent.text, ...entry.children.map(item => item.questionText)].join(" "));
-  }
-  return reason === "后续章节标题" && child && !/(?:^|\s)Section [A-Z]\s*$/i.test(child.questionText);
-}
-
-function pickSamples(packet, before, after, entries) {
-  const chosen = new Map(packet.questions.map(item => [item.questionId, { reasons: item.reviewCoverage, focusPages: [] }]));
-  const nativeAfter = new Map(evidenceRows(after).map(([reason, rows]) => [reason, new Set(rows.map(rowQuestion))]));
-  const pick = [];
-  const paperOf = id => id.replace(/-Q\d+$/, "");
-  const usedPapers = new Set([...chosen.keys()].map(paperOf));
-  for (const [reason, rows] of evidenceRows(before)) {
-    const next = rows.find(row => rowQuestion(row) && !chosen.has(rowQuestion(row))
-      && !usedPapers.has(paperOf(rowQuestion(row))) && !nativeAfter.get(reason).has(rowQuestion(row))
-      && candidateContainsRepair(reason, row, entries.get(rowQuestion(row))));
-    if (!next) throw new Error(`No independently resolved out-of-sample case for ${reason}`);
-    const id = rowQuestion(next);
-    const page = rowPage(next);
-    chosen.set(id, { reasons: [reason], focusPages: page ? [page] : [] });
-    usedPapers.add(paperOf(id));
-    pick.push({ id, reason, page: page || null });
-  }
-  if (chosen.size !== 27 || pick.length !== 7) throw new Error("Unexpected R2 review sample population");
-  return { chosen, pick };
-}
+const title = "PaperLens · Human Gate #1 R3";
 
 function pdfAssetPaths(entry, selection, qpHash) {
   const questionRef = entry.sourceTrace.questionPaper;
-  if (questionRef.fileHash !== qpHash) throw new Error(`R2 source identity drift: ${entry.questionId}`);
+  if (questionRef.fileHash !== qpHash) throw new Error(`R3 source identity drift: ${entry.questionId}`);
   const pages = [...new Set([
     ...questionRef.sourcePages, ...(entry.preReleaseContext?.sourcePages || []), ...selection.focusPages,
   ])].sort((a, b) => a - b);
@@ -165,107 +87,30 @@ function codeLine(text, slotIds = []) {
     ? `<input class="slot" placeholder="${html(fragment)}" aria-label="作答槽 ${html(fragment)}" size="11">` : html(fragment)).join("");
 }
 
-function codeEditor(ast) {
-  const lines = ast.orderedLines || [];
-  return lines.length ? `<div class="code-grid" aria-label="候选伪代码">${lines.map(line => (
-    `<div class="code-row${line.slotIds?.length === 1 && /^\[BLANK_\d+\]$/.test(String(line.text).trim()) ? " whole-row" : ""}">${codeLine(line.text, line.slotIds)}</div>`
-  )).join("")}</div>` : "";
-}
-
-function nativeTable(node) {
-  const fields = (node.supplementalFields || []).map(field => `<label class="grid-field">${html(field.label)}
-    <input aria-label="${html(field.label)}"></label>`).join("");
-  return `${fields}<div class="scroll"><table aria-label="候选表格，PDF 第 ${node.sourcePageNumbers[0]} 页"><tbody>${node.rows.map(row =>
+function nativeTable(node, isChoiceGrid = false) {
+  return `<div class="scroll" id="${html(node.nodeId)}"><table${isChoiceGrid ? ' class="choice-grid"' : ""} aria-label="候选表格，PDF 第 ${node.sourcePageNumbers[0]} 页"><tbody>${node.rows.map(row =>
     `<tr>${row.cells.map(cell => {
       const tag = row.rowIndex === 0 ? "th" : "td";
       const rgb = cell.fill?.length === 3 ? cell.fill.map(color => Math.round(255 * color)).join(",") : null;
       const style = rgb ? ` style="background:rgb(${rgb})"` : "";
       const classes = cell.crossed ? ' class="crossed"' : "";
-      const control = cell.editable ? `<input aria-label="第 ${cell.rowIndex + 1} 行第 ${cell.columnIndex + 1} 列作答">` : "";
-      return `<${tag} rowspan="${cell.rowSpan}" colspan="${cell.colSpan}"${classes}${style}>${html(cell.text)}${control}</${tag}>`;
+      const label = `第 ${cell.rowIndex + 1} 行第 ${cell.columnIndex + 1} 列作答`;
+      const control = !cell.editable ? "" : isChoiceGrid ? `<input type="checkbox" aria-label="${label}">`
+        : Array.from({ length: Math.max(1, cell.answerLines?.length ?? 0) }, (_, index) =>
+          `<input class="table-answer-line" aria-label="${label} ${index + 1}">`).join("");
+      const text = isChoiceGrid ? String(cell.text ?? "").replace(/\s+/g, " ").trim() : cell.text;
+      return `<${tag} rowspan="${cell.rowSpan}" colspan="${cell.colSpan}"${classes}${style}>${richText(text, cell.runs)}${control}</${tag}>`;
     }).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
-function renderedFigure(node) {
-  return `<figure class="candidate-figure"><img loading="lazy" src="${html(node.visualAsset)}" alt="候选原卷裁图，第 ${node.sourcePageNumber} 页"><figcaption>原卷裁图 · PDF 第 ${node.sourcePageNumber} 页</figcaption></figure>`;
-}
-
-function showCandidateBlocks(blocks, skipCode, hiddenSpans = new Set()) {
-  return (blocks || []).map(block => {
-    if (block.sourceGridId || block.type === "table_reference" || (skipCode && block.type === "code")) return "";
-    if (block.type === "code") return `<pre>${codeLine(block.text)}</pre>`;
-    if (block.type === "list" && block.items?.length) return `<ul>${block.items.map(item => `<li>${html(typeof item === "string" ? item : item.text)}</li>`).join("")}</ul>`;
-    const trace = block.sourceTrace || [];
-    const displayed = trace.filter(item => !hiddenSpans.has([item.page, item.blockIndex, item.lineIndex, item.spanIndex, item.tokenIndex].join(":")));
-    const text = displayed.length === trace.length ? block.text : displayed.map(item => item.text).join(" ").replace(/ +([,.;)])/g, "$1");
-    return text ? `<p>${html(text)}</p>` : "";
-  }).join("");
-}
-
-function binaryWorkingBlock(entry, page) {
-  return entry.structures.filter(node => node.semanticBlockType === "BINARY_ARITHMETIC" && node.nodeType === "SEMANTIC_BLOCK"
-    && node.sourcePageNumbers?.includes(page) && node.projectionRole === "NATIVE_VERTICAL_ARITHMETIC").map(node => {
-    const operandA = node.operandA ?? node.leftOperand;
-    const operandB = node.operandB ?? node.rightOperand;
-    const printedOperator = node.operator;
-    if (!operandA || !operandB || !printedOperator) return "";
-    return `<div class="vertical-calculation"><div>${html(operandA)}</div><div>${html(printedOperator)} ${html(operandB)}</div>
-      <div><input aria-label="竖式结果"></div></div>`;
-  }).join("");
-}
-
-function renderCandidate(entry) {
-  const leaves = entry.children.length ? entry.children : [{
-    id: entry.questionId, marks: entry.marks.declared, normalizedLabel: "", layoutBlocks: [],
-    responseAreas: entry.responseAreas || [], questionText: entry.parent.text,
-  }];
-  const isStandalone = !entry.children.length;
-  const ast = entry.structures.filter(node => node.nodeType === "PSEUDOCODE_AST");
-  const native = entry.structures.filter(node => node.projectionRole === "SOURCE_GRID");
-  const figures = entry.structures.filter(node => node.visualAsset);
-  const renderNodes = owner => native.filter(node => node.ownerQuestionId === owner).map(nativeTable).join("");
-  const preRelease = entry.preReleaseContext?.text
-    ? `<details><summary>原卷预发材料 · 候选记录</summary><p>${html(entry.preReleaseContext.text)}</p></details>` : "";
-  const parentBlocks = showCandidateBlocks(entry.parent.layoutBlocks, isStandalone && ast.length > 0);
-  const stem = `<div class="stem">${preRelease}${parentBlocks || (isStandalone && ast.length ? "" : `<p>${html(entry.parent.text)}</p>`)}
-    ${!isStandalone ? renderNodes(entry.questionId) : ""}${figures.map(renderedFigure).join("")}</div>`;
-  const subquestions = leaves.map(leaf => {
-    const code = ast.filter(node => node.ownerQuestionId === leaf.id || (isStandalone && ast.length === 1));
-    const arithmeticSpans = entry.structures.filter(node => node.ownerQuestionId === leaf.id && node.projectionRole === "NATIVE_VERTICAL_ARITHMETIC")
-      .flatMap(node => node.sourceSpanIds || []);
-    const blocks = showCandidateBlocks(leaf.layoutBlocks, code.length > 0, new Set(arithmeticSpans));
-    const areas = leaf.responseAreas || [];
-    const gridSourceIds = new Set(native.filter(node => node.ownerQuestionId === leaf.id || node.ownerQuestionId === entry.questionId)
-      .flatMap(node => node.sourceSpanIds));
-    const writingLines = areas.filter(area => area.type === "answer_line"
-      && !(area.source?.sourceSpanIds || []).some(id => gridSourceIds.has(id)));
-    const isolatedLines = code.length ? "" : `<div class="answer-lines">${writingLines.map((line, i) =>
-      `<label><span>${html(line.leadingLabel)}</span><input aria-label="作答行 ${i + 1}"></label>`).join("")}</div>`;
-    const drawingAreas = areas.filter(area => area.type === "visual_response_area"
-      && area.source?.detection === "native_prompt_to_score_gap");
-    const operator = [...new Set(areas.map(area => area.pageNumber))].map(page => binaryWorkingBlock({
-      ...entry, structures: entry.structures.filter(node => node.ownerQuestionId === leaf.id),
-    }, page)).join("");
-    return `<section class="leaf"><h4>${html(leaf.normalizedLabel || "作答")} <span>[${leaf.marks}]</span></h4>
-      ${isStandalone ? "" : blocks || `<p>${html(leaf.questionText)}</p>`}
-      ${code.map(codeEditor).join("")}${renderNodes(leaf.id)}${operator}${isolatedLines}
-      ${drawingAreas.map(() => '<div class="drawing-answer" aria-label="候选画图作答区域"></div>').join("")}
-      ${leaf.contextText && leaf.contextText !== entry.parent.text
-        ? `<details><summary>此小问的共享情景</summary><p>${html(leaf.contextText)}</p></details>` : ""}</section>`;
-  }).join("");
-  const msEntries = entry.markScheme.entries || [];
-  const scheme = `<details><summary>评分方案（${msEntries.length} 项）</summary>${msEntries.map(row =>
-    `<section><h4>${html(row.printedRef)}${row.marks == null ? "" : ` [${row.marks}]`}</h4><p>${html(row.answerText?.join("\n"))}</p></section>`).join("")}</details>`;
-  return stem + subquestions + scheme;
-}
-
 function originalPage(entry, source, screenshot) {
+  const embedded = embeddedPng(`review-pages/${source.filename}`, screenshot.assetSha256);
   const [xMin, yMin, xMax, yMax] = screenshot.pdfClipTopLeft;
   const shapes = overlays(entry, source.page).map(({ box, type, label }) =>
     `<rect class="${type}" x="${box[0]}" y="${box[1]}" width="${box[2]-box[0]}" height="${box[3]-box[1]}"><title>${html(label)}</title></rect>`).join("");
-  return `<figure><div class="page-image"><img loading="lazy" src="review-pages/${html(source.filename)}" alt="原卷第 ${source.page} 页">
+  return `<figure><div class="page-image"><img loading="lazy" src="${embedded}" alt="原卷第 ${source.page} 页">
     <svg viewBox="${xMin} ${yMin} ${xMax - xMin} ${yMax - yMin}" preserveAspectRatio="none" aria-hidden="true">${shapes}</svg></div>
-    <figcaption>PDF 第 ${source.page} 页 · <a href="review-pages/${html(source.filename)}">放大原卷</a></figcaption></figure>`;
+    <figcaption>PDF 第 ${source.page} 页</figcaption></figure>`;
 }
 
 const style = `*{box-sizing:border-box}body{margin:0;background:#f2f4f5;color:#182833;font:15px/1.55 system-ui,sans-serif}
@@ -281,27 +126,33 @@ svg .response{stroke:#bf2d35;fill:#bf2d351a;stroke-width:1.5;vector-effect:non-s
 svg .region{stroke:#226bb5;fill:none;stroke-width:1.5;vector-effect:non-scaling-stroke}
 .scroll{overflow:auto;margin:12px 0}table{border-collapse:collapse;width:100%;background:white}td,th{border:1px solid #8496a1;padding:5px 7px;vertical-align:top;white-space:pre-line}
 th{background:#e5edf2}td.crossed{background-image:linear-gradient(149deg,transparent 48%,#9e5260 49%,#9e5260 51%,transparent 52%);text-decoration:line-through}
-td input{width:100%;min-width:1.6em}input,select,textarea,button{font:inherit;border:1px solid #718893;border-radius:4px;padding:4px 7px}
+.choice-grid th,.choice-grid td{white-space:nowrap}.choice-grid td:not(:first-child),.choice-grid th:not(:first-child){text-align:center}
+.choice-grid td input[type=checkbox]{width:1.15em;min-width:0;height:1.15em;vertical-align:middle}
+td input{width:100%;min-width:1.6em}td .table-answer-line{display:block;border:0;border-bottom:1px dotted #647781}input,select,textarea,button{font:inherit;border:1px solid #718893;border-radius:4px;padding:4px 7px}
 .code-grid,pre{overflow:auto;background:white;border:1px solid #adbcc2;border-radius:5px;padding:9px;font:14px/1.55 ui-monospace,monospace}
-.code-row{white-space:pre;min-width:max-content;min-height:1.55em}.slot{font:inherit;background:#fef9de;color:#28231d}
-.whole-row .slot{width:min(620px,90%)}.answer-lines label{display:flex;align-items:baseline;gap:8px;margin-top:10px}.answer-lines input{border:0;border-bottom:1px dotted #647781;flex:1;min-width:0}
+.code-row{display:flex;white-space:pre;min-width:max-content;min-height:1.55em;align-items:baseline}
+.code-row-no{width:3.2ch;flex-shrink:0;color:#4c606b}.code-row-body{padding-left:calc(var(--indent)*2ch);min-width:0}
+.inline-response{display:flex;align-items:baseline;gap:.35em;flex-wrap:wrap;margin:7px 0}.inline-response .answer-line{flex:1 0 5em;margin:0}
+.answer-line{display:flex;align-items:baseline;gap:8px;margin:7px 0}.answer-line input{border:0;border-bottom:1px dotted #647781;flex:1;min-width:0}
+.candidate-flow h4{border-top:1px solid #c8d4d9;margin-top:16px;padding:8px 0}.candidate-flow h4 span{float:right}.slot{font:inherit;background:#fef9de;color:#28231d}
+.whole-row .code-row-body{flex:1}.whole-row .slot{width:min(620px,90%)}.answer-lines label{display:flex;align-items:baseline;gap:8px;margin-top:10px}.answer-lines input{border:0;border-bottom:1px dotted #647781;flex:1;min-width:0}
 .vertical-calculation{font:18px/1.45 ui-monospace,monospace;max-width:15em;text-align:right}
-.vertical-calculation div:last-child{border-top:1px solid}.drawing-answer{height:120px;background:white;border:1px dashed #7a8d98}
-.grid-field{display:flex;align-items:center;gap:9px;margin:12px 0}.grid-field input{width:5em}.leaf{border-top:1px solid #c8d4d9;margin-top:16px;padding:12px 0}details{margin:10px 0}summary{cursor:pointer;color:#1a5678}
+.vertical-calculation div:last-child{border-top:1px solid}.drawing-answer{min-height:70px;background:white;border:1px dashed #7a8d98}.drawing-answer img{border:0}.page-references ul{margin:.2em 0}
+ .structured-field{max-width:20em}.structured-field input{max-width:7em}details{margin:10px 0}summary{cursor:pointer;color:#1a5678}
 .review-entry{display:grid;grid-template-columns:150px 1fr;gap:12px;margin-top:18px}textarea{width:100%;min-height:3.4em}
 @media(max-width:900px){.sides{grid-template-columns:1fr}header,main{padding:15px}.review-entry{grid-template-columns:1fr}}`;
 
-const controls = candidateSha => `const candidateIndexSha256=${JSON.stringify(candidateSha)};const storage="paperlens-gate1-r2-"+candidateIndexSha256+"-";const fields=[...document.querySelectorAll(".review-entry")];
+const controls = candidateSha => `const candidateIndexSha256=${JSON.stringify(candidateSha)};const storage="paperlens-gate1-r3-"+candidateIndexSha256+"-";const fields=[...document.querySelectorAll(".review-entry")];
 function persist(field){try{localStorage.setItem(storage+field.dataset.case,JSON.stringify([field.querySelector("select").value,field.querySelector("textarea").value]));}catch{}}
 for(const field of fields){try{const result=JSON.parse(localStorage.getItem(storage+field.dataset.case));if(result){field.querySelector("select").value=result[0];field.querySelector("textarea").value=result[1];}}catch{}field.addEventListener("input",()=>persist(field));}
-document.querySelector("#export").onclick=()=>{const rows=fields.map(field=>({questionId:field.dataset.case,verdict:field.querySelector("select").value,note:field.querySelector("textarea").value}));const url=URL.createObjectURL(new Blob([JSON.stringify({candidateIndexSha256,records:rows},null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download="human-gate1-r2-local-review.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};`;
+document.querySelector("#export").onclick=()=>{const rows=fields.map(field=>({questionId:field.dataset.case,verdict:field.querySelector("select").value,note:field.querySelector("textarea").value}));const url=URL.createObjectURL(new Blob([JSON.stringify({candidateIndexSha256,records:rows},null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download="human-gate1-r3-local-review.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};`;
 
 function caseHtml(item, screenshots, number) {
   const entry = item.entry;
   const prior = item.prior;
   const priorNote = prior ? `<details><summary>上一轮人工审核 · ${html(prior.status)}</summary>
     ${prior.discrepancy !== "—" ? `<p>${html(prior.discrepancy.replaceAll("`", ""))}</p>` : ""}
-    ${prior.pending !== "—" ? `<p>${html(prior.pending.replaceAll("`", ""))}</p>` : ""}</details>` : "";
+    </details>` : "";
   return `<article class="review-case" id="q-${number}"><h2>${String(number).padStart(2, "0")} · ${html(entry.questionId)}</h2>
     <div class="meta">${item.selection.reasons.map(html).join(" · ")} · 总分 ${entry.marks.declared} · ${html(leafMarks(entry))}</div>${priorNote}
     <div class="sides"><div class="pane"><h3>原卷</h3>${item.pages.map(page => originalPage(entry, page, screenshots.get(page.filename))).join("")}</div>
@@ -311,59 +162,223 @@ function caseHtml(item, screenshots, number) {
       <label>差异记录<textarea placeholder="PDF 页码、小问、原卷与候选差异"></textarea></label></div></article>`;
 }
 
+function embeddedPng(relative, sha256) {
+  const file = path.resolve(preview, relative);
+  if (!file.startsWith(preview + path.sep) || path.extname(file) !== ".png") throw new Error("Invalid candidate PNG path");
+  const bytes = readFileSync(file);
+  if (createHash("sha256").update(bytes).digest("hex") !== sha256) throw new Error(`PNG source identity changed: ${relative}`);
+  return `data:image/png;base64,${bytes.toString("base64")}`;
+}
+
+function richText(text, runs) {
+  if (!Array.isArray(runs) || !runs.length) return html(text);
+  return runs.map(run => {
+    let content = html(run.text);
+    if (run.code) content = `<code>${content}</code>`;
+    if (run.italic) content = `<em>${content}</em>`;
+    if (run.bold) content = `<strong>${content}</strong>`;
+    return content;
+  }).join("");
+}
+
+function codeEditor(lines, { editable = false, plainText = "" } = {}) {
+  if (!lines?.length) return plainText ? `<pre>${html(plainText)}</pre>` : "";
+  const printNumber = /^\s*((?:\d|O)\d)\s(.*)$/;
+  const hasLabels = lines.some(line => Number.isInteger(line.printedLineNumber) || printNumber.test(line.text));
+  return `<div class="code-grid" aria-label="候选伪代码">${lines.map(line => {
+    const text = String(line.text ?? "");
+    const labelled = hasLabels && text.match(printNumber);
+    const body = labelled ? labelled[2].trimStart() : text.trimStart();
+    const indent = Math.min(Number.isInteger(line.indentLevel) ? Math.max(line.indentLevel, 0) : 0, 30);
+    const wholeRow = editable && line.slotIds?.length === 1 && /^\[BLANK_\d+\]$/.test(body);
+    return `<div class="code-row${wholeRow ? " whole-row" : ""}">${hasLabels
+      ? `<span class="code-row-no">${html(labelled?.[1] || "")}</span>` : ""}
+      <span class="code-row-body" style="--indent:${indent}">${editable ? codeLine(body, line.slotIds) : html(body)}</span></div>`;
+  }).join("")}</div>`;
+}
+
+function figureAsset(node) {
+  if (!node?.visualAsset) throw new Error(`Missing candidate visual asset: ${node?.nodeId || "unbound"}`);
+  return `<img loading="lazy" src="${embeddedPng(node.visualAsset, node.assetSha256)}" alt="原卷裁图，第 ${node.sourcePageNumber} 页">`;
+}
+
+function renderCandidate(entry) {
+  if (!entry.renderedFlow?.question) throw new Error(`Missing candidate flow: ${entry.questionId}`);
+  const structures = new Map(entry.structures.map(node => [node.nodeId, node]));
+  const children = new Map(entry.children.map(child => [child.id, child]));
+  const areas = entry.children.length ? entry.children.flatMap(child => child.responseAreas || []) : entry.responseAreas || [];
+  const byArea = new Map(areas.map(area => [area.id, area]));
+  const visual = node => `<figure class="candidate-figure" id="${html(node.nodeId)}">${figureAsset(node)}
+    <figcaption>原卷裁图 · PDF 第 ${node.sourcePageNumber} 页</figcaption></figure>`;
+  const submission = owner => {
+    const values = Array.isArray(owner?.submissionBox) ? owner.submissionBox : [owner?.submissionBox].filter(Boolean);
+    return values.length ? `<details><summary>原卷提交要求</summary>${values.map(box =>
+      `<p>${html(box.text || [box.programName, box.targetPart, box.requiresScreenshot ? "需要截图" : ""].filter(Boolean).join(" · "))}</p>`
+    ).join("")}</details>` : "";
+  };
+  const pageReferences = owner => {
+    const refs = owner?.pageReferences || [];
+    const active = refs.filter(ref => structures.has(ref.nodeId));
+    return active.length ? `<details class="page-references"><summary>题干引用的卷面资料</summary><ul>${active.map(ref =>
+      `<li>PDF 第 ${html(ref.pageNumber || ref.page)} 页 <a href="#${html(ref.nodeId)}">查看卷面资料</a></li>`
+    ).join("")}</ul></details>` : "";
+  };
+  const renderResponse = item => {
+    const area = byArea.get(item.areaId);
+    if (!area) throw new Error(`Candidate response has no source record: ${item.areaId}`);
+    const label = item.label || item.areaId;
+    if (item.responseType === "visual_response_area") {
+      const visualNode = structures.get(item.nodeId);
+      const ratio = item.bbox && (item.bbox.xMax - item.bbox.xMin) / (item.bbox.yMax - item.bbox.yMin);
+      return `<div class="drawing-answer" aria-label="候选画图作答区域"${ratio > 0 ? ` style="aspect-ratio:${ratio}"` : ""}>
+        ${visualNode ? figureAsset(visualNode) : ""}</div>`;
+    }
+    if (item.responseType === "inferred_text_response_area") {
+      return `<textarea aria-label="推定作答区"></textarea>`;
+    }
+    const extra = item.responseType === "structured_response_field" ? " structured-field" : "";
+    return `<label class="answer-line${extra}">${item.label ? `<span>${html(item.label)}</span>` : ""}<input aria-label="${html(label)}"></label>`;
+  };
+  const render = (item, inline = false) => {
+    const node = structures.get(item.nodeId);
+    switch (item.type) {
+      case "heading": {
+        const owner = children.get(item.leafId);
+        return `<h4>${html(item.label)}${item.marks == null ? "" : ` <span>[${html(item.marks)}]</span>`}</h4>${pageReferences(owner)}${submission(owner)}`;
+      }
+      case "groupHeading": return `<h4>${html(item.label)}</h4>`;
+      case "text": return inline ? `<span>${richText(item.text, item.runs)}</span>` : `<p>${richText(item.text, item.runs)}</p>`;
+      case "list": return `<ul>${item.items.map(row => `<li>${richText(row.text, row.runs)}</li>`).join("")}</ul>`;
+      case "code": return codeEditor(item.lines, { plainText: item.text });
+      case "codeEditor": return `<div id="${html(item.nodeId)}">${codeEditor(node?.orderedLines, { editable: true })}</div>`;
+      case "table": return nativeTable(node, areas.some(area => area.type === "choice_area"
+        && (area.id === node.responseAreaId || area.id === node.ownerQuestionId + "::" + node.responseAreaId)));
+      case "figure": return visual(node);
+      case "arithmetic": return `<div class="vertical-calculation"><div>${html(node.operandA ?? node.leftOperand)}</div>
+        <div>${html(node.operator)} ${html(node.operandB ?? node.rightOperand)}</div><div><input aria-label="竖式结果"></div></div>`;
+      case "response": return renderResponse(item);
+      case "inlineResponse": return `<div class="inline-response">${item.parts.map(part => render(part, true)).join("")}</div>`;
+      default: throw new Error(`Unknown candidate flow component: ${item.type}`);
+    }
+  };
+  const renderFlow = items => {
+    const blocks = [];
+    for (const item of items) {
+      if (item.purpose !== "working_space") { blocks.push({ draft: false, html: render(item) }); continue; }
+      const last = blocks.at(-1);
+      if (last?.draft) last.html += render(item);
+      else blocks.push({ draft: true, html: render(item) });
+    }
+    return blocks.map(block => block.draft ? `<details><summary>草稿区 · 不计分</summary>${block.html}</details>` : block.html).join("");
+  };
+  const pre = entry.renderedFlow.preRelease.length ? `<details><summary>原卷预发材料 · 候选记录</summary>
+    ${renderFlow(entry.renderedFlow.preRelease)}</details>` : "";
+  const msEntries = entry.markScheme.entries || [];
+  const scheme = `<details><summary>评分方案（${msEntries.length} 项）</summary>${msEntries.map(row =>
+    `<section><h4>${html(row.printedRef)}${row.marks == null ? "" : ` [${row.marks}]`}</h4><p>${html(row.answerText?.join("\n"))}</p></section>`).join("")}</details>`;
+  return `${pre}<div class="candidate-flow">${pageReferences(entry.parent)}${submission(entry.parent)}${renderFlow(entry.renderedFlow.question)}</div>${scheme}`;
+}
+
+function archivedScope() {
+  const packet = readFileSync(path.join(data, "human-gate1-r2-spotcheck-packet.md"), "utf8");
+  const priorFile = readFileSync(path.join(data, "human-gate1-r2-review-results.md"));
+  const selected = new Map();
+  const prior = new Map();
+  for (const row of packet.split("\n").filter(line => /^\| \d+ \| (0478|9618)-/.test(line))) {
+    const [, questionId, pages, reasons] = row.split(" | ").map(part => part.replace(/^\|\s*/, ""));
+    selected.set(questionId, { reasons: [reasons], focusPages: pages.split("、").map(Number) });
+  }
+  for (const row of priorFile.toString("utf8").split("\n").filter(line => /^\| \d+ \| (0478|9618)-/.test(line))) {
+    const fields = row.slice(2).split(" | ");
+    const questionId = fields[1].match(/^[A-Z0-9-]+/)?.[0];
+    if (!questionId) throw new Error("R2 review row without question identity");
+    prior.set(questionId, { status: fields[2], discrepancy: fields[3] });
+  }
+  if (selected.size !== 27 || prior.size !== 27 || [...selected.keys()].some(id => !prior.has(id))) {
+    throw new Error("R2 review population is incomplete");
+  }
+  return { selected, prior, priorSha256: createHash("sha256").update(priorFile).digest("hex") };
+}
+
+function outsideSelectors() {
+  const flow = entry => entry.renderedFlow.question;
+  const fields = owner => Array.isArray(owner.submissionBox) ? owner.submissionBox.length : owner.submissionBox;
+  return [
+    ["草稿区与独立作答区", entry => flow(entry).some(item => item.purpose === "working_space")],
+    ["行内等宽及加粗", entry => flow(entry).some(item => item.runs?.some(run => run.code) && item.runs.some(run => run.bold))],
+    ["带行号伪代码缩进", entry => entry.structures.some(node => node.orderedLines?.some(line => line.indentLevel > 0 && /^(?:\d|O)\d\s/.test(line.text)))
+      || flow(entry).some(item => item.type === "code" && item.lines.some(line => Number.isInteger(line.printedLineNumber) && line.indentLevel > 0))],
+    ["跨页资料", entry => [entry.parent, ...entry.children].some(owner => owner.pageReferences?.some(ref => ref.nodeId))],
+    ["A2 Paper 4 提交要求与表格", entry => String(entry.paper.paperNumber) === "4"
+      && flow(entry).some(item => item.type === "table") && [entry.parent, ...entry.children].some(fields)],
+  ];
+}
+
+const paperOf = questionId => questionId.replace(/-Q\d+$/, "");
+
 async function main() {
-  const packet = readJson(path.join(data, "human-gate1-spotcheck-packet.json"));
-  const before = readJson(path.join(data, "gate1-r2-corpus-audit-before.json"));
-  const after = readJson(path.join(data, "gate1-r2-corpus-audit-after.json"));
+  if (process.argv.length > 2) throw new Error("Usage: node scripts/build-human-gate1-r2.js");
+  const beforeFile = readFileSync(path.join(data, "gate1-r3-corpus-audit-before.json"));
+  const afterFile = readFileSync(path.join(data, "gate1-r3-corpus-audit-after.json"));
   const integrity = readJson(path.join(preview, "candidate-rendering-integrity.json"));
-  if (after.inputs.candidateIndexSha256 !== integrity.hashes.indexSha256 || integrity.status !== "PASS" || integrity.stats.contractPassed !== 1690) {
-    throw new Error("R2 audit and candidate integrity do not bind the same passing candidate");
-  }
-  if (JSON.stringify(before.inputs.sourcePdfIdentities) !== JSON.stringify(after.inputs.sourcePdfIdentities)) {
-    throw new Error("R2 source population changed");
-  }
-  const originalReviewBytes = readFileSync(path.join(data, "human-gate1-review-results.md"));
-  if (createHash("sha256").update(originalReviewBytes).digest("hex") !== before.inputs.firstHumanReviewSha256) {
-    throw new Error("Original human review record changed");
-  }
-  const prior = priorReviewByQuestion(originalReviewBytes.toString("utf8"));
-  if (prior.size !== 20) throw new Error("Original human review record is incomplete");
-  const pool = new Set([...packet.questions.map(item => item.questionId),
-    ...evidenceRows(before).flatMap(([, items]) => items.map(rowQuestion).filter(Boolean))]);
-  const indexFile = path.join(preview, "candidate-question-index.json");
+  if (integrity.status !== "PASS" || integrity.stats.contractPassed !== 1690) throw new Error("R3 candidate contract is incomplete");
+  const { selected, prior, priorSha256 } = archivedScope();
+  const index = path.join(preview, "candidate-question-index.json");
   const digest = createHash("sha256");
-  const stream = createReadStream(indexFile);
+  const stream = createReadStream(index);
   stream.on("data", bytes => digest.update(bytes));
-  const rows = new Map();
+  const seenPapers = new Set([...selected.keys()].map(paperOf));
+  const cohorts = outsideSelectors().map(([reason, matches]) => ({ reason, matches, samples: new Map() }));
+  const byId = new Map();
+  let questionCount = 0;
   for await (const line of createInterface({ input: stream, crlfDelay: Infinity })) {
     if (!line.startsWith('{"contractName"')) continue;
     const entry = JSON.parse(line.replace(/,$/, ""));
-    if (pool.has(entry.questionId)) rows.set(entry.questionId, entry);
+    if (!entry.renderedFlow?.question) throw new Error(`Missing R3 candidate flow at ${entry.questionId}`);
+    questionCount++;
+    if (selected.has(entry.questionId)) { byId.set(entry.questionId, entry); continue; }
+    const paper = paperOf(entry.questionId);
+    if (seenPapers.has(paper)) continue;
+    for (const cohort of cohorts) {
+      if (cohort.samples.size < cohorts.length && !cohort.samples.has(paper) && cohort.matches(entry)) cohort.samples.set(paper, entry);
+    }
   }
-  if (digest.digest("hex") !== after.inputs.candidateIndexSha256) throw new Error("R2 candidate changed");
-  const { chosen, pick } = pickSamples(packet, before, after, rows);
-  if ([...chosen.keys()].some(id => !rows.has(id))) throw new Error("R2 review scope missing from validated candidate");
-  const sourceHashes = new Set(Object.values(after.inputs.sourcePdfIdentities));
-  const cases = [...chosen.entries()].map(([id, selection]) => {
-    const entry = rows.get(id);
-    const sourceHash = entry.sourceTrace.questionPaper.fileHash;
-    if (!sourceHashes.has(sourceHash)) throw new Error(`Unverified R2 PDF for ${id}`);
-    return { entry, selection, prior: prior.get(id), pages: pdfAssetPaths(entry, selection, sourceHash) };
+  const indexSha = digest.digest("hex");
+  const afterAudit = JSON.parse(afterFile);
+  if (indexSha !== integrity.hashes.indexSha256 || questionCount !== integrity.stats.questionCount
+    || afterAudit.candidateSha256 !== indexSha || afterAudit.validationSha256 !== integrity.validationReportSha256) {
+    throw new Error("R3 audit and candidate integrity fail exact binding");
+  }
+  for (const cohort of cohorts) {
+    const found = [...cohort.samples.entries()].find(([paper]) => !seenPapers.has(paper));
+    if (!found) continue;
+    const [paper, entry] = found;
+    seenPapers.add(paper);
+    selected.set(entry.questionId, { reasons: [cohort.reason], focusPages: [] });
+    byId.set(entry.questionId, entry);
+  }
+  if (selected.size < 30 || selected.size > 32) throw new Error("Insufficient distinct R3 out-of-sample review coverage");
+  const cases = [...selected.entries()].map(([id, selection]) => {
+    const entry = byId.get(id);
+    if (!entry) throw new Error(`Missing R3 scope: ${id}`);
+    return { entry, selection, prior: prior.get(id), pages: pdfAssetPaths(entry, selection, entry.sourceTrace.questionPaper.fileHash) };
   });
   const screenshots = renderPaperEvidence(cases);
-  const navigation = cases.map((item, i) => `<a href="#q-${i+1}" title="${html(item.entry.questionId)}">${String(i+1).padStart(2, "0")}</a>`).join("");
+  const navigation = cases.map((item, index) => `<a href="#q-${index + 1}" title="${html(item.entry.questionId)}">${String(index + 1).padStart(2, "0")}</a>`).join("");
   const document = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${title}</title><style>${style}</style><header><h1>${title}</h1>
-    <p>27 道题 · 对照原卷与新候选。原卷红框标作答区，蓝框标候选裁图范围。裁决填写后可下载记录。</p>
+    <p>${cases.length} 道题 · 原卷与候选图文对照。红框为作答区，蓝框为原卷裁图。</p>
     <nav aria-label="抽检题跳转">${navigation}</nav><button id="export" type="button">保存复核记录</button></header>
-    <main>${cases.map((item, i) => caseHtml(item, screenshots, i+1)).join("")}</main><script>${controls(integrity.hashes.indexSha256)}</script></html>`;
-  writeFileSync(path.join(preview, "gate1-r2-review.html"), document, { flag: "wx" });
+    <main>${cases.map((item, index) => caseHtml(item, screenshots, index + 1)).join("")}</main><script>${controls(indexSha)}</script></html>`;
+  const htmlName = "gate1-r3-review.html";
+  writeFileSync(path.join(preview, htmlName), document, { flag: "wx" });
   const reviewEvidence = {
-    status: "AWAITING_HUMAN_GATE_1_R2_REVIEW",
-    candidateIndexSha256: integrity.hashes.indexSha256,
+    status: "AWAITING_HUMAN_GATE_1_R3_REVIEW",
+    candidateIndexSha256: indexSha,
     validationReportSha256: integrity.validationReportSha256,
-    corpusBeforeSha256: createHash("sha256").update(readFileSync(path.join(data, "gate1-r2-corpus-audit-before.json"))).digest("hex"),
-    corpusAfterSha256: createHash("sha256").update(readFileSync(path.join(data, "gate1-r2-corpus-audit-after.json"))).digest("hex"),
+    r2HumanReviewSha256: priorSha256,
+    corpusBeforeSha256: createHash("sha256").update(beforeFile).digest("hex"),
+    corpusAfterSha256: createHash("sha256").update(afterFile).digest("hex"),
     reviewHtmlSha256: createHash("sha256").update(document).digest("hex"),
     records: cases.map(item => ({
       questionId: item.entry.questionId, reviewCoverage: item.selection.reasons,
@@ -374,37 +389,32 @@ async function main() {
       })),
     })),
   };
-  writeFileSync(path.join(preview, "gate1-r2-review-evidence.json"), JSON.stringify(reviewEvidence, null, 2) + "\n", { flag: "wx" });
-  const nav = cases.map((item, i) => {
-    const entry = item.entry;
-    return `| ${i+1} | ${entry.questionId} | ${item.pages.map(page => page.page).join("、")} | ${item.selection.reasons.join("、")} | ${entry.marks.declared} |`;
-  }).join("\n");
-  writeFileSync(path.join(data, "human-gate1-r2-spotcheck-packet.md"), `# Human Gate #1 R2 人工抽检包
+  writeFileSync(path.join(preview, "gate1-r3-review-evidence.json"), JSON.stringify(reviewEvidence, null, 2) + "\n", { flag: "wx" });
+  const link = `[打开离线图文对照](../output/candidate-v2-r3/${htmlName})`;
+  const nav = cases.map((item, i) =>
+    `| ${i + 1} | ${item.entry.questionId} | ${item.pages.map(page => page.page).join("、")} | ${item.selection.reasons.join("、")} | ${item.entry.marks.declared} |`).join("\n");
+  writeFileSync(path.join(data, "human-gate1-r3-spotcheck-packet.md"), `# Human Gate #1 R3 人工抽检包
 
-[打开离线图文对照](../output/candidate-v2/gate1-r2-review.html)
+${link}
 
-审核状态为待人工签核。原抽检包 20 道题保留原序，后 7 道为 Before 与 R2 After 同方法对照的案外样本。页码从原 PDF 封面计起。
+前 27 道保留 R2 顺序，随后是同类问题的案外样本。页码从 PDF 封面计起。
 
-候选索引 SHA-256 \`${integrity.hashes.indexSha256}\`
+候选索引 SHA-256 \`${indexSha}\`
 
 | 顺序 | questionId | PDF 物理页 | 抽检重点 | 分值 |
 | --- | --- | --- | --- | --- |
 ${nav}
-
-## 案外样本
-
-${pick.map(row => `- \`${row.id}\`，${row.reason}${row.page ? `，PDF 第 ${row.page} 页` : ""}。`).join("\n")}
 `, { flag: "wx" });
-  writeFileSync(path.join(data, "human-gate1-r2-checklist.md"), `# Human Gate #1 R2 空白复核表
+  writeFileSync(path.join(data, "human-gate1-r3-checklist.md"), `# Human Gate #1 R3 人工复核表
 
-按[离线图文对照](../output/candidate-v2/gate1-r2-review.html) 的 27 题原序检查。红框定位作答区域，蓝框定位原卷裁图，两边均需核对图表、固定代码和槽位。记录差异时写明 PDF 页码和小问。人工核验完成后由项目负责人决定是否批准。
+按 ${link} 的顺序复核。在对应题目记录页码、小问、原卷与候选差异。
 
 | 顺序 | questionId | 裁决 | 页码、小问与差异 |
 | --- | --- | --- | --- |
-${cases.map((item, i) => `| ${i+1} | ${item.entry.questionId} |  |  |`).join("\n")}
+${cases.map((item, i) => `| ${i + 1} | ${item.entry.questionId} |  |  |`).join("\n")}
 `, { flag: "wx" });
-  console.log(JSON.stringify({ questionCount: cases.length, outsideCaseCount: pick.length, outsideCases: pick }));
+  console.log(JSON.stringify({ questionCount: cases.length, outsideCaseCount: cases.length - 27, htmlName }));
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
-module.exports = { pickSamples };
+module.exports = { renderCandidate };

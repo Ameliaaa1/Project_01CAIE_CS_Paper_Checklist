@@ -1,6 +1,7 @@
 """Read ruled grids and non-text regions from the PDF display frame."""
 import contextlib
 import io
+import re
 import pymupdf
 
 
@@ -96,6 +97,61 @@ def native_grids(page, drawings):
     return result
 
 
+def compact_circuit_box(region, indices, drawings, label_lines, prompt_boxes):
+    """Find a connected logic symbol with independently printed labels on its leads."""
+    if not (24 <= region.width <= 250 and 12 <= region.height <= 130):
+        return None
+    paths = [drawings[index]["items"] for index in indices]
+    has_body = any(any(item[0] == "c" for item in path)
+                   or (len(path) >= 3 and any(item[0] == "l" and
+                       abs(item[1].y - item[2].y) > 2 and abs(item[1].x - item[2].x) > 2 for item in path))
+                   for path in paths)
+    if not has_body:
+        return None
+    terminals = {"left": [], "right": []}
+    for path in paths:
+        for item in path:
+            if item[0] != "l":
+                continue
+            left, right = sorted(item[1:3], key=lambda point: point.x)
+            if abs(left.y - right.y) > 1 or right.x - left.x < 7:
+                continue
+            if left.x - region.x0 <= 3:
+                terminals["left"].append(left)
+            if region.x1 - right.x <= 3:
+                terminals["right"].append(right)
+    attached = {"left": [], "right": []}
+    for label in label_lines:
+        for side in terminals:
+            for point in terminals[side]:
+                distance = point.x - label.x1 if side == "left" else label.x0 - point.x
+                if -1 <= distance <= 26 and label.y0 - 1 < point.y < label.y1 + 1:
+                    attached[side].append(label)
+                    break
+    has_terminal_pair = bool(terminals["left"] and terminals["right"])
+    has_explicit_prompt = any(0 <= region.y0 - prompt.y1 <= 130 for prompt in prompt_boxes)
+    if not (has_terminal_pair and (has_explicit_prompt or (attached["left"] and attached["right"]))):
+        return None
+    box_with_labels = pymupdf.Rect(region)
+    for label in [*attached["left"], *attached["right"]]:
+        box_with_labels |= label
+    return pymupdf.Rect(box_with_labels.x0 - 1, box_with_labels.y0 - 1,
+                       box_with_labels.x1 + 1, box_with_labels.y1 + 1)
+
+
+def circuit_text_evidence(page):
+    lines = (line for block in page.get_text("dict", flags=pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES)["blocks"]
+             for line in block.get("lines", ()))
+    labels, prompts = [], []
+    for line in lines:
+        text = "".join(span["text"] for span in line["spans"]).strip()
+        if re.fullmatch(r"(?:Input|Output)(?:\s+[A-Za-z0-9]{1,8})?|[A-Z][0-9]?", text, re.IGNORECASE):
+            labels.append(pymupdf.Rect(line["bbox"]))
+        if re.search(r"\b(?:logic gate(?:s| symbols?)?|standard symbols? for logic gates?)\b", text, re.IGNORECASE):
+            prompts.append(pymupdf.Rect(line["bbox"]))
+    return labels, prompts
+
+
 def native_vector_components(page, drawings):
     # Keep the score rail, barcode gutters, and isolated writing rules out
     # of connected-object detection. Text and question scope are applied in JS.
@@ -105,6 +161,7 @@ def native_vector_components(page, drawings):
                   and rect.width < width * .96 and rect.height < height * .74
                   and (len(drawing.get("items", ())) >= 3 or rect.width < 140 or rect.height >= 20)]
     components = []
+    circuit_evidence = None
     while candidates:
         region, indices = candidates.pop()
         while True:
@@ -116,10 +173,17 @@ def native_vector_components(page, drawings):
                 candidates.remove((rect, ids))
                 region |= rect
                 indices.extend(ids)
-        if len(indices) >= 6 and region.width >= 80 and region.height >= 40:
+        if 3 <= len(indices) <= 12 and 24 <= region.width <= 250 and 12 <= region.height <= 130:
+            if circuit_evidence is None:
+                circuit_evidence = circuit_text_evidence(page)
+            circuit = compact_circuit_box(region, indices, drawings, *circuit_evidence)
+        else:
+            circuit = None
+        if circuit is not None or (len(indices) >= 6 and region.width >= 80 and region.height >= 40):
             components.append({
-                "bbox": box(region, page),
+                "bbox": box(circuit if circuit is not None else region, page),
                 "drawingIds": [f"{page.number + 1}:drawing:{i}" for i in sorted(indices)],
+                **({"compactCircuit": True} if circuit is not None else {}),
             })
     return components
 

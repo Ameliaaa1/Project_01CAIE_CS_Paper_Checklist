@@ -68,11 +68,15 @@ test("real QP preserves shared context owners and keeps layout-only response are
   assert.ok(question2);
   const ir2 = buildFormalSemanticIR({ question: question2, geometry, linearizeSourceLayout });
   const layoutTargets = ir2.nodes.filter(node =>
-    node.physicalResponseAreas?.some(area => area.source?.detection === "layout_keyword"));
-  assert.ok(layoutTargets.length, "Q2 must have an original layout-only response area");
+    node.physicalResponseAreas?.some(area => area.source?.detection === "native_drawing_canvas"));
+  const nativeDrawings = new Set(geometry.pages.flatMap(page => page.drawings.map(drawing => drawing.drawingId)));
+  assert.ok(layoutTargets.length, "Q2 must have a native drawing canvas");
   for (const target of layoutTargets) {
     assert.equal(target.verificationStatus, "SOURCE_BOUND_UNVERIFIED");
-    assert.ok(target.physicalResponseAreas.some(area => area.sourceSpanId === null && area.bbox));
+    const canvas = target.physicalResponseAreas.find(area => area.source?.detection === "native_drawing_canvas");
+    assert.equal(canvas.sourceSpanId, null);
+    assert.ok(canvas.bbox && canvas.source.sourceDrawingIds.length > 0);
+    assert.ok(canvas.source.sourceDrawingIds.every(id => nativeDrawings.has(id)));
   }
   assert.equal(validateSourceOwnership(ir2).placeholderSourceIdentityCount, 0);
 });

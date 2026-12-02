@@ -275,6 +275,8 @@ def rotated_span(span: dict[str, Any], width: float, height: float, rotation: in
     raw_bbox = span.get("bbox")
     transformed["rawBbox"] = raw_bbox
     transformed["bbox"] = rotate_bbox(raw_bbox, width, height, rotation)
+    if span.get("origin") is not None:
+        transformed["origin"] = rotate_point(*span["origin"], width, height, rotation)
     transformed["chars"] = [
         {**char, "rawBbox": char.get("bbox"), "bbox": rotate_bbox(char.get("bbox"), width, height, rotation)}
         for char in span.get("chars", [])
@@ -338,6 +340,8 @@ def extract_text_blocks(pdf_path: Path, presentation_regions: bool = True) -> di
                             "rawText": raw_text,
                             "chars": chars,
                             "font": span.get("font"),
+                            "fontFlags": span.get("flags"),
+                            "origin": span.get("origin"),
                             "size": span.get("size"),
                             "bbox": span.get("bbox"),
                             "blockIndex": block_index,

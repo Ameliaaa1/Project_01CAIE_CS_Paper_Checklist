@@ -181,6 +181,36 @@ function codeRowCenter(traces) {
   return centers[Math.floor(centers.length / 2)] ?? physicalY(traces[0]);
 }
 
+function numberedRowPrefix(line) {
+  const [number, body] = line?.sourceTrace || [];
+  if (!/^(?:\d|O)\d$/.test(number?.text || "") || !body
+    || !Number.isFinite(number.width) || number.width <= 0
+    || body.bbox.xMin - number.bbox.xMax < number.width * 0.35) return null;
+  return { number: Number(number.text.replace(/^O/, "0")), rail: number.x, x: body.x, width: number.width };
+}
+
+function codeIndentation(lines) {
+  const prefixes = lines.map(numberedRowPrefix);
+  const numbered = prefixes.filter(Boolean);
+  const numberedCode = numbered.length >= 3 && numbered.every((prefix, index) => index === 0
+    || prefix.number === numbered[index - 1].number + 1 && Math.abs(prefix.rail - numbered[index - 1].rail) <= 3);
+  const base = Math.min(...(numberedCode ? numbered.map(prefix => prefix.x) : lines.map(line => line.xMin)));
+  return lines.map((line, index) => {
+    const prefix = numberedCode ? prefixes[index] : null;
+    const charPairWidth = numberedCode ? numbered[0].width : 13;
+    return {
+      indentLevel: Math.max(0, Math.round(((prefix?.x ?? line.xMin) - base) / charPairWidth)),
+      ...(prefix && { printedLineNumber: prefix.number }),
+    };
+  });
+}
+
+function formattedCodeText(line) {
+  const indent = "  ".repeat(line.indentLevel || 0);
+  if (!Number.isInteger(line.printedLineNumber)) return `${indent}${line.text}`;
+  return line.text.replace(/^((?:\d|O)\d)\s+/, `$1 ${indent}`);
+}
+
 function assignmentDrawingForRow(traces, drawings, writableIds) {
   if (!traces.length || traces.some(trace => trace.text === "←")) return null;
   const candidates = (drawings || []).filter(drawing => {
@@ -489,9 +519,7 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
   const codeLines = expressionGrid ? expressionLines : coalesceCodeRows(
     selectedLines.slice(listBoundary?.codeStart ?? absoluteCodeIndex), geometry, sourceAreaBySpan,
   );
-  const codeLeft = Math.min(...codeLines.flatMap((line) => line.sourceTrace
-    .filter((trace) => trace.text !== "←")
-    .map(() => line.xMin)));
+  const indentByLine = codeIndentation(codeLines);
   let slotNumber = 0;
   const responseSlots = [];
   const orderedLines = codeLines.map((line, index) => {
@@ -639,7 +667,7 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
     const text = normalizePunctuation(tokens.join(" "));
     return {
       lineNumber: index + 1,
-      indentLevel: Math.max(0, Math.round((Number(line.xMin) - Number(codeLeft)) / 13)),
+      ...indentByLine[index],
       text,
       fixedText: text.replace(/\[BLANK_\d+\]/g, "").replace(/\s+/g, " ").trim(),
       slotIds,
@@ -648,7 +676,7 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
       bbox: line.bbox,
     };
   }).filter((line) => line.text);
-  const semanticText = orderedLines.map((line) => line.text).join("\n");
+  const semanticText = orderedLines.map(formattedCodeText).join("\n");
   const assignmentOperatorOrderValid = orderedLines.every((line) => !/^←\b/.test(line.text)
     && !/\bOUTPUT\b[^\n]*←/.test(line.text));
   const slotOwnershipValid = responseSlots.length === responseAreas.length
@@ -853,7 +881,7 @@ function candidateCodeBlock(lines, page) {
     page,
     sourceTrace,
     bbox: lines.reduce((box, line) => mergeBbox(box, line.bbox), null),
-    text: lines.map(line => line.text).join("\n"),
+    text: lines.map(formattedCodeText).join("\n"),
     lines: lines.map(line => ({ ...line, page })),
     classificationReason: "VERIFIED_PHYSICAL_PSEUDOCODE_ROWS",
   };
@@ -890,11 +918,25 @@ function replaceProvenCodeBlocks(blocks, replacements) {
       }
       const sourceText = normalizePunctuation(sourceTrace.map(trace => trace.text).join(" "));
       const bbox = sourceTrace.reduce((bounds, trace) => mergeBbox(bounds, trace.bbox), null);
-      if (block.type === "code") return [candidateCodeBlock([{ text: sourceText, sourceTrace, bbox }], block.page)];
+      if (block.type === "code") {
+        const originalLine = block.lines?.find(line => line.sourceTrace?.some(trace => traceLineKey(trace) === traceLineKey(sourceTrace[0])));
+        return [candidateCodeBlock([{ ...originalLine, text: sourceText, sourceTrace, bbox }], block.page)];
+      }
       return [{ ...block, sourceTrace, text: sourceText, bbox }];
     });
   });
-  return present.size === replacements.length ? rebuilt : null;
+  if (present.size !== replacements.length) return null;
+  const grouped = [];
+  for (const block of rebuilt) {
+    const previous = grouped.at(-1);
+    const previousNumber = previous?.lines?.at(-1)?.printedLineNumber;
+    const nextNumber = block.lines?.[0]?.printedLineNumber;
+    if (previous?.type === "code" && block.type === "code" && previous.page === block.page
+      && Number.isInteger(previousNumber) && nextNumber === previousNumber + 1) {
+      grouped[grouped.length - 1] = candidateCodeBlock([...previous.lines, ...block.lines], block.page);
+    } else grouped.push(block);
+  }
+  return grouped;
 }
 
 function projectCandidatePseudocode({ blocks = [], ast = null, geometry = null } = {}) {
@@ -915,6 +957,8 @@ function projectCandidatePseudocode({ blocks = [], ast = null, geometry = null }
     if (!codeBlocks.length) return null;
     const traces = blocks.filter(block => ["code", "paragraph"].includes(block.type)).flatMap(block => block.sourceTrace || []);
     const scopes = new Set(traces.map(traceSpanKey));
+    const originalRows = new Map(codeBlocks.flatMap(block => block.lines || []).flatMap(line =>
+      (line.sourceTrace || []).map(trace => [traceSpanKey(trace), line])));
     const pages = [...new Set(traces.map(trace => trace.page))];
     const sourceLines = pages.flatMap(pageNumber => geometryLineGroups(geometry, pageNumber).lines)
       .map(line => {
@@ -933,7 +977,8 @@ function projectCandidatePseudocode({ blocks = [], ast = null, geometry = null }
       const text = normalizePunctuation([
         ...traces.slice(0, next).map(trace => trace.text), drawing.text, ...traces.slice(next).map(trace => trace.text),
       ].join(" "));
-      replacements.push(candidateCodeBlock([{ ...row, text }], row.pageNumber));
+      const originalLine = row.sourceTrace.map(trace => originalRows.get(traceSpanKey(trace))).find(Boolean);
+      replacements.push(candidateCodeBlock([{ ...originalLine, ...row, text }], row.pageNumber));
     }
   }
   if (!replacements.length) return null;

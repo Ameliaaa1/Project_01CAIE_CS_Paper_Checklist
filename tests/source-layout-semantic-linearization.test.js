@@ -6,8 +6,40 @@ const {
   linearizeSourceLayout,
   nestedMultipartSharedContexts,
 } = require("../src/ingestion");
+const { semanticLayoutForItems } = require("../src/ingestion/questionSlicer");
+const { projectCandidatePseudocode } = require("../src/ingestion/sourceLayoutSemanticLinearization");
+
+function testRichTextLayout() {
+  const token = (text, x, y, style = {}) => ({
+    text, x, baselineY: y, bboxTopLeft: [x, y - 9, x + 5 * text.length, y + 2],
+    width: 5 * text.length, height: 11, pageNumber: 1, regionType: "content", ...style,
+  });
+  const prose = semanticLayoutForItems([
+    token("Read", 100, 100, { bold: true }),
+    token("Counter", 125, 100, { monospace: true }),
+    token("first.", 165, 100, { italic: true }),
+    token("Repeat", 100, 113), token("the", 140, 113), token("test.", 165, 113),
+  ]).blocks;
+  assert.deepEqual(prose.map(block => block.type), ["paragraph", "paragraph"]);
+  assert.deepEqual(prose[0].runs, [
+    { text: "Read", bold: true }, { text: " Counter", code: true }, { text: " first.", italic: true },
+  ]);
+  assert.equal(prose[0].runs.map(run => run.text).join(""), prose[0].text);
+
+  const [list] = semanticLayoutForItems([
+    token("•", 100, 100), token("read", 120, 100), token("the", 145, 100),
+    token("array", 120, 113, { monospace: true }), token("first.", 150, 113),
+    token("•", 100, 126), token("check", 120, 126), token("the", 150, 126), token("result.", 175, 126),
+  ]).blocks;
+  assert.equal(list.type, "list");
+  assert.deepEqual(list.items, ["read the array first.", "check the result."]);
+  assert.equal(list.itemEvidence[0].lines.length, 2);
+  assert.deepEqual(list.itemEvidence[0].lines.map(line => line.sourceTrace.map(trace => trace.text)),
+    [["•", "read", "the"], ["array", "first."]]);
+}
 
 async function main() {
+  testRichTextLayout();
   const pdfPath = path.join(
     __dirname,
     "..",
@@ -93,6 +125,29 @@ async function main() {
   assert.equal(q12SharedContexts[0].sourceOwnedTextCoverageValid, true);
   assert.equal(q12SharedContexts[0].text,
     "Big O notation is used to classify efficiency of algorithms. The Big O notation for time complexity in a binary search is O(log n).");
+
+  const numberedGeometry = await extractPdfGeometry(path.join(__dirname, "..", "public", "textbook_syllabus", "pastpaper",
+    "caie-igcse-0478", "2025-May-June", "0478_s25_qp_23.pdf"));
+  const numberedQuestion = sliceQuestionPaper(numberedGeometry, { paperId: "0478-S25-QP-23-QP" })
+    .find(entry => entry.questionNumber === "3");
+  assert.ok(numberedQuestion);
+  const numberedBlocks = numberedQuestion.parentContext.layoutBlocks;
+  const projection = projectCandidatePseudocode({ blocks: numberedBlocks, geometry: numberedGeometry });
+  const numberedCode = (projection?.blocks || numberedBlocks).filter(block => block.type === "code");
+  assert.equal(numberedCode.length, 1);
+  assert.deepEqual(numberedCode[0].lines.map(line => line.printedLineNumber), Array.from({ length: 17 }, (_, index) => index + 1));
+  assert.ok(numberedCode[0].lines[10].indentLevel > numberedCode[0].lines[8].indentLevel);
+  assert.equal(numberedCode[0].lines[7].indentLevel, numberedCode[0].lines[15].indentLevel);
+  assert.match(numberedCode[0].lines[10].text, /Hold ← Values\[Index\]/);
+
+  const preReleaseGeometry = await extractPdfGeometry(path.join(__dirname, "..", "public", "textbook_syllabus", "pastpaper",
+    "caie-igcse-0478", "2019-May-June", "0478_s19_qp_21.pdf"));
+  const [beforeTasks] = sliceQuestionPaper(preReleaseGeometry, { paperId: "0478-S19-QP-21-QP" });
+  const taskHeadings = beforeTasks.preReleaseContext.layoutBlocks.filter(block => /^Task \d+\s+–/.test(block.text || ""));
+  assert.deepEqual(taskHeadings.map(block => block.text), [
+    "Task 1 – Setting up the data storage.", "Task 2 – Working out the statistics.", "Task 3 – Checking specific days.",
+  ]);
+  assert.ok(taskHeadings.every((block, index) => block.sourceTrace.some(trace => trace.text === String(index + 1))));
 
   process.stdout.write("source-layout-semantic-linearization: PASS\n");
 }
