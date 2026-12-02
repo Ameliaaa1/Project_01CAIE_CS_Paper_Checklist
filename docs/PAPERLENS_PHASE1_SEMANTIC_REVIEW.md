@@ -222,3 +222,61 @@ regression anchors, repairs across Waves 3–6 and the cross-modal Paper 3,
 Paper 4 and 0478 samples. Its earlier-leaf context sample references an
 original task specification, and a separate control preserves a printed
 parent stem. The gate state is `AWAITING_HUMAN_GATE_1_REVIEW`.
+
+## Human Gate #1 R2
+
+The R1 human review recorded 11 failed, seven pending and two passing questions.
+The R2 corpus validation used the same 216 source QPs and 1,690 question IDs,
+with zero new diagnostics against the previous passing report. The corpus has
+4,829 nested child records after restoring the two visibly separate (b)(ii)
+parts on PDF pages 2 and 6 of 9618-S22-QP-23. The original candidate had 4,827
+nested child records, and both question marks totals are conserved. Both include
+351 standalone questions in addition to the nested records.
+
+The audit evidence is in `data/gate1-r2-corpus-audit-before.json` and
+`data/gate1-r2-corpus-audit-after.json`. The original Before ledger remains
+byte-for-byte intact. The same-slot prefix detector was extended to match the
+source row after reclassification. Its comparable Before count is 13 in
+`data/gate1-r2-corpus-audit-before-code-slots-addendum.json`.
+
+| Measured occurrences | Before | After |
+| --- | ---: | ---: |
+| Body tokens classified as repeated footers | 174 | 0 |
+| Symbol-font values emitted as ASCII | 211 | 0 |
+| Next-section headings in leaf text | 28 | 0 |
+| Removed non-score bracket values | 5 | 0 |
+| Native bracket values omitted from layout | 38 | 0 |
+| Misassigned post-score introductions | 1 | 0 |
+| Post-score navigation text candidates | 4 | 0 |
+| List marker displacement flags | 717 | 2 |
+| Physical code rows split across AST lines | 70 | 0 |
+| Missing vector assignment arrows in AST | 68 | 0 |
+| Missing printed prefixes on slot lines | 13 | 0 |
+| Missing vector assignments in preview blocks | 496 | 0 |
+| Ruled region without matching structured coverage | 824 | 0 |
+| Response box over prompt or another leaf | 405 | 0 |
+| Printed figure without a matching full crop | 301 | 0 |
+
+The ruled-table and vector scans measure geometry-backed detections under the
+documented rules. Where a detected vector component is the same source
+rectangle as a rendered grid, or a detected ruled outline lies inside a
+source-bound syntax diagram, the After ledger records the alternate
+projection and its bounds. The table scan covers ruled grids. The figure scan covers native raster and
+vector evidence under the recorded thresholds. Candidate entries with insufficient evidence for an exact
+working-area position carry an unresolved physical-geometry state. The After
+audit records 289
+of those areas. Their physical coordinates remain unset pending evidence.
+The two residual list marker flags reflect an earlier occurrence of the same
+word in prose. The real list starts with the original bullet in the final
+candidate (0478-S19-QP-13-Q1-D `• browser` and 9618-W22-QP-42-Q2-D
+`• name`).
+
+All 1,690 candidate entries passed the
+rendering contract and 1,690 passed the rendering
+quality check. The offline comparison in `output/candidate-v2/gate1-r2-review.html`
+has the original 20 cases and seven newly sampled papers. Its source page
+images, candidate figures and report all bind the same PDF and index identities.
+The companion packet and blank checklist are under `data/`.
+
+Human Gate #1 R2 is awaiting manual approval. The production and browser
+indexes retain the SHA-256 identities recorded in the R1 candidate audit.

@@ -5,13 +5,15 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { parseArgs } = require("node:util");
+const { spawnSync } = require("node:child_process");
 const { inventory } = require("./validate-paper-corpus");
 const { sha256File } = require("../src/ingestion/hash");
 const { extractPdfGeometry } = require("../src/ingestion/pdfGeometry");
 const { sliceQuestionPaper } = require("../src/ingestion/questionSlicer");
 const { extractMarkSchemeEntries } = require("../src/ingestion/documentProfile");
 const { buildFormalSemanticIR } = require("../src/ingestion/formalSemanticIr");
-const { linearizeSourceLayout } = require("../src/ingestion/sourceLayoutSemanticLinearization");
+const { linearizeSourceLayout, projectCandidatePseudocode } = require("../src/ingestion/sourceLayoutSemanticLinearization");
+const { questionPresentationRegions } = require("../src/ingestion/sourceLayoutRegions");
 const {
   buildQuestionRenderingContract, createMarkSchemeMapping, evaluateRenderingQuality,
   evaluateRenderingContractGate, renderingContractSemanticHash, validateQuestionRenderingContract,
@@ -141,7 +143,7 @@ function paperRecord(document, id) {
 async function verifiedPdf(root, doc) {
   const file = path.join(root, doc.sourcePath);
   if (await sha256File(file) !== doc.fileHash) throw new Error(`PDF changed before extraction: ${doc.sourcePath}`);
-  const geometry = await extractPdfGeometry(file);
+  const geometry = await extractPdfGeometry(file, { presentationRegions: doc.role !== "MS" });
   if (await sha256File(file) !== doc.fileHash) throw new Error(`PDF changed during extraction: ${doc.sourcePath}`);
   return { file, geometry };
 }
@@ -166,7 +168,8 @@ function structuredNodes(ir) {
     "TABLE", "TABLE_ROW", "TABLE_CELL", "LIST", "LIST_ITEM", "VISUAL_SEMANTIC_REGION",
     "PSEUDOCODE_AST", "PSEUDOCODE_FIXED_LINE", "SHARED_CONTEXT", "SEMANTIC_RESPONSE_TARGET",
   ]);
-  return ir.nodes.filter(node => permitted.has(node.nodeType));
+  return ir.nodes.filter(node => permitted.has(node.nodeType)
+    || (node.nodeType === "SEMANTIC_BLOCK" && ["BINARY_ARITHMETIC", "LABELED_RESPONSE_GROUP"].includes(node.semanticBlockType)));
 }
 
 function verifiedRenderingLayout(blocks, nativeById) {
@@ -187,19 +190,83 @@ function verifiedRenderingLayout(blocks, nativeById) {
   }));
 }
 
-function buildEntry(question, nextQuestion, paper, markSchemePaper, entriesByReference, nativeById, ir) {
-  const originalLeaves = question.leafQuestions;
+function projectResponseAreas(leaf, regions) {
+  const typed = regions.filter(region => region.ownerQuestionId === leaf.id);
+  const projected = (leaf.responseAreas || []).map(area => {
+    const arithmetic = typed.find(region => region.projectionRole === "NATIVE_VERTICAL_ARITHMETIC"
+      && area.type === "structured_response_area" && region.sourcePageNumbers[0] === area.pageNumber);
+    if (arithmetic) {
+      return {
+        ...area, bbox: arithmetic.responseBbox, preserveGeometry: true,
+        source: {
+          detection: "native_binary_operand_rule_and_score", geometryOrigin: "TOP_LEFT", coordinateSpace: "PDF_POINTS",
+          bboxTopLeft: arithmetic.responseBbox, sourceSpanIds: arithmetic.sourceSpanIds,
+          sourceDrawingIds: arithmetic.sourceDrawingIds, scoreSourceSpanId: arithmetic.scoreSourceSpanId,
+        },
+      };
+    }
+    if (area.source?.boundingScope === "LEAF_CONTENT_FALLBACK"
+      || (["choice_area", "visual_response_area", "structured_response_area"].includes(area.type)
+        && area.source?.geometryOrigin !== "TOP_LEFT")) {
+      return {
+        ...area, bbox: null, preserveGeometry: false,
+        source: { ...area.source, geometryOrigin: null, layoutScopeBbox: area.bbox, physicalGeometryStatus: "UNRESOLVED" },
+      };
+    }
+    return area;
+  });
+  for (const grid of typed.filter(region => region.projectionRole === "SOURCE_GRID")) {
+    for (const [index, field] of (grid.supplementalFields || []).entries()) {
+      projected.push({
+        id: `${grid.responseAreaId}-labelled-field-${index + 1}`, type: "structured_response_field",
+        pageNumber: grid.sourcePageNumbers[0], bbox: field.bbox, leadingLabel: field.label,
+        includeInQuestionText: false, preserveGeometry: true, marks: null,
+        source: {
+          detection: "native_labelled_answer_box", geometryOrigin: "TOP_LEFT", coordinateSpace: "PDF_POINTS",
+          bboxTopLeft: field.bbox, sourceSpanIds: field.sourceSpanIds, sourceDrawingIds: field.sourceDrawingIds,
+        },
+      });
+    }
+  }
+  return projected;
+}
+
+function buildEntry(question, nextQuestion, paper, markSchemePaper, entriesByReference, nativeById, ir, geometry) {
+  const sourceRegions = questionPresentationRegions(question, nextQuestion, geometry, paper.fileHash);
+  const gridSources = sourceRegions.filter(region => region.projectionRole === "SOURCE_GRID")
+    .map(region => ({ nodeId: region.nodeId, sourceSpanIds: new Set(region.sourceSpanIds) }));
+  const projectGridReferences = blocks => (blocks || []).map(block => {
+    const traceIds = (block.sourceTrace || []).map(spanId);
+    const grid = gridSources.find(region => traceIds.length > 0 && traceIds.every(id => region.sourceSpanIds.has(id)));
+    return grid ? { ...block, type: "table_reference", reference: grid.nodeId, sourceGridId: grid.nodeId } : block;
+  });
+  const originalLeaves = question.leafQuestions.map(leaf => ({ ...leaf, responseAreas: projectResponseAreas(leaf, sourceRegions) }));
   const standalone = originalLeaves.length === 1 && originalLeaves[0].id === question.id;
-  const leaves = standalone ? [] : originalLeaves.map(leaf => ({
-    ...leaf,
-    displayText: leaf.questionText,
-    questionLayoutBlocks: verifiedRenderingLayout(leaf.questionLayoutBlocks, nativeById),
-  }));
+  const astByOwner = new Map(ir.nodes.filter(node => node.nodeType === "PSEUDOCODE_AST")
+    .map(node => [node.ownerQuestionId, node]));
+  const projectionForLeaf = leaf => projectCandidatePseudocode({
+    blocks: leaf.questionLayoutBlocks, ast: astByOwner.get(leaf.id), geometry,
+  });
+  const leaves = standalone ? [] : originalLeaves.map(leaf => {
+    const projected = projectionForLeaf(leaf);
+    return {
+      ...leaf,
+      displayText: projected?.text || leaf.questionText,
+      questionLayoutBlocks: projectGridReferences(verifiedRenderingLayout(projected?.blocks || leaf.questionLayoutBlocks, nativeById)),
+    };
+  });
+  const standaloneCode = standalone ? projectionForLeaf(originalLeaves[0]) : null;
+  const parentCode = standalone ? null : projectCandidatePseudocode({ blocks: question.parentContext?.layoutBlocks || [], geometry });
+  const parent = parentCode ? { ...question.parentContext, text: parentCode.text, layoutBlocks: parentCode.blocks } : question.parentContext;
   const boundary = mapBoundary(question, nativeById);
   const sourceTrace = question.layoutBlocks.flatMap(block => block.sourceTrace || []);
   const binding = {
     ...question,
-    ...(standalone ? { questionText: originalLeaves[0].questionText, displayText: originalLeaves[0].questionText } : { parent: question.parentContext }),
+    ...(standalone ? {
+      questionText: standaloneCode?.text || originalLeaves[0].questionText,
+      displayText: standaloneCode?.text || originalLeaves[0].questionText,
+      layoutBlocks: projectGridReferences(standaloneCode?.blocks || question.layoutBlocks),
+    } : { parent }),
     sourceTrace,
     sourceSpans: [
       ...(boundary?.semanticSpanIds || []),
@@ -229,14 +296,14 @@ function buildEntry(question, nextQuestion, paper, markSchemePaper, entriesByRef
     return {
       ...child,
       questionText: child.text,
-      contextText: leaf.contextText,
+      contextText: projectCandidatePseudocode({ blocks: leaf.contextLayoutBlocks || [], geometry })?.text || leaf.contextText,
       contextDependency: leaf.contextDependency || null,
       questionSourceTrace: leaf.questionLayoutBlocks.flatMap(block => block.sourceTrace || []),
     };
   });
   const entry = {
-    ...contract, children, sourceLabel: SOURCE_LABEL, paper, sourceFormalSemanticIrHash: ir.formalSemanticIrHash,
-    questionSourceTrace: sourceTrace, structures: structuredNodes(ir),
+    ...contract, children, parent: { ...contract.parent, layoutBlocks: projectGridReferences(contract.parent.layoutBlocks) }, sourceLabel: SOURCE_LABEL, paper, sourceFormalSemanticIrHash: ir.formalSemanticIrHash,
+    questionSourceTrace: sourceTrace, structures: [...structuredNodes(ir), ...sourceRegions],
     preReleaseContext: question.preReleaseContext || null,
     ...(standalone ? { contextDependency: originalLeaves[0].contextDependency || null } : {}),
   };
@@ -293,15 +360,54 @@ async function buildPaperCandidate(root, { paper, scheme, record }) {
       || question.pageStart !== expected.pageStart || question.pageEnd !== expected.pageEnd) {
       throw new Error(`Candidate Formal IR or page boundary drift: ${question.id}`);
     }
-    return buildEntry(question, questions[index + 1], questionPaper, markSchemePaper, byReference, nativeById, ir);
+    return buildEntry(question, questions[index + 1], questionPaper, markSchemePaper, byReference, nativeById, ir, qp.geometry);
   });
   return { papers: [questionPaper, markSchemePaper], markSchemeEntries, pairing: { questionPaperId: questionPaper.id, markSchemeId: markSchemePaper.id },
-    results };
+    results, sourcePdf: qp.file, sourcePdfSha256: paper.fileHash };
+}
+
+function renderPrintedFigures(paper, previewDirectory) {
+  const requests = paper.results.flatMap(result => result.entry.structures
+    .filter(region => region.projectionRole === "NATIVE_PRINTED_FIGURE")
+    .map(region => {
+      const box = region.sourceBbox;
+      const filename = region.nodeId.replaceAll(":", "-") + ".png";
+      return { filename, region, pageNumber: region.sourcePageNumber, bbox: [box.xMin, box.yMin, box.xMax, box.yMax] };
+    }));
+  if (!requests.length) return;
+  const key = paper.pairing.questionPaperId;
+  const directory = path.join(previewDirectory, "crops", key);
+  const result = spawnSync("python3", [
+    path.join(ROOT, "tools", "pdf_inspector", "render_semantic_regions.py"),
+    "--pdf", paper.sourcePdf, "--sha256", paper.sourcePdfSha256, "--output", directory,
+  ], {
+    encoding: "utf8",
+    input: JSON.stringify(requests.map(({ filename, pageNumber, bbox }) => ({ filename, pageNumber, bbox }))),
+  });
+  if (result.status !== 0) throw new Error(`Native figure rendering failed for ${key}: ${result.stderr || result.error}`);
+  const assets = JSON.parse(result.stdout);
+  if (assets.length !== requests.length) throw new Error(`Incomplete native figure render for ${key}`);
+  for (const [index, asset] of assets.entries()) {
+    const request = requests[index];
+    if (asset.filename !== request.filename || asset.pageNumber !== request.pageNumber || !isSha256(asset.assetSha256)) {
+      throw new Error(`Native figure identity mismatch for ${key}`);
+    }
+    Object.assign(request.region, {
+      visualAsset: path.posix.join("crops", key, asset.filename), assetSha256: asset.assetSha256,
+      pixelBbox: asset.pixelBbox, pdfToPixelTransform: asset.pdfToPixelTransform,
+      pdfClipTopLeft: asset.pdfClipTopLeft, renderedFromVerifiedSource: true,
+      visualAssetSourceIdentityVerified: true,
+    });
+  }
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { validation: { type: "string" }, diagnostic: { type: "string" } } });
+  const { values } = parseArgs({ options: { validation: { type: "string" }, diagnostic: { type: "string" }, "output-dir": { type: "string" } } });
   if (!values.validation) throw new Error("Usage: node scripts/build-candidate-v2.js --validation <validated-216-report.json> [--diagnostic <new data/phase1-*.json filename>]");
+  const previewPath = values["output-dir"] ? path.resolve(values["output-dir"]) : PREVIEW_PATH;
+  if (path.dirname(previewPath) !== path.dirname(PREVIEW_PATH) || !/^candidate-v2(?:-[a-z0-9-]+)?$/.test(path.basename(previewPath))) {
+    throw new Error("Candidate output must be a new candidate-v2 directory directly under output.");
+  }
   const reportBytes = await fs.readFile(path.resolve(values.validation));
   const report = JSON.parse(reportBytes);
   requireAllPassingReport(report);
@@ -315,7 +421,12 @@ async function main() {
   const canonicalBefore = await Promise.all(PROTECTED_INDEXES.map(file => sha256File(path.join(ROOT, file))));
   const population = await verifiedInventory(report, PDF_ROOT);
   const candidate = [];
-  for (const paper of population) candidate.push(await buildPaperCandidate(PDF_ROOT, paper));
+  for (const [index, paper] of population.entries()) {
+    candidate.push(await buildPaperCandidate(PDF_ROOT, paper));
+    if (process.env.PAPERLENS_CANDIDATE_PROGRESS && (index + 1) % 24 === 0) {
+      process.stderr.write(`Candidate paper builds: ${index + 1}/${population.length}\n`);
+    }
+  }
   const canonicalAfter = await Promise.all(PROTECTED_INDEXES.map(file => sha256File(path.join(ROOT, file))));
   if (canonicalAfter.some((hash, index) => hash !== canonicalBefore[index])) throw new Error("Canonical index changed during preview construction.");
   const rows = candidate.flatMap(paper => paper.results);
@@ -372,18 +483,19 @@ async function main() {
     markSchemeEntries, pairings: candidate.map(paper => paper.pairing),
   };
   const questionPayloadSha256 = renderingContractSemanticHash(entries);
-  await fs.mkdir(path.dirname(PREVIEW_PATH), { recursive: true });
-  await fs.mkdir(PREVIEW_PATH);
+  await fs.mkdir(path.dirname(previewPath), { recursive: true });
+  await fs.mkdir(previewPath);
   try {
-    const storeSha256 = await writePreviewJson(path.join(PREVIEW_PATH, "candidate-question-store.json"), store);
-    const indexSha256 = await writePreviewJson(path.join(PREVIEW_PATH, "candidate-question-index.json"), index);
+    for (const paper of candidate) renderPrintedFigures(paper, previewPath);
+    const storeSha256 = await writePreviewJson(path.join(previewPath, "candidate-question-store.json"), store);
+    const indexSha256 = await writePreviewJson(path.join(previewPath, "candidate-question-index.json"), index);
     integrity.hashes = { storeSha256, indexSha256, questionPayloadSha256 };
-    await fs.writeFile(path.join(PREVIEW_PATH, "candidate-rendering-integrity.json"), json(integrity), { flag: "wx" });
+    await fs.writeFile(path.join(previewPath, "candidate-rendering-integrity.json"), json(integrity), { flag: "wx" });
   } catch (error) {
-    await fs.rm(PREVIEW_PATH, { recursive: true, force: true });
+    await fs.rm(previewPath, { recursive: true, force: true });
     throw error;
   }
-  process.stdout.write(json({ status: integrity.status, stats, output: PREVIEW_PATH }));
+  process.stdout.write(json({ status: integrity.status, stats, output: previewPath }));
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
