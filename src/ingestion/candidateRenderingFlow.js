@@ -1,5 +1,7 @@
 "use strict";
 
+const { leftAssignmentDrawing, normalizePunctuation } = require("./sourceLayoutSemanticLinearization");
+
 const number = Number.isFinite;
 const inlineResponseTypes = new Set(["answer_line", "inline_blank", "structured_response_field"]);
 const itemId = item => [item.page, item.blockIndex, item.lineIndex, item.spanIndex, item.tokenIndex].join(":");
@@ -30,6 +32,12 @@ function isWithin(box, container, tolerance = 1) {
 function inSameLine(a, b) {
   return a && b && Math.abs((a.yMin + a.yMax - b.yMin - b.yMax) / 2) <= 4
     && verticalOverlap(a, b) >= .5 * Math.min(a.yMax - a.yMin, b.yMax - b.yMin);
+}
+
+function rawBlockKey(trace) {
+  if (!trace?.length || !trace.every(item => Number.isInteger(item.page) && Number.isInteger(item.blockIndex))) return null;
+  const key = `${trace[0].page}:${trace[0].blockIndex}`;
+  return trace.every(item => `${item.page}:${item.blockIndex}` === key) ? key : null;
 }
 
 function positionFromTrace(trace) {
@@ -192,10 +200,17 @@ function componentForBlock(block, trace, pages) {
   if (block.type === "code") {
     const labelValue = printedLabelValue(block, trace, pages);
     if (labelValue) return labelValue;
-    const lines = (block.lines || []).map(line => ({
-      text: line.text, indentLevel: line.indentLevel || 0,
-      ...(Number.isInteger(line.printedLineNumber) && { printedLineNumber: line.printedLineNumber }),
-    }));
+    const lines = (block.lines || []).map(line => {
+      const first = line.sourceTrace?.find(token => /^[A-Za-z_][A-Za-z_0-9]*$/.test(token.text));
+      const glyphBox = bounds(first?.bbox);
+      return {
+        text: line.text, indentLevel: line.indentLevel || 0, bbox: bounds(line.bbox),
+        rawBlock: rawBlockKey(line.sourceTrace),
+        ...(glyphBox && { characterWidth: (glyphBox.xMax - glyphBox.xMin) / first.text.length }),
+        ...(line.drawingOperator?.drawingId && { reconstructedArrow: true }),
+        ...(Number.isInteger(line.printedLineNumber) && { printedLineNumber: line.printedLineNumber }),
+      };
+    });
     return { type: "code", ...position, text: block.text, lines };
   }
   if (!block.text && !trace.length) return null;
@@ -203,7 +218,34 @@ function componentForBlock(block, trace, pages) {
   return { type: "text", ...position, text: block.text, ...(runs && { runs }) };
 }
 
-function layoutComponents(blocks, { coveredSpans, seenSpans, responses, interruptions, pages }) {
+function nativeCodeGroups(question) {
+  const groups = new Map();
+  const layout = [
+    ...(question.parentContext?.layoutBlocks || []),
+    ...(question.preReleaseContext?.layoutBlocks || []),
+    ...(question.leafQuestions || []).flatMap(leaf => [
+      ...(leaf.contextLayoutBlocks || []), ...(leaf.questionLayoutBlocks || []),
+    ]),
+  ];
+  for (const block of layout.filter(block => block.type === "code" && block.sourceTrace?.length)) {
+    const seam = itemId(block.sourceTrace[0]);
+    for (const token of block.sourceTrace) {
+      const span = itemId(token);
+      if (!groups.has(span)) groups.set(span, new Set());
+      groups.get(span).add(seam);
+    }
+  }
+  return groups;
+}
+
+function originalCodeGroup(trace, groups) {
+  const matches = trace.map(token => groups.get(itemId(token))).filter(Boolean);
+  if (!matches.length) return null;
+  const shared = [...matches[0]].filter(group => matches.every(other => other.has(group)));
+  return shared.length === 1 ? shared[0] : null;
+}
+
+function layoutComponents(blocks, { coveredSpans, seenSpans, responses, interruptions, pages, codeGroups }) {
   const components = [];
   for (const { block, leafId } of blocks) {
     const allTrace = block.sourceTrace || [];
@@ -218,7 +260,10 @@ function layoutComponents(blocks, { coveredSpans, seenSpans, responses, interrup
     if (!split || !trace.length || block.type === "list" || (block.type === "code" && !inline.length)
       || !trace.every(item => bounds(item.bbox))) {
       const node = componentForBlock(block, trace, pages);
-      if (node) components.push({ ...node, sourceSpanIds: trace.map(itemId), leafId });
+      if (node) components.push({
+        ...node, sourceSpanIds: trace.map(itemId), leafId,
+        ...(node.type === "code" && { originalCodeGroup: originalCodeGroup(trace, codeGroups) }),
+      });
       continue;
     }
     for (const line of physicalLines(trace)) {
@@ -266,8 +311,182 @@ function readingOrder(a, b) {
   return (a.bbox?.yMin ?? a.positionY ?? Infinity) - (b.bbox?.yMin ?? b.positionY ?? Infinity) || (a.bbox?.xMin ?? Infinity) - (b.bbox?.xMin ?? Infinity);
 }
 
+function compatibleCodeRail(left, right) {
+  if (/^[.…\s]+$/.test(left.text) || /^[.…\s]+$/.test(right.text)) return false;
+  const a = left.printedLineNumber;
+  const b = right.printedLineNumber;
+  if (Number.isInteger(a) || Number.isInteger(b)) return Number.isInteger(a) && b === a + 1;
+  return true;
+}
+
+function regularCodePitch(blocks) {
+  const rows = blocks.flatMap(block => block.lines);
+  const gaps = rows.slice(1).map((row, index) => {
+    const previous = rows[index];
+    if (!row.bbox || !previous.bbox || !compatibleCodeRail(previous, row)) return null;
+    const gap = row.bbox.yMin - previous.bbox.yMin;
+    const maxHeight = Math.max(row.bbox.yMax - row.bbox.yMin, previous.bbox.yMax - previous.bbox.yMin);
+    return gap >= 6 && gap <= maxHeight * 1.55 + 1 ? gap : null;
+  }).filter(number);
+  const samePitch = (a, b) => Math.abs(a - b) <= Math.max(1, a * .12);
+  for (const pitch of [...gaps].sort((a, b) => a - b)) {
+    if (gaps.filter(gap => samePitch(pitch, gap)).length >= 2) return pitch;
+  }
+  return null;
+}
+
+function mergePrintedCode(run, result) {
+  const pitch = regularCodePitch(run);
+  const groups = [];
+  let previousBlock = null;
+  for (const block of run) {
+    const previous = groups.at(-1);
+    const lastRow = previous?.lines.at(-1);
+    const nextRow = block.lines[0];
+    const gap = lastRow?.bbox && nextRow?.bbox ? nextRow.bbox.yMin - lastRow.bbox.yMin : NaN;
+    const sameNativeBlock = Boolean(lastRow?.rawBlock && lastRow.rawBlock === nextRow.rawBlock);
+    const boundTogether = sameNativeBlock
+      || Boolean(previousBlock?.originalCodeGroup && previousBlock.originalCodeGroup === block.originalCodeGroup)
+      || lastRow?.reconstructedArrow || nextRow.reconstructedArrow;
+    const adjacent = pitch === null ? sameNativeBlock && gap >= 6 && gap <= 20
+      : Math.abs(gap - pitch) <= Math.max(1, pitch * .12);
+    if (boundTogether && adjacent && compatibleCodeRail(lastRow, nextRow)) {
+      previous.lines.push(...block.lines);
+      previous.sourceSpanIds = [...previous.sourceSpanIds, ...block.sourceSpanIds];
+      previous.bbox = combinedBounds([previous.bbox, block.bbox]);
+    } else {
+      groups.push({ ...block, lines: [...block.lines] });
+    }
+    previousBlock = block;
+  }
+  for (const block of groups) {
+    const widths = block.lines.map(line => line.characterWidth).filter(width => width >= 3 && width <= 14).sort((a, b) => a - b);
+    if (!block.lines.some(line => Number.isInteger(line.printedLineNumber)) && widths.length >= 2 && block.lines.every(line => line.bbox)) {
+      const rail = Math.min(...block.lines.map(line => line.bbox.xMin));
+      const step = widths[Math.floor(widths.length / 2)] * 2;
+      block.lines = block.lines.map(line => ({ ...line, indentLevel: Math.round((line.bbox.xMin - rail) / step) }));
+    }
+    block.text = block.lines.map(line => {
+      const spaces = "  ".repeat(line.indentLevel);
+      if (!Number.isInteger(line.printedLineNumber)) return spaces + line.text.trimStart();
+      return line.text.replace(/^((?:\d|O)\d)\s+/, `$1 ${spaces}`);
+    }).join("\n");
+    block.lines = block.lines.map(({ characterWidth, reconstructedArrow, rawBlock, ...line }) => line);
+    result.push(block);
+  }
+}
+
+function caseSourceWindows(items) {
+  const windows = new Map();
+  const openings = new Map();
+  for (const item of items) for (const row of item.type === "code" ? item.lines : []) {
+    const key = row.rawBlock;
+    if (!key || !row.bbox) continue;
+    if (/^CASE\s+OF\b/i.test(row.text.trim())) {
+      if (!openings.has(key)) openings.set(key, []);
+      openings.get(key).push(row.bbox.yMin);
+    }
+    if (!/^ENDCASE$/i.test(row.text.trim()) || !openings.get(key)?.length) continue;
+    if (!windows.has(key)) windows.set(key, []);
+    windows.get(key).push([openings.get(key).pop(), row.bbox.yMax]);
+  }
+  return windows;
+}
+
+function caseAssignment(row, page, windows) {
+  const items = row.items;
+  const [label, colon, destination] = items;
+  const block = rawBlockKey(items);
+  if (!windows.get(block)?.some(([top, bottom]) => row.bbox.yMin > top && row.bbox.yMax < bottom)
+    || !/^(?:\d+|OTHERWISE)$/i.test(label.text) || colon?.text !== ":" || !destination
+    || !/^[A-Za-z_]\w*(?:\[[^\]\r\n]+\])?$/.test(destination.text) || !items[3]) return null;
+  const arrows = (page.drawings || []).filter(drawing => {
+    if (!leftAssignmentDrawing(drawing)) return false;
+    const [left, top, right, bottom] = drawing.rect;
+    const center = (top + bottom) / 2;
+    return center >= row.bbox.yMin && center <= row.bbox.yMax
+      && left >= destination.bbox.xMax - 1 && left <= destination.bbox.xMax + 24
+      && right <= items[3].bbox.xMin + 1 && right >= items[3].bbox.xMin - 24;
+  });
+  if (arrows.length !== 1) return null;
+  return { text: normalizePunctuation([...items.slice(0, 3).map(item => item.text), "←", ...items.slice(3).map(item => item.text)].join(" ")),
+    drawingId: arrows[0].drawingId };
+}
+
+function sourceCodeRows(components, pages) {
+  const windows = caseSourceWindows(components);
+  const candidates = new Set(components.filter(item => item.type === "text" && item.sourceSpanIds?.length
+    && (/^\s*\/\//.test(item.text) || windows.size > 0 && /^\s*(?:\d+|OTHERWISE)\s*:/i.test(item.text))));
+  if (!candidates.size) return components;
+  const byId = new Map();
+  const requested = new Set([...candidates].flatMap(item => item.sourceSpanIds));
+  const candidatePages = new Set([...candidates].map(item => item.page));
+  for (const [pageNumber, page] of pages) {
+    if (!candidatePages.has(pageNumber)) continue;
+    for (const item of page.items || []) {
+      const id = itemId({ ...item, page: pageNumber });
+      if (!requested.has(id)) continue;
+      byId.set(id, byId.has(id) || item.sourceGeometryVerified !== true ? null
+        : { ...item, page: pageNumber, bbox: bounds(item.bboxTopLeft) });
+    }
+  }
+  return components.flatMap((item, index) => {
+    if (!candidates.has(item)) return [item];
+    const traces = item.sourceSpanIds.map(id => byId.get(id));
+    if (!traces.every(trace => trace?.bbox && trace.regionType === "content")) return [item];
+    const rows = physicalLines(traces);
+    const previous = components[index - 1];
+    const next = components[index + 1];
+    const nativeBlock = rawBlockKey(traces);
+    const left = previous?.lines?.at(-1);
+    const right = next?.lines?.[0];
+    const leftGap = rows[0].bbox.yMin - (left?.bbox?.yMin ?? Infinity);
+    const rightGap = (right?.bbox?.yMin ?? Infinity) - rows[0].bbox.yMin;
+    const comment = nativeBlock && rows.length === 1 && /^\/\//.test(rows[0].items[0].text)
+      && previous?.type === "code" && next?.type === "code" && previous.leafId === item.leafId && next.leafId === item.leafId
+      && left?.rawBlock === nativeBlock && right?.rawBlock === nativeBlock
+      && leftGap >= 6 && leftGap <= 20 && Math.abs(leftGap - rightGap) <= 2;
+    const assignments = comment ? [] : rows.map(row => caseAssignment(row, pages.get(row.page), windows));
+    if (!comment && !assignments.every(Boolean)) return [item];
+    return rows.map((row, index) => {
+      const token = row.items.find(item => /^[A-Za-z_][A-Za-z_0-9]*$/.test(item.text));
+      const text = comment ? item.text : assignments[index].text;
+      return {
+        type: "code", leafId: item.leafId, page: row.page, bbox: combinedBounds(row.items.map(item => item.bbox)), text,
+        sourceSpanIds: row.items.map(itemId),
+        lines: [{
+          text, indentLevel: 0, bbox: combinedBounds(row.items.map(item => item.bbox)), rawBlock: rawBlockKey(row.items),
+          ...(token && { characterWidth: (token.bbox.xMax - token.bbox.xMin) / token.text.length }),
+          ...(assignments[index] && { reconstructedArrow: true, sourceDrawingId: assignments[index].drawingId }),
+        }],
+      };
+    });
+  });
+}
+
+function continuousCodeFlow(components, questionId, pages) {
+  const result = [];
+  let run = [];
+  for (const item of sourceCodeRows(components.sort(readingOrder), pages)) {
+    const first = run[0];
+    if (first && (item.type !== "code" || first.page !== item.page || first.leafId !== item.leafId || !item.lines.length)) {
+      mergePrintedCode(run, result);
+      run = [];
+    }
+    if (item.type === "code" && item.lines.length) run.push(item);
+    else result.push(item);
+  }
+  if (run.length) mergePrintedCode(run, result);
+  for (const [index, item] of result.entries()) {
+    if (item.type !== "code") continue;
+    const firstSpan = item.sourceSpanIds?.[0];
+    item.anchorId = `${questionId}::CODE_FLOW::${firstSpan || `${item.page}:${index}`}`;
+  }
+  return result;
+}
+
 function publicComponent(item) {
-  const { sourceSpanIds, labelSpanIds, parts, ...result } = item;
+  const { sourceSpanIds, labelSpanIds, originalCodeGroup, parts, ...result } = item;
   if (parts) result.parts = parts.map(publicComponent);
   if (Array.isArray(sourceSpanIds)) result.sourceSpanIds = sourceSpanIds;
   return result;
@@ -275,6 +494,7 @@ function publicComponent(item) {
 
 function buildCandidateRenderingFlow(entry, question, geometry = null) {
   const pages = new Map((geometry?.pages || []).map(page => [page.pageNumber, page]));
+  const codeGroups = nativeCodeGroups(question);
   const native = regionsFor(entry);
   const responses = typedResponseAreas(entry, native);
   const editors = createAstComponents(entry.structures);
@@ -303,7 +523,7 @@ function buildCandidateRenderingFlow(entry, question, geometry = null) {
   const preRelease = [
     ...[...preNative].map(item => ({ ...item, scope: "preRelease" })),
     ...layoutComponents(preBlocks.map(block => ({ block, leafId: null })), {
-      coveredSpans, seenSpans, responses: [], interruptions: [...preNative], pages,
+      coveredSpans, seenSpans, responses: [], interruptions: [...preNative], pages, codeGroups,
     }),
   ];
   const mainNative = native.filter(item => !preNative.has(item)).map(item => {
@@ -314,12 +534,12 @@ function buildCandidateRenderingFlow(entry, question, geometry = null) {
   });
   const questionFlow = combineInlineResponses([
     ...markers, ...mainNative, ...responses, ...editors,
-    ...layoutComponents(blocks, { coveredSpans, seenSpans, responses, interruptions: mainNative, pages }),
+    ...layoutComponents(blocks, { coveredSpans, seenSpans, responses, interruptions: mainNative, pages, codeGroups }),
   ]);
   return {
     version: 1,
-    preRelease: preRelease.sort(readingOrder).map(publicComponent),
-    question: questionFlow.sort(readingOrder).map(publicComponent),
+    preRelease: continuousCodeFlow(preRelease, entry.questionId, pages).map(publicComponent),
+    question: continuousCodeFlow(questionFlow, entry.questionId, pages).map(publicComponent),
   };
 }
 

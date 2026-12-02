@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { applyCandidatePresentationMetadata } = require("../src/ingestion/candidatePresentationMetadata");
+const { applyCandidatePresentationMetadata, bindCandidatePageReferences } = require("../src/ingestion/candidatePresentationMetadata");
 
 const coords = ([xMin, yMin, xMax, yMax]) => ({ xMin, yMin, xMax, yMax });
 const item = (text, pageNumber, blockIndex, bboxTopLeft, regionType = "content") => ({
@@ -21,7 +21,7 @@ const paper = (children, structures = [], syllabus = "0478", paperNumber = "2") 
 
 test("native score and heading distinguish scratch lines from labelled scored response areas", () => {
   const page = { pageNumber: 1, width: 595, drawings: [], items: [
-    item("[2]", 1, 3, [531, 130, 547, 143]),
+    item("[2]", 1, 3, [531, 130, 547, 151]),
     item("Working space", 1, 4, [95, 150, 140, 160], "response_area_label"),
     item("Describe the next component.", 1, 8, [95, 220, 200, 230]),
   ] };
@@ -67,15 +67,22 @@ test("framed Paper 4 administrative instructions retain source and stay out of t
 
 test("section navigation spans are preserved in metadata and unambiguous page references are bound", () => {
   const text = item("Describe the algorithm on page 2.", 1, 5, [55, 110, 250, 125]);
-  const notice = item("Section B starts on page 3.", 1, 6, [55, 150, 250, 165]);
+  const notice = item("Section B starts on page 3", 1, 6, [55, 150, 250, 165]);
   const leaf = { text: text.text + " " + notice.text, layoutBlocks: [text, notice].map(block) };
   const figure = { nodeId: "figure-2", projectionRole: "NATIVE_PRINTED_FIGURE", sourcePageNumbers: [2] };
   const table = { nodeId: "table-2", projectionRole: "SOURCE_GRID", sourcePageNumbers: [2] };
-  applyCandidatePresentationMetadata(paper([leaf], [figure, table]), null, { pages: [] });
+  const entry = paper([leaf], [figure, table]);
+  applyCandidatePresentationMetadata(entry, null, { pages: [] });
+  bindCandidatePageReferences(entry);
   assert.equal(leaf.text, text.text);
   assert.deepEqual(leaf.sectionNavigation, [{ text: notice.text, pageNumber: 1, sourceSpanIds: ["1:6:0:0:0"] }]);
   assert.deepEqual(leaf.pageReferences, [{ printedText: "on page 2", pageNumber: 2, nodeId: "figure-2" }]);
-  delete leaf.pageReferences;
-  applyCandidatePresentationMetadata(paper([leaf], [figure, { ...figure, nodeId: "another-figure" }]), null, { pages: [] });
+  bindCandidatePageReferences(paper([leaf], [figure, { ...figure, nodeId: "another-figure" }]));
   assert.equal(leaf.pageReferences, undefined);
+  const plainCode = { ...paper([leaf], []), renderedFlow: { question: [{ page: 2, type: "code", anchorId: "printed-code-2" }] } };
+  bindCandidatePageReferences(plainCode);
+  assert.deepEqual(leaf.pageReferences, [{ printedText: "on page 2", pageNumber: 2, nodeId: "printed-code-2" }]);
+  const inventory = { text: "The contents of memory and selected ASCII values are given on page 2." };
+  bindCandidatePageReferences(paper([inventory], [table, { ...table, nodeId: "table-2b" }]));
+  assert.deepEqual(inventory.pageReferences.map(ref => ref.nodeId), ["table-2", "table-2b"]);
 });

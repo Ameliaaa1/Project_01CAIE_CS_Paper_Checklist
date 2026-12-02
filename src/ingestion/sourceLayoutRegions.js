@@ -368,6 +368,77 @@ function syntaxDiagramPlate(question, page, vectorRegions, bounds) {
   };
 }
 
+function scopedDiagramLines(page, bounds) {
+  const byLine = new Map();
+  for (const item of page.items) {
+    const box = topBox(item);
+    if (!box || item.regionType !== "content" || box.yMin < bounds.yMin || box.yMax > bounds.yMax) continue;
+    const key = `${item.blockIndex}:${item.lineIndex}`;
+    if (!byLine.has(key)) byLine.set(key, []);
+    byLine.get(key).push(item);
+  }
+  return [...byLine.values()].map(items => {
+    const row = items.sort((a, b) => topBox(a).xMin - topBox(b).xMin);
+    return {
+      text: row.map(item => item.text).join(" "),
+      yMin: Math.min(...row.map(item => topBox(item).yMin)),
+      yMax: Math.max(...row.map(item => topBox(item).yMax)),
+    };
+  }).sort((a, b) => a.yMin - b.yMin);
+}
+
+function printedFlowchart(page, region, lines) {
+  const box = normalizedBox(region.bbox);
+  if (!box || !region.drawingIds?.length) return null;
+  const introduced = lines.some(line => /\b(?:algorithm|flowchart)\b/i.test(line.text)
+    && line.yMax <= box.yMin + 1 && box.yMin - line.yMax < 105);
+  if (!introduced) return null;
+  const labels = page.items.filter(item => /^(?:START|END|STOP)$/.test(item.text)
+    && item.regionType === "content" && containsCenter(box, topBox(item)));
+  const drawingIds = new Set(region.drawingIds);
+  const drawings = (page.drawings || []).filter(drawing => drawingIds.has(drawing.drawingId));
+  const terminalShapes = drawings.filter(drawing => drawing.items?.filter(item => item.kind === "curve").length >= 2)
+    .map(drawing => normalizedBox(drawing.rect)).filter(Boolean);
+  const insideTerminal = item => terminalShapes.some(shape => containsCenter(shape, topBox(item)));
+  if (!labels.some(item => item.text === "START" && insideTerminal(item))
+    || !labels.some(item => item.text !== "START" && insideTerminal(item))
+    || drawings.filter(drawing => drawing.items?.some(item => item.kind === "line")).length < 8) return null;
+  return { ...region, diagramKind: "FLOWCHART" };
+}
+
+function linkedIllustration(page, regions, lines, bounds) {
+  const introduction = lines.find(line => /\bdiagram (?:below|following) (?:illustrates?|shows?|represents?)\b/i.test(line.text));
+  if (!introduction) return null;
+  const instruction = lines.find(line => line.yMin > introduction.yMax && /^(?:\([a-z]+\)\s*)?(?:write|explain|describe|complete|draw|state|give|identify|use)\b/i.test(line.text));
+  if (!instruction) return null;
+  const drawing = (page.drawings || []).flatMap(item => {
+    const raw = item.rect;
+    if (!raw || !item.drawingId || !item.items?.length || item.strokeOpacity === 0
+      || raw[0] < 26 || raw[2] > page.width - 26 || raw[1] < introduction.yMax
+      || raw[3] > instruction.yMin || raw[2] - raw[0] > page.width * .85) return [];
+    const box = normalizedBox([raw[0] - .5, raw[1] - .5, raw[2] + .5, raw[3] + .5]);
+    return box ? [{ item, box }] : [];
+  });
+  const hasConnector = drawing.some(row => row.item.items.some(segment => segment.kind === "line"
+    && segment.start && segment.end && Math.abs(segment.start[0] - segment.end[0]) > 30
+    && Math.abs(segment.start[1] - segment.end[1]) > 8));
+  const nearbyVectors = regions.some(region => region.bbox[1] >= introduction.yMax && region.bbox[3] <= instruction.yMin);
+  if (!hasConnector || !nearbyVectors || drawing.length < 10) return null;
+  const vectorBoxes = drawing.map(row => row.box);
+  const labels = page.items.map(topBox).filter(box => box && box.yMin >= introduction.yMax
+    && box.yMax <= instruction.yMin);
+  const relevant = [...vectorBoxes, ...labels];
+  const rect = [
+    Math.max(bounds.xMin, Math.min(...relevant.map(box => box.xMin)) - 1),
+    Math.max(bounds.yMin, introduction.yMax + .25, Math.min(...relevant.map(box => box.yMin)) - 1),
+    Math.min(bounds.xMax, Math.max(...relevant.map(box => box.xMax)) + 1),
+    Math.min(bounds.yMax, instruction.yMin - .25, Math.max(...relevant.map(box => box.yMax)) + 1),
+  ];
+  return normalizedBox(rect)
+    ? { bbox: rect, drawingIds: drawing.map(row => row.item.drawingId), diagramKind: "LINKED_ILLUSTRATION" }
+    : null;
+}
+
 function binaryArithmeticPresentation(leaf, page, sourcePdfSha256) {
   const prompt = leaf.questionText || leaf.text || "";
   if (!/\bbinary (?:addition|subtraction)\b/i.test(prompt) || !/\bworking\b/i.test(prompt)) return null;
@@ -435,12 +506,19 @@ function questionPresentationRegions(question, following, geometry, sourcePdfSha
     };
     const contained = box => box && box.xMin >= bounds.xMin && box.xMax <= bounds.xMax
       && box.yMin >= bounds.yMin && box.yMax <= bounds.yMax;
-    const vector = (page.nativeVectorRegions || []).filter(region => region.compactCircuit ? gateContext : diagramContext);
+    const observedVectors = page.nativeVectorRegions || [];
+    const lines = observedVectors.length ? scopedDiagramLines(page, bounds) : [];
+    const flowcharts = observedVectors.map(region => printedFlowchart(page, region, lines)).filter(Boolean);
+    const illustration = linkedIllustration(page, observedVectors, lines, bounds);
+    const verifiedDiagrams = [...flowcharts, ...(illustration ? [illustration] : [])];
+    const vector = observedVectors.filter(region => !flowcharts.some(flowchart => flowchart.bbox === region.bbox)
+      && (region.compactCircuit ? gateContext : diagramContext));
     const plate = syntaxDiagramPlate(question, page, vector, bounds);
     const plateBox = normalizedBox(plate?.bbox);
+    const diagramBoxes = [plateBox, ...verifiedDiagrams.map(region => normalizedBox(region.bbox))].filter(Boolean);
     const grids = (page.nativeTables || []).filter(table => {
       const box = normalizedBox(table.bbox);
-      return contained(box) && !(plateBox && overlapArea(plateBox, box) >= (box.xMax - box.xMin) * (box.yMax - box.yMin) * .98);
+      return contained(box) && !diagramBoxes.some(diagram => overlapArea(diagram, box) >= (box.xMax - box.xMin) * (box.yMax - box.yMin) * .98);
     });
     for (const table of grids) {
       const matching = leaves.flatMap(leaf => (leaf.responseAreas || []).filter(
@@ -475,12 +553,15 @@ function questionPresentationRegions(question, following, geometry, sourcePdfSha
     const boardGrids = /\b(?:board|grid)\b/i.test(question.text || "") ? grids.filter(table => table.rowCount >= 5
       && table.columnCount >= 5 && table.cells.some(cell => cell.fill)) : [];
     const gridDrawingSets = grids.map(table => new Set(table.drawingIds));
-    for (const [ordinal, region] of [...images, ...(plate ? [plate, ...vector.filter(region => region.compactCircuit)] : vector),
+    for (const [ordinal, region] of [...images, ...verifiedDiagrams,
+      ...(plate ? [plate, ...vector.filter(region => region.compactCircuit)] : vector),
       ...boardGrids.map(table => ({ bbox: table.bbox, drawingIds: table.drawingIds, boardGrid: true }))].entries()) {
       const box = normalizedBox(region.bbox);
       if (!contained(box)) continue;
       const area = (box.xMax - box.xMin) * (box.yMax - box.yMin);
       if (canvasBoxes.some(canvas => overlapArea(canvas, box) >= area * .96)) continue;
+      if (!region.diagramKind && region.drawingIds && verifiedDiagrams.some(diagram =>
+        overlapArea(normalizedBox(diagram.bbox), box) >= area * .98)) continue;
       const allDrawingsAlreadyInGrid = region.drawingIds?.length
         && gridDrawingSets.some(ids => region.drawingIds.every(id => ids.has(id)));
       if (!region.boardGrid && (allDrawingsAlreadyInGrid
@@ -498,8 +579,8 @@ function questionPresentationRegions(question, following, geometry, sourcePdfSha
         sourcePageNumber: page.pageNumber, pageNumber: page.pageNumber, sourcePdfSha256,
         sourceBbox: box, geometry: { bbox: box, origin: "TOP_LEFT", coordinateSpace: "PDF_POINTS" },
         sourceSpanIds, sourceDrawingIds: region.drawingIds || [],
-        semanticKind: region.compactCircuit ? "LOGIC_GATE" : region.syntaxPlate ? "SYNTAX_DIAGRAMS" : region.boardGrid ? "BOARD_GRID"
-          : region.drawingIds ? "VECTOR_FIGURE" : "RASTER_FIGURE",
+        semanticKind: region.diagramKind || (region.compactCircuit ? "LOGIC_GATE" : region.syntaxPlate ? "SYNTAX_DIAGRAMS" : region.boardGrid ? "BOARD_GRID"
+          : region.drawingIds ? "VECTOR_FIGURE" : "RASTER_FIGURE"),
       });
     }
   }

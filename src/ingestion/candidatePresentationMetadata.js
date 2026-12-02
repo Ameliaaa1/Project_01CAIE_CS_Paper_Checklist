@@ -2,7 +2,7 @@
 
 const SUBMISSION_SAVE = /^Save your program(?:\s+as\s+([^.]+?(?:\.[A-Za-z0-9]+)?))?\./i;
 const SUBMISSION_COPY = /^Copy and paste (?:the |your )?(program code|code|screenshot(?:\(s\)|s)?) (?:into|in) part\s+([\d]+(?:\s*\([a-zivx]+\))*)\s+(?:in|of) (?:the|your) evidence document\./i;
-const SECTION_NAVIGATION = /^Section\s+[A-Z]\s+starts\s+on\s+page\s+\d+\.$/i;
+const SECTION_NAVIGATION = /^Section\s+[A-Z]\s+starts\s+on\s+page\s+\d+\.?$/i;
 const PAGE_REFERENCE = /\bon page (\d+)\b/gi;
 const POSITIONED_ROLES = new Set(["SOURCE_GRID", "NATIVE_PRINTED_FIGURE", "NATIVE_DRAWING_CANVAS"]);
 
@@ -82,8 +82,12 @@ function classifyWorkingSpace(scope, pages) {
     const title = page.items.findLast(item => item.regionType === "response_area_label" && item.tokenIndex === 0
       && /^Working space:?$/i.test((item.sourceSpanText || "").trim()) && (itemBounds(item)?.[3] ?? Infinity) < responseBounds[1]);
     if (!title) continue;
-    const precedingScore = page.items.findLast(item => /^\[\d+\]$/.test(item.sourceSpanText?.trim() || "")
-      && (itemBounds(item)?.[2] ?? 0) >= page.width * 0.84 && itemBounds(item)[3] <= itemBounds(title)[1]);
+    const titleBounds = itemBounds(title);
+    const precedingScore = page.items.findLast(item => {
+      const score = itemBounds(item);
+      return score && /^\[\d+\]$/.test(item.sourceSpanText?.trim() || "")
+        && score[2] >= page.width * 0.84 && score[1] < titleBounds[1] && score[3] <= titleBounds[3];
+    });
     const scoreBounds = precedingScore && itemBounds(precedingScore);
     if (!scoreBounds || !responses.some(area => area.type === "answer_line" && area.pageNumber === response.pageNumber
       && (bounds(area.bbox)?.[3] ?? Infinity) <= scoreBounds[1] + 1)) continue;
@@ -142,27 +146,41 @@ function submissionBox(scope, pages) {
   scope.layoutBlocks = layouts.filter(block => !blocks.has(block));
 }
 
-function pageReferences(scope, nodes, entry) {
-  const text = scope.text || scope.questionText || "";
-  const references = [];
-  const printPages = new Set(entry.sourceTrace?.questionPaper?.sourcePages || []);
-  for (const match of text.matchAll(PAGE_REFERENCE)) {
-    const pageNumber = Number(match[1]);
-    if (!printPages.has(pageNumber)) continue;
-    const unique = nodes.filter(node => node.sourcePageNumbers?.includes(pageNumber)
-      && (POSITIONED_ROLES.has(node.projectionRole) || node.nodeType === "PSEUDOCODE_AST"));
-    const cue = text.slice(Math.max(0, match.index - 90), match.index);
-    const kind = /(?:flowchart|diagram|algorithm)\s*$/i.test(cue) ? "algorithm"
-      : /(?:code|pseudocode)\s*$/i.test(cue) ? "code"
-      : /table\s*$/i.test(cue) ? "table" : null;
-    const candidates = kind === "algorithm" ? unique.filter(node => node.projectionRole === "NATIVE_PRINTED_FIGURE"
-      || node.nodeType === "PSEUDOCODE_AST")
-      : kind === "code" ? unique.filter(node => node.nodeType === "PSEUDOCODE_AST")
-      : kind === "table" ? unique.filter(node => node.projectionRole === "SOURCE_GRID") : unique;
-    if (candidates.length !== 1 || references.some(ref => ref.nodeId === candidates[0].nodeId)) continue;
-    references.push({ printedText: match[0], pageNumber, nodeId: candidates[0].nodeId });
+function pageReferenceTargets(entry, pageNumber, cue) {
+  const nodes = entry.structures.filter(node => node.sourcePageNumbers?.includes(pageNumber)
+    && (POSITIONED_ROLES.has(node.projectionRole) || node.nodeType === "PSEUDOCODE_AST"));
+  const algorithm = /(?:flowchart|diagram|algorithm)\s*$/i.test(cue);
+  const code = /(?:code|pseudocode)\s*$/i.test(cue);
+  const tables = /\btables?\s*$/i.test(cue);
+  const tableTargets = nodes.filter(node => node.projectionRole === "SOURCE_GRID");
+  if ((tables || /\band\b.+\bare given\s*$/i.test(cue)) && tableTargets.length && tableTargets.length === nodes.length) {
+    return tableTargets.map(node => node.nodeId);
   }
-  if (references.length) scope.pageReferences = references;
+  const typedTargets = algorithm || code
+    ? nodes.filter(node => node.nodeType === "PSEUDOCODE_AST" || algorithm && node.projectionRole === "NATIVE_PRINTED_FIGURE")
+    : tables ? tableTargets : nodes;
+  if (typedTargets.length === 1) return [typedTargets[0].nodeId];
+  if (typedTargets.length || !(code || algorithm)) return [];
+  return (entry.renderedFlow?.question || []).filter(item => item.page === pageNumber && item.type === "code" && item.anchorId)
+    .map(item => item.anchorId);
+}
+
+function bindCandidatePageReferences(entry) {
+  const printPages = new Set(entry.sourceTrace?.questionPaper?.sourcePages || []);
+  for (const scope of [entry.parent, ...entry.children]) {
+    const text = scope.text || scope.questionText || "";
+    const references = new Map();
+    for (const match of text.matchAll(PAGE_REFERENCE)) {
+      const pageNumber = Number(match[1]);
+      if (!printPages.has(pageNumber)) continue;
+      const cue = text.slice(Math.max(0, match.index - 180), match.index);
+      for (const nodeId of pageReferenceTargets(entry, pageNumber, cue)) {
+        references.set(nodeId, { printedText: match[0], pageNumber, nodeId });
+      }
+    }
+    if (references.size) scope.pageReferences = [...references.values()];
+    else delete scope.pageReferences;
+  }
 }
 
 function applyCandidatePresentationMetadata(entry, _question, geometry) {
@@ -172,7 +190,6 @@ function applyCandidatePresentationMetadata(entry, _question, geometry) {
     removeSectionNavigation(scope);
     classifyWorkingSpace(scope, pages);
     if (entry.paper.syllabus === "9618" && String(entry.paper.paperNumber) === "4") submissionBox(scope, pages);
-    pageReferences(scope, entry.structures, entry);
   }
   const excludedIds = [entry.parent, ...entry.children].flatMap(scope => [
     ...(scope.submissionBox?.sourceSpanIds || []),
@@ -181,4 +198,4 @@ function applyCandidatePresentationMetadata(entry, _question, geometry) {
   if (excludedIds.length) entry.presentationExcludedSpanIds = [...new Set(excludedIds)];
 }
 
-module.exports = { applyCandidatePresentationMetadata };
+module.exports = { applyCandidatePresentationMetadata, bindCandidatePageReferences };

@@ -280,3 +280,77 @@ The companion packet and blank checklist are under `data/`.
 
 Human Gate #1 R2 is awaiting manual approval. The production and browser
 indexes retain the SHA-256 identities recorded in the R1 candidate audit.
+
+
+## Human Gate #1 R3
+
+The R2 human review recorded two fully passing questions and 25 with a reported
+difference. R3 reconciles PDF source geometry, typography, component order and
+answer placement in the candidate rendering flow. The JSON and offline preview
+use the same ordered components. The scorer metadata, grouped headings, table
+ownership and response areas retain the PDF identities that support them.
+
+The final corpus run covered the same 216 QPs and 1,690 question IDs as R2.
+All 216 papers passed and the comparison introduced zero findings. Two final
+runs produced identical report bytes. The ten original HR/HC anchors passed
+their source, ownership, score and slot invariants. All 28 npm test scripts
+and full documentation validation passed.
+
+| Audit measure | Before | After |
+| --- | ---: | ---: |
+| Questions without a PDF-ordered rendering flow | 1,690 | 0 |
+| Pre-release materials without structured layout | 28 | 0 |
+| Layout blocks with native bold and no bold run | 4,397 | 0 |
+| Layout blocks with native italics and no italic run | 7 | 0 |
+| Layout blocks with native monospace and no inline code run | 3,965 | 34 |
+| Mixed-font code candidates | 1,211 | 14 |
+| Possible unattached list continuations | 63 | 0 |
+| Page references with no target | 26 | 0 |
+| Paper 4 leaves with submission instructions in the question text | 672 | 0 |
+| Ordinary answer lines after native working-space headings | 131 | 0 |
+| Drawing response regions shorter than 40 pt | 45 | 0 |
+| Logic-gate prompts without a page figure | 1 | 0 |
+| Questions containing adjacent raw code blocks | 151 | 118 |
+| Numbered pseudocode ASTs with exclusively zero indent | 3 | 0 |
+
+The 34 inline code-run signals are verified preformatted code blocks. Their
+monospace rendering is provided by the block. The 14 mixed-font candidates
+include 12 source-bound pseudocode blocks, one SQL display and one standalone
+assignment example. The raw adjacency count includes separate code excerpts.
+The 18-line and 32-line representative algorithms each retain exact source
+order in one displayed block. Six reviewed pairs have distinct native text
+blocks and a 26 pt source gap between their baselines. Printed ellipses and
+intervening answer areas also preserve separate fragments. Compared with the
+first R3 flow, the final flow reduced adjacent code-component pairs from 529
+to 91. The narrower same-page, same-owner close-pair count fell from 262 to
+11. The six native gaps and five ellipsis-adjacent pairs account for those
+11 flags.
+
+A visual fidelity difference remains recorded for `9618-S24-QP-21-Q5`,
+physical PDF page 10. The three quoted X, Y and Z CASE labels and their
+right-hand expressions are split in the candidate. The source-drawn
+assignment arrows are absent for those rows. The other numeric and
+OTHERWISE CASE regression uses separately verified arrow geometry.
+This item requires source inspection before accepting R3 presentation fidelity.
+
+The full final scan covers 3,276 PDF pages and 5,180 question leaves, including
+standalone questions. All 45 originally short drawing canvases retain their
+area identities and have source-proven drawing bounds. The figure audit
+matched 111 existing crops byte for byte, 11 old wrappers to the same ruled
+grid and surrounding text, and four old crops to enclosing drawing canvases.
+Three additional compact gate figures and the reviewed residual diagrams or
+array illustrations were restored. The seven grid-shaped projections removed
+in the last pass were verified against their retained printed figure.
+Six have all drawing IDs represented in the replacement figure. The seventh
+retains the same figure bytes and the remaining drawing lies inside its crop
+boundary. The final candidate contains 120 printed figures and 142 drawing
+canvases. The offline packet embeds 99 individually verified PNG images.
+
+The versioned candidate is under `output/candidate-v2-r3/`. It contains 1,690
+rendering-contract passes and 1,690 rendering-quality passes, with zero
+warnings or blocks. Both production index hashes match the R2 baseline. The
+offline review includes the original 27 questions in order and five
+out-of-sample questions. The review packet and blank checklist are in
+`data/human-gate1-r3-spotcheck-packet.md` and
+`data/human-gate1-r3-checklist.md`. The gate state is
+`AWAITING_HUMAN_GATE_1_R3_REVIEW`.

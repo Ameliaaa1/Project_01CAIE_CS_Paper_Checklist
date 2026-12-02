@@ -216,9 +216,10 @@ function renderCandidate(entry) {
       `<p>${html(box.text || [box.programName, box.targetPart, box.requiresScreenshot ? "需要截图" : ""].filter(Boolean).join(" · "))}</p>`
     ).join("")}</details>` : "";
   };
+  const codeAnchors = new Set(entry.renderedFlow.question.map(item => item.anchorId).filter(Boolean));
   const pageReferences = owner => {
     const refs = owner?.pageReferences || [];
-    const active = refs.filter(ref => structures.has(ref.nodeId));
+    const active = refs.filter(ref => structures.has(ref.nodeId) || codeAnchors.has(ref.nodeId));
     return active.length ? `<details class="page-references"><summary>题干引用的卷面资料</summary><ul>${active.map(ref =>
       `<li>PDF 第 ${html(ref.pageNumber || ref.page)} 页 <a href="#${html(ref.nodeId)}">查看卷面资料</a></li>`
     ).join("")}</ul></details>` : "";
@@ -249,7 +250,7 @@ function renderCandidate(entry) {
       case "groupHeading": return `<h4>${html(item.label)}</h4>`;
       case "text": return inline ? `<span>${richText(item.text, item.runs)}</span>` : `<p>${richText(item.text, item.runs)}</p>`;
       case "list": return `<ul>${item.items.map(row => `<li>${richText(row.text, row.runs)}</li>`).join("")}</ul>`;
-      case "code": return codeEditor(item.lines, { plainText: item.text });
+      case "code": return `<div${item.anchorId ? ` id="${html(item.anchorId)}"` : ""}>${codeEditor(item.lines, { plainText: item.text })}</div>`;
       case "codeEditor": return `<div id="${html(item.nodeId)}">${codeEditor(node?.orderedLines, { editable: true })}</div>`;
       case "table": return nativeTable(node, areas.some(area => area.type === "choice_area"
         && (area.id === node.responseAreaId || area.id === node.ownerQuestionId + "::" + node.responseAreaId)));

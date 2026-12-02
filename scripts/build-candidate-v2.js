@@ -15,7 +15,7 @@ const { buildFormalSemanticIR } = require("../src/ingestion/formalSemanticIr");
 const { linearizeSourceLayout, projectCandidatePseudocode } = require("../src/ingestion/sourceLayoutSemanticLinearization");
 const { questionPresentationRegions } = require("../src/ingestion/sourceLayoutRegions");
 const { buildCandidateRenderingFlow } = require("../src/ingestion/candidateRenderingFlow");
-const { applyCandidatePresentationMetadata } = require("../src/ingestion/candidatePresentationMetadata");
+const { applyCandidatePresentationMetadata, bindCandidatePageReferences } = require("../src/ingestion/candidatePresentationMetadata");
 const {
   buildQuestionRenderingContract, createMarkSchemeMapping, evaluateRenderingQuality,
   evaluateRenderingContractGate, renderingContractSemanticHash, validateQuestionRenderingContract,
@@ -311,6 +311,7 @@ function buildEntry(question, nextQuestion, paper, markSchemePaper, entriesByRef
   };
   applyCandidatePresentationMetadata(entry, question, geometry);
   entry.renderedFlow = buildCandidateRenderingFlow(entry, question, geometry);
+  bindCandidatePageReferences(entry);
   const renderingValidation = validateQuestionRenderingContract(entry);
   const quality = evaluateRenderingQuality(entry, { nextQuestion });
   const renderingGate = evaluateRenderingContractGate(entry);

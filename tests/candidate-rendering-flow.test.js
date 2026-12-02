@@ -106,3 +106,89 @@ const numbered = renderCandidate({ ...entry, renderedFlow: { preRelease: [], que
 assert.match(numbered, /class="code-row-no">O2<\/span>/);
 assert.match(numbered, /--indent:2">OUTPUT Flag/);
 console.log("PASS Candidate PDF reading-order, scope, inline answers and draft responses");
+
+const codeRows = [
+  ["INPUT Ready", "INPUT", 70, 10],
+  ["IF Ready THEN", "IF", 70, 23],
+  ["Count ← 1", "Count", 83, 36],
+  ["ENDIF", "ENDIF", 70, 49],
+  ["OUTPUT Result", "OUTPUT", 70, 75],
+  ["OUTPUT Code", "OUTPUT", 70, 88],
+].map(([text, first, x, y], index) => {
+  const firstTrace = trace(3, index + 1, 0, first, box(x, y, x + first.length * 6.5, y + 11));
+  return { text, indentLevel: 0, bbox: box(x, y, x + text.length * 6.5, y + 11), sourceTrace: [firstTrace] };
+});
+const fromRows = lines => ({
+  type: "code", page: 3, bbox: lines[0].bbox, text: lines.map(line => line.text).join("\n"),
+  lines, sourceTrace: lines.flatMap(line => line.sourceTrace),
+});
+
+const splitEntry = { ...entry, preReleaseContext: null, children: [], structures: [],
+  parent: { layoutBlocks: codeRows.map(row => fromRows([row])) } };
+const originalQuestion = { marker: { pageNumber: 3 }, parentContext: { layoutBlocks: [
+  fromRows(codeRows.slice(0, 5)), fromRows(codeRows.slice(5)),
+] } };
+const codeFlow = buildCandidateRenderingFlow(splitEntry, originalQuestion).question;
+assert.deepEqual(codeFlow.map(block => block.lines.length), [4, 1, 1], "one source block, then a physical line gap and a separate source block");
+assert.deepEqual(codeFlow[0].lines.map(line => line.indentLevel), [0, 0, 1, 0]);
+assert.match(codeFlow[0].text, /\n  Count ← 1\n/);
+assert.equal(codeFlow[0].anchorId, "question::CODE_FLOW::3:1:0:0:0");
+assert.equal(new Set(codeFlow.map(block => block.anchorId)).size, 3);
+
+const reconstructed = fromRows([{ ...codeRows[2], drawingOperator: { drawingId: "3:drawing:4" } }]);
+const arrowEntry = { ...splitEntry, parent: { layoutBlocks: [
+  fromRows(codeRows.slice(0, 2)), reconstructed, fromRows([codeRows[3]]),
+] } };
+const arrowQuestion = { ...originalQuestion, parentContext: { layoutBlocks: [
+  fromRows(codeRows.slice(0, 2)), fromRows([codeRows[3]]),
+] } };
+const arrowFlow = buildCandidateRenderingFlow(arrowEntry, arrowQuestion).question;
+assert.deepEqual(arrowFlow.map(block => block.lines.length), [4], "verified drawing reconstruction rejoins rows at measured pitch");
+assert.deepEqual(arrowFlow[0].lines.map(line => line.indentLevel), [0, 0, 1, 0]);
+
+const [leftRow, commentRow, rightRow, ellipsis, lastRow] = [
+  ["REPEAT", 70, 10], ["// wait", 83, 23], ["UNTIL Ready", 70, 36], ["...", 70, 49], ["OUTPUT Ready", 70, 62],
+].map(([value, x, y], lineIndex) => {
+  const bounds = box(x, y, x + value.length * 6.5, y + 11);
+  const source = { ...trace(3, 20, 0, value, bounds), lineIndex, sourceGeometryVerified: true, regionType: "content", bboxTopLeft: bounds };
+  return { text: value, indentLevel: 0, bbox: bounds, sourceTrace: [source] };
+});
+const sameNativeEntry = { ...splitEntry, parent: { layoutBlocks: [
+  fromRows([leftRow]), text(commentRow.text, ...commentRow.sourceTrace), fromRows([rightRow]), fromRows([ellipsis]), fromRows([lastRow]),
+] } };
+const nativeGeometry = { pages: [{ pageNumber: 3, items: [leftRow, commentRow, rightRow, ellipsis, lastRow].flatMap(row => row.sourceTrace) }] };
+const nativeFlow = buildCandidateRenderingFlow(sameNativeEntry, { marker: { pageNumber: 3 } }, nativeGeometry).question;
+assert.deepEqual(nativeFlow.map(block => block.lines.map(line => line.text)), [
+  ["REPEAT", "// wait", "UNTIL Ready"], ["..."], ["OUTPUT Ready"],
+]);
+
+const nativeTrace = (line, token, value, b) => ({
+  ...trace(3, 21, token, value, b), lineIndex: line, sourceGeometryVerified: true, regionType: "content", bboxTopLeft: b,
+});
+const asRow = (value, sourceTrace) => ({ text: value, indentLevel: 0, bbox: sourceTrace[0].bbox, sourceTrace });
+const openCase = asRow("CASE OF Value", [nativeTrace(0, 0, "CASE", box(70, 10, 92, 21))]);
+const branch = [nativeTrace(1, 0, "1", box(83, 23, 88, 34)),
+  nativeTrace(1, 1, ":", box(89, 23, 91, 34)), nativeTrace(1, 2, "R", box(94, 23, 99, 34)),
+  nativeTrace(1, 3, "4", box(113, 23, 119, 34))];
+const closeCase = asRow("ENDCASE", [nativeTrace(2, 0, "ENDCASE", box(70, 36, 102, 47))]);
+const caseEntry = { ...splitEntry, parent: { layoutBlocks: [
+  fromRows([openCase]), text("1: R 4", ...branch), fromRows([closeCase]),
+] } };
+const arrow = {
+  type: "f", drawingId: "3:drawing:2", rect: [101, 24, 111, 30],
+  items: [
+    [[103, 26.5], [111, 26.5]], [[103, 27.5], [111, 27.5]],
+    [[111, 26.5], [111, 27.5]], [[101, 26.5], [101, 27.5]],
+    [[101, 24], [104, 24]], [[101, 30], [104, 30]],
+  ].map(([start, end]) => ({ kind: "line", start, end })),
+};
+const caseGeometry = drawings => ({ pages: [{
+  pageNumber: 3, drawings, items: [...openCase.sourceTrace, ...branch, ...closeCase.sourceTrace],
+}] });
+const caseQuestion = { marker: { pageNumber: 3 } };
+assert.deepEqual(buildCandidateRenderingFlow(caseEntry, caseQuestion, caseGeometry([])).question.map(block => block.type),
+  ["code", "text", "code"]);
+const caseFlow = buildCandidateRenderingFlow(caseEntry, caseQuestion, caseGeometry([arrow])).question;
+assert.equal(caseFlow.length, 1);
+assert.match(caseFlow[0].lines[1].text, /1: R ← 4/);
+assert.equal(caseFlow[0].lines[1].sourceDrawingId, arrow.drawingId);

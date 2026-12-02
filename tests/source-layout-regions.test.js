@@ -166,3 +166,45 @@ test("a vector component backed solely by an observed table cannot replace surro
   const regions = questionPresentationRegions(question, null, { pages: [page] }, "b".repeat(64));
   assert.deepEqual(regions.map(region => region.projectionRole), ["SOURCE_GRID"]);
 });
+
+test("an algorithm introduced without the word flowchart keeps its connected source diagram", async () => {
+  const path = require("node:path");
+  const { extractPdfGeometry } = require("../src/ingestion/pdfGeometry");
+  const { sliceQuestionPaper } = require("../src/ingestion/questionSlicer");
+  const source = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2022-Oct-Nov/0478_w22_qp_21.pdf");
+  const geometry = await extractPdfGeometry(source, { presentationRegions: true });
+  const questions = sliceQuestionPaper(geometry, { paperId: "0478_w22_qp_21" });
+  const index = questions.findIndex(question => question.questionNumber === "4");
+  assert.ok(index >= 0);
+  const question = questions[index];
+  const regions = questionPresentationRegions(question, questions[index + 1], geometry, "a".repeat(64));
+  const diagram = regions.find(node => node.semanticKind === "FLOWCHART");
+  assert.equal(diagram.sourcePageNumber, 12);
+  assert.ok(diagram.sourceDrawingIds.length >= 30);
+  assert.ok(regions.some(node => node.projectionRole === "SOURCE_GRID" && !node.sourcePageNumbers.includes(12)));
+  assert.ok(!regions.some(node => node.projectionRole === "SOURCE_GRID" && node.sourcePageNumbers.includes(12)));
+});
+
+test("linked arrays remain one illustration between the printed introduction and instruction", async () => {
+  const path = require("node:path");
+  const { extractPdfGeometry } = require("../src/ingestion/pdfGeometry");
+  const { sliceQuestionPaper } = require("../src/ingestion/questionSlicer");
+  const source = path.resolve(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 Oct Nov/9618_w22_qp_21.pdf");
+  const geometry = await extractPdfGeometry(source, { presentationRegions: true });
+  const questions = sliceQuestionPaper(geometry, { paperId: "9618_w22_qp_21" });
+  const index = questions.findIndex(question => question.questionNumber === "5");
+  assert.ok(index >= 0);
+  const question = questions[index];
+  const regions = questionPresentationRegions(question, questions[index + 1], geometry, "a".repeat(64));
+  const diagram = regions.find(node => node.semanticKind === "LINKED_ILLUSTRATION");
+  const page = geometry.pages[diagram.sourcePageNumber - 1];
+  const ids = new Set(diagram.sourceSpanIds);
+  const labels = page.items.filter(token => ids.has([token.pageNumber, token.blockIndex, token.lineIndex, token.spanIndex, token.tokenIndex].join(":")))
+    .map(token => token.text);
+  assert.deepEqual(["Array1", "Array2", "Comment", "41", "42"].filter(label => !labels.includes(label)), []);
+  assert.equal(labels.includes("Write"), false);
+  assert.equal(labels.includes("illustrates"), false);
+  assert.equal(regions.some(r => r.projectionRole === "SOURCE_GRID" && r.sourcePageNumbers.includes(diagram.sourcePageNumber)), false);
+});
