@@ -1,5 +1,6 @@
 "use strict";
 
+const { isSourceMarkAllocation } = require("./sourceMarkAllocation");
 const { leftAssignmentDrawing, normalizePunctuation } = require("./sourceLayoutSemanticLinearization");
 
 const number = Number.isFinite;
@@ -56,7 +57,11 @@ function physicalLines(items) {
     }
     line.items.push(item);
   }
-  return lines.map(line => ({ ...line, items: line.items.sort((a, b) => a.bbox.xMin - b.bbox.xMin) }));
+  return lines.map(line => ({
+    ...line,
+    bbox: combinedBounds(line.items.map(item => item.bbox)),
+    items: line.items.sort((a, b) => a.bbox.xMin - b.bbox.xMin),
+  }));
 }
 
 function tokenRuns(items) {
@@ -119,6 +124,7 @@ function typedResponseAreas(entry, native) {
       && node.ownerQuestionId === leaf.id && (node.responseAreaId === area.id || area.id === leaf.id + "::" + node.responseAreaId));
     return [{
       type: "response", areaId: area.id, responseType: area.type, leafId: leaf.id,
+      ...(entry.children.length && { scope: "leaf", afterMarker: leaf.id }),
       purpose: area.purpose || null, label: area.leadingLabel || null,
       ...(background ? { nodeId: background.nodeId } : {}),
       labelSpanIds: new Set(area.type === "structured_response_field" ? spanIds : area.source?.leadingLabel?.sourceSpanIds || []),
@@ -138,11 +144,14 @@ function markerComponents(question, entry) {
     const partKey = part?.sourceSpanIds?.[0];
     const source = subpart || part;
     if (subpart && partKey && !seenParts.has(partKey)) {
-      markers.push({ type: "groupHeading", label: part.text, page: part.pageNumber, bbox: bounds(part.bbox) });
+      markers.push({
+        type: "groupHeading", label: part.text, page: part.pageNumber, bbox: bounds(part.bbox), markerId: partKey,
+      });
       seenParts.add(partKey);
     }
     markers.push({
       type: "heading", label: source?.text || child.normalizedLabel, marks: child.marks, leafId: child.id,
+      markerId: child.id, ...(subpart && partKey && { afterMarker: partKey }),
       page: source?.pageNumber ?? child.sourcePages?.[0], bbox: bounds(source?.bbox),
     });
   }
@@ -173,22 +182,76 @@ function exactTextRuns(text, runs) {
   });
 }
 
-function printedLabelValue(block, trace, pages) {
-  if (block.type !== "code" || block.role !== "context" || block.lines?.length !== 1 || trace.length !== 2) return null;
-  const [label, value] = trace;
-  const labelBox = bounds(label.bbox);
-  const valueBox = bounds(value.bbox);
-  if (!/^[A-Za-z_][\w]*$/.test(label.text) || !/^(?:[+-]?\d+(?:\.\d+)?|TRUE|FALSE)$/i.test(value.text)
-    || label.page !== value.page || !inSameLine(labelBox, valueBox)) return null;
-  const frame = (pages.get(value.page)?.drawings || []).find(drawing => {
-    const box = bounds(drawing.rect);
-    return drawing.items?.length === 1 && drawing.items[0].kind === "rect" && !drawing.fill
-      && isWithin(valueBox, box, 1) && labelBox.xMax <= box.xMin + 1 && box.xMin - labelBox.xMax <= 10;
-  });
-  return frame ? { type: "text", ...positionFromTrace(trace), ...fromTextTrace(trace), sourceDrawingId: frame.drawingId } : null;
+function scalarFrame(page, labelBox, valueBox) {
+  const accepts = frame => frame && isWithin(valueBox, frame, 1)
+    && labelBox.xMax <= frame.xMin + 1 && frame.xMin - labelBox.xMax <= 10
+    && frame.xMax - frame.xMin <= 60 && frame.yMax - frame.yMin <= 32
+    && (page.items || []).filter(item => item.regionType === "content" && isWithin(bounds(item.bboxTopLeft), frame, 1)).length === 1;
+  const outlines = (page.drawings || []).filter(drawing => !drawing.fill && drawing.items?.length === 1);
+  const rects = outlines.filter(drawing => drawing.items[0].kind === "rect" && accepts(bounds(drawing.rect)));
+  if (rects.length === 1) return { box: bounds(rects[0].rect), drawingIds: [rects[0].drawingId] };
+  if (rects.length) return null;
+  const near = outlines.filter(drawing => drawing.items[0].kind === "line"
+    && isWithin(bounds(drawing.rect), {
+      xMin: labelBox.xMax - 1, yMin: valueBox.yMin - 8, xMax: valueBox.xMax + 28, yMax: valueBox.yMax + 8,
+    }));
+  const groups = [];
+  const horizontal = near.filter(drawing => Math.abs(drawing.rect[1] - drawing.rect[3]) < .3);
+  const vertical = near.filter(drawing => Math.abs(drawing.rect[0] - drawing.rect[2]) < .3);
+  for (const top of horizontal.filter(drawing => drawing.rect[1] <= valueBox.yMin + 1)) {
+    for (const bottom of horizontal.filter(drawing => drawing.rect[3] >= valueBox.yMax - 1)) {
+      const box = bounds([top.rect[0], top.rect[1], top.rect[2], bottom.rect[3]]);
+      const matches = x => vertical.filter(drawing => Math.abs(x - drawing.rect[0]) <= 1
+        && Math.abs(box.yMin - drawing.rect[1]) <= 1 && Math.abs(box.yMax - drawing.rect[3]) <= 1);
+      if (!accepts(box) || Math.abs(bottom.rect[0] - box.xMin) > 1 || Math.abs(bottom.rect[2] - box.xMax) > 1) continue;
+      const left = matches(box.xMin);
+      const right = matches(box.xMax);
+      if (left.length === 1 && right.length === 1) {
+        groups.push({ box, drawingIds: [top, left[0], right[0], bottom].map(drawing => drawing.drawingId) });
+      }
+    }
+  }
+  return groups.length === 1 ? groups[0] : null;
 }
 
-function componentForBlock(block, trace, pages) {
+function printedLabelValues(block, trace, pages) {
+  if (block.role !== "context" || trace.length < 2 || !trace.every(item => bounds(item.bbox))) return [];
+  return physicalLines(trace).flatMap(({ items }) => items.flatMap((label, index) => {
+    const value = items[index + 1];
+    if (!/^[A-Za-z_][\w]*$/.test(label.text) || !/^(?:[+-]?\d+(?:\.\d+)?|TRUE|FALSE)$/i.test(value?.text || "")) return [];
+    const page = pages.get(label.page);
+    const pair = [label, value];
+    if (!page || !pair.every(token => page.items?.filter(native => native.sourceGeometryVerified === true
+      && native.text === token.text && itemId({ ...native, page: native.pageNumber }) === itemId(token)).length === 1)) return [];
+    const frame = scalarFrame(page, bounds(label.bbox), bounds(value.bbox));
+    if (!frame) return [];
+    const position = positionFromTrace(pair);
+    return [{
+      type: "text", ...position, ...fromTextTrace(pair), bbox: combinedBounds([position.bbox, frame.box]),
+      boxedValue: { label: label.text, value: value.text }, sourceSpanIds: pair.map(itemId), sourceDrawingIds: frame.drawingIds,
+    }];
+  }));
+}
+
+function filteredCodeLines(block, trace) {
+  const allTrace = block.sourceTrace || [];
+  if (trace.length === allTrace.length || !allTrace.length) return block.lines || [];
+  const ids = new Set(trace.map(itemId));
+  const lines = (block.lines || []).filter(line => line.sourceTrace?.length);
+  if (!lines.length) return physicalLines(trace.filter(item => bounds(item.bbox)))
+    .map(line => ({ text: normalizePunctuation(fromTextTrace(line.items).text), sourceTrace: line.items, bbox: line.bbox }));
+  return lines.flatMap(line => {
+    const retained = line.sourceTrace.filter(item => ids.has(itemId(item)));
+    if (!retained.length) return [];
+    if (retained.length === line.sourceTrace.length) return [line];
+    return [{
+      text: normalizePunctuation(fromTextTrace(retained).text), sourceTrace: retained,
+      bbox: combinedBounds(retained.map(item => item.bbox)), indentLevel: line.indentLevel,
+    }];
+  });
+}
+
+function componentForBlock(block, trace) {
   const position = { page: block.page, bbox: bounds(block.bbox), ...positionFromTrace(trace) };
   if (block.type === "list") {
     const valid = trace.length !== (block.sourceTrace || []).length
@@ -198,20 +261,20 @@ function componentForBlock(block, trace, pages) {
     return items.length ? { type: "list", ...position, items } : null;
   }
   if (block.type === "code") {
-    const labelValue = printedLabelValue(block, trace, pages);
-    if (labelValue) return labelValue;
-    const lines = (block.lines || []).map(line => {
+    const lines = filteredCodeLines(block, trace).map(line => {
       const first = line.sourceTrace?.find(token => /^[A-Za-z_][A-Za-z_0-9]*$/.test(token.text));
       const glyphBox = bounds(first?.bbox);
       return {
         text: line.text, indentLevel: line.indentLevel || 0, bbox: bounds(line.bbox),
-        rawBlock: rawBlockKey(line.sourceTrace),
+        rawBlock: rawBlockKey(line.sourceTrace), sourceSpanIds: line.sourceTrace?.map(itemId) || [],
         ...(glyphBox && { characterWidth: (glyphBox.xMax - glyphBox.xMin) / first.text.length }),
         ...(line.drawingOperator?.drawingId && { reconstructedArrow: true }),
         ...(Number.isInteger(line.printedLineNumber) && { printedLineNumber: line.printedLineNumber }),
       };
     });
-    return { type: "code", ...position, text: block.text, lines };
+    if (trace.length < (block.sourceTrace || []).length && !lines.length) return null;
+    const text = trace.length < (block.sourceTrace || []).length ? lines.map(line => line.text).join("\n") : block.text;
+    return { type: "code", ...position, text, lines };
   }
   if (!block.text && !trace.length) return null;
   const runs = exactTextRuns(block.text, block.runs);
@@ -247,11 +310,19 @@ function originalCodeGroup(trace, groups) {
 
 function layoutComponents(blocks, { coveredSpans, seenSpans, responses, interruptions, pages, codeGroups }) {
   const components = [];
-  for (const { block, leafId } of blocks) {
+  for (const { block, leafId, scope, afterMarker, transitionIntro } of blocks) {
     const allTrace = block.sourceTrace || [];
-    const trace = allTrace.filter(token => !coveredSpans.has(itemId(token)) && !seenSpans.has(itemId(token)));
+    let trace = allTrace.filter(token => !coveredSpans.has(itemId(token)) && !seenSpans.has(itemId(token)));
     for (const token of trace) seenSpans.add(itemId(token));
     if (block.type === "table_reference" || block.sourceGridId || (allTrace.length && !trace.length)) continue;
+    const binding = { leafId, ...(scope && { scope }), ...(afterMarker && { afterMarker }), ...(transitionIntro && { transitionIntro }) };
+    const values = printedLabelValues(block, trace, pages);
+    if (values.length) {
+      components.push(...values.map(value => ({ ...value, ...binding })));
+      const consumed = new Set(values.flatMap(value => value.sourceSpanIds));
+      trace = trace.filter(token => !consumed.has(itemId(token)));
+      if (!trace.length) continue;
+    }
     const bbox = bounds(block.bbox) ?? positionFromTrace(trace).bbox;
     const inline = responses.filter(response => response.type === "response" && inlineResponseTypes.has(response.responseType)
       && trace.some(token => token.page === response.page && inSameLine(bounds(token.bbox), response.bbox)));
@@ -259,9 +330,10 @@ function layoutComponents(blocks, { coveredSpans, seenSpans, responses, interrup
       item.page === block.page && item.bbox && item.bbox.yMin > bbox.yMin + 4 && item.bbox.yMax < bbox.yMax - 4));
     if (!split || !trace.length || block.type === "list" || (block.type === "code" && !inline.length)
       || !trace.every(item => bounds(item.bbox))) {
-      const node = componentForBlock(block, trace, pages);
+      const node = componentForBlock(block, trace);
       if (node) components.push({
-        ...node, sourceSpanIds: trace.map(itemId), leafId,
+        ...node, ...binding, sourceSpanIds: trace.map(itemId),
+        firstLineBbox: physicalLines(trace.filter(item => bounds(item.bbox)))[0]?.bbox,
         ...(node.type === "code" && { originalCodeGroup: originalCodeGroup(trace, codeGroups) }),
       });
       continue;
@@ -277,8 +349,8 @@ function layoutComponents(blocks, { coveredSpans, seenSpans, responses, interrup
       }
       for (const tokens of groups.filter(Boolean)) {
         const styled = block.type === "code" ? tokens.map(token => ({ ...token, code: true })) : tokens;
-        components.push({ type: "text", ...positionFromTrace(tokens), ...fromTextTrace(styled),
-          sourceSpanIds: tokens.map(itemId), leafId });
+        components.push({ type: "text", ...positionFromTrace(tokens), ...fromTextTrace(styled), ...binding,
+          sourceSpanIds: tokens.map(itemId) });
       }
     }
   }
@@ -296,6 +368,7 @@ function combineInlineResponses(components) {
     for (const item of parts) available.delete(item);
     rows.push({
       type: "inlineResponse", leafId: response.leafId, page: response.page,
+      scope: response.scope, afterMarker: response.afterMarker,
       bbox: combinedBounds(parts.map(item => item.bbox)),
       parts: parts.sort((a, b) => a.bbox.xMin - b.bbox.xMin),
     });
@@ -307,8 +380,140 @@ function readingOrder(a, b) {
   if (a.page !== b.page) return (a.page ?? Infinity) - (b.page ?? Infinity);
   const headingA = ["heading", "groupHeading"].includes(a.type);
   const headingB = ["heading", "groupHeading"].includes(b.type);
-  if (inSameLine(a.bbox, b.bbox) && headingA !== headingB) return headingA ? -1 : 1;
+  if (headingA !== headingB) {
+    const [marker, body] = headingA ? [a, b] : [b, a];
+    const first = body.firstLineBbox || body.bbox;
+    if (inSameLine(marker.bbox, first) && marker.bbox.xMin < first.xMin) return headingA ? -1 : 1;
+  }
   return (a.bbox?.yMin ?? a.positionY ?? Infinity) - (b.bbox?.yMin ?? b.positionY ?? Infinity) || (a.bbox?.xMin ?? Infinity) - (b.bbox?.xMin ?? Infinity);
+}
+
+function orderByMarker(components) {
+  const knownMarkers = new Set(components.map(component => component.markerId).filter(Boolean));
+  const emitted = new Set();
+  const waiting = new Map();
+  const result = [];
+  function emit(component) {
+    const anchor = component.afterMarker;
+    if (knownMarkers.has(anchor) && !emitted.has(anchor)) {
+      if (!waiting.has(anchor)) waiting.set(anchor, []);
+      waiting.get(anchor).push(component);
+      return;
+    }
+    result.push(component);
+    if (!component.markerId) return;
+    emitted.add(component.markerId);
+    for (const follower of waiting.get(component.markerId) || []) emit(follower);
+    waiting.delete(component.markerId);
+  }
+  for (const component of components.sort(readingOrder)) emit(component);
+  return result;
+}
+
+function completedSibling(previous, source, pages) {
+  if (!previous || !Number.isInteger(previous.marks) || !source.bbox) return false;
+  const terminal = [
+    ...(previous.questionLayoutBlocks || []).map(block => [block.page, bounds(block.bbox)]),
+    ...(previous.responseAreas || []).filter(area => area.type !== "inferred_text_response_area")
+      .map(area => [area.pageNumber, bounds(area.bbox)]),
+  ].filter(([page, box]) => Number.isInteger(page) && box)
+    .sort((a, b) => a[0] - b[0] || a[1].yMax - b[1].yMax).at(-1);
+  if (!terminal) return false;
+  const [pageNumber, last] = terminal;
+  const page = pages.get(pageNumber);
+  if (!page || source.page < pageNumber) return false;
+  return page.items.some(item => {
+    const score = bounds(item.bboxTopLeft);
+    return item.sourceGeometryVerified === true && score && score.yMin >= last.yMin - 1 && item.text === `[${previous.marks}]`
+      && isSourceMarkAllocation(item, page.items, page.width)
+      && (source.page > pageNumber || source.bbox.yMin > score.yMax);
+  });
+}
+
+function markerBindingForContext(block, leaf, previous, groups, pages) {
+  const trace = block.sourceTrace || [];
+  if (!trace.length) return {};
+  const { part, subpart } = leaf.hierarchyLabels || {};
+  const group = groups.find(group => group.members.has(leaf.id) && trace.every(item => group.spans.has(itemId(item))));
+  const partId = part?.sourceSpanIds?.[0];
+  if (group && subpart && partId) return { scope: "sharedContext", afterMarker: partId };
+  if (subpart || !part?.bbox) return {};
+  const source = positionFromTrace(trace);
+  if (source.page !== part.pageNumber || !source.bbox || source.bbox.yMax > part.bbox.yMin) return {};
+  return completedSibling(previous, source, pages) ? { scope: "leaf", afterMarker: leaf.id, transitionIntro: true } : {};
+}
+
+function applyTextPosition(components, pages) {
+  const key = item => `${item.page}:${item.scope === "sharedContext" ? item.afterMarker : item.leafId || ""}`;
+  const rails = new Map();
+  for (const item of components) {
+    if (item.type !== "text" || !item.bbox || item.boxedValue || item.transitionIntro) continue;
+    const x = (item.firstLineBbox || item.bbox).xMin;
+    const rail = key(item);
+    rails.set(rail, Math.min(rails.get(rail) ?? x, x));
+  }
+  for (const item of components) {
+    if (item.type !== "text" || !item.bbox || item.transitionIntro) continue;
+    const width = pages.get(item.page)?.width;
+    const rail = rails.get(key(item));
+    const start = (item.firstLineBbox || item.bbox).xMin;
+    if (!width || !number(rail) || width - rail <= 45 || start - rail < 9) continue;
+    const middle = (item.bbox.xMin + item.bbox.xMax) / 2;
+    if (start - rail >= 19 && Math.abs(middle - width / 2) <= 8
+      && item.bbox.xMax - item.bbox.xMin <= width * .76) {
+      item.textAlign = "center";
+    } else {
+      item.indentRatio = Math.min(.45, Number(((start - rail) / (width - rail - 45)).toFixed(3)));
+    }
+  }
+  return components;
+}
+
+function sameFlowOwner(left, right, questionId = null) {
+  const leaf = item => item.leafId === questionId ? null : item.leafId ?? null;
+  const scope = item => item.scope ?? (leaf(item) ? "leaf" : "parent");
+  return left.page === right.page && leaf(left) === leaf(right) && scope(left) === scope(right)
+    && left.afterMarker === right.afterMarker;
+}
+
+function groupSideScalars(components, questionId) {
+  const groups = new Map();
+  const matches = new Map();
+  for (const [index, table] of components.entries()) {
+    if (table.type !== "table" || !table.bbox || table.canonicalOwnerId !== (table.leafId ?? questionId)) continue;
+    const side = item => {
+      if (!item?.boxedValue || !item.bbox || !item.sourceSpanIds.length || !item.sourceDrawingIds.length
+        || !sameFlowOwner(item, table, questionId) || item.bbox.yMin < table.bbox.yMin - 3
+        || item.bbox.yMax > table.bbox.yMax + 3) return null;
+      const leftGap = table.bbox.xMin - item.bbox.xMax;
+      const rightGap = item.bbox.xMin - table.bbox.xMax;
+      const maxGap = (table.bbox.xMax - table.bbox.xMin) / 2;
+      if (leftGap >= 0 && leftGap <= maxGap) return "left";
+      if (rightGap >= 0 && rightGap <= maxGap) return "right";
+      return null;
+    };
+    const firstSide = side(components[index - 1]);
+    if (!firstSide || side(components[index + 1]) !== firstSide) continue;
+    let first = index - 1;
+    let last = index + 1;
+    while (side(components[first - 1]) === firstSide) first--;
+    while (side(components[last + 1]) === firstSide) last++;
+    const parts = components.slice(first, last + 1).filter(item => item !== table);
+    const spans = parts.flatMap(item => item.sourceSpanIds);
+    const drawings = parts.flatMap(item => item.sourceDrawingIds);
+    if (new Set(spans).size !== spans.length || new Set(drawings).size !== drawings.length) continue;
+    for (const part of parts) matches.set(part, (matches.get(part) ?? 0) + 1);
+    groups.set(table, {
+      type: "scalarGroup", parts, tableNodeId: table.nodeId, page: table.page,
+      bbox: combinedBounds(parts.map(item => item.bbox)), leafId: table.leafId, scope: table.scope,
+    });
+  }
+  const claimed = new Set();
+  for (const [table, group] of groups) {
+    if (group.parts.some(part => matches.get(part) !== 1)) groups.delete(table);
+    else for (const part of group.parts) claimed.add(part);
+  }
+  return components.flatMap(item => claimed.has(item) ? [] : groups.has(item) ? [groups.get(item), item] : [item]);
 }
 
 function compatibleCodeRail(left, right) {
@@ -319,38 +524,126 @@ function compatibleCodeRail(left, right) {
   return true;
 }
 
-function regularCodePitch(blocks) {
+function sameCodePitch(a, b) {
+  return Math.abs(a - b) <= Math.max(1, a * .12);
+}
+
+function regularCodePitch(blocks, withinNativeBlock = false) {
   const rows = blocks.flatMap(block => block.lines);
   const gaps = rows.slice(1).map((row, index) => {
     const previous = rows[index];
-    if (!row.bbox || !previous.bbox || !compatibleCodeRail(previous, row)) return null;
-    const gap = row.bbox.yMin - previous.bbox.yMin;
+    if (!row.bbox || !previous.bbox || !compatibleCodeRail(previous, row)
+      || withinNativeBlock && (!row.rawBlock || row.rawBlock !== previous.rawBlock)) return null;
+    const gap = codeGap(previous, row);
     const maxHeight = Math.max(row.bbox.yMax - row.bbox.yMin, previous.bbox.yMax - previous.bbox.yMin);
     return gap >= 6 && gap <= maxHeight * 1.55 + 1 ? gap : null;
   }).filter(number);
-  const samePitch = (a, b) => Math.abs(a - b) <= Math.max(1, a * .12);
   for (const pitch of [...gaps].sort((a, b) => a - b)) {
-    if (gaps.filter(gap => samePitch(pitch, gap)).length >= 2) return pitch;
+    if (gaps.filter(gap => sameCodePitch(pitch, gap)).length >= 2) return pitch;
   }
   return null;
 }
 
-function mergePrintedCode(run, result) {
+function nativeCodeStyles(page) {
+  let byId;
+  const styles = new Map();
+  return row => {
+    if (styles.has(row)) return styles.get(row);
+    if (!byId) {
+      byId = new Map();
+      for (const native of page.items || []) {
+        const id = itemId({ ...native, page: page.pageNumber });
+        byId.set(id, byId.has(id) ? null : native);
+      }
+    }
+    const source = (row.sourceSpanIds || []).map(id => byId.get(id));
+    const samePhysicalRow = source.length > 0 && source.every(item => item?.sourceGeometryVerified === true
+      && item.monospace === true && item.font && number(item.size) && item.size > 0 && item.regionType === "content"
+      && inSameLine(row.bbox, bounds(item.bboxTopLeft)));
+    const faces = new Set(samePhysicalRow ? source.map(item => JSON.stringify([item.font, item.size.toFixed(2)])) : []);
+    const style = faces.size === 1 ? faces.values().next().value : null;
+    styles.set(row, style);
+    return style;
+  };
+}
+
+function codeGap(left, right) {
+  return left?.bbox && right?.bbox ? right.bbox.yMin - left.bbox.yMin : NaN;
+}
+
+function routineBoundary(row) {
+  const text = Number.isInteger(row.printedLineNumber) ? row.text.replace(/^\s*(?:\d|O)\d\s+/, "") : row.text.trimStart();
+  const close = text.match(/^END(PROCEDURE|FUNCTION)\s*$/i);
+  const open = close ? null : text.match(/^(PROCEDURE|FUNCTION)\s+[A-Za-z_]\w*\s*\(/i);
+  return close || open ? { kind: (close || open)[1].toUpperCase(), close: Boolean(close) } : null;
+}
+
+function routineParagraphSeams(run, style) {
+  const seams = new Set();
+  if (!style) return seams;
+  // A repeated two-pitch paragraph gap can be internal to a single printed
+  // routine. Other wider gaps continue to separate independent snippets.
+  let start = -1;
+  let kind = null;
+  for (const [index, block] of run.entries()) {
+    const opening = routineBoundary(block.lines[0]);
+    if (opening && !opening.close) {
+      start = index;
+      kind = opening.kind;
+    }
+    const closing = routineBoundary(block.lines.at(-1));
+    if (!closing?.close || closing.kind !== kind || start < 0) continue;
+    const blocks = run.slice(start, index + 1);
+    const pitch = regularCodePitch(blocks, true);
+    const face = pitch !== null && style(blocks[0].lines[0]);
+    const rows = blocks.flatMap(item => item.lines);
+    const nestedBoundary = rows.slice(1, -1).some(routineBoundary);
+    if (!face || nestedBoundary || !rows.every(row => style(row) === face)) {
+      start = -1;
+      continue;
+    }
+    const wider = [];
+    const boundaries = new Map(blocks.map((item, boundary) => [item.lines[0], boundary]));
+    const continuous = rows.slice(1).every((row, offset) => {
+      const left = rows[offset];
+      const gap = codeGap(left, row);
+      if (!compatibleCodeRail(left, row)) return false;
+      if (sameCodePitch(pitch, gap)) return true;
+      const boundary = boundaries.get(row);
+      if (!boundary || !left.rawBlock || !row.rawBlock || left.rawBlock === row.rawBlock
+        || !sameCodePitch(pitch * 2, gap)) return false;
+      wider.push(start + boundary);
+      return true;
+    });
+    if (continuous && wider.length >= 2) for (const seam of wider) seams.add(seam);
+    start = -1;
+  }
+  return seams;
+}
+
+function mergePrintedCode(run, result, page) {
   const pitch = regularCodePitch(run);
+  const style = page && nativeCodeStyles(page);
+  const paragraphSeams = routineParagraphSeams(run, style);
   const groups = [];
   let previousBlock = null;
-  for (const block of run) {
+  for (const [index, block] of run.entries()) {
     const previous = groups.at(-1);
     const lastRow = previous?.lines.at(-1);
     const nextRow = block.lines[0];
-    const gap = lastRow?.bbox && nextRow?.bbox ? nextRow.bbox.yMin - lastRow.bbox.yMin : NaN;
+    const gap = codeGap(lastRow, nextRow);
     const sameNativeBlock = Boolean(lastRow?.rawBlock && lastRow.rawBlock === nextRow.rawBlock);
     const boundTogether = sameNativeBlock
       || Boolean(previousBlock?.originalCodeGroup && previousBlock.originalCodeGroup === block.originalCodeGroup)
       || lastRow?.reconstructedArrow || nextRow.reconstructedArrow;
-    const adjacent = pitch === null ? sameNativeBlock && gap >= 6 && gap <= 20
-      : Math.abs(gap - pitch) <= Math.max(1, pitch * .12);
-    if (boundTogether && adjacent && compatibleCodeRail(lastRow, nextRow)) {
+    const adjacent = pitch === null ? sameNativeBlock && gap >= 6 && gap <= 20 : sameCodePitch(pitch, gap);
+    const leftFace = lastRow && !sameNativeBlock && adjacent && style?.(lastRow);
+    const leftBoundary = lastRow && routineBoundary(lastRow);
+    const rightBoundary = routineBoundary(nextRow);
+    const verifiedNativeSeam = Boolean(leftFace && lastRow.rawBlock && nextRow.rawBlock && style(nextRow) === leftFace
+      && !leftBoundary?.close && (!rightBoundary || rightBoundary.close));
+    if (lastRow && compatibleCodeRail(lastRow, nextRow)
+      && ((boundTogether || verifiedNativeSeam) && adjacent || paragraphSeams.has(index))) {
       previous.lines.push(...block.lines);
       previous.sourceSpanIds = [...previous.sourceSpanIds, ...block.sourceSpanIds];
       previous.bbox = combinedBounds([previous.bbox, block.bbox]);
@@ -371,7 +664,7 @@ function mergePrintedCode(run, result) {
       if (!Number.isInteger(line.printedLineNumber)) return spaces + line.text.trimStart();
       return line.text.replace(/^((?:\d|O)\d)\s+/, `$1 ${spaces}`);
     }).join("\n");
-    block.lines = block.lines.map(({ characterWidth, reconstructedArrow, rawBlock, ...line }) => line);
+    block.lines = block.lines.map(({ characterWidth, reconstructedArrow, rawBlock, sourceSpanIds, ...line }) => line);
     result.push(block);
   }
 }
@@ -393,12 +686,15 @@ function caseSourceWindows(items) {
   return windows;
 }
 
-function caseAssignment(row, page, windows) {
+const bareCaseLabel = /^(?:\d+|OTHERWISE)$/i;
+const quotedCaseLabel = /^(?:'[^'\r\n]+'|"[^"\r\n]+")$/;
+
+function caseAssignment(row, page, windows, labelPattern = bareCaseLabel) {
   const items = row.items;
   const [label, colon, destination] = items;
   const block = rawBlockKey(items);
   if (!windows.get(block)?.some(([top, bottom]) => row.bbox.yMin > top && row.bbox.yMax < bottom)
-    || !/^(?:\d+|OTHERWISE)$/i.test(label.text) || colon?.text !== ":" || !destination
+    || !labelPattern.test(label.text) || colon?.text !== ":" || !destination
     || !/^[A-Za-z_]\w*(?:\[[^\]\r\n]+\])?$/.test(destination.text) || !items[3]) return null;
   const arrows = (page.drawings || []).filter(drawing => {
     if (!leftAssignmentDrawing(drawing)) return false;
@@ -452,10 +748,11 @@ function sourceCodeRows(components, pages) {
       const token = row.items.find(item => /^[A-Za-z_][A-Za-z_0-9]*$/.test(item.text));
       const text = comment ? item.text : assignments[index].text;
       return {
-        type: "code", leafId: item.leafId, page: row.page, bbox: combinedBounds(row.items.map(item => item.bbox)), text,
-        sourceSpanIds: row.items.map(itemId),
+        type: "code", leafId: item.leafId, scope: item.scope, afterMarker: item.afterMarker,
+        page: row.page, bbox: combinedBounds(row.items.map(item => item.bbox)), text, sourceSpanIds: row.items.map(itemId),
         lines: [{
           text, indentLevel: 0, bbox: combinedBounds(row.items.map(item => item.bbox)), rawBlock: rawBlockKey(row.items),
+          sourceSpanIds: row.items.map(itemId),
           ...(token && { characterWidth: (token.bbox.xMax - token.bbox.xMin) / token.text.length }),
           ...(assignments[index] && { reconstructedArrow: true, sourceDrawingId: assignments[index].drawingId }),
         }],
@@ -464,19 +761,84 @@ function sourceCodeRows(components, pages) {
   });
 }
 
+function quotedCaseRows(components, pages) {
+  const windows = caseSourceWindows(components);
+  if (!windows.size) return components;
+  const lineBySpan = new Map();
+  for (const component of components.filter(item => item.type === "code")) {
+    for (const line of component.lines) for (const id of line.sourceSpanIds || []) {
+      lineBySpan.set(id, lineBySpan.has(id) ? null : { line, component });
+    }
+  }
+  const replaced = new Map();
+  const recovered = [];
+  for (const [pageNumber, page] of pages) {
+    const byBlock = new Map();
+    for (const item of page.items || []) {
+      const block = `${pageNumber}:${item.blockIndex}`;
+      if (!windows.has(block) || item.regionType !== "content") continue;
+      const box = bounds(item.bboxTopLeft);
+      if (!box) continue;
+      if (!byBlock.has(block)) byBlock.set(block, []);
+      byBlock.get(block).push({ ...item, page: pageNumber, bbox: box });
+    }
+    for (const items of byBlock.values()) {
+      for (const row of physicalLines(items)) {
+        if (!quotedCaseLabel.test(row.items[0].text) || row.items.some(item => item.sourceGeometryVerified !== true)) continue;
+        const spanIds = row.items.map(itemId);
+        const allowed = new Set(spanIds);
+        const bindings = spanIds.map(id => lineBySpan.get(id));
+        if (bindings.some(item => !item)) continue;
+        const first = bindings[0].component;
+        if (new Set(bindings.map(binding => binding.line)).size < 2
+          || bindings.some(({ line, component }) => component.leafId !== first.leafId
+            || component.scope !== first.scope || !line.sourceSpanIds.every(id => allowed.has(id))
+            || replaced.get(component)?.has(line))) continue;
+        const assignment = caseAssignment(row, page, windows, quotedCaseLabel);
+        if (!assignment) continue;
+        for (const { line, component } of bindings) {
+          if (!replaced.has(component)) replaced.set(component, new Set());
+          replaced.get(component).add(line);
+        }
+        const label = row.items[0];
+        recovered.push({
+          ...first, bbox: row.bbox, text: assignment.text, sourceSpanIds: spanIds,
+          lines: [{
+            text: assignment.text, indentLevel: 0, bbox: row.bbox, rawBlock: rawBlockKey(row.items),
+            characterWidth: (label.bbox.xMax - label.bbox.xMin) / label.text.length,
+            reconstructedArrow: true, sourceDrawingId: assignment.drawingId, sourceSpanIds: spanIds,
+          }],
+        });
+      }
+    }
+  }
+  if (!recovered.length) return components;
+  const retained = components.flatMap(component => {
+    const remove = replaced.get(component);
+    if (!remove) return [component];
+    const lines = component.lines.filter(line => !remove.has(line));
+    return lines.length ? [{
+      ...component, lines, bbox: combinedBounds(lines.map(line => line.bbox)), firstLineBbox: lines[0].bbox,
+      text: lines.map(line => line.text).join("\n"), sourceSpanIds: lines.flatMap(line => line.sourceSpanIds || []),
+    }] : [];
+  });
+  return [...retained, ...recovered];
+}
+
 function continuousCodeFlow(components, questionId, pages) {
   const result = [];
   let run = [];
-  for (const item of sourceCodeRows(components.sort(readingOrder), pages)) {
+  const positioned = applyTextPosition(components, pages);
+  for (const item of sourceCodeRows(orderByMarker(quotedCaseRows(positioned, pages)), pages)) {
     const first = run[0];
-    if (first && (item.type !== "code" || first.page !== item.page || first.leafId !== item.leafId || !item.lines.length)) {
-      mergePrintedCode(run, result);
+    if (first && (item.type !== "code" || !sameFlowOwner(first, item) || !item.lines.length)) {
+      mergePrintedCode(run, result, pages.get(first.page));
       run = [];
     }
     if (item.type === "code" && item.lines.length) run.push(item);
     else result.push(item);
   }
-  if (run.length) mergePrintedCode(run, result);
+  if (run.length) mergePrintedCode(run, result, pages.get(run[0].page));
   for (const [index, item] of result.entries()) {
     if (item.type !== "code") continue;
     const firstSpan = item.sourceSpanIds?.[0];
@@ -486,7 +848,7 @@ function continuousCodeFlow(components, questionId, pages) {
 }
 
 function publicComponent(item) {
-  const { sourceSpanIds, labelSpanIds, originalCodeGroup, parts, ...result } = item;
+  const { sourceSpanIds, labelSpanIds, originalCodeGroup, firstLineBbox, markerId, afterMarker, transitionIntro, parts, ...result } = item;
   if (parts) result.parts = parts.map(publicComponent);
   if (Array.isArray(sourceSpanIds)) result.sourceSpanIds = sourceSpanIds;
   return result;
@@ -516,9 +878,17 @@ function buildCandidateRenderingFlow(entry, question, geometry = null) {
   const childById = new Map(entry.children.map(leaf => [leaf.id, leaf]));
   const parentLeafId = entry.children.length ? null : entry.questionId;
   for (const block of entry.parent.layoutBlocks || []) blocks.push({ block, leafId: parentLeafId });
-  for (const leaf of question.leafQuestions || []) {
-    for (const block of leaf.contextLayoutBlocks || []) blocks.push({ block, leafId: leaf.id });
-    for (const block of childById.get(leaf.id)?.layoutBlocks || []) blocks.push({ block, leafId: leaf.id });
+  const groups = (question.nestedSharedContexts || []).map(group => ({
+    members: new Set(group.memberChildIds), spans: new Set(group.sourceSpanIds),
+  }));
+  const leaves = question.leafQuestions || [];
+  for (const [index, leaf] of leaves.entries()) {
+    for (const block of leaf.contextLayoutBlocks || []) {
+      blocks.push({ block, leafId: leaf.id, ...markerBindingForContext(block, leaf, leaves[index - 1], groups, pages) });
+    }
+    for (const block of childById.get(leaf.id)?.layoutBlocks || []) {
+      blocks.push({ block, leafId: leaf.id, scope: "leaf", afterMarker: leaf.id });
+    }
   }
   const preRelease = [
     ...[...preNative].map(item => ({ ...item, scope: "preRelease" })),
@@ -530,16 +900,16 @@ function buildCandidateRenderingFlow(entry, question, geometry = null) {
     const explicit = markers.find(marker => marker.leafId === item.canonicalOwnerId);
     const preceding = explicit || markers.findLast(marker => readingOrder(marker, item) <= 0);
     return { ...item, scope: preceding?.leafId ? "leaf" : preceding ? "sharedContext" : "parent",
-      ...(preceding?.leafId && { leafId: preceding.leafId }) };
+      ...(preceding?.leafId && { leafId: preceding.leafId, afterMarker: preceding.leafId }) };
   });
   const questionFlow = combineInlineResponses([
-    ...markers, ...mainNative, ...responses, ...editors,
+    ...markers, ...mainNative, ...responses, ...editors.map(item => ({ ...item, scope: "leaf", afterMarker: item.leafId })),
     ...layoutComponents(blocks, { coveredSpans, seenSpans, responses, interruptions: mainNative, pages, codeGroups }),
   ]);
   return {
     version: 1,
     preRelease: continuousCodeFlow(preRelease, entry.questionId, pages).map(publicComponent),
-    question: continuousCodeFlow(questionFlow, entry.questionId, pages).map(publicComponent),
+    question: groupSideScalars(continuousCodeFlow(questionFlow, entry.questionId, pages), entry.questionId).map(publicComponent),
   };
 }
 

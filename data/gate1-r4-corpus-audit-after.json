@@ -1,0 +1,5083 @@
+{
+  "artifactId": "PAPERLENS_GATE1_R4_CORPUS_AUDIT_AFTER",
+  "candidateSha256": "f88c050c2ee52a8da160135e670d9e838ccbea2db823988b59f89958991036e8",
+  "validationSha256": "3296f6ebbe8da33b35ae6fb853f65d0c55dd5048d27e4b812f5813a964a0fdc1",
+  "baselineCandidateSha256": "0d53adca61060a3d06fb0e8869dfc7331fd4eb0e6a59cf1a492576d39d91fda5",
+  "r3ReviewExportSha256": "2cf7a9b7a752ff1ee55f95f08261054d9bd6d4a90b16ffd3e2d0e51069cf22d9",
+  "humanAnchorsSha256": "0b4dcbb6500c9ef59a2ecf090ffc58533d6eaefd34b136efb888c283292a6e05",
+  "coverage": {
+    "pdfPages": 3276,
+    "questions": 1690,
+    "leaves": 5180,
+    "layoutBlocks": 22760,
+    "tables": 970,
+    "printedFigureAssets": 120,
+    "preReleaseQuestions": 28,
+    "preReleaseQuestionsWithNativeGrid": 18,
+    "numberedAstLines": 69
+  },
+  "sharedIndicators": {
+    "before": {
+      "questionsWithoutUnifiedFlow": 0,
+      "preReleaseWithoutLayout": 0,
+      "blocksMissingNativeStyle_bold": 0,
+      "blocksMissingNativeStyle_italic": 0,
+      "blocksMissingNativeStyle_code": 34,
+      "mixedFontCodeBlockCandidates": 14,
+      "possibleUnattachedListContinuations": 0,
+      "sectionNavigationInText": 0,
+      "unboundPageReferenceCandidates": 0,
+      "paper4SubmissionTextInLeaf": 0,
+      "shortVisualResponseCandidates": 0,
+      "ordinaryLinesInWorkingSpaceLeafCandidates": 0,
+      "logicGatePromptWithoutPageFigureCandidates": 0,
+      "adjacentCodeBlockQuestions": 118,
+      "allZeroNumberedAstCandidates": 0
+    },
+    "after": {
+      "questionsWithoutUnifiedFlow": 0,
+      "preReleaseWithoutLayout": 0,
+      "blocksMissingNativeStyle_bold": 0,
+      "blocksMissingNativeStyle_italic": 0,
+      "blocksMissingNativeStyle_code": 34,
+      "mixedFontCodeBlockCandidates": 13,
+      "possibleUnattachedListContinuations": 0,
+      "sectionNavigationInText": 0,
+      "unboundPageReferenceCandidates": 0,
+      "paper4SubmissionTextInLeaf": 0,
+      "shortVisualResponseCandidates": 0,
+      "ordinaryLinesInWorkingSpaceLeafCandidates": 0,
+      "logicGatePromptWithoutPageFigureCandidates": 0,
+      "adjacentCodeBlockQuestions": 118,
+      "allZeroNumberedAstCandidates": 0
+    }
+  },
+  "r4Indicators": {
+    "exclusivePromptBeforeOwnHeading": {
+      "before": 509,
+      "after": 0
+    },
+    "nativeGridSpanRepeatedInCode": {
+      "before": 11,
+      "after": 0
+    },
+    "classifiedWorkingSpaceLines": {
+      "before": 131,
+      "after": 392
+    }
+  },
+  "cleanR3Controls": [
+    {
+      "questionId": "0478-M19-QP-12-Q1",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-M19-QP-22-Q1",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S19-QP-11-Q8",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S19-QP-12-Q6",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S19-QP-21-Q1",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S19-QP-22-Q1",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S20-QP-21-Q4",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-W20-QP-21-Q3",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-W22-QP-21-Q2",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-W22-QP-23-Q2",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S24-QP-21-Q6",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S21-QP-11-Q1",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S22-QP-32-Q4",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S22-QP-32-Q8",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-W22-QP-32-Q11",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S23-QP-31-Q6",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S24-QP-31-Q10",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S25-QP-33-Q11",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-W19-QP-21-Q1",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    }
+  ],
+  "cleanR3ControlsPassing": 19,
+  "preReleaseQuestionTextChanges": [],
+  "r3SpotcheckFigureChanges": [],
+  "beforeFocusChecks": {
+    "boldFour": false,
+    "boldNotAndX": false,
+    "boldPage6AndOne": false,
+    "gWorkingSpaceLines": 0,
+    "diIWorkingSpaceLines": 0,
+    "linkedArrayHeaders": [],
+    "linkedArrayDataRows": 0,
+    "boardMatrixRowsWithLeadingDash": 0,
+    "horseProseWrapAndParagraphGap": false,
+    "selmaIntroAfterC": false,
+    "q1SourceMarkerBound": false,
+    "quotedCaseAssignments": 0
+  },
+  "focusChecks": {
+    "boldFour": true,
+    "boldNotAndX": true,
+    "boldPage6AndOne": true,
+    "gWorkingSpaceLines": 6,
+    "diIWorkingSpaceLines": 4,
+    "linkedArrayHeaders": [
+      "Index",
+      "data",
+      "nextNode"
+    ],
+    "linkedArrayDataRows": 10,
+    "boardMatrixRowsWithLeadingDash": 10,
+    "horseProseWrapAndParagraphGap": true,
+    "selmaIntroAfterC": true,
+    "q1SourceMarkerBound": true,
+    "quotedCaseAssignments": 3
+  },
+  "exclusivePromptBeforeOwnHeading": {
+    "before": [
+      {
+        "questionId": "0478-S19-QP-21-Q5",
+        "leafId": "0478-S19-QP-21-Q5-D",
+        "page": 13,
+        "type": "text",
+        "text": "Complete the query-by-example grid to output a list showing just the names and primary keys of all t"
+      },
+      {
+        "questionId": "0478-W19-QP-12-Q9",
+        "leafId": "0478-W19-QP-12-Q9-B",
+        "page": 8,
+        "type": "text",
+        "text": "Maisey’s computer uses an integrated circuit (IC) for data transmission that sends multiple bits at "
+      },
+      {
+        "questionId": "0478-M20-QP-12-Q1",
+        "leafId": "0478-M20-QP-12-Q1-B",
+        "page": 2,
+        "type": "text",
+        "text": "State two buses, other than the control bus, used in the Von Neumann model for a computer system."
+      },
+      {
+        "questionId": "0478-M20-QP-22-Q3",
+        "leafId": "0478-M20-QP-22-Q3-B",
+        "page": 11,
+        "type": "text",
+        "text": "It has been decided to include an extra grade of Merit when the average of the marks is 60% or more,"
+      },
+      {
+        "questionId": "0478-M20-QP-22-Q5",
+        "leafId": "0478-M20-QP-22-Q5-B-II",
+        "page": 15,
+        "type": "text",
+        "text": "The query-by-example grid from part (b) (i) needs to be changed to show both walnut and beech boxes "
+      },
+      {
+        "questionId": "0478-S20-QP-11-Q7",
+        "leafId": "0478-S20-QP-11-Q7-A-II",
+        "page": 8,
+        "type": "text",
+        "text": "Identify a feature that Hans can add to the website to limit the threat of keylogging software."
+      },
+      {
+        "questionId": "0478-S20-QP-22-Q6",
+        "leafId": "0478-S20-QP-22-Q6-B",
+        "page": 13,
+        "type": "text",
+        "text": "Complete the query-by-example grid to display only the stock level and size of all cartons containin"
+      },
+      {
+        "questionId": "0478-W20-QP-12-Q1",
+        "leafId": "0478-W20-QP-12-Q1-B-I",
+        "page": 2,
+        "type": "text",
+        "text": "State whether background colour is an example of structure or presentation in the website."
+      },
+      {
+        "questionId": "0478-W20-QP-12-Q2",
+        "leafId": "0478-W20-QP-12-Q2-A",
+        "page": 5,
+        "type": "text",
+        "text": "Tick (✓) to show whether an Even or an Odd parity check has been used for each binary value."
+      },
+      {
+        "questionId": "0478-W20-QP-12-Q3",
+        "leafId": "0478-W20-QP-12-Q3-A-II",
+        "page": 6,
+        "type": "text",
+        "text": "State what Alessandro could do to make sure that he can retrieve his data if it is accidentally dama"
+      },
+      {
+        "questionId": "0478-W20-QP-13-Q2",
+        "leafId": "0478-W20-QP-13-Q2-C",
+        "page": 2,
+        "type": "text",
+        "text": "Identify the component within the CPU that stores the address of the next instruction to be processe"
+      },
+      {
+        "questionId": "0478-W20-QP-13-Q2",
+        "leafId": "0478-W20-QP-13-Q2-D",
+        "page": 2,
+        "type": "text",
+        "text": "Identify the register within the CPU that holds an instruction that has been fetched from memory."
+      },
+      {
+        "questionId": "0478-W20-QP-13-Q7",
+        "leafId": "0478-W20-QP-13-Q7-C",
+        "page": 6,
+        "type": "text",
+        "text": "Give one other error checking method that could be used to check for errors in data transmission."
+      },
+      {
+        "questionId": "0478-W20-QP-22-Q7",
+        "leafId": "0478-W20-QP-22-Q7-C",
+        "page": 12,
+        "type": "text",
+        "text": "Complete the query-by-example grid to show the items where the quantity in stock is fewer than 10. S"
+      },
+      {
+        "questionId": "0478-M21-QP-12-Q1",
+        "leafId": "0478-M21-QP-12-Q1-C",
+        "page": 2,
+        "type": "text",
+        "text": "The hockey club wants to increase the number of people that can watch each match to 2000. The 8-bit "
+      },
+      {
+        "questionId": "0478-S21-QP-12-Q1",
+        "leafId": "0478-S21-QP-12-Q1-C",
+        "page": 2,
+        "type": "text",
+        "text": "Hexadecimal is used to represent Hypertext Markup Language (HTML) colour codes in computer science."
+      },
+      {
+        "questionId": "0478-S21-QP-12-Q2",
+        "leafId": "0478-S21-QP-12-Q2-B-III",
+        "page": 3,
+        "type": "text",
+        "text": "Identify which type of storage would be the most suitable for use in a web server and justify your c"
+      },
+      {
+        "questionId": "0478-S21-QP-13-Q6",
+        "leafId": "0478-S21-QP-13-Q6-C-II",
+        "page": 8,
+        "type": "text",
+        "text": "State one drawback of using serial data transmission, rather than parallel data transmission."
+      },
+      {
+        "questionId": "0478-W21-QP-11-Q9",
+        "leafId": "0478-W21-QP-11-Q9-B",
+        "page": 9,
+        "type": "text",
+        "text": "Describe how the sensor and the microprocessor are used to make sure the water remains at 30 °C."
+      },
+      {
+        "questionId": "0478-W21-QP-12-Q2",
+        "leafId": "0478-W21-QP-12-Q2-B",
+        "page": 3,
+        "type": "text",
+        "text": "The train company does not want users to use a keyboard or a mouse to enter their data, when buying "
+      },
+      {
+        "questionId": "0478-W21-QP-12-Q10",
+        "leafId": "0478-W21-QP-12-Q10-B",
+        "page": 9,
+        "type": "text",
+        "text": "Identify an alternative protocol that could be used for secure transmission of data using the intern"
+      },
+      {
+        "questionId": "0478-M22-QP-22-Q2",
+        "leafId": "0478-M22-QP-22-Q2-B",
+        "page": 8,
+        "type": "text",
+        "text": "Write the extra pseudocode statements that are needed to count and output the number of students und"
+      },
+      {
+        "questionId": "0478-S22-QP-13-Q2",
+        "leafId": "0478-S22-QP-13-Q2-A",
+        "page": 3,
+        "type": "text",
+        "text": "The seat number is a hexadecimal value. A 12-bit binary register is used to store the data to displa"
+      },
+      {
+        "questionId": "0478-S22-QP-13-Q6",
+        "leafId": "0478-S22-QP-13-Q6-C",
+        "page": 8,
+        "type": "text",
+        "text": "Frida scans a text document into her computer so that she can store a digital version. She uses a 2D"
+      },
+      {
+        "questionId": "0478-S22-QP-23-Q6",
+        "leafId": "0478-S22-QP-23-Q6-B",
+        "page": 11,
+        "type": "text",
+        "text": "Complete the query-by-example grid to output the planets with a longer year length and greater mass "
+      },
+      {
+        "questionId": "0478-W22-QP-11-Q7",
+        "leafId": "0478-W22-QP-11-Q7-C",
+        "page": 10,
+        "type": "text",
+        "text": "Give two reasons why Cameron chooses to write the software for the coffee machines in assembly langu"
+      },
+      {
+        "questionId": "0478-W22-QP-23-Q3",
+        "leafId": "0478-W22-QP-23-Q3-B-II",
+        "page": 10,
+        "type": "text",
+        "text": "Describe a more suitable algorithm to calculate the check digit for this identification number."
+      },
+      {
+        "questionId": "0478-W22-QP-23-Q4",
+        "leafId": "0478-W22-QP-23-Q4-B",
+        "page": 13,
+        "type": "text",
+        "text": "Explain how you could extend the algorithm to allow for the sale of more than one wheelbarrow at a t"
+      },
+      {
+        "questionId": "0478-S23-QP-11-Q6",
+        "leafId": "0478-S23-QP-11-Q6-A-II",
+        "page": 7,
+        "type": "text",
+        "text": "Identify the type of address that is allocated to the component by the manufacturer, which is used t"
+      },
+      {
+        "questionId": "0478-S23-QP-11-Q7",
+        "leafId": "0478-S23-QP-11-Q7-B",
+        "page": 7,
+        "type": "text",
+        "text": "Give two reasons why the programmer would choose to write the computer program in a low‑level langua"
+      },
+      {
+        "questionId": "0478-S23-QP-12-Q5",
+        "leafId": "0478-S23-QP-12-Q5-C",
+        "page": 6,
+        "type": "text",
+        "text": "The programmer uses an integrated development environment (IDE) to create the computer program."
+      },
+      {
+        "questionId": "0478-W23-QP-22-Q3",
+        "leafId": "0478-W23-QP-22-Q3-B",
+        "page": 3,
+        "type": "text",
+        "text": "A one‑dimensional (1D) array called Temperatures[] has 25 elements beginning at index 1. It holds va"
+      },
+      {
+        "questionId": "0478-W23-QP-22-Q10",
+        "leafId": "0478-W23-QP-22-Q10-D",
+        "page": 11,
+        "type": "text",
+        "text": "Complete the structured query language (SQL) to return the code and breed of all the horses whose br"
+      },
+      {
+        "questionId": "0478-M24-QP-12-Q1",
+        "leafId": "0478-M24-QP-12-Q1-C-I",
+        "page": 3,
+        "type": "text",
+        "text": "Explain why recording sound with a higher sampling resolution creates a more accurate recording."
+      },
+      {
+        "questionId": "0478-M24-QP-12-Q2",
+        "leafId": "0478-M24-QP-12-Q2-A",
+        "page": 4,
+        "type": "text",
+        "text": "The table contains five statements about the role of registers in the fetch–decode–execute cycle of "
+      },
+      {
+        "questionId": "0478-M24-QP-12-Q2",
+        "leafId": "0478-M24-QP-12-Q2-C-II",
+        "page": 5,
+        "type": "text",
+        "text": "Read only memory (ROM) is another example of primary storage. ROM often stores the start-up instruct"
+      },
+      {
+        "questionId": "0478-M24-QP-12-Q6",
+        "leafId": "0478-M24-QP-12-Q6-A",
+        "page": 10,
+        "type": "text",
+        "text": "One reason the self-driving tractor is a robot is because it has a mechanical structure that include"
+      },
+      {
+        "questionId": "0478-M24-QP-12-Q6",
+        "leafId": "0478-M24-QP-12-Q6-B-I",
+        "page": 10,
+        "type": "text",
+        "text": "Explain how an infra-red sensor, microprocessor and actuator can be used to stop the self-driving tr"
+      },
+      {
+        "questionId": "0478-M24-QP-12-Q6",
+        "leafId": "0478-M24-QP-12-Q6-B-II",
+        "page": 10,
+        "type": "text",
+        "text": "Identify one other sensor that the self-driving tractor might use and how it will use the sensor."
+      },
+      {
+        "questionId": "0478-M24-QP-12-Q6",
+        "leafId": "0478-M24-QP-12-Q6-D",
+        "page": 11,
+        "type": "text",
+        "text": "The self-driving tractor has an in-built expert system that the farmer can use to solve any errors w"
+      },
+      {
+        "questionId": "0478-S24-QP-11-Q8",
+        "leafId": "0478-S24-QP-11-Q8-C",
+        "page": 8,
+        "type": "text",
+        "text": "The robot plants seeds and stops when it reaches a fence. It then turns and continues planting seeds"
+      },
+      {
+        "questionId": "0478-S24-QP-13-Q3",
+        "leafId": "0478-S24-QP-13-Q3-E",
+        "page": 4,
+        "type": "text",
+        "text": "The health value for a character in the computer game can sometimes be a negative value. The negativ"
+      },
+      {
+        "questionId": "0478-S24-QP-13-Q7",
+        "leafId": "0478-S24-QP-13-Q7-A",
+        "page": 7,
+        "type": "text",
+        "text": "Draw and annotate a diagram to show how the data is transmitted using serial half-duplex data transm"
+      },
+      {
+        "questionId": "0478-S24-QP-13-Q7",
+        "leafId": "0478-S24-QP-13-Q7-C",
+        "page": 7,
+        "type": "text",
+        "text": "Give one drawback of the company using serial half-duplex data transmission for this purpose."
+      },
+      {
+        "questionId": "0478-S24-QP-13-Q7",
+        "leafId": "0478-S24-QP-13-Q7-D-II",
+        "page": 8,
+        "type": "text",
+        "text": "Identify two functions of the proxy server that can be used to help protect the web server and the n"
+      },
+      {
+        "questionId": "0478-S24-QP-21-Q4",
+        "leafId": "0478-S24-QP-21-Q4-B",
+        "page": 4,
+        "type": "text",
+        "text": "Write the pseudocode statement that would output the average calculated in line 13 of the algorithm "
+      },
+      {
+        "questionId": "0478-S24-QP-21-Q4",
+        "leafId": "0478-S24-QP-21-Q4-C",
+        "page": 5,
+        "type": "text",
+        "text": "Explain how you should alter the original corrected algorithm to make sure that all the numbers ente"
+      },
+      {
+        "questionId": "0478-S24-QP-22-Q4",
+        "leafId": "0478-S24-QP-22-Q4-A",
+        "page": 3,
+        "type": "text",
+        "text": "Identify three validation checks and state how each check would make sure the product code met one o"
+      },
+      {
+        "questionId": "0478-S24-QP-22-Q4",
+        "leafId": "0478-S24-QP-22-Q4-B-II",
+        "page": 3,
+        "type": "text",
+        "text": "Write the pseudocode to make sure that the first two characters of the product code are “PD”."
+      },
+      {
+        "questionId": "0478-S24-QP-22-Q6",
+        "leafId": "0478-S24-QP-22-Q6-A",
+        "page": 5,
+        "type": "text",
+        "text": "Write an algorithm in pseudocode to total the numbers input and to output the total. You do not need"
+      },
+      {
+        "questionId": "0478-S24-QP-22-Q6",
+        "leafId": "0478-S24-QP-22-Q6-B",
+        "page": 5,
+        "type": "text",
+        "text": "Write an algorithm in pseudocode to count and output the number of input values that are greater tha"
+      },
+      {
+        "questionId": "0478-S24-QP-22-Q7",
+        "leafId": "0478-S24-QP-22-Q7-B",
+        "page": 6,
+        "type": "text",
+        "text": "Identify the line numbers of the three errors in the pseudocode and suggest a correction for each er"
+      },
+      {
+        "questionId": "0478-S24-QP-22-Q10",
+        "leafId": "0478-S24-QP-22-Q10-D",
+        "page": 11,
+        "type": "text",
+        "text": "Complete this SQL statement to find the contract numbers of the subscribers that take both the news "
+      },
+      {
+        "questionId": "0478-S24-QP-23-Q4",
+        "leafId": "0478-S24-QP-23-Q4-B",
+        "page": 5,
+        "type": "text",
+        "text": "Write the pseudocode that you could add to the end of this algorithm to output the contents of the a"
+      },
+      {
+        "questionId": "0478-S24-QP-23-Q4",
+        "leafId": "0478-S24-QP-23-Q4-C",
+        "page": 5,
+        "type": "text",
+        "text": "Explain how you could alter the original corrected algorithm to make sure that the number of element"
+      },
+      {
+        "questionId": "0478-S24-QP-23-Q5",
+        "leafId": "0478-S24-QP-23-Q5-C",
+        "page": 8,
+        "type": "text",
+        "text": "Explain why the identifiers L S T and A may not be appropriate to use as identifiers and how they co"
+      },
+      {
+        "questionId": "0478-S24-QP-23-Q7",
+        "leafId": "0478-S24-QP-23-Q7-A",
+        "page": 9,
+        "type": "text",
+        "text": "The string operation SUBSTRING(FullText, X, Y) returns a string from FullText beginning at position "
+      },
+      {
+        "questionId": "0478-S24-QP-23-Q8",
+        "leafId": "0478-S24-QP-23-Q8-C",
+        "page": 11,
+        "type": "text",
+        "text": "Complete the SQL statement to display only the ID and model of all the aircraft that are airworthy."
+      },
+      {
+        "questionId": "0478-W24-QP-11-Q5",
+        "leafId": "0478-W24-QP-11-Q5-E",
+        "page": 8,
+        "type": "text",
+        "text": "A user changes their CPU from one with a dual core and a clock speed of 2.4 GHz to one with a dual c"
+      },
+      {
+        "questionId": "0478-W24-QP-11-Q6",
+        "leafId": "0478-W24-QP-11-Q6-C",
+        "page": 9,
+        "type": "text",
+        "text": "The washing machine needs to display error codes on a small screen if there is a problem with the wa"
+      },
+      {
+        "questionId": "0478-W24-QP-11-Q7",
+        "leafId": "0478-W24-QP-11-Q7-B",
+        "page": 11,
+        "type": "text",
+        "text": "Give the name of the set of instructions that are provided to the operating system to allow it to ru"
+      },
+      {
+        "questionId": "0478-W24-QP-12-Q5",
+        "leafId": "0478-W24-QP-12-Q5-B-II",
+        "page": 7,
+        "type": "text",
+        "text": "Explain why serial simplex is the most appropriate method of data transmission for this purpose."
+      },
+      {
+        "questionId": "0478-W24-QP-12-Q7",
+        "leafId": "0478-W24-QP-12-Q7-D",
+        "page": 8,
+        "type": "text",
+        "text": "Draw and annotate a diagram to show how the web page is located and retrieved to be displayed on the"
+      },
+      {
+        "questionId": "0478-W24-QP-13-Q1",
+        "leafId": "0478-W24-QP-13-Q1-E",
+        "page": 3,
+        "type": "text",
+        "text": "Calculate the denary number for the two’s complement binary integer 10001110. Show all your working."
+      },
+      {
+        "questionId": "0478-W24-QP-13-Q2",
+        "leafId": "0478-W24-QP-13-Q2-D-II",
+        "page": 4,
+        "type": "text",
+        "text": "Give two advantages of the computer using Unicode instead of American standard code for information "
+      },
+      {
+        "questionId": "0478-W24-QP-13-Q2",
+        "leafId": "0478-W24-QP-13-Q2-E-II",
+        "page": 5,
+        "type": "text",
+        "text": "Each packet is sent along a different path from the employee’s device to the employer’s device."
+      },
+      {
+        "questionId": "0478-W24-QP-13-Q2",
+        "leafId": "0478-W24-QP-13-Q2-F-II",
+        "page": 6,
+        "type": "text",
+        "text": "In the checksum error detection method, two values are compared after transmission. If the values do"
+      },
+      {
+        "questionId": "0478-W24-QP-13-Q3",
+        "leafId": "0478-W24-QP-13-Q3-B",
+        "page": 7,
+        "type": "text",
+        "text": "Complete and annotate the diagram to show how the data is decoded once it has been fetched into the "
+      },
+      {
+        "questionId": "0478-W24-QP-21-Q7",
+        "leafId": "0478-W24-QP-21-Q7-A",
+        "page": 5,
+        "type": "text",
+        "text": "Write a logic expression for the given logic circuit. Do not attempt to simplify the logic expressio"
+      },
+      {
+        "questionId": "0478-W24-QP-21-Q9",
+        "leafId": "0478-W24-QP-21-Q9-A",
+        "page": 8,
+        "type": "text",
+        "text": "Identify the line numbers of four errors in the pseudocode and suggest a correction for each error."
+      },
+      {
+        "questionId": "0478-W24-QP-21-Q10",
+        "leafId": "0478-W24-QP-21-Q10-D-I",
+        "page": 11,
+        "type": "text",
+        "text": "Complete this SQL statement to display only the name of all the cheeses that are out of stock."
+      },
+      {
+        "questionId": "0478-W24-QP-21-Q10",
+        "leafId": "0478-W24-QP-21-Q10-D-II",
+        "page": 11,
+        "type": "text",
+        "text": "Explain how one of the lines in your statement in part (d) (i) could be changed to display the same "
+      },
+      {
+        "questionId": "0478-W24-QP-22-Q4",
+        "leafId": "0478-W24-QP-22-Q4-A",
+        "page": 4,
+        "type": "text",
+        "text": "Identify the line numbers of five errors in the pseudocode and suggest a correction for each error."
+      },
+      {
+        "questionId": "0478-W24-QP-22-Q7",
+        "leafId": "0478-W24-QP-22-Q7-C",
+        "page": 7,
+        "type": "text",
+        "text": "Describe the problem that would be caused in this algorithm if a Value of 1, 0 or less than –1 was i"
+      },
+      {
+        "questionId": "0478-W24-QP-23-Q11",
+        "leafId": "0478-W24-QP-23-Q11-B-I",
+        "page": 10,
+        "type": "text",
+        "text": "Complete this SQL statement to display only the names of all the materials that are out of stock."
+      },
+      {
+        "questionId": "0478-W24-QP-23-Q11",
+        "leafId": "0478-W24-QP-23-Q11-B-II",
+        "page": 10,
+        "type": "text",
+        "text": "Explain how another SQL statement using a different field could be used to display the same informat"
+      },
+      {
+        "questionId": "0478-M25-QP-12-Q2",
+        "leafId": "0478-M25-QP-12-Q2-C-I",
+        "page": 4,
+        "type": "text",
+        "text": "Explain the reasons why the artist chose lossless compression instead of lossy compression to compre"
+      },
+      {
+        "questionId": "0478-M25-QP-12-Q5",
+        "leafId": "0478-M25-QP-12-Q5-B-II",
+        "page": 9,
+        "type": "text",
+        "text": "Identify the device in a network that can automatically assign an IP address to a computer, each tim"
+      },
+      {
+        "questionId": "0478-M25-QP-12-Q5",
+        "leafId": "0478-M25-QP-12-Q5-C-II",
+        "page": 9,
+        "type": "text",
+        "text": "The uniform resource locator (URL) for a website includes the protocol hypertext transfer protocol s"
+      },
+      {
+        "questionId": "0478-M25-QP-12-Q7",
+        "leafId": "0478-M25-QP-12-Q7-B",
+        "page": 11,
+        "type": "text",
+        "text": "A high-level language can be translated into a low-level language, using a compiler or an interprete"
+      },
+      {
+        "questionId": "0478-M25-QP-22-Q4",
+        "leafId": "0478-M25-QP-22-Q4-B-II",
+        "page": 3,
+        "type": "text",
+        "text": "Write the pseudocode for an algorithm to allow a number to be input into an appropriate variable and"
+      },
+      {
+        "questionId": "0478-M25-QP-22-Q6",
+        "leafId": "0478-M25-QP-22-Q6-B",
+        "page": 5,
+        "type": "text",
+        "text": "Write the pseudocode statement to output the average of the numbers, rounded to two decimal places."
+      },
+      {
+        "questionId": "0478-M25-QP-22-Q6",
+        "leafId": "0478-M25-QP-22-Q6-C",
+        "page": 5,
+        "type": "text",
+        "text": "Explain how you could change the corrected algorithm so that it also finds the smallest number that "
+      },
+      {
+        "questionId": "0478-M25-QP-22-Q8",
+        "leafId": "0478-M25-QP-22-Q8-B",
+        "page": 9,
+        "type": "text",
+        "text": "Identify the field in the database table that is most suitable to be the primary key and give one re"
+      },
+      {
+        "questionId": "0478-M25-QP-22-Q8",
+        "leafId": "0478-M25-QP-22-Q8-D",
+        "page": 9,
+        "type": "text",
+        "text": "Complete the SQL statement to list only the code, city, country and continent of all the cities in t"
+      },
+      {
+        "questionId": "0478-S25-QP-11-Q4",
+        "leafId": "0478-S25-QP-11-Q4-B-II",
+        "page": 5,
+        "type": "text",
+        "text": "Identify one other error detection method that could be used to check for errors in the data."
+      },
+      {
+        "questionId": "0478-S25-QP-11-Q9",
+        "leafId": "0478-S25-QP-11-Q9-A",
+        "page": 10,
+        "type": "text",
+        "text": "Each computer has an operating system. One function of the operating system is to manage memory."
+      },
+      {
+        "questionId": "0478-S25-QP-11-Q9",
+        "leafId": "0478-S25-QP-11-Q9-B-II",
+        "page": 10,
+        "type": "text",
+        "text": "Give three cyber security solutions that could be used to help prevent a brute-force attack from bei"
+      },
+      {
+        "questionId": "0478-S25-QP-11-Q9",
+        "leafId": "0478-S25-QP-11-Q9-C-II",
+        "page": 10,
+        "type": "text",
+        "text": "The digital currency uses a process that involves a digital ledger. The ledger has time stamped tran"
+      },
+      {
+        "questionId": "0478-S25-QP-12-Q1",
+        "leafId": "0478-S25-QP-12-Q1-D",
+        "page": 2,
+        "type": "text",
+        "text": "The hexadecimal numbers 35 and 8AD are converted to binary numbers to be stored in the RAM."
+      },
+      {
+        "questionId": "0478-S25-QP-12-Q3",
+        "leafId": "0478-S25-QP-12-Q3-C-II",
+        "page": 7,
+        "type": "text",
+        "text": "The programmer needs to connect the printer to her computer. The printer is on the same desk as her "
+      },
+      {
+        "questionId": "0478-S25-QP-12-Q3",
+        "leafId": "0478-S25-QP-12-Q3-C-III",
+        "page": 8,
+        "type": "text",
+        "text": "An even parity check is used to detect errors in the data after it has been transmitted to the print"
+      },
+      {
+        "questionId": "0478-S25-QP-12-Q5",
+        "leafId": "0478-S25-QP-12-Q5-C-I",
+        "page": 11,
+        "type": "text",
+        "text": "The patient enters the uniform resource locator (URL) for the web page into their browser and the we"
+      },
+      {
+        "questionId": "0478-S25-QP-13-Q1",
+        "leafId": "0478-S25-QP-13-Q1-E",
+        "page": 4,
+        "type": "text",
+        "text": "The table contains terms and descriptions about the process of converting analogue sound to binary."
+      },
+      {
+        "questionId": "0478-S25-QP-13-Q2",
+        "leafId": "0478-S25-QP-13-Q2-B",
+        "page": 5,
+        "type": "text",
+        "text": "The secondary storage is a hard disk drive (HDD). An HDD is an example of magnetic storage."
+      },
+      {
+        "questionId": "0478-S25-QP-13-Q5",
+        "leafId": "0478-S25-QP-13-Q5-C-I",
+        "page": 8,
+        "type": "text",
+        "text": "Complete and annotate a diagram to show how a DDoS attack is carried out on the web server."
+      },
+      {
+        "questionId": "0478-S25-QP-13-Q6",
+        "leafId": "0478-S25-QP-13-Q6-D",
+        "page": 11,
+        "type": "text",
+        "text": "Give two advantages to the weather station employees of using an automated weather system."
+      },
+      {
+        "questionId": "0478-S25-QP-13-Q6",
+        "leafId": "0478-S25-QP-13-Q6-E",
+        "page": 11,
+        "type": "text",
+        "text": "Give one disadvantage to the weather station employees of using an automated weather system."
+      },
+      {
+        "questionId": "0478-S25-QP-13-Q7",
+        "leafId": "0478-S25-QP-13-Q7-B",
+        "page": 12,
+        "type": "text",
+        "text": "Methods of error detection and correction can be added to make sure that errors are identified after"
+      },
+      {
+        "questionId": "0478-S25-QP-21-Q2",
+        "leafId": "0478-S25-QP-21-Q2-B",
+        "page": 2,
+        "type": "text",
+        "text": "Identify and describe one verification check that could be applied when a new password is input into"
+      },
+      {
+        "questionId": "0478-S25-QP-21-Q4",
+        "leafId": "0478-S25-QP-21-Q4-B",
+        "page": 5,
+        "type": "text",
+        "text": "Explain how you could change the algorithm to repeatedly prompt for the telephone number until the n"
+      },
+      {
+        "questionId": "0478-S25-QP-21-Q6",
+        "leafId": "0478-S25-QP-21-Q6-A",
+        "page": 6,
+        "type": "text",
+        "text": "Identify the line numbers of the four errors in the pseudocode and suggest a correction for each err"
+      },
+      {
+        "questionId": "0478-S25-QP-21-Q9",
+        "leafId": "0478-S25-QP-21-Q9-B",
+        "page": 9,
+        "type": "text",
+        "text": "The function Odds(X) returns ‘Odd’ if the value of X is an odd number and returns ‘Even’ if the valu"
+      },
+      {
+        "questionId": "0478-S25-QP-22-Q4",
+        "leafId": "0478-S25-QP-22-Q4-B",
+        "page": 3,
+        "type": "text",
+        "text": "Write the pseudocode for an algorithm to perform a double entry verification check, using the follow"
+      },
+      {
+        "questionId": "0478-S25-QP-22-Q5",
+        "leafId": "0478-S25-QP-22-Q5-A",
+        "page": 5,
+        "type": "text",
+        "text": "Identify the line numbers of five errors in the pseudocode and suggest a correction for each error."
+      },
+      {
+        "questionId": "0478-S25-QP-22-Q6",
+        "leafId": "0478-S25-QP-22-Q6-C",
+        "page": 7,
+        "type": "text",
+        "text": "Explain how the algorithm knows when all the letters in the word have been checked so that it can st"
+      },
+      {
+        "questionId": "0478-S25-QP-22-Q7",
+        "leafId": "0478-S25-QP-22-Q7-B",
+        "page": 9,
+        "type": "text",
+        "text": "Explain how you would alter the flowchart in 7(a) so that it will individually store each accepted v"
+      },
+      {
+        "questionId": "0478-S25-QP-23-Q1",
+        "leafId": "0478-S25-QP-23-Q1-B",
+        "page": 3,
+        "type": "text",
+        "text": "Explain how you would alter the flowchart in 1(a) so that it calculates and outputs the average weig"
+      },
+      {
+        "questionId": "0478-S25-QP-23-Q3",
+        "leafId": "0478-S25-QP-23-Q3-A",
+        "page": 4,
+        "type": "text",
+        "text": "Identify the line numbers of four errors in the pseudocode and suggest a correction for each error."
+      },
+      {
+        "questionId": "0478-S25-QP-23-Q4",
+        "leafId": "0478-S25-QP-23-Q4-A-II",
+        "page": 6,
+        "type": "text",
+        "text": "Suggest suitable abnormal and extreme test data for an integer between 10 and 95 inclusive, and give"
+      },
+      {
+        "questionId": "0478-S25-QP-23-Q4",
+        "leafId": "0478-S25-QP-23-Q4-B-II",
+        "page": 6,
+        "type": "text",
+        "text": "Write the pseudocode to allow a new password to be entered and to ensure that it contains at least 1"
+      },
+      {
+        "questionId": "0478-S25-QP-23-Q5",
+        "leafId": "0478-S25-QP-23-Q5-A",
+        "page": 7,
+        "type": "text",
+        "text": "A computer store uses a database table COMPONENT to store the stock details of a range of components"
+      },
+      {
+        "questionId": "0478-S25-QP-23-Q5",
+        "leafId": "0478-S25-QP-23-Q5-B",
+        "page": 7,
+        "type": "text",
+        "text": "Complete the structured query language (SQL) statement to list only the unique identifier, component"
+      },
+      {
+        "questionId": "0478-W25-QP-11-Q1",
+        "leafId": "0478-W25-QP-11-Q1-B",
+        "page": 2,
+        "type": "text",
+        "text": "Denary numbers are typed into the calculator. They are converted to binary numbers and stored in the"
+      },
+      {
+        "questionId": "0478-W25-QP-11-Q1",
+        "leafId": "0478-W25-QP-11-Q1-E",
+        "page": 3,
+        "type": "text",
+        "text": "Two binary numbers stored in the registers are 01110110 and 00110000 Add the binary numbers using bi"
+      },
+      {
+        "questionId": "0478-W25-QP-11-Q2",
+        "leafId": "0478-W25-QP-11-Q2-A",
+        "page": 4,
+        "type": "text",
+        "text": "The employee compresses the image files using lossy compression before sending them. Lossy compressi"
+      },
+      {
+        "questionId": "0478-W25-QP-11-Q3",
+        "leafId": "0478-W25-QP-11-Q3-B-II",
+        "page": 6,
+        "type": "text",
+        "text": "State the amount of RAM the device has in tebibytes (TiB). Your answer can be given rounded to 3 dec"
+      },
+      {
+        "questionId": "0478-W25-QP-11-Q4",
+        "leafId": "0478-W25-QP-11-Q4-D-III",
+        "page": 8,
+        "type": "text",
+        "text": "One drawback of using a high-level language is that it must be converted to a low-level language bef"
+      },
+      {
+        "questionId": "0478-W25-QP-11-Q4",
+        "leafId": "0478-W25-QP-11-Q4-D-IV",
+        "page": 8,
+        "type": "text",
+        "text": "The computer game developers use an interpreter instead of a compiler when developing the computer g"
+      },
+      {
+        "questionId": "0478-W25-QP-12-Q1",
+        "leafId": "0478-W25-QP-12-Q1-E-II",
+        "page": 3,
+        "type": "text",
+        "text": "Tick (✓) one box to show whether a barcode scanner is a type of input, output, process or storage de"
+      },
+      {
+        "questionId": "0478-W25-QP-12-Q7",
+        "leafId": "0478-W25-QP-12-Q7-F-II",
+        "page": 11,
+        "type": "text",
+        "text": "Give two error detection methods that could be used to check for errors in the data after transmissi"
+      },
+      {
+        "questionId": "0478-W25-QP-13-Q1",
+        "leafId": "0478-W25-QP-13-Q1-A",
+        "page": 2,
+        "type": "text",
+        "text": "Tick (✓) one box to show whether a keypad is an example of an input, output, process or storage devi"
+      },
+      {
+        "questionId": "0478-W25-QP-13-Q1",
+        "leafId": "0478-W25-QP-13-Q1-C-III",
+        "page": 3,
+        "type": "text",
+        "text": "Give the hexadecimal number that is displayed when the binary number 10000010 is stored in the regis"
+      },
+      {
+        "questionId": "0478-W25-QP-13-Q1",
+        "leafId": "0478-W25-QP-13-Q1-D",
+        "page": 3,
+        "type": "text",
+        "text": "If the owner of the shop wants to make the room very cold, she may need to enter a negative denary n"
+      },
+      {
+        "questionId": "0478-W25-QP-13-Q1",
+        "leafId": "0478-W25-QP-13-Q1-E-I",
+        "page": 4,
+        "type": "text",
+        "text": "Tick (✓) one box to show whether the sensor is an example of an input, output, process or storage de"
+      },
+      {
+        "questionId": "0478-W25-QP-13-Q1",
+        "leafId": "0478-W25-QP-13-Q1-E-II",
+        "page": 4,
+        "type": "text",
+        "text": "The temperature sensor continuously sends analogue data to the microprocessor. This data is then con"
+      },
+      {
+        "questionId": "0478-W25-QP-13-Q4",
+        "leafId": "0478-W25-QP-13-Q4-B",
+        "page": 8,
+        "type": "text",
+        "text": "The company also has a web page that provides information to improve people’s awareness of social en"
+      },
+      {
+        "questionId": "0478-W25-QP-13-Q5",
+        "leafId": "0478-W25-QP-13-Q5-A",
+        "page": 10,
+        "type": "text",
+        "text": "Complete the table by writing the missing terms and descriptions about representing text, images and"
+      },
+      {
+        "questionId": "0478-W25-QP-13-Q6",
+        "leafId": "0478-W25-QP-13-Q6-B",
+        "page": 11,
+        "type": "text",
+        "text": "Explain how the AI can be used to improve the movements and actions of the computer-controlled chara"
+      },
+      {
+        "questionId": "0478-W25-QP-13-Q6",
+        "leafId": "0478-W25-QP-13-Q6-D-II",
+        "page": 12,
+        "type": "text",
+        "text": "Translates the source code and will not execute it if errors are found. It instead produces a full r"
+      },
+      {
+        "questionId": "0478-W25-QP-13-Q6",
+        "leafId": "0478-W25-QP-13-Q6-D-IV",
+        "page": 12,
+        "type": "text",
+        "text": "Stops execution of the machine code where an error is found and will resume execution of the machine"
+      },
+      {
+        "questionId": "0478-W25-QP-21-Q4",
+        "leafId": "0478-W25-QP-21-Q4-A",
+        "page": 3,
+        "type": "text",
+        "text": "A restaurant offers a fixed priced menu. A meal for an adult costs $9.99 and a meal for a child cost"
+      },
+      {
+        "questionId": "0478-W25-QP-21-Q6",
+        "leafId": "0478-W25-QP-21-Q6-A",
+        "page": 7,
+        "type": "text",
+        "text": "Identify the line numbers of the four errors in the pseudocode and suggest a correction for each err"
+      },
+      {
+        "questionId": "0478-W25-QP-21-Q7",
+        "leafId": "0478-W25-QP-21-Q7-B",
+        "page": 10,
+        "type": "text",
+        "text": "State the purpose of the algorithm on page 8. A copy of the algorithm is provided for you on page 11"
+      },
+      {
+        "questionId": "0478-W25-QP-21-Q8",
+        "leafId": "0478-W25-QP-21-Q8-D",
+        "page": 12,
+        "type": "text",
+        "text": "Complete the structured query language (SQL) statement to display only the names of the students who"
+      },
+      {
+        "questionId": "0478-W25-QP-21-Q10",
+        "leafId": "0478-W25-QP-21-Q10-B",
+        "page": 13,
+        "type": "text",
+        "text": "The procedure Time(TotalSeconds) takes the number of seconds as a parameter. The procedure converts "
+      },
+      {
+        "questionId": "0478-W25-QP-22-Q2",
+        "leafId": "0478-W25-QP-22-Q2-B-II",
+        "page": 3,
+        "type": "text",
+        "text": "Write the pseudocode to input the number of new contacts and to use procedure NewData. A variable de"
+      },
+      {
+        "questionId": "0478-W25-QP-22-Q2",
+        "leafId": "0478-W25-QP-22-Q2-C-II",
+        "page": 4,
+        "type": "text",
+        "text": "Explain how you could improve the algorithm so that the search is more likely to find the required r"
+      },
+      {
+        "questionId": "0478-W25-QP-22-Q5",
+        "leafId": "0478-W25-QP-22-Q5-A",
+        "page": 7,
+        "type": "text",
+        "text": "The first data row of the trace table shows the values currently stored in CodeStore[] Complete the "
+      },
+      {
+        "questionId": "0478-W25-QP-22-Q5",
+        "leafId": "0478-W25-QP-22-Q5-C",
+        "page": 8,
+        "type": "text",
+        "text": "The algorithm on page 6 requires the array CodeStore[] to be declared as a one‑dimensional (1D) stri"
+      },
+      {
+        "questionId": "0478-W25-QP-22-Q7",
+        "leafId": "0478-W25-QP-22-Q7-B",
+        "page": 10,
+        "type": "text",
+        "text": "Complete the table for each of the given data types, to identify one field from the table WATERFOWL "
+      },
+      {
+        "questionId": "0478-W25-QP-22-Q7",
+        "leafId": "0478-W25-QP-22-Q7-D",
+        "page": 11,
+        "type": "text",
+        "text": "Complete the SQL statement to list only the species, family and lifespan of all waterfowl whose typi"
+      },
+      {
+        "questionId": "0478-W25-QP-23-Q4",
+        "leafId": "0478-W25-QP-23-Q4-A",
+        "page": 3,
+        "type": "text",
+        "text": "Tickets for a theme park are booked online. An adult ticket costs $12.99 and a child ticket costs $7"
+      },
+      {
+        "questionId": "0478-W25-QP-23-Q6",
+        "leafId": "0478-W25-QP-23-Q6-A",
+        "page": 7,
+        "type": "text",
+        "text": "The algorithm uses the one-dimensional (1D) array ClassList that contains the following data:"
+      },
+      {
+        "questionId": "0478-W25-QP-23-Q7",
+        "leafId": "0478-W25-QP-23-Q7-A",
+        "page": 8,
+        "type": "text",
+        "text": "Identify the line numbers of the three errors in the pseudocode and suggest a correction for each er"
+      },
+      {
+        "questionId": "0478-W25-QP-23-Q9",
+        "leafId": "0478-W25-QP-23-Q9-B-II",
+        "page": 11,
+        "type": "text",
+        "text": "Write the pseudocode that uses the procedure StoreData() to store the name ‘Suella’ in the file Peop"
+      },
+      {
+        "questionId": "9618-S21-QP-12-Q1",
+        "leafId": "9618-S21-QP-12-Q1-A",
+        "page": 2,
+        "type": "text",
+        "text": "Give the definition of the following database terms, using an example from the database HOUSE_RENTAL"
+      },
+      {
+        "questionId": "9618-S21-QP-12-Q1",
+        "leafId": "9618-S21-QP-12-Q1-B",
+        "page": 2,
+        "type": "text",
+        "text": "Tick (✓) one box to identify whether the database HOUSE_RENTALS is in Third Normal Form (3NF) or not"
+      },
+      {
+        "questionId": "9618-S21-QP-12-Q4",
+        "leafId": "9618-S21-QP-12-Q4-B-II",
+        "page": 8,
+        "type": "text",
+        "text": "An assembly language program needs to test if bit number 2 in memory address 300 is a 1."
+      },
+      {
+        "questionId": "9618-S21-QP-12-Q4",
+        "leafId": "9618-S21-QP-12-Q4-B-III",
+        "page": 8,
+        "type": "text",
+        "text": "An assembly language program needs to set bit numbers 4 5 6 and 7 to 0 but keep bits 0 to 3 with the"
+      },
+      {
+        "questionId": "9618-S21-QP-31-Q3",
+        "leafId": "9618-S21-QP-31-Q3-B",
+        "page": 5,
+        "type": "text",
+        "text": "Explain how an interpreter executes a program without producing a complete translated version of it."
+      },
+      {
+        "questionId": "9618-S21-QP-31-Q7",
+        "leafId": "9618-S21-QP-31-Q7-C",
+        "page": 9,
+        "type": "text",
+        "text": "Write the Boolean expressions for the two outputs Y and Z in the truth table as sum-of-products and "
+      },
+      {
+        "questionId": "9618-S21-QP-32-Q3",
+        "leafId": "9618-S21-QP-32-Q3-B",
+        "page": 5,
+        "type": "text",
+        "text": "Explain how an interpreter executes a program without producing a complete translated version of it."
+      },
+      {
+        "questionId": "9618-S21-QP-32-Q7",
+        "leafId": "9618-S21-QP-32-Q7-C",
+        "page": 9,
+        "type": "text",
+        "text": "Write the Boolean expressions for the two outputs Y and Z in the truth table as sum-of-products and "
+      },
+      {
+        "questionId": "9618-S21-QP-33-Q3",
+        "leafId": "9618-S21-QP-33-Q3-B",
+        "page": 5,
+        "type": "text",
+        "text": "Explain how an interpreter executes a program without producing a complete translated version of it."
+      },
+      {
+        "questionId": "9618-S21-QP-33-Q7",
+        "leafId": "9618-S21-QP-33-Q7-C",
+        "page": 9,
+        "type": "text",
+        "text": "Write the Boolean expressions for the two outputs Y and Z in the truth table as sum-of-products and "
+      },
+      {
+        "questionId": "9618-S21-QP-41-Q2",
+        "leafId": "9618-S21-QP-41-Q2-B-I",
+        "page": 6,
+        "type": "text",
+        "text": "A function, linearSearch() takes an integer as a parameter and performs a linear search on arrayData"
+      },
+      {
+        "questionId": "9618-S21-QP-41-Q2",
+        "leafId": "9618-S21-QP-41-Q2-B-III",
+        "page": 6,
+        "type": "text",
+        "text": "Test your program with one value that is in the array and one value that is not in the array."
+      },
+      {
+        "questionId": "9618-S21-QP-41-Q3",
+        "leafId": "9618-S21-QP-41-Q3-C-II",
+        "page": 10,
+        "type": "text",
+        "text": "The class TreasureChest has a method checkAnswer() that takes the user’s answer as a parameter. It r"
+      },
+      {
+        "questionId": "9618-S21-QP-42-Q2",
+        "leafId": "9618-S21-QP-42-Q2-B-I",
+        "page": 6,
+        "type": "text",
+        "text": "A function, linearSearch() takes an integer as a parameter and performs a linear search on arrayData"
+      },
+      {
+        "questionId": "9618-S21-QP-42-Q2",
+        "leafId": "9618-S21-QP-42-Q2-B-III",
+        "page": 6,
+        "type": "text",
+        "text": "Test your program with one value that is in the array and one value that is not in the array."
+      },
+      {
+        "questionId": "9618-S21-QP-42-Q3",
+        "leafId": "9618-S21-QP-42-Q3-C-II",
+        "page": 10,
+        "type": "text",
+        "text": "The class TreasureChest has a method checkAnswer() that takes the user’s answer as a parameter. It r"
+      },
+      {
+        "questionId": "9618-S21-QP-43-Q2",
+        "leafId": "9618-S21-QP-43-Q2-B-I",
+        "page": 6,
+        "type": "text",
+        "text": "A function, linearSearch() takes an integer as a parameter and performs a linear search on arrayData"
+      },
+      {
+        "questionId": "9618-S21-QP-43-Q2",
+        "leafId": "9618-S21-QP-43-Q2-B-III",
+        "page": 6,
+        "type": "text",
+        "text": "Test your program with one value that is in the array and one value that is not in the array."
+      },
+      {
+        "questionId": "9618-S21-QP-43-Q3",
+        "leafId": "9618-S21-QP-43-Q3-C-II",
+        "page": 10,
+        "type": "text",
+        "text": "The class TreasureChest has a method checkAnswer() that takes the user’s answer as a parameter. It r"
+      },
+      {
+        "questionId": "9618-W21-QP-12-Q5",
+        "leafId": "9618-W21-QP-12-Q5-A",
+        "page": 8,
+        "type": "text",
+        "text": "Complete the table by writing a description of each vector graphic term and give an example for this"
+      },
+      {
+        "questionId": "9618-W21-QP-12-Q7",
+        "leafId": "9618-W21-QP-12-Q7-C",
+        "page": 12,
+        "type": "text",
+        "text": "Identify two utility programs that can be used to improve the performance of a computer and state ho"
+      },
+      {
+        "questionId": "9618-W21-QP-21-Q1",
+        "leafId": "9618-W21-QP-21-Q1-C-II",
+        "page": 3,
+        "type": "text",
+        "text": "Identify the technique used to filter out information that is not essential when designing the booki"
+      },
+      {
+        "questionId": "9618-W21-QP-21-Q1",
+        "leafId": "9618-W21-QP-21-Q1-C-III",
+        "page": 3,
+        "type": "text",
+        "text": "Identify two additional pieces of essential information that a passenger might need when booking a f"
+      },
+      {
+        "questionId": "9618-W21-QP-21-Q3",
+        "leafId": "9618-W21-QP-21-Q3-A-III",
+        "page": 8,
+        "type": "text",
+        "text": "Describe the state of the queue when the front of queue and the end of queue pointers have the same "
+      },
+      {
+        "questionId": "9618-W21-QP-22-Q3",
+        "leafId": "9618-W21-QP-22-Q3-A-II",
+        "page": 8,
+        "type": "text",
+        "text": "A 1D array Membership containing 3000 elements will be used to store the student data."
+      },
+      {
+        "questionId": "9618-W21-QP-23-Q1",
+        "leafId": "9618-W21-QP-23-Q1-C-II",
+        "page": 3,
+        "type": "text",
+        "text": "Identify the technique used to filter out information that is not essential when designing the booki"
+      },
+      {
+        "questionId": "9618-W21-QP-23-Q1",
+        "leafId": "9618-W21-QP-23-Q1-C-III",
+        "page": 3,
+        "type": "text",
+        "text": "Identify two additional pieces of essential information that a passenger might need when booking a f"
+      },
+      {
+        "questionId": "9618-W21-QP-23-Q3",
+        "leafId": "9618-W21-QP-23-Q3-A-III",
+        "page": 8,
+        "type": "text",
+        "text": "Describe the state of the queue when the front of queue and the end of queue pointers have the same "
+      },
+      {
+        "questionId": "9618-W21-QP-31-Q3",
+        "leafId": "9618-W21-QP-31-Q3-A",
+        "page": 3,
+        "type": "text",
+        "text": "Write pseudocode to create an enumerated type called Parts to include these parts sold in a computer"
+      },
+      {
+        "questionId": "9618-W21-QP-31-Q3",
+        "leafId": "9618-W21-QP-31-Q3-B",
+        "page": 3,
+        "type": "text",
+        "text": "Write pseudocode to create a pointer type called SelectParts that will reference the memory location"
+      },
+      {
+        "questionId": "9618-W21-QP-31-Q7",
+        "leafId": "9618-W21-QP-31-Q7-B-III",
+        "page": 9,
+        "type": "text",
+        "text": "Write the Boolean expression from your answer to part b(ii) as a simplified sum-of-products."
+      },
+      {
+        "questionId": "9618-W21-QP-32-Q3",
+        "leafId": "9618-W21-QP-32-Q3-A",
+        "page": 3,
+        "type": "text",
+        "text": "Write pseudocode to create an enumerated type called Parts to include these parts sold in a computer"
+      },
+      {
+        "questionId": "9618-W21-QP-32-Q3",
+        "leafId": "9618-W21-QP-32-Q3-B",
+        "page": 3,
+        "type": "text",
+        "text": "Write pseudocode to create a pointer type called SelectParts that will reference the memory location"
+      },
+      {
+        "questionId": "9618-W21-QP-32-Q7",
+        "leafId": "9618-W21-QP-32-Q7-B-III",
+        "page": 9,
+        "type": "text",
+        "text": "Write the Boolean expression from your answer to part b(ii) as a simplified sum-of-products."
+      },
+      {
+        "questionId": "9618-W21-QP-41-Q2",
+        "leafId": "9618-W21-QP-41-Q2-A",
+        "page": 4,
+        "type": "text",
+        "text": "The constructor takes the picture description, frame colour, height, and width as parameters and set"
+      },
+      {
+        "questionId": "9618-W21-QP-41-Q2",
+        "leafId": "9618-W21-QP-41-Q2-E",
+        "page": 5,
+        "type": "text",
+        "text": "The text file Pictures.txt stores the data for the pictures in the order: description, width, height"
+      },
+      {
+        "questionId": "9618-W21-QP-42-Q2",
+        "leafId": "9618-W21-QP-42-Q2-A",
+        "page": 4,
+        "type": "text",
+        "text": "The constructor takes the picture description, frame colour, height, and width as parameters and set"
+      },
+      {
+        "questionId": "9618-W21-QP-42-Q2",
+        "leafId": "9618-W21-QP-42-Q2-E",
+        "page": 5,
+        "type": "text",
+        "text": "The text file Pictures.txt stores the data for the pictures in the order: description, width, height"
+      },
+      {
+        "questionId": "9618-S22-QP-11-Q4",
+        "leafId": "9618-S22-QP-11-Q4-C-II",
+        "page": 8,
+        "type": "text",
+        "text": "Write a Structured Query Language (SQL) script to find the average mark of students in test A7."
+      },
+      {
+        "questionId": "9618-S22-QP-21-Q1",
+        "leafId": "9618-S22-QP-21-Q1-B-II",
+        "page": 2,
+        "type": "text",
+        "text": "One of the names used for a variable in the table in part 1(b)(i) is not an example of good practice"
+      },
+      {
+        "questionId": "9618-S22-QP-23-Q3",
+        "leafId": "9618-S22-QP-23-Q3-B",
+        "page": 4,
+        "type": "text",
+        "text": "Module Section_1() calls one of the other three modules. The module called will be selected when the"
+      },
+      {
+        "questionId": "9618-S22-QP-41-Q1",
+        "leafId": "9618-S22-QP-41-Q1-B",
+        "page": 2,
+        "type": "text",
+        "text": "The procedure ReadHighScores() opens the file HighScore.txt and reads the data into the data structu"
+      },
+      {
+        "questionId": "9618-S22-QP-41-Q1",
+        "leafId": "9618-S22-QP-41-Q1-E-I",
+        "page": 3,
+        "type": "text",
+        "text": "Amend the main program to ask the user to input a 3-character player name and an integer score that "
+      },
+      {
+        "questionId": "9618-S22-QP-41-Q2",
+        "leafId": "9618-S22-QP-41-Q2-D",
+        "page": 6,
+        "type": "text",
+        "text": "The object’s method CheckHealth() returns TRUE if the health of the object is 0 or less (no health r"
+      },
+      {
+        "questionId": "9618-S22-QP-41-Q3",
+        "leafId": "9618-S22-QP-41-Q3-C",
+        "page": 9,
+        "type": "text",
+        "text": "The function Dequeue() returns \"FALSE\" if the queue is empty, or it returns the next data item in th"
+      },
+      {
+        "questionId": "9618-S22-QP-42-Q2",
+        "leafId": "9618-S22-QP-42-Q2-B-I",
+        "page": 4,
+        "type": "text",
+        "text": "Amend your main program by writing program code to implement the bubble sort algorithm after the ini"
+      },
+      {
+        "questionId": "9618-S22-QP-42-Q3",
+        "leafId": "9618-S22-QP-42-Q3-D",
+        "page": 8,
+        "type": "text",
+        "text": "The program needs to allow all players (maximum of 5) to select 4 cards from the 30 available. A car"
+      },
+      {
+        "questionId": "9618-S22-QP-43-Q1",
+        "leafId": "9618-S22-QP-43-Q1-B",
+        "page": 2,
+        "type": "text",
+        "text": "The procedure ReadHighScores() opens the file HighScore.txt and reads the data into the data structu"
+      },
+      {
+        "questionId": "9618-S22-QP-43-Q1",
+        "leafId": "9618-S22-QP-43-Q1-E-I",
+        "page": 3,
+        "type": "text",
+        "text": "Amend the main program to ask the user to input a 3-character player name and an integer score that "
+      },
+      {
+        "questionId": "9618-S22-QP-43-Q2",
+        "leafId": "9618-S22-QP-43-Q2-D",
+        "page": 6,
+        "type": "text",
+        "text": "The object’s method CheckHealth() returns TRUE if the health of the object is 0 or less (no health r"
+      },
+      {
+        "questionId": "9618-S22-QP-43-Q3",
+        "leafId": "9618-S22-QP-43-Q3-C",
+        "page": 9,
+        "type": "text",
+        "text": "The function Dequeue() returns \"FALSE\" if the queue is empty, or it returns the next data item in th"
+      },
+      {
+        "questionId": "9618-W22-QP-11-Q6",
+        "leafId": "9618-W22-QP-11-Q6-C",
+        "page": 17,
+        "type": "text",
+        "text": "Tick (✓) one or more boxes in each row to indicate whether the task is performed in the first pass o"
+      },
+      {
+        "questionId": "9618-W22-QP-13-Q2",
+        "leafId": "9618-W22-QP-13-Q2-C",
+        "page": 4,
+        "type": "text",
+        "text": "Complete the SQL script to return the total number of telescopes owned by the company whose ID begin"
+      },
+      {
+        "questionId": "9618-W22-QP-21-Q6",
+        "leafId": "9618-W22-QP-21-Q6-B-II",
+        "page": 11,
+        "type": "text",
+        "text": "State the value returned when IsValid() is called using the expression shown in part (b) (i)."
+      },
+      {
+        "questionId": "9618-W22-QP-23-Q6",
+        "leafId": "9618-W22-QP-23-Q6-A",
+        "page": 10,
+        "type": "text",
+        "text": "Complete the following test plan for five tests that could be performed on function Status(). The te"
+      },
+      {
+        "questionId": "9618-W22-QP-31-Q3",
+        "leafId": "9618-W22-QP-31-Q3-D-I",
+        "page": 4,
+        "type": "text",
+        "text": "Write the pseudocode statement to set up a variable for one record of the composite data type Pet."
+      },
+      {
+        "questionId": "9618-W22-QP-31-Q7",
+        "leafId": "9618-W22-QP-31-Q7-B",
+        "page": 7,
+        "type": "text",
+        "text": "Draw loop(s) around appropriate group(s) in the K-map to produce an optimal sum-of-products."
+      },
+      {
+        "questionId": "9618-W22-QP-31-Q7",
+        "leafId": "9618-W22-QP-31-Q7-C",
+        "page": 7,
+        "type": "text",
+        "text": "Write the Boolean expression from your answer to part (b) as a simplified sum-of-products. Use Boole"
+      },
+      {
+        "questionId": "9618-W22-QP-33-Q3",
+        "leafId": "9618-W22-QP-33-Q3-D-I",
+        "page": 4,
+        "type": "text",
+        "text": "Write the pseudocode statement to set up a variable for one record of the composite data type Pet."
+      },
+      {
+        "questionId": "9618-W22-QP-33-Q7",
+        "leafId": "9618-W22-QP-33-Q7-B",
+        "page": 7,
+        "type": "text",
+        "text": "Draw loop(s) around appropriate group(s) in the K-map to produce an optimal sum-of-products."
+      },
+      {
+        "questionId": "9618-W22-QP-33-Q7",
+        "leafId": "9618-W22-QP-33-Q7-C",
+        "page": 7,
+        "type": "text",
+        "text": "Write the Boolean expression from your answer to part (b) as a simplified sum-of-products. Use Boole"
+      },
+      {
+        "questionId": "9618-W22-QP-41-Q1",
+        "leafId": "9618-W22-QP-41-Q1-B",
+        "page": 2,
+        "type": "text",
+        "text": "The procedure ReadFile() must read in the numbers from the text file and store each one in the array"
+      },
+      {
+        "questionId": "9618-W22-QP-41-Q2",
+        "leafId": "9618-W22-QP-41-Q2-B-II",
+        "page": 6,
+        "type": "text",
+        "text": "The get method GetCard() takes an index as a parameter and returns the card stored at that index in "
+      },
+      {
+        "questionId": "9618-W22-QP-41-Q2",
+        "leafId": "9618-W22-QP-41-Q2-C-II",
+        "page": 7,
+        "type": "text",
+        "text": "Amend the main program by writing program code to use the function CalculateValue() for each of the "
+      },
+      {
+        "questionId": "9618-W22-QP-42-Q1",
+        "leafId": "9618-W22-QP-42-Q1-D",
+        "page": 3,
+        "type": "text",
+        "text": "The main program should call the procedure Initialise() and then use the AddJob() procedure to store"
+      },
+      {
+        "questionId": "9618-W22-QP-42-Q1",
+        "leafId": "9618-W22-QP-42-Q1-E",
+        "page": 3,
+        "type": "text",
+        "text": "When a new job has been added, the array is sorted into ascending numerical order of priority using "
+      },
+      {
+        "questionId": "9618-W22-QP-42-Q1",
+        "leafId": "9618-W22-QP-42-Q1-G-I",
+        "page": 4,
+        "type": "text",
+        "text": "Amend the main program by writing program code to call procedures InsertionSort() and PrintArray()."
+      },
+      {
+        "questionId": "9618-W22-QP-42-Q2",
+        "leafId": "9618-W22-QP-42-Q2-A",
+        "page": 5,
+        "type": "text",
+        "text": "Write program code to declare the class Character and its constructor. Do not write program code for"
+      },
+      {
+        "questionId": "9618-W22-QP-42-Q2",
+        "leafId": "9618-W22-QP-42-Q2-G-I",
+        "page": 7,
+        "type": "text",
+        "text": "When a change to a character’s position has been made, the program needs to output the character’s n"
+      },
+      {
+        "questionId": "9618-W22-QP-42-Q3",
+        "leafId": "9618-W22-QP-42-Q3-B",
+        "page": 8,
+        "type": "text",
+        "text": "The function Enqueue() takes an integer value as a parameter and stores it in the queue. It returns "
+      },
+      {
+        "questionId": "9618-W22-QP-43-Q1",
+        "leafId": "9618-W22-QP-43-Q1-B",
+        "page": 2,
+        "type": "text",
+        "text": "The procedure ReadFile() must read in the numbers from the text file and store each one in the array"
+      },
+      {
+        "questionId": "9618-W22-QP-43-Q2",
+        "leafId": "9618-W22-QP-43-Q2-B-II",
+        "page": 6,
+        "type": "text",
+        "text": "The get method GetCard() takes an index as a parameter and returns the card stored at that index in "
+      },
+      {
+        "questionId": "9618-W22-QP-43-Q2",
+        "leafId": "9618-W22-QP-43-Q2-C-II",
+        "page": 7,
+        "type": "text",
+        "text": "Amend the main program by writing program code to use the function CalculateValue() for each of the "
+      },
+      {
+        "questionId": "9618-S23-QP-31-Q7",
+        "leafId": "9618-S23-QP-31-Q7-C",
+        "page": 8,
+        "type": "text",
+        "text": "Write the Boolean logic expression from your answer to part (b) as a simplified sum-of-products."
+      },
+      {
+        "questionId": "9618-S23-QP-32-Q9",
+        "leafId": "9618-S23-QP-32-Q9-A",
+        "page": 10,
+        "type": "text",
+        "text": "Write the Boolean logic expression that corresponds to the given truth table as the sum‑of‑products."
+      },
+      {
+        "questionId": "9618-S23-QP-33-Q7",
+        "leafId": "9618-S23-QP-33-Q7-C",
+        "page": 8,
+        "type": "text",
+        "text": "Write the Boolean logic expression from your answer to part (b) as a simplified sum-of-products."
+      },
+      {
+        "questionId": "9618-S23-QP-41-Q2",
+        "leafId": "9618-S23-QP-41-Q2-B-I",
+        "page": 6,
+        "type": "text",
+        "text": "Write program code to declare the class Helicopter. You only need to declare the class and its const"
+      },
+      {
+        "questionId": "9618-S23-QP-42-Q3",
+        "leafId": "9618-S23-QP-42-Q3-D",
+        "page": 11,
+        "type": "text",
+        "text": "The file HoursWeek1.txt stores the number of hours each employee has worked in week 1, in the order:"
+      },
+      {
+        "questionId": "9618-S23-QP-43-Q2",
+        "leafId": "9618-S23-QP-43-Q2-B-I",
+        "page": 6,
+        "type": "text",
+        "text": "Write program code to declare the class Helicopter. You only need to declare the class and its const"
+      },
+      {
+        "questionId": "9618-W23-QP-11-Q8",
+        "leafId": "9618-W23-QP-11-Q8-B-I",
+        "page": 13,
+        "type": "text",
+        "text": "Give one example of an instruction that belongs to each of the following instruction groups."
+      },
+      {
+        "questionId": "9618-W23-QP-13-Q3",
+        "leafId": "9618-W23-QP-13-Q3-B-II",
+        "page": 5,
+        "type": "text",
+        "text": "Write the Structured Query Language (SQL) script to return the total number of courses that have sta"
+      },
+      {
+        "questionId": "9618-W23-QP-41-Q1",
+        "leafId": "9618-W23-QP-41-Q1-B-II",
+        "page": 3,
+        "type": "text",
+        "text": "Write program code to call the function RecursiveVowels() with the parameter \"imagine\" from the main"
+      },
+      {
+        "questionId": "9618-W23-QP-42-Q2",
+        "leafId": "9618-W23-QP-42-Q2-A-II",
+        "page": 7,
+        "type": "text",
+        "text": "Write program code to call IterativeCalculate() with 10 as the parameter and output the return value"
+      },
+      {
+        "questionId": "9618-W23-QP-42-Q2",
+        "leafId": "9618-W23-QP-42-Q2-B-II",
+        "page": 8,
+        "type": "text",
+        "text": "Write program code to call RecursiveValue() with 50 as the first parameter and 50 as the second para"
+      },
+      {
+        "questionId": "9618-W23-QP-43-Q1",
+        "leafId": "9618-W23-QP-43-Q1-B-II",
+        "page": 3,
+        "type": "text",
+        "text": "Write program code to call the function RecursiveVowels() with the parameter \"imagine\" from the main"
+      },
+      {
+        "questionId": "9618-S24-QP-11-Q3",
+        "leafId": "9618-S24-QP-11-Q3-A",
+        "page": 6,
+        "type": "text",
+        "text": "The developer uses an interpreter while writing the program code because it is easier for debugging."
+      },
+      {
+        "questionId": "9618-S24-QP-11-Q5",
+        "leafId": "9618-S24-QP-11-Q5-A",
+        "page": 11,
+        "type": "text",
+        "text": "The system that allows customers to access their accounts using the application is a client-server m"
+      },
+      {
+        "questionId": "9618-S24-QP-11-Q5",
+        "leafId": "9618-S24-QP-11-Q5-B",
+        "page": 11,
+        "type": "text",
+        "text": "The bank wants to protect the integrity of its data while transferring the data to other banks. Pari"
+      },
+      {
+        "questionId": "9618-S24-QP-11-Q6",
+        "leafId": "9618-S24-QP-11-Q6-C-I",
+        "page": 14,
+        "type": "text",
+        "text": "The database FARMING has a second table created named PLAYER that has the primary key PlayerID."
+      },
+      {
+        "questionId": "9618-S24-QP-11-Q8",
+        "leafId": "9618-S24-QP-11-Q8-B-II",
+        "page": 16,
+        "type": "text",
+        "text": "One difference between an IPv4 and IPv6 address is that the numbers in an IPv4 address are separated"
+      },
+      {
+        "questionId": "9618-S24-QP-13-Q1",
+        "leafId": "9618-S24-QP-13-Q1-D-I",
+        "page": 2,
+        "type": "text",
+        "text": "Complete the table by identifying the number of bits each of the character sets allocates to each ch"
+      },
+      {
+        "questionId": "9618-S24-QP-13-Q2",
+        "leafId": "9618-S24-QP-13-Q2-A",
+        "page": 3,
+        "type": "text",
+        "text": "The photograph has a resolution of 4000 pixels wide by 3000 pixels high. The bit depth is 4 bytes."
+      },
+      {
+        "questionId": "9618-S24-QP-13-Q2",
+        "leafId": "9618-S24-QP-13-Q2-B-I",
+        "page": 3,
+        "type": "text",
+        "text": "Give three benefits of this photograph being compressed using lossy compression instead of lossless "
+      },
+      {
+        "questionId": "9618-S24-QP-13-Q4",
+        "leafId": "9618-S24-QP-13-Q4-C",
+        "page": 9,
+        "type": "text",
+        "text": "Write an SQL script to return the number of times each show is scheduled. For example, in the sample"
+      },
+      {
+        "questionId": "9618-S24-QP-13-Q4",
+        "leafId": "9618-S24-QP-13-Q4-D",
+        "page": 9,
+        "type": "text",
+        "text": "Customers give their first name, last name and email address when they are making a booking. One boo"
+      },
+      {
+        "questionId": "9618-S24-QP-13-Q5",
+        "leafId": "9618-S24-QP-13-Q5-A-II",
+        "page": 10,
+        "type": "text",
+        "text": "Describe the benefits to the company of using private cloud storage instead of public cloud storage."
+      },
+      {
+        "questionId": "9618-S24-QP-13-Q7",
+        "leafId": "9618-S24-QP-13-Q7-B",
+        "page": 13,
+        "type": "text",
+        "text": "The robot uses Artificial Intelligence (AI) to communicate with the customers. The customers speak t"
+      },
+      {
+        "questionId": "9618-S24-QP-13-Q7",
+        "leafId": "9618-S24-QP-13-Q7-F-I",
+        "page": 16,
+        "type": "text",
+        "text": "Complete the table by identifying and describing two methods of data verification that can be used d"
+      },
+      {
+        "questionId": "9618-S24-QP-21-Q7",
+        "leafId": "9618-S24-QP-21-Q7-A-III",
+        "page": 16,
+        "type": "text",
+        "text": "Identify two operations that would be required to process data when the new module receives a text m"
+      },
+      {
+        "questionId": "9618-S24-QP-22-Q1",
+        "leafId": "9618-S24-QP-22-Q1-C",
+        "page": 3,
+        "type": "text",
+        "text": "The variables given in part (b) are chosen during the design stage of the program development life c"
+      },
+      {
+        "questionId": "9618-S24-QP-22-Q2",
+        "leafId": "9618-S24-QP-22-Q2-B",
+        "page": 6,
+        "type": "text",
+        "text": "A different part of the program contains an algorithm represented by the following program flowchart"
+      },
+      {
+        "questionId": "9618-S24-QP-22-Q5",
+        "leafId": "9618-S24-QP-22-Q5-B",
+        "page": 11,
+        "type": "text",
+        "text": "After correcting all syntax errors, the pseudocode is translated into program code which compiles wi"
+      },
+      {
+        "questionId": "9618-S24-QP-22-Q6",
+        "leafId": "9618-S24-QP-22-Q6-A",
+        "page": 12,
+        "type": "text",
+        "text": "Up to 16 characters can be displayed. Track titles longer than 16 characters will need to be trimmed"
+      },
+      {
+        "questionId": "9618-S24-QP-22-Q6",
+        "leafId": "9618-S24-QP-22-Q6-B-II",
+        "page": 14,
+        "type": "text",
+        "text": "Suggest an alternative method of storing the samples which does not involve adding leading ‘0’ chara"
+      },
+      {
+        "questionId": "9618-S24-QP-22-Q7",
+        "leafId": "9618-S24-QP-22-Q7-B-II",
+        "page": 17,
+        "type": "text",
+        "text": "Identify the input sequence that will cause the minimum number of state changes in the transition fr"
+      },
+      {
+        "questionId": "9618-S24-QP-22-Q8",
+        "leafId": "9618-S24-QP-22-Q8-A",
+        "page": 18,
+        "type": "text",
+        "text": "Suggest a reason why the teacher’s program has been split into a number of stages and give the benef"
+      },
+      {
+        "questionId": "9618-S24-QP-23-Q3",
+        "leafId": "9618-S24-QP-23-Q3-A-II",
+        "page": 6,
+        "type": "text",
+        "text": "When batches of less than 1000 components are processed, it is necessary to indicate that certain el"
+      },
+      {
+        "questionId": "9618-S24-QP-23-Q5",
+        "leafId": "9618-S24-QP-23-Q5-B",
+        "page": 10,
+        "type": "text",
+        "text": "The algorithm calls one of the functions FormatA() and FormatB() each time within the loop."
+      },
+      {
+        "questionId": "9618-S24-QP-23-Q7",
+        "leafId": "9618-S24-QP-23-Q7-B",
+        "page": 17,
+        "type": "text",
+        "text": "Draw a structure chart to show the relationship between the seven modules and the parameters passed "
+      },
+      {
+        "questionId": "9618-S24-QP-32-Q1",
+        "leafId": "9618-S24-QP-32-Q1-A",
+        "page": 2,
+        "type": "text",
+        "text": "Describe the effect of changing the allocation of bits used for the mantissa and for the exponent in"
+      },
+      {
+        "questionId": "9618-S24-QP-32-Q2",
+        "leafId": "9618-S24-QP-32-Q2-B",
+        "page": 3,
+        "type": "text",
+        "text": "State the names of two different protocols associated with the sending and receiving of emails betwe"
+      },
+      {
+        "questionId": "9618-S24-QP-32-Q3",
+        "leafId": "9618-S24-QP-32-Q3-A",
+        "page": 4,
+        "type": "text",
+        "text": "Explain what is meant by the term non-composite data type and give an example of a non-composite dat"
+      },
+      {
+        "questionId": "9618-S24-QP-32-Q3",
+        "leafId": "9618-S24-QP-32-Q3-B",
+        "page": 4,
+        "type": "text",
+        "text": "Write pseudocode statements to declare the set data type EvenNumbers to hold this set of even number"
+      },
+      {
+        "questionId": "9618-S24-QP-32-Q8",
+        "leafId": "9618-S24-QP-32-Q8-A",
+        "page": 9,
+        "type": "text",
+        "text": "Complete the pseudocode to find an item in a 1D array Widgets of type STRING using a linear search."
+      },
+      {
+        "questionId": "9618-S24-QP-32-Q8",
+        "leafId": "9618-S24-QP-32-Q8-B",
+        "page": 9,
+        "type": "text",
+        "text": "Compare the methods used by the linear and binary search algorithms to find an item in an array. Ref"
+      },
+      {
+        "questionId": "9618-S24-QP-32-Q9",
+        "leafId": "9618-S24-QP-32-Q9-B",
+        "page": 10,
+        "type": "text",
+        "text": "Explain the roles of the host operating system and the guest operating system as used in a computer "
+      },
+      {
+        "questionId": "9618-S24-QP-33-Q3",
+        "leafId": "9618-S24-QP-33-Q3-B",
+        "page": 4,
+        "type": "text",
+        "text": "Write pseudocode statements to declare the record data type FootballClub to hold data about football"
+      },
+      {
+        "questionId": "9618-S24-QP-33-Q4",
+        "leafId": "9618-S24-QP-33-Q4-B",
+        "page": 4,
+        "type": "text",
+        "text": "Explain how the sequential method of file access is applied to files with serial organisation and to"
+      },
+      {
+        "questionId": "9618-S24-QP-33-Q6",
+        "leafId": "9618-S24-QP-33-Q6-C-II",
+        "page": 7,
+        "type": "text",
+        "text": "Draw loop(s) around appropriate group(s) in the K-map to produce an optimal sum-of-products."
+      },
+      {
+        "questionId": "9618-S24-QP-33-Q6",
+        "leafId": "9618-S24-QP-33-Q6-C-III",
+        "page": 7,
+        "type": "text",
+        "text": "Write the Boolean expression from your answer to part (c) (ii) as a simplified sum-of-products."
+      },
+      {
+        "questionId": "9618-S24-QP-33-Q8",
+        "leafId": "9618-S24-QP-33-Q8-C",
+        "page": 9,
+        "type": "text",
+        "text": "F may be available for B if F is a feature and B is a body style and F is not unavailable for that b"
+      },
+      {
+        "questionId": "9618-S24-QP-33-Q10",
+        "leafId": "9618-S24-QP-33-Q10-B",
+        "page": 10,
+        "type": "text",
+        "text": "Complete the given pseudocode to find an item in a 1D array Names of type STRING using a binary sear"
+      },
+      {
+        "questionId": "9618-S24-QP-33-Q10",
+        "leafId": "9618-S24-QP-33-Q10-C",
+        "page": 11,
+        "type": "text",
+        "text": "Describe the performance of a binary search in relation to the number of data items in the array bei"
+      },
+      {
+        "questionId": "9618-S24-QP-41-Q1",
+        "leafId": "9618-S24-QP-41-Q1-A",
+        "page": 2,
+        "type": "text",
+        "text": "The integer numbers will be stored in the global 1D array, DataStored with space for up to 20 intege"
+      },
+      {
+        "questionId": "9618-S24-QP-41-Q2",
+        "leafId": "9618-S24-QP-41-Q2-A-II",
+        "page": 7,
+        "type": "text",
+        "text": "The get methods GetTreeName() GetGrowth() GetMaxHeight() GetMaxWidth() and GetEvergreen() each retur"
+      },
+      {
+        "questionId": "9618-S24-QP-41-Q2",
+        "leafId": "9618-S24-QP-41-Q2-C",
+        "page": 8,
+        "type": "text",
+        "text": "The procedure PrintTrees() takes a Tree object as a parameter and outputs the tree’s name, height gr"
+      },
+      {
+        "questionId": "9618-S24-QP-41-Q2",
+        "leafId": "9618-S24-QP-41-Q2-E-II",
+        "page": 9,
+        "type": "text",
+        "text": "The procedure ChooseTree() needs amending. After the procedure has output the list of trees that mee"
+      },
+      {
+        "questionId": "9618-S24-QP-41-Q3",
+        "leafId": "9618-S24-QP-41-Q3-A",
+        "page": 11,
+        "type": "text",
+        "text": "The main program initialises all the elements in QueueData to a suitable null value, QueueHead to −1"
+      },
+      {
+        "questionId": "9618-S24-QP-41-Q3",
+        "leafId": "9618-S24-QP-41-Q3-C",
+        "page": 11,
+        "type": "text",
+        "text": "The function Dequeue() returns \"false\" if the queue is empty. If the queue is not empty, it returns "
+      },
+      {
+        "questionId": "9618-S24-QP-42-Q1",
+        "leafId": "9618-S24-QP-42-Q1-B",
+        "page": 2,
+        "type": "text",
+        "text": "The main program asks the user to enter \"easy\" \"medium\" or \"hard\" and calls ReadWords() with the fil"
+      },
+      {
+        "questionId": "9618-S24-QP-42-Q1",
+        "leafId": "9618-S24-QP-42-Q1-C-II",
+        "page": 3,
+        "type": "text",
+        "text": "Amend the procedure Play() so that when the user enters the command to stop, the procedure:"
+      },
+      {
+        "questionId": "9618-S24-QP-42-Q2",
+        "leafId": "9618-S24-QP-42-Q2-A-II",
+        "page": 7,
+        "type": "text",
+        "text": "The get methods GetLeft() GetRight() and GetData() each return the relevant attribute."
+      },
+      {
+        "questionId": "9618-S24-QP-42-Q2",
+        "leafId": "9618-S24-QP-42-Q2-A-III",
+        "page": 7,
+        "type": "text",
+        "text": "The set methods SetLeft() SetRight() and SetData() each take a parameter and then store this in the "
+      },
+      {
+        "questionId": "9618-S24-QP-42-Q2",
+        "leafId": "9618-S24-QP-42-Q2-B-II",
+        "page": 8,
+        "type": "text",
+        "text": "The method InsertNode() takes a Node object, NewNode as a parameter and inserts it into the array Tr"
+      },
+      {
+        "questionId": "9618-S24-QP-42-Q2",
+        "leafId": "9618-S24-QP-42-Q2-B-III",
+        "page": 8,
+        "type": "text",
+        "text": "The method OutputTree() outputs the left pointer, the data and the right pointer for each node that "
+      },
+      {
+        "questionId": "9618-S24-QP-42-Q3",
+        "leafId": "9618-S24-QP-42-Q3-B-I",
+        "page": 11,
+        "type": "text",
+        "text": "The following recursive pseudocode function sorts the array into ascending order using an insertion "
+      },
+      {
+        "questionId": "9618-S24-QP-42-Q3",
+        "leafId": "9618-S24-QP-42-Q3-C-I",
+        "page": 12,
+        "type": "text",
+        "text": "Write program code for the function IterativeInsertion() to perform the same processes as RecursiveI"
+      },
+      {
+        "questionId": "9618-S24-QP-43-Q1",
+        "leafId": "9618-S24-QP-43-Q1-A",
+        "page": 2,
+        "type": "text",
+        "text": "The integer numbers will be stored in the global 1D array, DataStored with space for up to 20 intege"
+      },
+      {
+        "questionId": "9618-S24-QP-43-Q2",
+        "leafId": "9618-S24-QP-43-Q2-A-II",
+        "page": 7,
+        "type": "text",
+        "text": "The get methods GetTreeName() GetGrowth() GetMaxHeight() GetMaxWidth() and GetEvergreen() each retur"
+      },
+      {
+        "questionId": "9618-S24-QP-43-Q2",
+        "leafId": "9618-S24-QP-43-Q2-C",
+        "page": 8,
+        "type": "text",
+        "text": "The procedure PrintTrees() takes a Tree object as a parameter and outputs the tree’s name, height gr"
+      },
+      {
+        "questionId": "9618-S24-QP-43-Q2",
+        "leafId": "9618-S24-QP-43-Q2-E-II",
+        "page": 9,
+        "type": "text",
+        "text": "The procedure ChooseTree() needs amending. After the procedure has output the list of trees that mee"
+      },
+      {
+        "questionId": "9618-S24-QP-43-Q3",
+        "leafId": "9618-S24-QP-43-Q3-A",
+        "page": 11,
+        "type": "text",
+        "text": "The main program initialises all the elements in QueueData to a suitable null value, QueueHead to −1"
+      },
+      {
+        "questionId": "9618-S24-QP-43-Q3",
+        "leafId": "9618-S24-QP-43-Q3-C",
+        "page": 11,
+        "type": "text",
+        "text": "The function Dequeue() returns \"false\" if the queue is empty. If the queue is not empty, it returns "
+      },
+      {
+        "questionId": "9618-W24-QP-11-Q2",
+        "leafId": "9618-W24-QP-11-Q2-A",
+        "page": 4,
+        "type": "text",
+        "text": "Give one limitation of using a file-based approach to store the data and explain how a relational da"
+      },
+      {
+        "questionId": "9618-W24-QP-11-Q2",
+        "leafId": "9618-W24-QP-11-Q2-B-III",
+        "page": 6,
+        "type": "text",
+        "text": "Suppliers send invoices to the company for the parts that are used. A new table, INVOICE, stores the"
+      },
+      {
+        "questionId": "9618-W24-QP-11-Q3",
+        "leafId": "9618-W24-QP-11-Q3-B-II",
+        "page": 7,
+        "type": "text",
+        "text": "A solid state (flash) memory drive is automatically recognised by the computer when it is plugged in"
+      },
+      {
+        "questionId": "9618-W24-QP-11-Q3",
+        "leafId": "9618-W24-QP-11-Q3-C",
+        "page": 8,
+        "type": "text",
+        "text": "Identify two disadvantages of using Dynamic RAM (DRAM) instead of Static RAM (SRAM) in a computer sy"
+      },
+      {
+        "questionId": "9618-W24-QP-11-Q5",
+        "leafId": "9618-W24-QP-11-Q5-C",
+        "page": 12,
+        "type": "text",
+        "text": "Explain whether the security system is an example of a monitoring system or a control system."
+      },
+      {
+        "questionId": "9618-W24-QP-12-Q2",
+        "leafId": "9618-W24-QP-12-Q2-C",
+        "page": 3,
+        "type": "text",
+        "text": "Give two differences between Erasable Programmable ROM (EPROM) and Electrically Erasable Programmabl"
+      },
+      {
+        "questionId": "9618-W24-QP-12-Q3",
+        "leafId": "9618-W24-QP-12-Q3-B",
+        "page": 5,
+        "type": "text",
+        "text": "The student needs to connect the computer to a monitor that has a screen resolution of 2560 × 1600 p"
+      },
+      {
+        "questionId": "9618-W24-QP-12-Q3",
+        "leafId": "9618-W24-QP-12-Q3-C",
+        "page": 5,
+        "type": "text",
+        "text": "The computer has an Operating System (OS). One of the key management tasks of the OS is process mana"
+      },
+      {
+        "questionId": "9618-W24-QP-12-Q4",
+        "leafId": "9618-W24-QP-12-Q4-A",
+        "page": 6,
+        "type": "text",
+        "text": "Describe how the programmers can use the debugging features of a typical IDE during the development "
+      },
+      {
+        "questionId": "9618-W24-QP-12-Q5",
+        "leafId": "9618-W24-QP-12-Q5-A",
+        "page": 7,
+        "type": "text",
+        "text": "Explain the reasons why the computer programmer needs to act ethically towards colleagues and the pu"
+      },
+      {
+        "questionId": "9618-W24-QP-12-Q5",
+        "leafId": "9618-W24-QP-12-Q5-B-I",
+        "page": 7,
+        "type": "text",
+        "text": "Identify one suitable type of software licence for the program and describe the reasons for your cho"
+      },
+      {
+        "questionId": "9618-W24-QP-12-Q6",
+        "leafId": "9618-W24-QP-12-Q6-B-I",
+        "page": 8,
+        "type": "text",
+        "text": "Identify each relationship between the database tables and explain how each relationship can be impl"
+      },
+      {
+        "questionId": "9618-W24-QP-12-Q6",
+        "leafId": "9618-W24-QP-12-Q6-B-II",
+        "page": 9,
+        "type": "text",
+        "text": "The database also has the table INVOICE that stores data about each invoice that is sent to a custom"
+      },
+      {
+        "questionId": "9618-W24-QP-12-Q7",
+        "leafId": "9618-W24-QP-12-Q7-B",
+        "page": 10,
+        "type": "text",
+        "text": "The student draws a picture on paper that is scanned into the computer and saved as a vector graphic"
+      },
+      {
+        "questionId": "9618-W24-QP-12-Q8",
+        "leafId": "9618-W24-QP-12-Q8-B-I",
+        "page": 14,
+        "type": "text",
+        "text": "The table has three sets of instructions. The binary number 10011010 is reloaded into the ACC before"
+      },
+      {
+        "questionId": "9618-W24-QP-12-Q8",
+        "leafId": "9618-W24-QP-12-Q8-B-II",
+        "page": 15,
+        "type": "text",
+        "text": "Explain how bit manipulation can be used to test whether the binary number stored in the ACC represe"
+      },
+      {
+        "questionId": "9618-W24-QP-13-Q2",
+        "leafId": "9618-W24-QP-13-Q2-B",
+        "page": 3,
+        "type": "text",
+        "text": "Explain how a memory buffer is used when a computer is transferring data to its magnetic hard disk d"
+      },
+      {
+        "questionId": "9618-W24-QP-13-Q4",
+        "leafId": "9618-W24-QP-13-Q4-B",
+        "page": 5,
+        "type": "text",
+        "text": "Write an SQL script to return the total quantity of ice cream sold to the customer with the ID of 00"
+      },
+      {
+        "questionId": "9618-W24-QP-13-Q6",
+        "leafId": "9618-W24-QP-13-Q6-B-II",
+        "page": 10,
+        "type": "text",
+        "text": "State one drawback of increasing the number of bits that represents each pixel in the bitmap image."
+      },
+      {
+        "questionId": "9618-W24-QP-13-Q8",
+        "leafId": "9618-W24-QP-13-Q8-B",
+        "page": 15,
+        "type": "text",
+        "text": "Explain how to convert the two’s complement integer 10011111 into denary. Give the denary value afte"
+      },
+      {
+        "questionId": "9618-W24-QP-13-Q9",
+        "leafId": "9618-W24-QP-13-Q9-C",
+        "page": 17,
+        "type": "text",
+        "text": "The computer on the LAN is used for real-time video conferences, where people connected to the inter"
+      },
+      {
+        "questionId": "9618-W24-QP-21-Q1",
+        "leafId": "9618-W24-QP-21-Q1-C",
+        "page": 3,
+        "type": "text",
+        "text": "Give the appropriate data type for the variables in the following table, as used in the pseudocode:"
+      },
+      {
+        "questionId": "9618-W24-QP-21-Q3",
+        "leafId": "9618-W24-QP-21-Q3-C",
+        "page": 7,
+        "type": "text",
+        "text": "The requirement changes, and the algorithm will now output three lines from the file, starting from "
+      },
+      {
+        "questionId": "9618-W24-QP-21-Q4",
+        "leafId": "9618-W24-QP-21-Q4-A",
+        "page": 8,
+        "type": "text",
+        "text": "Identify the type of error that could occur if these checks are not carried out and state a cause of"
+      },
+      {
+        "questionId": "9618-W24-QP-21-Q4",
+        "leafId": "9618-W24-QP-21-Q4-B",
+        "page": 8,
+        "type": "text",
+        "text": "The designer considers implementing the checks and calculation as a module (a procedure or a functio"
+      },
+      {
+        "questionId": "9618-W24-QP-21-Q4",
+        "leafId": "9618-W24-QP-21-Q4-C",
+        "page": 9,
+        "type": "text",
+        "text": "The module to perform the checks and calculation will be implemented as a function. The function wil"
+      },
+      {
+        "questionId": "9618-W24-QP-21-Q6",
+        "leafId": "9618-W24-QP-21-Q6-A",
+        "page": 12,
+        "type": "text",
+        "text": "An algorithm uses the array DaysInMonth to calculate a ‘use-by’ date. An alternative design would in"
+      },
+      {
+        "questionId": "9618-W24-QP-21-Q8",
+        "leafId": "9618-W24-QP-21-Q8-C",
+        "page": 19,
+        "type": "text",
+        "text": "The requirement changes. Instead of a new file, the module described in part (b) needs to add the co"
+      },
+      {
+        "questionId": "9618-W24-QP-22-Q1",
+        "leafId": "9618-W24-QP-22-Q1-B",
+        "page": 2,
+        "type": "text",
+        "text": "The program contains a function Lookup(). After investigation, it is found that this is the function"
+      },
+      {
+        "questionId": "9618-W24-QP-22-Q2",
+        "leafId": "9618-W24-QP-22-Q2-B-II",
+        "page": 5,
+        "type": "text",
+        "text": "The new procedure Conceal() will write the modified string to the corresponding element in column tw"
+      },
+      {
+        "questionId": "9618-W24-QP-22-Q5",
+        "leafId": "9618-W24-QP-22-Q5-A",
+        "page": 10,
+        "type": "text",
+        "text": "Run-time errors can be generated in different ways. For example, a run-time error will be generated "
+      },
+      {
+        "questionId": "9618-W24-QP-22-Q6",
+        "leafId": "9618-W24-QP-22-Q6-B",
+        "page": 14,
+        "type": "text",
+        "text": "The owner decides that some combinations of fillings do not go well together. For example, anchovies"
+      },
+      {
+        "questionId": "9618-W24-QP-22-Q7",
+        "leafId": "9618-W24-QP-22-Q7-A",
+        "page": 15,
+        "type": "text",
+        "text": "Identify three items of customer information that will be used by the new module and justify your ch"
+      },
+      {
+        "questionId": "9618-W24-QP-22-Q7",
+        "leafId": "9618-W24-QP-22-Q7-C",
+        "page": 15,
+        "type": "text",
+        "text": "It is decided to adopt a formal program development life cycle model for the development of the new "
+      },
+      {
+        "questionId": "9618-W24-QP-22-Q8",
+        "leafId": "9618-W24-QP-22-Q8-D",
+        "page": 21,
+        "type": "text",
+        "text": "The save operation is to be extended so that multiple files may be saved as the game progresses. Thi"
+      },
+      {
+        "questionId": "9618-W24-QP-23-Q3",
+        "leafId": "9618-W24-QP-23-Q3-C",
+        "page": 6,
+        "type": "text",
+        "text": "An algorithm outputs the Data field from all nodes in the array List. The order the Data is output s"
+      },
+      {
+        "questionId": "9618-W24-QP-23-Q4",
+        "leafId": "9618-W24-QP-23-Q4-B-II",
+        "page": 9,
+        "type": "text",
+        "text": "A procedure GBInitialise() will initialise the Check array using values from the GB array."
+      },
+      {
+        "questionId": "9618-W24-QP-23-Q7",
+        "leafId": "9618-W24-QP-23-Q7-A",
+        "page": 12,
+        "type": "text",
+        "text": "Identify the stage of the program development life cycle that this discussion is part of and give a "
+      },
+      {
+        "questionId": "9618-W24-QP-23-Q7",
+        "leafId": "9618-W24-QP-23-Q7-B",
+        "page": 12,
+        "type": "text",
+        "text": "The shop will give each customer a loyalty card that displays a unique customer ID as a bar code. A "
+      },
+      {
+        "questionId": "9618-W24-QP-23-Q8",
+        "leafId": "9618-W24-QP-23-Q8-B",
+        "page": 16,
+        "type": "text",
+        "text": "The Character array data has been saved in the text file SaveFile.txt Each line of the file contains"
+      },
+      {
+        "questionId": "9618-W24-QP-23-Q8",
+        "leafId": "9618-W24-QP-23-Q8-C",
+        "page": 17,
+        "type": "text",
+        "text": "The game can last for several days and users often find that they have to close and rerun the game p"
+      },
+      {
+        "questionId": "9618-W24-QP-31-Q5",
+        "leafId": "9618-W24-QP-31-Q5-B",
+        "page": 4,
+        "type": "text",
+        "text": "The use of a hashing algorithm can result in the same storage location being identified for more tha"
+      },
+      {
+        "questionId": "9618-W24-QP-31-Q6",
+        "leafId": "9618-W24-QP-31-Q6-B",
+        "page": 5,
+        "type": "text",
+        "text": "Write pseudocode statements to declare the set data type, SymbolSet, to hold the following set of ma"
+      },
+      {
+        "questionId": "9618-W24-QP-31-Q7",
+        "leafId": "9618-W24-QP-31-Q7-A",
+        "page": 6,
+        "type": "text",
+        "text": "Write the Boolean logic expression that corresponds to the given truth table as the sum-of-products."
+      },
+      {
+        "questionId": "9618-W24-QP-31-Q11",
+        "leafId": "9618-W24-QP-31-Q11-A",
+        "page": 12,
+        "type": "text",
+        "text": "A linked list of nodes is used to store the data. Each node consists of a left pointer, the data and"
+      },
+      {
+        "questionId": "9618-W24-QP-32-Q1",
+        "leafId": "9618-W24-QP-32-Q1-B",
+        "page": 2,
+        "type": "text",
+        "text": "State two benefits and two drawbacks of packet switching as a method of transmitting messages across"
+      },
+      {
+        "questionId": "9618-W24-QP-32-Q6",
+        "leafId": "9618-W24-QP-32-Q6-D",
+        "page": 7,
+        "type": "text",
+        "text": "Write the Boolean logic expression from your answer to part (c) as the simplified sum‑of‑products."
+      },
+      {
+        "questionId": "9618-W24-QP-32-Q11",
+        "leafId": "9618-W24-QP-32-Q11-C",
+        "page": 13,
+        "type": "text",
+        "text": "The linked list in part (a) is implemented using a 1D array of records. Each record contains a left "
+      },
+      {
+        "questionId": "9618-W24-QP-33-Q5",
+        "leafId": "9618-W24-QP-33-Q5-B",
+        "page": 4,
+        "type": "text",
+        "text": "The use of a hashing algorithm can result in the same storage location being identified for more tha"
+      },
+      {
+        "questionId": "9618-W24-QP-33-Q6",
+        "leafId": "9618-W24-QP-33-Q6-B",
+        "page": 5,
+        "type": "text",
+        "text": "Write pseudocode statements to declare the set data type, SymbolSet, to hold the following set of ma"
+      },
+      {
+        "questionId": "9618-W24-QP-33-Q7",
+        "leafId": "9618-W24-QP-33-Q7-A",
+        "page": 6,
+        "type": "text",
+        "text": "Write the Boolean logic expression that corresponds to the given truth table as the sum-of-products."
+      },
+      {
+        "questionId": "9618-W24-QP-33-Q11",
+        "leafId": "9618-W24-QP-33-Q11-A",
+        "page": 12,
+        "type": "text",
+        "text": "A linked list of nodes is used to store the data. Each node consists of a left pointer, the data and"
+      },
+      {
+        "questionId": "9618-W24-QP-41-Q1",
+        "leafId": "9618-W24-QP-41-Q1-A",
+        "page": 2,
+        "type": "text",
+        "text": "The text file Data.txt stores string data items. Each data item is on a new line in the text file."
+      },
+      {
+        "questionId": "9618-W24-QP-41-Q2",
+        "leafId": "9618-W24-QP-41-Q2-A-II",
+        "page": 6,
+        "type": "text",
+        "text": "The get methods GetName() and GetMaxFenceHeight() each return the relevant attribute."
+      },
+      {
+        "questionId": "9618-W24-QP-41-Q2",
+        "leafId": "9618-W24-QP-41-Q2-C-II",
+        "page": 8,
+        "type": "text",
+        "text": "The array Course stores four Fence objects. The user inputs the height and risk for each fence, and "
+      },
+      {
+        "questionId": "9618-W24-QP-41-Q3",
+        "leafId": "9618-W24-QP-41-Q3-A",
+        "page": 12,
+        "type": "text",
+        "text": "Write program code for the main program to declare and initialise LinkedList FirstNode and FirstEmpt"
+      },
+      {
+        "questionId": "9618-W24-QP-41-Q3",
+        "leafId": "9618-W24-QP-41-Q3-B",
+        "page": 13,
+        "type": "text",
+        "text": "The procedure InsertData() takes five positive integers as input from the user and inserts these int"
+      },
+      {
+        "questionId": "9618-W24-QP-42-Q1",
+        "leafId": "9618-W24-QP-42-Q1-A-II",
+        "page": 3,
+        "type": "text",
+        "text": "The get methods GetName() GetDifficulty() and GetEventType() each return the relevant attribute."
+      },
+      {
+        "questionId": "9618-W24-QP-42-Q1",
+        "leafId": "9618-W24-QP-42-Q1-D",
+        "page": 5,
+        "type": "text",
+        "text": "The method CalculateScore() in the Character class calculates and returns the percentage chance of a"
+      },
+      {
+        "questionId": "9618-W24-QP-42-Q1",
+        "leafId": "9618-W24-QP-42-Q1-E-I",
+        "page": 6,
+        "type": "text",
+        "text": "Amend the main program to declare and create an instance of a Character object for Tarz and for Geni"
+      },
+      {
+        "questionId": "9618-W24-QP-42-Q1",
+        "leafId": "9618-W24-QP-42-Q1-E-II",
+        "page": 7,
+        "type": "text",
+        "text": "Both characters Tarz and Geni take part in each event in the group you created in part 1(b)."
+      },
+      {
+        "questionId": "9618-W24-QP-42-Q2",
+        "leafId": "9618-W24-QP-42-Q2-E-I",
+        "page": 10,
+        "type": "text",
+        "text": "The main program asks the user to enter 10 integers with values of 0 or greater. It reads each input"
+      },
+      {
+        "questionId": "9618-W24-QP-42-Q3",
+        "leafId": "9618-W24-QP-42-Q3-C",
+        "page": 13,
+        "type": "text",
+        "text": "The procedure OutputHighScores() takes a 2D array as a parameter. It outputs each player’s ID, level"
+      },
+      {
+        "questionId": "9618-W24-QP-43-Q1",
+        "leafId": "9618-W24-QP-43-Q1-A",
+        "page": 2,
+        "type": "text",
+        "text": "The text file Data.txt stores string data items. Each data item is on a new line in the text file."
+      },
+      {
+        "questionId": "9618-W24-QP-43-Q2",
+        "leafId": "9618-W24-QP-43-Q2-A-II",
+        "page": 6,
+        "type": "text",
+        "text": "The get methods GetName() and GetMaxFenceHeight() each return the relevant attribute."
+      },
+      {
+        "questionId": "9618-W24-QP-43-Q2",
+        "leafId": "9618-W24-QP-43-Q2-C-II",
+        "page": 8,
+        "type": "text",
+        "text": "The array Course stores four Fence objects. The user inputs the height and risk for each fence, and "
+      },
+      {
+        "questionId": "9618-W24-QP-43-Q3",
+        "leafId": "9618-W24-QP-43-Q3-A",
+        "page": 12,
+        "type": "text",
+        "text": "Write program code for the main program to declare and initialise LinkedList FirstNode and FirstEmpt"
+      },
+      {
+        "questionId": "9618-W24-QP-43-Q3",
+        "leafId": "9618-W24-QP-43-Q3-B",
+        "page": 13,
+        "type": "text",
+        "text": "The procedure InsertData() takes five positive integers as input from the user and inserts these int"
+      },
+      {
+        "questionId": "9618-S25-QP-11-Q2",
+        "leafId": "9618-S25-QP-11-Q2-B-I",
+        "page": 4,
+        "type": "text",
+        "text": "Explain the reasons why a video is compressed before it is transmitted using real‑time bit streaming"
+      },
+      {
+        "questionId": "9618-S25-QP-11-Q2",
+        "leafId": "9618-S25-QP-11-Q2-B-II",
+        "page": 5,
+        "type": "text",
+        "text": "Identify whether the lossy or lossless compression method is more appropriate for real‑time bit stre"
+      },
+      {
+        "questionId": "9618-S25-QP-11-Q5",
+        "leafId": "9618-S25-QP-11-Q5-D",
+        "page": 9,
+        "type": "text",
+        "text": "Explain the reasons why the data in the table ORDER_ITEM cannot be stored in the table ORDER"
+      },
+      {
+        "questionId": "9618-S25-QP-11-Q5",
+        "leafId": "9618-S25-QP-11-Q5-E",
+        "page": 9,
+        "type": "text",
+        "text": "Write an Structured Query Language (SQL) script to output the customer ID, the customer’s name and t"
+      },
+      {
+        "questionId": "9618-S25-QP-11-Q7",
+        "leafId": "9618-S25-QP-11-Q7-B",
+        "page": 12,
+        "type": "text",
+        "text": "The banker receives confidential data across the internet. The data includes a digital signature."
+      },
+      {
+        "questionId": "9618-S25-QP-11-Q8",
+        "leafId": "9618-S25-QP-11-Q8-A",
+        "page": 14,
+        "type": "text",
+        "text": "The following table shows part of the instruction set for a processor. The processor has two registe"
+      },
+      {
+        "questionId": "9618-S25-QP-11-Q8",
+        "leafId": "9618-S25-QP-11-Q8-B-I",
+        "page": 17,
+        "type": "text",
+        "text": "Write the bit manipulation instruction that can be used to set the least significant bit to 1 in an "
+      },
+      {
+        "questionId": "9618-S25-QP-12-Q1",
+        "leafId": "9618-S25-QP-12-Q1-B",
+        "page": 3,
+        "type": "text",
+        "text": "Registers that are used in the Fetch-Execute (F-E) cycle include the PC, MAR, MDR and the ACC."
+      },
+      {
+        "questionId": "9618-S25-QP-12-Q2",
+        "leafId": "9618-S25-QP-12-Q2-B-II",
+        "page": 4,
+        "type": "text",
+        "text": "Write the smallest and the largest two’s complement binary integers that can be represented in 8 bit"
+      },
+      {
+        "questionId": "9618-S25-QP-12-Q3",
+        "leafId": "9618-S25-QP-12-Q3-C-II",
+        "page": 6,
+        "type": "text",
+        "text": "Explain the reasons why an open source software licence might not be appropriate for the computer pr"
+      },
+      {
+        "questionId": "9618-S25-QP-12-Q5",
+        "leafId": "9618-S25-QP-12-Q5-C-I",
+        "page": 9,
+        "type": "text",
+        "text": "Identify two methods the DBMS can use to protect the data in the table USER from unauthorised access"
+      },
+      {
+        "questionId": "9618-S25-QP-12-Q5",
+        "leafId": "9618-S25-QP-12-Q5-D-I",
+        "page": 10,
+        "type": "text",
+        "text": "Write a Structured Query Language (SQL) script to count the number of items purchased by the user wi"
+      },
+      {
+        "questionId": "9618-S25-QP-12-Q6",
+        "leafId": "9618-S25-QP-12-Q6-D",
+        "page": 12,
+        "type": "text",
+        "text": "The main office for the company has four wired computers, one server, two printers, one central swit"
+      },
+      {
+        "questionId": "9618-S25-QP-12-Q7",
+        "leafId": "9618-S25-QP-12-Q7-A-III",
+        "page": 15,
+        "type": "text",
+        "text": "Identify and describe one mode of addressing not given in the table of instructions in part (a)."
+      },
+      {
+        "questionId": "9618-S25-QP-13-Q2",
+        "leafId": "9618-S25-QP-13-Q2-C",
+        "page": 4,
+        "type": "text",
+        "text": "The computer connects to a monitor using a High Definition Multimedia Interface (HDMI) cable that co"
+      },
+      {
+        "questionId": "9618-S25-QP-13-Q3",
+        "leafId": "9618-S25-QP-13-Q3-B",
+        "page": 6,
+        "type": "text",
+        "text": "The programmer needs to keep the program files secure on their computer and during electronic data t"
+      },
+      {
+        "questionId": "9618-S25-QP-13-Q3",
+        "leafId": "9618-S25-QP-13-Q3-C",
+        "page": 7,
+        "type": "text",
+        "text": "The computer program allows users to play a game in a virtual world. Users can play the game from an"
+      },
+      {
+        "questionId": "9618-S25-QP-13-Q3",
+        "leafId": "9618-S25-QP-13-Q3-D",
+        "page": 7,
+        "type": "text",
+        "text": "Describe the possible consequences of the programmer not joining a professional ethical body."
+      },
+      {
+        "questionId": "9618-S25-QP-13-Q5",
+        "leafId": "9618-S25-QP-13-Q5-A-II",
+        "page": 12,
+        "type": "text",
+        "text": "Complete the table by identifying and describing two modes of addressing that are not used in the pr"
+      },
+      {
+        "questionId": "9618-S25-QP-13-Q5",
+        "leafId": "9618-S25-QP-13-Q5-B",
+        "page": 13,
+        "type": "text",
+        "text": "The table shows part of the instruction set for a processor. The processor has one register: the Acc"
+      },
+      {
+        "questionId": "9618-S25-QP-13-Q6",
+        "leafId": "9618-S25-QP-13-Q6-B",
+        "page": 15,
+        "type": "text",
+        "text": "A new product needs to be entered into the database. The product has the ID 002323, the product name"
+      },
+      {
+        "questionId": "9618-S25-QP-13-Q6",
+        "leafId": "9618-S25-QP-13-Q6-C",
+        "page": 15,
+        "type": "text",
+        "text": "The attribute Collected in the table ORDER stores the Boolean value TRUE if the order has been colle"
+      },
+      {
+        "questionId": "9618-S25-QP-13-Q7",
+        "leafId": "9618-S25-QP-13-Q7-A-I",
+        "page": 17,
+        "type": "text",
+        "text": "Show the result of a logical left shift of 2 places on the two’s complement binary integer 11001010"
+      },
+      {
+        "questionId": "9618-S25-QP-13-Q7",
+        "leafId": "9618-S25-QP-13-Q7-A-II",
+        "page": 17,
+        "type": "text",
+        "text": "Show the result of an arithmetic right shift of 3 places on the two’s complement binary integer 1001"
+      },
+      {
+        "questionId": "9618-S25-QP-13-Q7",
+        "leafId": "9618-S25-QP-13-Q7-C",
+        "page": 17,
+        "type": "text",
+        "text": "Subtract the binary number 00011110 from the binary number 01100100 using binary subtraction. Show y"
+      },
+      {
+        "questionId": "9618-S25-QP-21-Q1",
+        "leafId": "9618-S25-QP-21-Q1-C",
+        "page": 3,
+        "type": "text",
+        "text": "Decomposition has been used to design the program to help the shop manager control the stock."
+      },
+      {
+        "questionId": "9618-S25-QP-21-Q2",
+        "leafId": "9618-S25-QP-21-Q2-B-III",
+        "page": 5,
+        "type": "text",
+        "text": "One other way that can reduce the risk of errors when writing the program is the use of library rout"
+      },
+      {
+        "questionId": "9618-S25-QP-21-Q7",
+        "leafId": "9618-S25-QP-21-Q7-B-II",
+        "page": 18,
+        "type": "text",
+        "text": "The requirements for AddNewCustomers() are changed. There may be no existing customers in the loyalt"
+      },
+      {
+        "questionId": "9618-S25-QP-22-Q1",
+        "leafId": "9618-S25-QP-22-Q1-C",
+        "page": 3,
+        "type": "text",
+        "text": "Pseudocode has been used to design modules for the program to control the production line. The table"
+      },
+      {
+        "questionId": "9618-S25-QP-22-Q2",
+        "leafId": "9618-S25-QP-22-Q2-B-II",
+        "page": 5,
+        "type": "text",
+        "text": "The program to calculate pay uses a number of modules which are each called from different places in"
+      },
+      {
+        "questionId": "9618-S25-QP-22-Q5",
+        "leafId": "9618-S25-QP-22-Q5-B",
+        "page": 10,
+        "type": "text",
+        "text": "At the end of each sequence of pictures, the time is saved as a string in the format <HH><MM><SS> wh"
+      },
+      {
+        "questionId": "9618-S25-QP-22-Q6",
+        "leafId": "9618-S25-QP-22-Q6-A-I",
+        "page": 13,
+        "type": "text",
+        "text": "Complete the trace table below by dry running the procedure Place() when it is called by the stateme"
+      },
+      {
+        "questionId": "9618-S25-QP-22-Q6",
+        "leafId": "9618-S25-QP-22-Q6-A-II",
+        "page": 13,
+        "type": "text",
+        "text": "Complete the diagram showing the contents of the global arrays Data and Pointer after the procedure "
+      },
+      {
+        "questionId": "9618-S25-QP-22-Q6",
+        "leafId": "9618-S25-QP-22-Q6-B",
+        "page": 13,
+        "type": "text",
+        "text": "The operation carried out by procedure Place() together with the arrays form part of the implementat"
+      },
+      {
+        "questionId": "9618-S25-QP-22-Q7",
+        "leafId": "9618-S25-QP-22-Q7-C-II",
+        "page": 17,
+        "type": "text",
+        "text": "Explain how a 1D array could be used to store both the loyalty points and the amended customer ID."
+      },
+      {
+        "questionId": "9618-S25-QP-23-Q7",
+        "leafId": "9618-S25-QP-23-Q7-A-II",
+        "page": 15,
+        "type": "text",
+        "text": "The programmer decides to amend the UpdateVisit() module so that loyalty points are further increase"
+      },
+      {
+        "questionId": "9618-S25-QP-31-Q1",
+        "leafId": "9618-S25-QP-31-Q1-A",
+        "page": 2,
+        "type": "text",
+        "text": "Write a pseudocode statement to declare the enumerated data type, Vehicle, to hold the identity code"
+      },
+      {
+        "questionId": "9618-S25-QP-31-Q1",
+        "leafId": "9618-S25-QP-31-Q1-B",
+        "page": 2,
+        "type": "text",
+        "text": "Write pseudocode statements to declare the composite data type, Booking, to hold data about taxi boo"
+      },
+      {
+        "questionId": "9618-S25-QP-31-Q2",
+        "leafId": "9618-S25-QP-31-Q2-A",
+        "page": 3,
+        "type": "text",
+        "text": "Write the normalised floating-point representation of the following binary number using this system."
+      },
+      {
+        "questionId": "9618-S25-QP-31-Q4",
+        "leafId": "9618-S25-QP-31-Q4-A",
+        "page": 5,
+        "type": "text",
+        "text": "A linked list of nodes is used to store an ordered list of integers. Each node consists of the data,"
+      },
+      {
+        "questionId": "9618-S25-QP-31-Q4",
+        "leafId": "9618-S25-QP-31-Q4-C",
+        "page": 6,
+        "type": "text",
+        "text": "A binary tree is a suitable Abstract Data Type (ADT) that a designer can implement using recursive a"
+      },
+      {
+        "questionId": "9618-S25-QP-31-Q5",
+        "leafId": "9618-S25-QP-31-Q5-B-II",
+        "page": 7,
+        "type": "text",
+        "text": "Draw loop(s) around appropriate group(s) in the K-map to produce an optimal sum-of-products."
+      },
+      {
+        "questionId": "9618-S25-QP-31-Q5",
+        "leafId": "9618-S25-QP-31-Q5-B-III",
+        "page": 7,
+        "type": "text",
+        "text": "Write the Boolean logic expression from your answer to part (b) (ii) as the simplified sum-of-produc"
+      },
+      {
+        "questionId": "9618-S25-QP-31-Q8",
+        "leafId": "9618-S25-QP-31-Q8-B",
+        "page": 10,
+        "type": "text",
+        "text": "Explain the function of the shortest remaining time scheduling routine and give a benefit of this ro"
+      },
+      {
+        "questionId": "9618-S25-QP-31-Q11",
+        "leafId": "9618-S25-QP-31-Q11-A",
+        "page": 12,
+        "type": "text",
+        "text": "A medical centre uses objects of the class Appointment to record treatments given and medication pre"
+      },
+      {
+        "questionId": "9618-S25-QP-31-Q11",
+        "leafId": "9618-S25-QP-31-Q11-B-I",
+        "page": 13,
+        "type": "text",
+        "text": "Identify the object-oriented programming (OOP) feature whose function includes restricting external "
+      },
+      {
+        "questionId": "9618-S25-QP-32-Q1",
+        "leafId": "9618-S25-QP-32-Q1-B-I",
+        "page": 2,
+        "type": "text",
+        "text": "Write a pseudocode statement to declare GateID to hold the identity codes for the airport gates:"
+      },
+      {
+        "questionId": "9618-S25-QP-32-Q1",
+        "leafId": "9618-S25-QP-32-Q1-B-II",
+        "page": 2,
+        "type": "text",
+        "text": "Write the new pseudocode statement required to replace the declaration of Gate in Departure."
+      },
+      {
+        "questionId": "9618-S25-QP-32-Q2",
+        "leafId": "9618-S25-QP-32-Q2-A",
+        "page": 3,
+        "type": "text",
+        "text": "Calculate the normalised binary floating-point representation of +124.4375 in this system. Show your"
+      },
+      {
+        "questionId": "9618-S25-QP-32-Q3",
+        "leafId": "9618-S25-QP-32-Q3-B",
+        "page": 4,
+        "type": "text",
+        "text": "Describe how the TCP/IP protocol suite is applied when a message is sent through the internet from o"
+      },
+      {
+        "questionId": "9618-S25-QP-32-Q5",
+        "leafId": "9618-S25-QP-32-Q5-B",
+        "page": 5,
+        "type": "text",
+        "text": "Describe the function of the shortest job first scheduling routine and give a benefit of this routin"
+      },
+      {
+        "questionId": "9618-S25-QP-32-Q7",
+        "leafId": "9618-S25-QP-32-Q7-B",
+        "page": 7,
+        "type": "text",
+        "text": "Write the Boolean logic expression that corresponds to the given logic circuit as the sum-of-product"
+      },
+      {
+        "questionId": "9618-S25-QP-32-Q11",
+        "leafId": "9618-S25-QP-32-Q11-A",
+        "page": 10,
+        "type": "text",
+        "text": "A linked list of nodes is used to store an ordered list of strings. Each node consists of the data, "
+      },
+      {
+        "questionId": "9618-S25-QP-32-Q12",
+        "leafId": "9618-S25-QP-32-Q12-A",
+        "page": 12,
+        "type": "text",
+        "text": "A medical clinic uses objects of the class Patient to assign a priority and a doctor to a patient. S"
+      },
+      {
+        "questionId": "9618-S25-QP-32-Q12",
+        "leafId": "9618-S25-QP-32-Q12-B-I",
+        "page": 13,
+        "type": "text",
+        "text": "Identify the object-oriented programming (OOP) term described as ‘an occurrence of an object’."
+      },
+      {
+        "questionId": "9618-S25-QP-33-Q1",
+        "leafId": "9618-S25-QP-33-Q1-A",
+        "page": 2,
+        "type": "text",
+        "text": "Write pseudocode statements to declare the composite data type VideoLibrary to hold data about each "
+      },
+      {
+        "questionId": "9618-S25-QP-33-Q1",
+        "leafId": "9618-S25-QP-33-Q1-B",
+        "page": 2,
+        "type": "text",
+        "text": "Identify one field in VideoLibrary that could be an efficient enumerated data type and give a reason"
+      },
+      {
+        "questionId": "9618-S25-QP-33-Q2",
+        "leafId": "9618-S25-QP-33-Q2-A",
+        "page": 3,
+        "type": "text",
+        "text": "Give the largest normalised positive two’s complement binary number that can be stored in this syste"
+      },
+      {
+        "questionId": "9618-S25-QP-33-Q3",
+        "leafId": "9618-S25-QP-33-Q3-B-II",
+        "page": 5,
+        "type": "text",
+        "text": "Draw loop(s) around appropriate group(s) in the K-map to produce an optimal sum-of-products."
+      },
+      {
+        "questionId": "9618-S25-QP-33-Q3",
+        "leafId": "9618-S25-QP-33-Q3-B-III",
+        "page": 5,
+        "type": "text",
+        "text": "Write the Boolean logic expression from your answer to part (b) (ii) as the simplified sum-of-produc"
+      },
+      {
+        "questionId": "9618-S25-QP-33-Q12",
+        "leafId": "9618-S25-QP-33-Q12-B",
+        "page": 14,
+        "type": "text",
+        "text": "A 1D array DataArray holds up to 1000 elements of type integer and needs to be sorted in ascending o"
+      },
+      {
+        "questionId": "9618-S25-QP-33-Q12",
+        "leafId": "9618-S25-QP-33-Q12-C",
+        "page": 15,
+        "type": "text",
+        "text": "Describe two ways in which the performance of a sort routine is affected by the data to be sorted."
+      },
+      {
+        "questionId": "9618-S25-QP-41-Q1",
+        "leafId": "9618-S25-QP-41-Q1-D",
+        "page": 3,
+        "type": "text",
+        "text": "The function Dequeue() returns –1 if the queue is empty. If the queue is not empty, the function ret"
+      },
+      {
+        "questionId": "9618-S25-QP-41-Q2",
+        "leafId": "9618-S25-QP-41-Q2-D",
+        "page": 5,
+        "type": "text",
+        "text": "Each of the six colours has a blank text file where the numbers will be stored. The names of these s"
+      },
+      {
+        "questionId": "9618-S25-QP-41-Q3",
+        "leafId": "9618-S25-QP-41-Q3-D",
+        "page": 9,
+        "type": "text",
+        "text": "The recursive procedure OutputInOrder() outputs the data stored in the binary tree in ascending nume"
+      },
+      {
+        "questionId": "9618-S25-QP-42-Q1",
+        "leafId": "9618-S25-QP-42-Q1-D",
+        "page": 3,
+        "type": "text",
+        "text": "The text file StackData.txt stores numbers and mathematical operators. Each number and operator are "
+      },
+      {
+        "questionId": "9618-S25-QP-42-Q2",
+        "leafId": "9618-S25-QP-42-Q2-E",
+        "page": 7,
+        "type": "text",
+        "text": "The text file HashData.txt stores up to 200 rows of data to be stored into the hash table. Each row "
+      },
+      {
+        "questionId": "9618-S25-QP-42-Q2",
+        "leafId": "9618-S25-QP-42-Q2-F-I",
+        "page": 8,
+        "type": "text",
+        "text": "The procedure PrintSpare() outputs the key field of each element in the array Spare that does not co"
+      },
+      {
+        "questionId": "9618-S25-QP-42-Q3",
+        "leafId": "9618-S25-QP-42-Q3-A-II",
+        "page": 9,
+        "type": "text",
+        "text": "The method Description() creates and returns a string of the animal’s data in the format:"
+      },
+      {
+        "questionId": "9618-S25-QP-42-Q3",
+        "leafId": "9618-S25-QP-42-Q3-B-II",
+        "page": 10,
+        "type": "text",
+        "text": "The method Description() in the class Parrot creates and returns a string of the animal’s data in th"
+      },
+      {
+        "questionId": "9618-S25-QP-42-Q3",
+        "leafId": "9618-S25-QP-42-Q3-C-II",
+        "page": 11,
+        "type": "text",
+        "text": "The method Description() in the class Wolf creates and returns a string of the animal’s data in the "
+      },
+      {
+        "questionId": "9618-S25-QP-43-Q1",
+        "leafId": "9618-S25-QP-43-Q1-D",
+        "page": 3,
+        "type": "text",
+        "text": "The text file QueueData.txt stores positive integers. Each integer is on a new line in the file."
+      },
+      {
+        "questionId": "9618-S25-QP-43-Q1",
+        "leafId": "9618-S25-QP-43-Q1-E-I",
+        "page": 3,
+        "type": "text",
+        "text": "The main program needs extending to call CreateQueue(). The main program then adds together all of t"
+      },
+      {
+        "questionId": "9618-S25-QP-43-Q2",
+        "leafId": "9618-S25-QP-43-Q2-A",
+        "page": 4,
+        "type": "text",
+        "text": "Write program code to create DataArray and initialise it with the following data values in the order"
+      },
+      {
+        "questionId": "9618-S25-QP-43-Q2",
+        "leafId": "9618-S25-QP-43-Q2-B",
+        "page": 4,
+        "type": "text",
+        "text": "The function InsertionSort() takes an array of integers as a parameter. The function sorts the data "
+      },
+      {
+        "questionId": "9618-S25-QP-43-Q2",
+        "leafId": "9618-S25-QP-43-Q2-C",
+        "page": 4,
+        "type": "text",
+        "text": "The procedure OutputArray() takes an array of integers as a parameter. The procedure outputs each el"
+      },
+      {
+        "questionId": "9618-S25-QP-43-Q3",
+        "leafId": "9618-S25-QP-43-Q3-B-III",
+        "page": 9,
+        "type": "text",
+        "text": "The method Traverse() concatenates the integer data from the nodes in the linked list, starting with"
+      },
+      {
+        "questionId": "9618-S25-QP-43-Q3",
+        "leafId": "9618-S25-QP-43-Q3-B-IV",
+        "page": 9,
+        "type": "text",
+        "text": "The method RemoveNode() takes an integer parameter to search for and remove from the linked list."
+      },
+      {
+        "questionId": "9618-S25-QP-43-Q3",
+        "leafId": "9618-S25-QP-43-Q3-C-I",
+        "page": 10,
+        "type": "text",
+        "text": "The main program creates a new LinkedList object and uses the appropriate method to insert five node"
+      },
+      {
+        "questionId": "9618-W25-QP-11-Q5",
+        "leafId": "9618-W25-QP-11-Q5-C",
+        "page": 10,
+        "type": "text",
+        "text": "Identify two presentation features found in a typical Integrated Development Environment (IDE)."
+      },
+      {
+        "questionId": "9618-W25-QP-11-Q6",
+        "leafId": "9618-W25-QP-11-Q6-A",
+        "page": 11,
+        "type": "text",
+        "text": "The processor uses several registers, including the Accumulator (ACC) and the Current Instruction Re"
+      },
+      {
+        "questionId": "9618-W25-QP-11-Q8",
+        "leafId": "9618-W25-QP-11-Q8-B",
+        "page": 14,
+        "type": "text",
+        "text": "Give three other ethical considerations for a student using their personal computer to connect to th"
+      },
+      {
+        "questionId": "9618-W25-QP-11-Q8",
+        "leafId": "9618-W25-QP-11-Q8-C",
+        "page": 14,
+        "type": "text",
+        "text": "Describe two social impacts of students using Artificial Intelligence (AI) to complete their homewor"
+      },
+      {
+        "questionId": "9618-W25-QP-12-Q3",
+        "leafId": "9618-W25-QP-12-Q3-A-II",
+        "page": 3,
+        "type": "text",
+        "text": "Registers such as the Accumulator (ACC) and the Index Register (IX) are used in the CPU."
+      },
+      {
+        "questionId": "9618-W25-QP-12-Q3",
+        "leafId": "9618-W25-QP-12-Q3-B",
+        "page": 4,
+        "type": "text",
+        "text": "The following table shows part of the instruction set for a processor. The processor has two registe"
+      },
+      {
+        "questionId": "9618-W25-QP-12-Q3",
+        "leafId": "9618-W25-QP-12-Q3-C",
+        "page": 5,
+        "type": "text",
+        "text": "A student buys a new computer. The table shows the specifications of the old computer and the new co"
+      },
+      {
+        "questionId": "9618-W25-QP-12-Q4",
+        "leafId": "9618-W25-QP-12-Q4-A",
+        "page": 6,
+        "type": "text",
+        "text": "Describe the relationship between the two tables. Refer to the primary and foreign keys in your answ"
+      },
+      {
+        "questionId": "9618-W25-QP-12-Q4",
+        "leafId": "9618-W25-QP-12-Q4-C",
+        "page": 6,
+        "type": "text",
+        "text": "Write an SQL script to return the number of containers stored in the database for the ship with the "
+      },
+      {
+        "questionId": "9618-W25-QP-12-Q5",
+        "leafId": "9618-W25-QP-12-Q5-E",
+        "page": 9,
+        "type": "text",
+        "text": "Complete the table by identifying one threat to computer and data security posed by networks and the"
+      },
+      {
+        "questionId": "9618-W25-QP-12-Q6",
+        "leafId": "9618-W25-QP-12-Q6-C-II",
+        "page": 11,
+        "type": "text",
+        "text": "The computer also uses parity block check. The parity block check uses even parity. Computer A trans"
+      },
+      {
+        "questionId": "9618-W25-QP-12-Q10",
+        "leafId": "9618-W25-QP-12-Q10-A",
+        "page": 15,
+        "type": "text",
+        "text": "Explain how the programmer can first use an interpreter and then a compiler to develop the computer "
+      },
+      {
+        "questionId": "9618-W25-QP-13-Q2",
+        "leafId": "9618-W25-QP-13-Q2-C",
+        "page": 3,
+        "type": "text",
+        "text": "A three‑place arithmetic shift to the right is performed on the following two’s complement negative "
+      },
+      {
+        "questionId": "9618-W25-QP-13-Q7",
+        "leafId": "9618-W25-QP-13-Q7-C",
+        "page": 12,
+        "type": "text",
+        "text": "Identify and describe one method of data verification that can be used when transferring data from t"
+      },
+      {
+        "questionId": "9618-W25-QP-13-Q7",
+        "leafId": "9618-W25-QP-13-Q7-D",
+        "page": 13,
+        "type": "text",
+        "text": "Describe two reasons why the server that stores the videos uses magnetic hard disks instead of solid"
+      },
+      {
+        "questionId": "9618-W25-QP-13-Q7",
+        "leafId": "9618-W25-QP-13-Q7-E",
+        "page": 14,
+        "type": "text",
+        "text": "The table contains three algorithms that perform data validation. The third algorithm uses the funct"
+      },
+      {
+        "questionId": "9618-W25-QP-13-Q8",
+        "leafId": "9618-W25-QP-13-Q8-A",
+        "page": 15,
+        "type": "text",
+        "text": "State two disadvantages of using a compiler compared to an interpreter during program development."
+      },
+      {
+        "questionId": "9618-W25-QP-21-Q1",
+        "leafId": "9618-W25-QP-21-Q1-C",
+        "page": 3,
+        "type": "text",
+        "text": "During the alpha testing stage, an Integrated Development Environment (IDE) is used to help locate a"
+      },
+      {
+        "questionId": "9618-W25-QP-21-Q5",
+        "leafId": "9618-W25-QP-21-Q5-A-III",
+        "page": 8,
+        "type": "text",
+        "text": "The inner conditional clause ensures that only the index of the first matching element, if any, is r"
+      },
+      {
+        "questionId": "9618-W25-QP-21-Q6",
+        "leafId": "9618-W25-QP-21-Q6-B",
+        "page": 11,
+        "type": "text",
+        "text": "A module Generate() will take an integer value representing an original number and return an integer"
+      },
+      {
+        "questionId": "9618-W25-QP-21-Q7",
+        "leafId": "9618-W25-QP-21-Q7-A",
+        "page": 12,
+        "type": "text",
+        "text": "One part of the program contains an algorithm which is represented by a state-transition diagram."
+      },
+      {
+        "questionId": "9618-W25-QP-22-Q3",
+        "leafId": "9618-W25-QP-22-Q3-C",
+        "page": 5,
+        "type": "text",
+        "text": "Two new information items are to be stored for each member. Both new items are encrypted; they can e"
+      },
+      {
+        "questionId": "9618-W25-QP-22-Q5",
+        "leafId": "9618-W25-QP-22-Q5-B",
+        "page": 8,
+        "type": "text",
+        "text": "Alpha and beta testing has been completed. The final testing stage is carried out by the customer."
+      },
+      {
+        "questionId": "9618-W25-QP-22-Q8",
+        "leafId": "9618-W25-QP-22-Q8-B",
+        "page": 16,
+        "type": "text",
+        "text": "As a reminder, a global array Loan stores 7000 loan records with data items for each loan record:"
+      },
+      {
+        "questionId": "9618-W25-QP-22-Q8",
+        "leafId": "9618-W25-QP-22-Q8-D",
+        "page": 18,
+        "type": "text",
+        "text": "It is decided to extend the program so that a new module Reminder() will send an email to the studen"
+      },
+      {
+        "questionId": "9618-W25-QP-23-Q1",
+        "leafId": "9618-W25-QP-23-Q1-A",
+        "page": 2,
+        "type": "text",
+        "text": "The programmer decides to use a library routine to provide part of the solution. One reason for this"
+      },
+      {
+        "questionId": "9618-W25-QP-23-Q6",
+        "leafId": "9618-W25-QP-23-Q6-B",
+        "page": 15,
+        "type": "text",
+        "text": "A function CheckNumber() will take an integer value and return the Boolean value TRUE if the check d"
+      },
+      {
+        "questionId": "9618-W25-QP-23-Q7",
+        "leafId": "9618-W25-QP-23-Q7-A",
+        "page": 16,
+        "type": "text",
+        "text": "One part of the program contains an algorithm which is represented by a state-transition diagram."
+      },
+      {
+        "questionId": "9618-W25-QP-23-Q8",
+        "leafId": "9618-W25-QP-23-Q8-C-I",
+        "page": 21,
+        "type": "text",
+        "text": "The archive program will automatically generate a meaningful filename each time it is run."
+      },
+      {
+        "questionId": "9618-W25-QP-23-Q8",
+        "leafId": "9618-W25-QP-23-Q8-C-II",
+        "page": 21,
+        "type": "text",
+        "text": "There is a problem that will need to be overcome before the data items can be written to a text file"
+      },
+      {
+        "questionId": "9618-W25-QP-31-Q1",
+        "leafId": "9618-W25-QP-31-Q1-A-I",
+        "page": 2,
+        "type": "text",
+        "text": "Write the pseudocode statement to set up a variable for one record of the composite data type, ClubM"
+      },
+      {
+        "questionId": "9618-W25-QP-31-Q1",
+        "leafId": "9618-W25-QP-31-Q1-A-II",
+        "page": 2,
+        "type": "text",
+        "text": "Write the pseudocode statements to assign the following values to the variable set up in part (a) (i"
+      },
+      {
+        "questionId": "9618-W25-QP-31-Q1",
+        "leafId": "9618-W25-QP-31-Q1-B-I",
+        "page": 2,
+        "type": "text",
+        "text": "Write the pseudocode statement for the type declaration of Activity to hold the names of the availab"
+      },
+      {
+        "questionId": "9618-W25-QP-31-Q1",
+        "leafId": "9618-W25-QP-31-Q1-B-II",
+        "page": 2,
+        "type": "text",
+        "text": "Write the new pseudocode statement required to update the declaration of Choice in the definition of"
+      },
+      {
+        "questionId": "9618-W25-QP-31-Q2",
+        "leafId": "9618-W25-QP-31-Q2-A",
+        "page": 3,
+        "type": "text",
+        "text": "Write the normalised floating‑point representation of the following positive binary number using thi"
+      },
+      {
+        "questionId": "9618-W25-QP-31-Q3",
+        "leafId": "9618-W25-QP-31-Q3-C",
+        "page": 4,
+        "type": "text",
+        "text": "Describe two ways in which packet switching ensures a complete message is received when passing mess"
+      },
+      {
+        "questionId": "9618-W25-QP-31-Q4",
+        "leafId": "9618-W25-QP-31-Q4-B",
+        "page": 5,
+        "type": "text",
+        "text": "Describe two ways in which the complexities of the computer hardware are hidden from the user."
+      },
+      {
+        "questionId": "9618-W25-QP-31-Q6",
+        "leafId": "9618-W25-QP-31-Q6-B-II",
+        "page": 7,
+        "type": "text",
+        "text": "Draw loop(s) around appropriate group(s) in the K‑map to produce an optimal sum‑of‑products."
+      },
+      {
+        "questionId": "9618-W25-QP-31-Q6",
+        "leafId": "9618-W25-QP-31-Q6-B-III",
+        "page": 7,
+        "type": "text",
+        "text": "Write the Boolean expression from your answer to part b(ii) as a simplified sum‑of‑products. Do not "
+      },
+      {
+        "questionId": "9618-W25-QP-31-Q7",
+        "leafId": "9618-W25-QP-31-Q7-A",
+        "page": 7,
+        "type": "text",
+        "text": "Identify one Artificial Intelligence (AI) algorithm to find the shortest distance between two points"
+      },
+      {
+        "questionId": "9618-W25-QP-31-Q9",
+        "leafId": "9618-W25-QP-31-Q9-A-II",
+        "page": 9,
+        "type": "text",
+        "text": "Write the pseudocode to output the data item removed from the stack with an appropriate message."
+      },
+      {
+        "questionId": "9618-W25-QP-32-Q1",
+        "leafId": "9618-W25-QP-32-Q1-A-I",
+        "page": 2,
+        "type": "text",
+        "text": "Write the pseudocode statement to set up a variable for one record of the composite data type, Car."
+      },
+      {
+        "questionId": "9618-W25-QP-32-Q1",
+        "leafId": "9618-W25-QP-32-Q1-A-II",
+        "page": 2,
+        "type": "text",
+        "text": "Write the pseudocode statements to assign the following values to the variable set up in part (a) (i"
+      },
+      {
+        "questionId": "9618-W25-QP-32-Q1",
+        "leafId": "9618-W25-QP-32-Q1-B-I",
+        "page": 2,
+        "type": "text",
+        "text": "Write the pseudocode statement for the type declaration of Body to hold the names of the available c"
+      },
+      {
+        "questionId": "9618-W25-QP-32-Q3",
+        "leafId": "9618-W25-QP-32-Q3-A",
+        "page": 4,
+        "type": "text",
+        "text": "HTTP and IMAP are examples of protocols used in the Application Layer of the TCP/IP protocol suite."
+      },
+      {
+        "questionId": "9618-W25-QP-32-Q5",
+        "leafId": "9618-W25-QP-32-Q5-B",
+        "page": 5,
+        "type": "text",
+        "text": "In process management, a process can be in one of three process states: running, ready or blocked."
+      },
+      {
+        "questionId": "9618-W25-QP-32-Q6",
+        "leafId": "9618-W25-QP-32-Q6-B-II",
+        "page": 7,
+        "type": "text",
+        "text": "Draw loop(s) around appropriate group(s) in the K-map to produce an optimal sum-of-products."
+      },
+      {
+        "questionId": "9618-W25-QP-32-Q6",
+        "leafId": "9618-W25-QP-32-Q6-B-III",
+        "page": 7,
+        "type": "text",
+        "text": "Write the Boolean expression from your answer to part b(ii) as a simplified sum-of-products. Do not "
+      },
+      {
+        "questionId": "9618-W25-QP-32-Q7",
+        "leafId": "9618-W25-QP-32-Q7-B",
+        "page": 7,
+        "type": "text",
+        "text": "An organisation holds two asymmetric encryption keys, which they intend to use to receive secure tra"
+      },
+      {
+        "questionId": "9618-W25-QP-33-Q1",
+        "leafId": "9618-W25-QP-33-Q1-A-I",
+        "page": 2,
+        "type": "text",
+        "text": "Write the pseudocode statement for the type declaration of Spectrum to hold the names of the colours"
+      },
+      {
+        "questionId": "9618-W25-QP-33-Q2",
+        "leafId": "9618-W25-QP-33-Q2-A",
+        "page": 3,
+        "type": "text",
+        "text": "Outline the effect of changing the number of bits used to store the mantissa to 10 bits, in this sys"
+      },
+      {
+        "questionId": "9618-W25-QP-33-Q2",
+        "leafId": "9618-W25-QP-33-Q2-B",
+        "page": 3,
+        "type": "text",
+        "text": "Describe one example of a situation that could cause an overflow to occur and the consequences of su"
+      },
+      {
+        "questionId": "9618-W25-QP-33-Q6",
+        "leafId": "9618-W25-QP-33-Q6-A-I",
+        "page": 5,
+        "type": "text",
+        "text": "Draw loop(s) around appropriate group(s) in the K‑map to produce an optimal sum‑of‑products."
+      },
+      {
+        "questionId": "9618-W25-QP-33-Q6",
+        "leafId": "9618-W25-QP-33-Q6-A-II",
+        "page": 5,
+        "type": "text",
+        "text": "Write the Boolean expression from your answer to part a(i) as a simplified sum‑of‑products. Do not c"
+      },
+      {
+        "questionId": "9618-W25-QP-33-Q10",
+        "leafId": "9618-W25-QP-33-Q10-A",
+        "page": 8,
+        "type": "text",
+        "text": "Write pseudocode to declare the variables, constant and array required to implement the stack."
+      },
+      {
+        "questionId": "9618-W25-QP-33-Q10",
+        "leafId": "9618-W25-QP-33-Q10-B",
+        "page": 8,
+        "type": "text",
+        "text": "Write pseudocode for a procedure to initialise the top and bottom pointers of the stack to appropria"
+      },
+      {
+        "questionId": "9618-W25-QP-33-Q12",
+        "leafId": "9618-W25-QP-33-Q12-B",
+        "page": 9,
+        "type": "text",
+        "text": "Identify one example of an exception and give one reason why the exception may cause a problem."
+      },
+      {
+        "questionId": "9618-W25-QP-41-Q1",
+        "leafId": "9618-W25-QP-41-Q1-A",
+        "page": 2,
+        "type": "text",
+        "text": "Write program code to declare Stack initialise each element in the array with a null value and decla"
+      },
+      {
+        "questionId": "9618-W25-QP-41-Q1",
+        "leafId": "9618-W25-QP-41-Q1-C",
+        "page": 3,
+        "type": "text",
+        "text": "The function Pop() returns the next integer in the stack and updates the pointer as appropriate. If "
+      },
+      {
+        "questionId": "9618-W25-QP-41-Q2",
+        "leafId": "9618-W25-QP-41-Q2-C-II",
+        "page": 7,
+        "type": "text",
+        "text": "The method AddTrain() takes a Train parameter. The method compares the attributes NumberTrains and N"
+      },
+      {
+        "questionId": "9618-W25-QP-41-Q2",
+        "leafId": "9618-W25-QP-41-Q2-C-III",
+        "page": 7,
+        "type": "text",
+        "text": "The method GetTrains() returns the string \"There are no trains\" if there are no trains at the statio"
+      },
+      {
+        "questionId": "9618-W25-QP-41-Q3",
+        "leafId": "9618-W25-QP-41-Q3-B",
+        "page": 10,
+        "type": "text",
+        "text": "The procedure InitialiseHashTable() initialises each element in the array to an empty or null record"
+      },
+      {
+        "questionId": "9618-W25-QP-42-Q1",
+        "leafId": "9618-W25-QP-42-Q1-A-IV",
+        "page": 4,
+        "type": "text",
+        "text": "If the bird is travelling north, the vertical position increases. If the bird is travelling south, t"
+      },
+      {
+        "questionId": "9618-W25-QP-42-Q2",
+        "leafId": "9618-W25-QP-42-Q2-A",
+        "page": 6,
+        "type": "text",
+        "text": "Write program code to declare the array local to the main program and store 20 unique random numbers"
+      },
+      {
+        "questionId": "9618-W25-QP-42-Q3",
+        "leafId": "9618-W25-QP-42-Q3-A",
+        "page": 10,
+        "type": "text",
+        "text": "The binary tree is stored as a global array with the identifier TreeArray. The left pointer, the dat"
+      },
+      {
+        "questionId": "9618-W25-QP-43-Q1",
+        "leafId": "9618-W25-QP-43-Q1-B-IV",
+        "page": 6,
+        "type": "text",
+        "text": "The method DisplayBoard() outputs the Code of each BoardObject stored in TheBoard using GetCode()"
+      },
+      {
+        "questionId": "9618-W25-QP-43-Q1",
+        "leafId": "9618-W25-QP-43-Q1-C-I",
+        "page": 7,
+        "type": "text",
+        "text": "The table gives the row and column position on the board to store each of the five objects created i"
+      },
+      {
+        "questionId": "9618-W25-QP-43-Q2",
+        "leafId": "9618-W25-QP-43-Q2-D",
+        "page": 10,
+        "type": "text",
+        "text": "The text file BinaryData.txt stores individual binary digits, '1' and '0'. Each digit is on a new li"
+      },
+      {
+        "questionId": "9618-W25-QP-43-Q3",
+        "leafId": "9618-W25-QP-43-Q3-B-I",
+        "page": 13,
+        "type": "text",
+        "text": "Write program code to amend the main program to store the string \"x=0;y=1;x=x+y;y++;\" in a local var"
+      },
+      {
+        "questionId": "0478-W19-QP-13-Q1",
+        "leafId": "0478-W19-QP-13-Q1-B-III",
+        "page": 3,
+        "type": "text",
+        "text": "The library’s archive system uses an error detection and correction system that combines a parity ch"
+      },
+      {
+        "questionId": "0478-W19-QP-13-Q4",
+        "leafId": "0478-W19-QP-13-Q4-C",
+        "page": 9,
+        "type": "text",
+        "text": "A sensor and a microprocessor are used to monitor the pH of the cleaning products. The system record"
+      },
+      {
+        "questionId": "0478-W19-QP-21-Q5",
+        "leafId": "0478-W19-QP-21-Q5-B",
+        "page": 11,
+        "type": "text",
+        "text": "State which of your fields would be most appropriate for a primary key and give a reason for your ch"
+      },
+      {
+        "questionId": "0478-W19-QP-21-Q5",
+        "leafId": "0478-W19-QP-21-Q5-C",
+        "page": 11,
+        "type": "text",
+        "text": "Complete the query-by-example grid to provide a list of car models using petrol and the number of do"
+      }
+    ],
+    "after": []
+  },
+  "nativeGridSpanRepeatedInCode": {
+    "before": [
+      {
+        "questionId": "0478-S19-QP-23-Q6",
+        "page": 15,
+        "gridId": "0478-S19-QP-23-Q6::GRID::15:grid:0",
+        "sourceSpanIds": [],
+        "matchingPhysicalRows": [
+          4,
+          5
+        ]
+      },
+      {
+        "questionId": "9618-S21-QP-11-Q3",
+        "page": 8,
+        "gridId": "9618-S21-QP-11-Q3::GRID::8:grid:0",
+        "sourceSpanIds": [],
+        "matchingPhysicalRows": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "questionId": "9618-S21-QP-12-Q4",
+        "page": 6,
+        "gridId": "9618-S21-QP-12-Q4::GRID::6:grid:1",
+        "sourceSpanIds": [],
+        "matchingPhysicalRows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "questionId": "9618-S21-QP-13-Q3",
+        "page": 8,
+        "gridId": "9618-S21-QP-13-Q3::GRID::8:grid:0",
+        "sourceSpanIds": [],
+        "matchingPhysicalRows": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "questionId": "9618-S21-QP-41-Q1",
+        "page": 2,
+        "gridId": "9618-S21-QP-41-Q1::GRID::2:grid:0",
+        "sourceSpanIds": [],
+        "matchingPhysicalRows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "questionId": "9618-S21-QP-42-Q1",
+        "page": 2,
+        "gridId": "9618-S21-QP-42-Q1::GRID::2:grid:0",
+        "sourceSpanIds": [],
+        "matchingPhysicalRows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "questionId": "9618-S21-QP-43-Q1",
+        "page": 2,
+        "gridId": "9618-S21-QP-43-Q1::GRID::2:grid:0",
+        "sourceSpanIds": [],
+        "matchingPhysicalRows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "questionId": "9618-W21-QP-41-Q3",
+        "page": 8,
+        "gridId": "9618-W21-QP-41-Q3::GRID::8:grid:0",
+        "sourceSpanIds": [],
+        "matchingPhysicalRows": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "questionId": "9618-W21-QP-42-Q3",
+        "page": 8,
+        "gridId": "9618-W21-QP-42-Q3::GRID::8:grid:0",
+        "sourceSpanIds": [],
+        "matchingPhysicalRows": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "questionId": "9618-S24-QP-23-Q8",
+        "page": 18,
+        "gridId": "9618-S24-QP-23-Q8::GRID::18:grid:0",
+        "sourceSpanIds": [],
+        "matchingPhysicalRows": [
+          1,
+          2
+        ]
+      },
+      {
+        "questionId": "9618-S24-QP-23-Q8",
+        "page": 20,
+        "gridId": "9618-S24-QP-23-Q8::GRID::20:grid:1",
+        "sourceSpanIds": [],
+        "matchingPhysicalRows": [
+          1,
+          2
+        ]
+      }
+    ],
+    "after": []
+  },
+  "remainingKnownDifferences": [],
+  "reviewCases": [
+    {
+      "questionId": "9618-S24-QP-21-Q5",
+      "pages": [
+        10
+      ],
+      "reason": "复核引号 CASE 标签、右侧表达式和原卷箭头"
+    },
+    {
+      "questionId": "0478-S19-QP-21-Q5",
+      "pages": [
+        13
+      ],
+      "reason": "全库扫描样本 · 小问题号和首段顺序"
+    },
+    {
+      "questionId": "0478-W19-QP-12-Q9",
+      "pages": [
+        8
+      ],
+      "reason": "全库扫描样本 · 小问题号和首段顺序"
+    }
+  ],
+  "inheritedSourceAuditSignals": {
+    "questionsWithoutUnifiedFlow": [],
+    "preReleaseWithoutLayout": [],
+    "blocksMissingNativeStyle_bold": [],
+    "blocksMissingNativeStyle_italic": [],
+    "blocksMissingNativeStyle_code": [
+      [
+        "0478-S20-QP-23-Q2",
+        8,
+        7
+      ],
+      [
+        "0478-S20-QP-23-Q2",
+        8,
+        11
+      ],
+      [
+        "0478-M22-QP-22-Q2-A",
+        8,
+        1
+      ],
+      [
+        "0478-W22-QP-21-Q2-A",
+        8,
+        1
+      ],
+      [
+        "0478-W22-QP-23-Q2-A",
+        8,
+        1
+      ],
+      [
+        "0478-M23-QP-22-Q2-A",
+        2,
+        4
+      ],
+      [
+        "0478-M23-QP-22-Q2-A",
+        2,
+        10
+      ],
+      [
+        "0478-W23-QP-23-Q4-B",
+        4,
+        1
+      ],
+      [
+        "9618-W21-QP-31-Q10-D",
+        14,
+        7
+      ],
+      [
+        "9618-W21-QP-32-Q10-D",
+        14,
+        7
+      ],
+      [
+        "9618-S22-QP-32-Q8-A",
+        11,
+        1
+      ],
+      [
+        "9618-W22-QP-31-Q11-B",
+        10,
+        4
+      ],
+      [
+        "9618-W22-QP-31-Q12-A",
+        11,
+        2
+      ],
+      [
+        "9618-W22-QP-32-Q11-B",
+        11,
+        2
+      ],
+      [
+        "9618-W22-QP-33-Q11-B",
+        10,
+        4
+      ],
+      [
+        "9618-W22-QP-33-Q12-A",
+        11,
+        2
+      ],
+      [
+        "9618-S23-QP-23-Q2-A",
+        4,
+        2
+      ],
+      [
+        "9618-S23-QP-31-Q10",
+        10,
+        2
+      ],
+      [
+        "9618-S23-QP-31-Q11-B",
+        11,
+        3
+      ],
+      [
+        "9618-S23-QP-32-Q6-B",
+        7,
+        2
+      ],
+      [
+        "9618-S23-QP-33-Q10",
+        10,
+        2
+      ],
+      [
+        "9618-S23-QP-33-Q11-B",
+        11,
+        3
+      ],
+      [
+        "9618-W23-QP-31-Q8-A",
+        8,
+        4
+      ],
+      [
+        "9618-W23-QP-31-Q10-B",
+        10,
+        2
+      ],
+      [
+        "9618-W23-QP-32-Q9-A-II",
+        8,
+        6
+      ],
+      [
+        "9618-W23-QP-32-Q12-B",
+        12,
+        5
+      ],
+      [
+        "9618-W23-QP-33-Q8-A",
+        8,
+        4
+      ],
+      [
+        "9618-W23-QP-33-Q10-B",
+        10,
+        2
+      ],
+      [
+        "9618-S24-QP-21-Q6-A",
+        13,
+        7
+      ],
+      [
+        "9618-S24-QP-21-Q8-A",
+        19,
+        1
+      ],
+      [
+        "9618-S24-QP-22-Q8-B",
+        19,
+        8
+      ],
+      [
+        "9618-S24-QP-31-Q10-B",
+        10,
+        1
+      ],
+      [
+        "9618-S24-QP-32-Q8-A",
+        9,
+        1
+      ],
+      [
+        "9618-S24-QP-33-Q10-B",
+        10,
+        1
+      ]
+    ],
+    "mixedFontCodeBlockCandidates": [
+      [
+        "9618-W21-QP-31-Q10-D",
+        14,
+        7
+      ],
+      [
+        "9618-W21-QP-32-Q10-D",
+        14,
+        7
+      ],
+      [
+        "9618-W22-QP-31-Q11-B",
+        10,
+        4
+      ],
+      [
+        "9618-W22-QP-33-Q11-B",
+        10,
+        4
+      ],
+      [
+        "9618-S23-QP-31-Q11-B",
+        11,
+        3
+      ],
+      [
+        "9618-S23-QP-33-Q11-B",
+        11,
+        3
+      ],
+      [
+        "9618-W23-QP-31-Q10-B",
+        10,
+        2
+      ],
+      [
+        "9618-W23-QP-32-Q9-A-II",
+        8,
+        6
+      ],
+      [
+        "9618-W23-QP-33-Q10-B",
+        10,
+        2
+      ],
+      [
+        "9618-S24-QP-21-Q6-A",
+        13,
+        7
+      ],
+      [
+        "9618-S24-QP-21-Q8-A",
+        19,
+        1
+      ],
+      [
+        "9618-S24-QP-22-Q8-B",
+        19,
+        8
+      ],
+      [
+        "9618-S24-QP-32-Q5-B",
+        6,
+        3
+      ]
+    ],
+    "possibleUnattachedListContinuations": [],
+    "sectionNavigationInText": [],
+    "unboundPageReferenceCandidates": [],
+    "paper4SubmissionTextInLeaf": [],
+    "shortVisualResponseCandidates": [],
+    "ordinaryLinesInWorkingSpaceLeafCandidates": [],
+    "logicGatePromptWithoutPageFigureCandidates": [],
+    "adjacentCodeBlockQuestions": [
+      [
+        "0478-M19-QP-22-Q3",
+        [
+          "0478-M19-QP-22-Q3"
+        ]
+      ],
+      [
+        "0478-S19-QP-22-Q2",
+        [
+          "0478-S19-QP-22-Q2-A"
+        ]
+      ],
+      [
+        "0478-S19-QP-22-Q3",
+        [
+          "0478-S19-QP-22-Q3"
+        ]
+      ],
+      [
+        "0478-S19-QP-23-Q2",
+        [
+          "0478-S19-QP-23-Q2-A"
+        ]
+      ],
+      [
+        "0478-S19-QP-23-Q3",
+        [
+          "0478-S19-QP-23-Q3"
+        ]
+      ],
+      [
+        "0478-W19-QP-23-Q4",
+        [
+          "0478-W19-QP-23-Q4"
+        ]
+      ],
+      [
+        "0478-W19-QP-23-Q5",
+        [
+          "0478-W19-QP-23-Q5"
+        ]
+      ],
+      [
+        "0478-M20-QP-22-Q3",
+        [
+          "0478-M20-QP-22-Q3"
+        ]
+      ],
+      [
+        "0478-S20-QP-21-Q5",
+        [
+          "0478-S20-QP-21-Q5"
+        ]
+      ],
+      [
+        "0478-S20-QP-22-Q4",
+        [
+          "0478-S20-QP-22-Q4"
+        ]
+      ],
+      [
+        "0478-S20-QP-23-Q3",
+        [
+          "0478-S20-QP-23-Q3"
+        ]
+      ],
+      [
+        "0478-S20-QP-23-Q5",
+        [
+          "0478-S20-QP-23-Q5"
+        ]
+      ],
+      [
+        "0478-W20-QP-21-Q4",
+        [
+          "0478-W20-QP-21-Q4"
+        ]
+      ],
+      [
+        "0478-W20-QP-22-Q4",
+        [
+          "0478-W20-QP-22-Q4"
+        ]
+      ],
+      [
+        "0478-W20-QP-22-Q5",
+        [
+          "0478-W20-QP-22-Q5"
+        ]
+      ],
+      [
+        "0478-W20-QP-23-Q4",
+        [
+          "0478-W20-QP-23-Q4"
+        ]
+      ],
+      [
+        "0478-M21-QP-22-Q3",
+        [
+          "0478-M21-QP-22-Q3"
+        ]
+      ],
+      [
+        "0478-S21-QP-21-Q5",
+        [
+          "0478-S21-QP-21-Q5"
+        ]
+      ],
+      [
+        "0478-S21-QP-23-Q5",
+        [
+          "0478-S21-QP-23-Q5"
+        ]
+      ],
+      [
+        "0478-W21-QP-21-Q2",
+        [
+          "0478-W21-QP-21-Q2"
+        ]
+      ],
+      [
+        "0478-W21-QP-21-Q4",
+        [
+          "0478-W21-QP-21-Q4"
+        ]
+      ],
+      [
+        "0478-W21-QP-22-Q4",
+        [
+          "0478-W21-QP-22-Q4"
+        ]
+      ],
+      [
+        "0478-W21-QP-22-Q5",
+        [
+          "0478-W21-QP-22-Q5"
+        ]
+      ],
+      [
+        "0478-W21-QP-23-Q2",
+        [
+          "0478-W21-QP-23-Q2"
+        ]
+      ],
+      [
+        "0478-W21-QP-23-Q4",
+        [
+          "0478-W21-QP-23-Q4"
+        ]
+      ],
+      [
+        "0478-M22-QP-22-Q4",
+        [
+          "0478-M22-QP-22-Q4"
+        ]
+      ],
+      [
+        "0478-S22-QP-21-Q4",
+        [
+          "0478-S22-QP-21-Q4-A"
+        ]
+      ],
+      [
+        "0478-S22-QP-22-Q4",
+        [
+          "0478-S22-QP-22-Q4"
+        ]
+      ],
+      [
+        "0478-S22-QP-23-Q5",
+        [
+          "0478-S22-QP-23-Q5"
+        ]
+      ],
+      [
+        "0478-W22-QP-21-Q4",
+        [
+          "0478-W22-QP-21-Q4"
+        ]
+      ],
+      [
+        "0478-W22-QP-22-Q6",
+        [
+          "0478-W22-QP-22-Q6"
+        ]
+      ],
+      [
+        "0478-W22-QP-23-Q4",
+        [
+          "0478-W22-QP-23-Q4"
+        ]
+      ],
+      [
+        "0478-M23-QP-22-Q2",
+        [
+          "0478-M23-QP-22-Q2-A"
+        ]
+      ],
+      [
+        "0478-M23-QP-22-Q8",
+        [
+          "0478-M23-QP-22-Q8"
+        ]
+      ],
+      [
+        "0478-S23-QP-21-Q4",
+        [
+          "0478-S23-QP-21-Q4"
+        ]
+      ],
+      [
+        "0478-S23-QP-21-Q7",
+        [
+          "0478-S23-QP-21-Q7"
+        ]
+      ],
+      [
+        "0478-S23-QP-22-Q9",
+        [
+          "0478-S23-QP-22-Q9"
+        ]
+      ],
+      [
+        "0478-S23-QP-23-Q2",
+        [
+          "0478-S23-QP-23-Q2"
+        ]
+      ],
+      [
+        "0478-S23-QP-23-Q7",
+        [
+          "0478-S23-QP-23-Q7"
+        ]
+      ],
+      [
+        "0478-W23-QP-21-Q8",
+        [
+          "0478-W23-QP-21-Q8-B"
+        ]
+      ],
+      [
+        "0478-W23-QP-21-Q9",
+        [
+          "0478-W23-QP-21-Q9-C"
+        ]
+      ],
+      [
+        "0478-W23-QP-22-Q6",
+        [
+          "0478-W23-QP-22-Q6"
+        ]
+      ],
+      [
+        "0478-W23-QP-23-Q5",
+        [
+          "0478-W23-QP-23-Q5",
+          "0478-W23-QP-23-Q5-B"
+        ]
+      ],
+      [
+        "0478-W23-QP-23-Q8",
+        [
+          "0478-W23-QP-23-Q8"
+        ]
+      ],
+      [
+        "0478-M24-QP-22-Q8",
+        [
+          "0478-M24-QP-22-Q8"
+        ]
+      ],
+      [
+        "0478-S24-QP-21-Q4",
+        [
+          "0478-S24-QP-21-Q4"
+        ]
+      ],
+      [
+        "0478-S24-QP-21-Q6",
+        [
+          "0478-S24-QP-21-Q6"
+        ]
+      ],
+      [
+        "0478-S24-QP-22-Q9",
+        [
+          "0478-S24-QP-22-Q9"
+        ]
+      ],
+      [
+        "0478-S24-QP-23-Q5",
+        [
+          "0478-S24-QP-23-Q5"
+        ]
+      ],
+      [
+        "0478-S24-QP-23-Q8",
+        [
+          "0478-S24-QP-23-Q8-C"
+        ]
+      ],
+      [
+        "0478-W24-QP-21-Q6",
+        [
+          "0478-W24-QP-21-Q6"
+        ]
+      ],
+      [
+        "0478-W24-QP-22-Q7",
+        [
+          "0478-W24-QP-22-Q7"
+        ]
+      ],
+      [
+        "0478-W24-QP-23-Q9",
+        [
+          "0478-W24-QP-23-Q9"
+        ]
+      ],
+      [
+        "0478-S25-QP-21-Q3",
+        [
+          "0478-S25-QP-21-Q3"
+        ]
+      ],
+      [
+        "0478-S25-QP-21-Q10",
+        [
+          "0478-S25-QP-21-Q10"
+        ]
+      ],
+      [
+        "0478-S25-QP-22-Q6",
+        [
+          "0478-S25-QP-22-Q6"
+        ]
+      ],
+      [
+        "0478-S25-QP-23-Q6",
+        [
+          "0478-S25-QP-23-Q6"
+        ]
+      ],
+      [
+        "0478-W25-QP-21-Q7",
+        [
+          "0478-W25-QP-21-Q7",
+          "0478-W25-QP-21-Q7-D"
+        ]
+      ],
+      [
+        "0478-W25-QP-22-Q5",
+        [
+          "0478-W25-QP-22-Q5"
+        ]
+      ],
+      [
+        "0478-W25-QP-22-Q8",
+        [
+          "0478-W25-QP-22-Q8"
+        ]
+      ],
+      [
+        "0478-W25-QP-23-Q6",
+        [
+          "0478-W25-QP-23-Q6"
+        ]
+      ],
+      [
+        "9618-S21-QP-41-Q2",
+        [
+          "9618-S21-QP-41-Q2-C"
+        ]
+      ],
+      [
+        "9618-S21-QP-42-Q2",
+        [
+          "9618-S21-QP-42-Q2-C"
+        ]
+      ],
+      [
+        "9618-S21-QP-43-Q2",
+        [
+          "9618-S21-QP-43-Q2-C"
+        ]
+      ],
+      [
+        "9618-W21-QP-11-Q6",
+        [
+          "9618-W21-QP-11-Q6-A"
+        ]
+      ],
+      [
+        "9618-W21-QP-12-Q6",
+        [
+          "9618-W21-QP-12-Q6-A-II"
+        ]
+      ],
+      [
+        "9618-W21-QP-13-Q6",
+        [
+          "9618-W21-QP-13-Q6-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-12-Q5",
+        [
+          "9618-S22-QP-12-Q5-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-13-Q3",
+        [
+          "9618-S22-QP-13-Q3-C"
+        ]
+      ],
+      [
+        "9618-S22-QP-22-Q5",
+        [
+          "9618-S22-QP-22-Q5"
+        ]
+      ],
+      [
+        "9618-S22-QP-22-Q6",
+        [
+          "9618-S22-QP-22-Q6"
+        ]
+      ],
+      [
+        "9618-S22-QP-23-Q6",
+        [
+          "9618-S22-QP-23-Q6-B"
+        ]
+      ],
+      [
+        "9618-S22-QP-23-Q8",
+        [
+          "9618-S22-QP-23-Q8-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-31-Q7",
+        [
+          "9618-S22-QP-31-Q7-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-31-Q9",
+        [
+          "9618-S22-QP-31-Q9-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-32-Q4",
+        [
+          "9618-S22-QP-32-Q4-A",
+          "9618-S22-QP-32-Q4-B"
+        ]
+      ],
+      [
+        "9618-S22-QP-33-Q7",
+        [
+          "9618-S22-QP-33-Q7-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-33-Q9",
+        [
+          "9618-S22-QP-33-Q9-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-41-Q3",
+        [
+          "9618-S22-QP-41-Q3-B"
+        ]
+      ],
+      [
+        "9618-S22-QP-43-Q3",
+        [
+          "9618-S22-QP-43-Q3-B"
+        ]
+      ],
+      [
+        "9618-W22-QP-11-Q4",
+        [
+          "9618-W22-QP-11-Q4-A"
+        ]
+      ],
+      [
+        "9618-W22-QP-21-Q6",
+        [
+          "9618-W22-QP-21-Q6"
+        ]
+      ],
+      [
+        "9618-W22-QP-32-Q10",
+        [
+          "9618-W22-QP-32-Q10-B"
+        ]
+      ],
+      [
+        "9618-W22-QP-42-Q3",
+        [
+          "9618-W22-QP-42-Q3-D"
+        ]
+      ],
+      [
+        "9618-S23-QP-22-Q1",
+        [
+          "9618-S23-QP-22-Q1"
+        ]
+      ],
+      [
+        "9618-S23-QP-22-Q5",
+        [
+          "9618-S23-QP-22-Q5"
+        ]
+      ],
+      [
+        "9618-S23-QP-23-Q1",
+        [
+          "9618-S23-QP-23-Q1"
+        ]
+      ],
+      [
+        "9618-S23-QP-31-Q6",
+        [
+          "9618-S23-QP-31-Q6-A",
+          "9618-S23-QP-31-Q6-B"
+        ]
+      ],
+      [
+        "9618-S23-QP-31-Q11",
+        [
+          "9618-S23-QP-31-Q11-B"
+        ]
+      ],
+      [
+        "9618-S23-QP-32-Q3",
+        [
+          "9618-S23-QP-32-Q3-A",
+          "9618-S23-QP-32-Q3-B"
+        ]
+      ],
+      [
+        "9618-S23-QP-33-Q6",
+        [
+          "9618-S23-QP-33-Q6-A",
+          "9618-S23-QP-33-Q6-B"
+        ]
+      ],
+      [
+        "9618-S23-QP-33-Q11",
+        [
+          "9618-S23-QP-33-Q11-B"
+        ]
+      ],
+      [
+        "9618-S23-QP-41-Q3",
+        [
+          "9618-S23-QP-41-Q3-B-I",
+          "9618-S23-QP-41-Q3-B-II"
+        ]
+      ],
+      [
+        "9618-S23-QP-42-Q1",
+        [
+          "9618-S23-QP-42-Q1-C"
+        ]
+      ],
+      [
+        "9618-S23-QP-43-Q3",
+        [
+          "9618-S23-QP-43-Q3-B-I",
+          "9618-S23-QP-43-Q3-B-II"
+        ]
+      ],
+      [
+        "9618-W23-QP-11-Q3",
+        [
+          "9618-W23-QP-11-Q3-A"
+        ]
+      ],
+      [
+        "9618-W23-QP-13-Q3",
+        [
+          "9618-W23-QP-13-Q3-B-I"
+        ]
+      ],
+      [
+        "9618-W23-QP-21-Q5",
+        [
+          "9618-W23-QP-21-Q5"
+        ]
+      ],
+      [
+        "9618-W23-QP-22-Q5",
+        [
+          "9618-W23-QP-22-Q5"
+        ]
+      ],
+      [
+        "9618-W23-QP-23-Q5",
+        [
+          "9618-W23-QP-23-Q5"
+        ]
+      ],
+      [
+        "9618-W23-QP-31-Q10",
+        [
+          "9618-W23-QP-31-Q10-B"
+        ]
+      ],
+      [
+        "9618-W23-QP-32-Q9",
+        [
+          "9618-W23-QP-32-Q9-A-II"
+        ]
+      ],
+      [
+        "9618-W23-QP-33-Q10",
+        [
+          "9618-W23-QP-33-Q10-B"
+        ]
+      ],
+      [
+        "9618-W23-QP-42-Q2",
+        [
+          "9618-W23-QP-42-Q2"
+        ]
+      ],
+      [
+        "9618-S24-QP-21-Q5",
+        [
+          "9618-S24-QP-21-Q5"
+        ]
+      ],
+      [
+        "9618-S24-QP-22-Q5",
+        [
+          "9618-S24-QP-22-Q5"
+        ]
+      ],
+      [
+        "9618-S24-QP-23-Q5",
+        [
+          "9618-S24-QP-23-Q5"
+        ]
+      ],
+      [
+        "9618-S24-QP-42-Q3",
+        [
+          "9618-S24-QP-42-Q3-B-I"
+        ]
+      ],
+      [
+        "9618-W24-QP-22-Q4",
+        [
+          "9618-W24-QP-22-Q4"
+        ]
+      ],
+      [
+        "9618-W24-QP-22-Q5",
+        [
+          "9618-W24-QP-22-Q5"
+        ]
+      ],
+      [
+        "9618-W24-QP-42-Q2",
+        [
+          "9618-W24-QP-42-Q2-C"
+        ]
+      ],
+      [
+        "9618-S25-QP-21-Q4",
+        [
+          "9618-S25-QP-21-Q4"
+        ]
+      ],
+      [
+        "9618-S25-QP-22-Q6",
+        [
+          "9618-S25-QP-22-Q6"
+        ]
+      ],
+      [
+        "9618-S25-QP-23-Q7",
+        [
+          "9618-S25-QP-23-Q7-B-II"
+        ]
+      ],
+      [
+        "9618-W25-QP-21-Q5",
+        [
+          "9618-W25-QP-21-Q5"
+        ]
+      ],
+      [
+        "9618-W25-QP-22-Q4",
+        [
+          "9618-W25-QP-22-Q4-B"
+        ]
+      ],
+      [
+        "9618-W25-QP-23-Q5",
+        [
+          "9618-W25-QP-23-Q5"
+        ]
+      ],
+      [
+        "0478-W19-QP-22-Q3",
+        [
+          "0478-W19-QP-22-Q3-A"
+        ]
+      ]
+    ],
+    "allZeroNumberedAstCandidates": []
+  }
+}

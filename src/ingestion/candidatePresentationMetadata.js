@@ -72,32 +72,46 @@ function removeSectionNavigation(scope) {
   if (omitted.length) scope.sectionNavigation = omitted;
 }
 
+const WORKING_SPACE_TITLE = /^Working\s+space\s*:?\s*[.·…\s]*$/i;
+
 function classifyWorkingSpace(scope, pages) {
-  const responses = scope.responseAreas || [];
-  for (const response of responses) {
-    if (response.type !== "answer_line" || response.leadingLabel || response.source?.leadingLabel) continue;
-    const page = pages.get(response.pageNumber);
-    const responseBounds = bounds(response.bbox);
-    if (!page || !responseBounds) continue;
-    const title = page.items.findLast(item => item.regionType === "response_area_label" && item.tokenIndex === 0
-      && /^Working space:?$/i.test((item.sourceSpanText || "").trim()) && (itemBounds(item)?.[3] ?? Infinity) < responseBounds[1]);
-    if (!title) continue;
-    const titleBounds = itemBounds(title);
-    const precedingScore = page.items.findLast(item => {
-      const score = itemBounds(item);
-      return score && /^\[\d+\]$/.test(item.sourceSpanText?.trim() || "")
-        && score[2] >= page.width * 0.84 && score[1] < titleBounds[1] && score[3] <= titleBounds[3];
+  for (const pageNumber of new Set((scope.responseAreas || []).map(area => area.pageNumber))) {
+    const page = pages.get(pageNumber);
+    if (!page) continue;
+    const titles = page.items.filter(item => item.tokenIndex === 0 && itemBounds(item)
+      && WORKING_SPACE_TITLE.test((item.sourceSpanText || item.text || "").trim()));
+    if (!titles.length) continue;
+    const responses = scope.responseAreas.filter(area => area.pageNumber === pageNumber && bounds(area.bbox))
+      .sort((left, right) => bounds(left.bbox)[1] - bounds(right.bbox)[1]);
+    const boundaries = page.items.flatMap(item => {
+      const box = itemBounds(item);
+      if (!box) return [];
+      const score = /^\[\d+\]$/.test((item.sourceSpanText || "").trim()) && box[2] >= page.width * .84;
+      const otherContent = ["content", "response_area_label", "answer_line_label"].includes(item.regionType) && /[\p{L}\d]/u.test(item.text);
+      return score || otherContent ? [{ item, box, score }] : [];
     });
-    const scoreBounds = precedingScore && itemBounds(precedingScore);
-    if (!scoreBounds || !responses.some(area => area.type === "answer_line" && area.pageNumber === response.pageNumber
-      && (bounds(area.bbox)?.[3] ?? Infinity) <= scoreBounds[1] + 1)) continue;
-    const interveningContent = page.items.some(item => item.regionType === "content" && /[\p{L}\d]/u.test(item.text)
-      && (itemBounds(item)?.[1] ?? -1) > itemBounds(title)[3] + 1 && itemBounds(item)[3] < responseBounds[1] - 1);
-    if (interveningContent) continue;
-    response.purpose = "working_space";
-    response.marks = null;
-    response.workingSpaceSourceSpanIds = rowItems(page, title).map(sourceId);
-    response.workingSpaceScoreBoundarySpanId = sourceId(precedingScore);
+    for (const title of titles) {
+      const titleBox = itemBounds(title);
+      const titleIds = new Set(rowItems(page, title).filter(item => item.regionType !== "answer_line").map(sourceId));
+      const nextBoundary = Math.min(
+        ...boundaries.filter(({ item, box }) => !titleIds.has(sourceId(item)) && box[1] > titleBox[1] + 3).map(({ box }) => box[1]),
+        ...(page.nativeTables || []).map(table => bounds(table.bbox)?.[1]).filter(y => y > titleBox[1] + 3),
+      );
+      const precedingScore = boundaries.findLast(({ score, box }) => score && box[1] < titleBox[1] && box[3] <= titleBox[3]);
+      let lastTop = titleBox[1];
+      for (const response of responses) {
+        const answerBox = bounds(response.bbox);
+        if (answerBox[1] < titleBox[1] - 3) continue;
+        if (answerBox[1] + 2 >= nextBoundary || answerBox[1] - lastTop > 35) break;
+        const label = response.leadingLabel || response.source?.leadingLabel?.text || "";
+        if (response.type !== "answer_line" || (label && !WORKING_SPACE_TITLE.test(label.trim()))) break;
+        response.purpose = "working_space";
+        response.marks = null;
+        response.workingSpaceSourceSpanIds = [...titleIds];
+        if (precedingScore) response.workingSpaceScoreBoundarySpanId = sourceId(precedingScore.item);
+        lastTop = answerBox[1];
+      }
+    }
   }
 }
 

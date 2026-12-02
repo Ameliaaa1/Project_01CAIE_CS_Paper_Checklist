@@ -1,6 +1,6 @@
 # PaperLens Phase 1 semantic review
 
-Status: `VALIDATED`
+Status: `APPROVED`
 
 Owner: Repository maintainers
 
@@ -354,3 +354,51 @@ out-of-sample questions. The review packet and blank checklist are in
 `data/human-gate1-r3-spotcheck-packet.md` and
 `data/human-gate1-r3-checklist.md`. The gate state is
 `AWAITING_HUMAN_GATE_1_R3_REVIEW`.
+
+## Phase 1 closure and Human Gate #1 approval
+
+The owner approved **Human Gate #1** after all 37 R5 spot checks passed.
+The original 35 questions retain their R4 order. Two QBE variants extend the
+coverage. The R4 pending checks #12 and #13 and the two R4 failures #26 and
+#34 passed in R5. The separate technical and human evidence is preserved below.
+[R4 review](../data/human-gate1-r4-review-results.md) ·
+[R5 review](../data/human-gate1-r5-review-results.md) ·
+[Structured human result](../data/human-gate1-r5-review-results.json)
+
+| Check | R4 | R5 |
+| --- | ---: | ---: |
+| QP validation | 216/216 | 216/216 |
+| Question rendering contract and quality | 1690/1690 | 1690/1690 |
+| HR/HC anchors | 10/10 | 10/10 |
+| Human spot checks | 31 PASS, 2 FAIL, 2 PENDING | 37 PASS, 0 FAIL, 0 PENDING |
+
+R5 retained the 31 R4 passing cases and both R4 pending controls. The full run
+reported no added or removed questions and no new diagnostic. The corpus audit
+covered 3,276 pages and 5,180 leaves. Native QBE evidence supports 40 grids,
+including 26 recovered writable blank grids. The retained source figures and
+table/answer structure passed the candidate integrity checks.
+[Full QP validation](../data/phase1-gate1-r5-final.json) ·
+[Source anchors](../data/phase1-gate1-r5-human-anchor-check.json) ·
+[Corpus audit](../data/gate1-r5-corpus-audit-after.json)
+
+### Frozen R5 candidate
+
+The approved canonical input is the local, read-only candidate under
+`output/candidate-v2-r5/`. The directory remains outside Git. The committed
+manifest records the SHA-256 of every file and the corresponding review and
+validation artifacts. Recompute the input digests before any derived build.
+[Golden baseline manifest](../data/phase1-r5-golden-baseline.json)
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Candidate tree, 368 files | `3441f7242e7a00deb165694d45366d5787467c30fc6e17d8ecb98c6130046d32` |
+| Candidate question store | `6acd2b4291004ff984d9fb93f913c2c2075f1a559c7105924796ab6c05c332a3` |
+| Candidate question index | `f6ee7326d61b6dcdd54af79661f625dcff05e8d38e1acd15886f05350ee10115` |
+| Rendering integrity | `8346e1d54b9229dcd4b579bbb5165da3381a78ebe518bc58fe916234a151700b` |
+| Offline review HTML | `4c3e0670da4e22289b9ae3604f3a13d649e33d3fdcabd26feb6520c1b059d956` |
+
+Human review is `HUMAN_REVIEW_PASS`, and Human Gate #1 is `APPROVED`.
+The production and browser index bytes retain the earlier legacy contract
+used by `public/app.js`. Phase 2 derives Mark Scheme links and retrieval data
+from the approved R5 bytes. The R5 snapshot records 2 questions without an MS
+mapping and 14 unmatched MS entries for Phase 2 reconciliation.

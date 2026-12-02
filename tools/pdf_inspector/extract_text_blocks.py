@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import unicodedata
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,7 @@ def span_text(span: dict[str, Any]) -> str:
     return "".join(str(char.get("c", "")) for char in span.get("chars", []))
 
 
-def span_chars(span: dict[str, Any], glyph_proofs: dict) -> list[dict[str, Any]]:
+def span_chars(span: dict[str, Any], glyph_proofs: dict, typography_proofs: dict) -> list[dict[str, Any]]:
     """Return raw character geometry for independent source binding.
 
     PyMuPDF's span bbox covers the whole source span.  For mixed text/answer
@@ -33,13 +34,16 @@ def span_chars(span: dict[str, Any], glyph_proofs: dict) -> list[dict[str, Any]]
         bbox = char.get("bbox")
         if not value or not bbox or len(bbox) != 4:
             continue
-        proof = glyph_proofs.get((span.get("font"), value, tuple(char.get("origin") or ())))
+        key = (span.get("font"), value, tuple(char.get("origin") or ()))
+        proof = glyph_proofs.get(key)
+        typography = typography_proofs.get(key, {})
         replacement = proof.get("displayText") if proof else None
         records.append({
             "text": replacement or value,
             **({"sourceText": value} if replacement else {}),
             "bbox": [float(value) for value in bbox],
             **({"fontGlyphEvidence": proof} if proof else {}),
+            **typography,
         })
     return records
 
@@ -233,6 +237,145 @@ def visible_font_glyph_proofs(page: pymupdf.Page, raw: dict, font_cache: dict) -
     return {key: proof for key, proof in proofs.items() if key not in conflicts}
 
 
+# Some CID-keyed CFF fonts combine outlines from more than one weight under
+# a neutral font name. Rasterize the embedded glyph in isolation so the
+# measurement cannot absorb neighbouring text or marks from the PDF page.
+def glyph_outline(font: pymupdf.Font, glyph_id: int) -> tuple[dict[int, int], float]:
+    mu = pymupdf.mupdf
+    transform = mu.FzMatrix(64, 0, 0, 64, 0, 0)
+    pixmap = mu.fz_render_glyph_pixmap(font.this, glyph_id, transform, mu.FzIrect(-128, -128, 128, 128), 8)
+    if pixmap.m_internal is None:
+        return {}, 0
+    samples = pixmap.fz_pixmap_samples_memoryview()
+    x, y, stride = pixmap.x(), pixmap.y(), pixmap.stride()
+    ink = {
+        (row + y) * 256 + column + x: opacity
+        for row in range(pixmap.h())
+        for column in range(pixmap.w())
+        if (opacity := samples[row * stride + column]) > 12
+    }
+    return ink, font.this.fz_advance_glyph(glyph_id, 0)
+
+
+@lru_cache(maxsize=8)
+def reference_font(name: str) -> pymupdf.Font:
+    return pymupdf.Font(name)
+
+
+@lru_cache(maxsize=1024)
+def reference_outline(name: str, character: str) -> tuple[dict[int, int], float]:
+    font = reference_font(name)
+    glyph_id = font.has_glyph(ord(character), fallback=False)
+    return glyph_outline(font, glyph_id) if glyph_id else ({}, 0)
+
+
+def measure_glyph_typography(font: pymupdf.Font, glyph_id: int, character: str) -> dict:
+    # Compare isolated outlines in the same em and preserve the separate
+    # precision thresholds for weight and font-family evidence.
+    try:
+        ink, advance = glyph_outline(font, glyph_id)
+        ink_mass = sum(ink.values())
+        if not ink_mass:
+            return {}
+        scores = []
+        for name in ("helv", "hebo", "heit", "hebi", "cour", "cobo", "coit", "cobi"):
+            reference, reference_advance = reference_outline(name, character)
+            if not reference:
+                continue
+            overlap = sum(min(value, reference.get(position, 0)) for position, value in ink.items())
+            score = 2 * overlap / (ink_mass + sum(reference.values())) - abs(advance - reference_advance) / 2
+            scores.append((score, name))
+        if len(scores) < 2:
+            return {}
+        scores.sort(reverse=True)
+        (score, name), (runner_up, _) = scores[:2]
+        proofs = {}
+        regular = {"hebo": "helv", "hebi": "heit", "cobo": "cour", "cobi": "coit"}.get(name)
+        if character.isalnum() and regular and score >= .80 and score - runner_up >= .055:
+            regular_ink = sum(reference_outline(regular, character)[0].values())
+            if regular_ink and ink_mass >= regular_ink * 1.12:
+                proofs["glyphWeightEvidence"] = {
+                    "method": "EMBEDDED_CFF_OUTLINE_WEIGHT",
+                    "outlineScore": round(score, 4),
+                    "regularInkRatio": round(ink_mass / regular_ink, 4),
+                }
+        # CID fonts may merge Helvetica and Courier under one resource name.
+        # Require a native 600-unit advance and a clear shape win over the
+        # proportional family. Narrow glyphs can have lower pixel overlap.
+        if name.startswith("co") and abs(advance - .600) <= .001 and score >= .60:
+            proportional_score = next((value for value, reference in scores if reference.startswith("he")), None)
+            if proportional_score is not None and score - proportional_score >= .10:
+                proofs["glyphMonospaceEvidence"] = {
+                    "method": "EMBEDDED_CFF_MONOSPACE_OUTLINE",
+                    "advanceEm": round(advance, 4),
+                    "outlineScore": round(score, 4),
+                    "bestProportionalScore": round(proportional_score, 4),
+                }
+        return proofs
+    except (AttributeError, RuntimeError, TypeError, ValueError):
+        return {}
+
+
+def visible_glyph_typography(page: pymupdf.Page, raw: dict, font_cache: dict, glyph_typography: dict) -> dict:
+    candidates = {
+        (span["font"], char["c"], tuple(char.get("origin") or ()))
+        for block in raw.get("blocks", [])
+        for line in block.get("lines", [])
+        for span in line.get("spans", [])
+        if re.fullmatch(r"AllAndNone\d*", span.get("font") or "", re.I)
+        for char in span.get("chars", [])
+        if len(char.get("c", "")) == 1 and char["c"].isprintable() and not char["c"].isspace()
+    }
+    if not candidates:
+        return {}
+    face_xrefs: dict[str, set[int]] = {}
+    for xref, format_name, subtype, face, *_ in page.get_fonts(full=True):
+        face = face.split("+")[-1]
+        if format_name != "cid" or subtype != "Type0" or not re.fullmatch(r"AllAndNone\d*", face, re.I):
+            continue
+        kind, descendants = page.parent.xref_get_key(xref, "DescendantFonts")
+        descendant = re.fullmatch(r"\[\s*(\d+)\s+\d+\s+R\s*\]", descendants) if kind == "array" else None
+        if descendant and page.parent.xref_get_key(int(descendant[1]), "Subtype") == ("name", "/CIDFontType0"):
+            face_xrefs.setdefault(face, set()).add(xref)
+    proofs = {}
+    seen = set()
+    conflicting = set()
+    for span in page.get_texttrace():
+        face = span["font"]
+        xrefs = face_xrefs.get(face, set())
+        if len(xrefs) != 1 or span["type"] != 0 or span["opacity"] <= 0:
+            continue
+        xref = next(iter(xrefs))
+        for unicode_value, glyph_id, origin, _ in span["chars"]:
+            if glyph_id <= 0 or not 0 <= unicode_value <= 0x10FFFF:
+                continue
+            character = chr(unicode_value)
+            key = (face, character, tuple(origin))
+            if key not in candidates:
+                continue
+            # An observed native GID is authoritative only if the loaded
+            # resource resolves its PDF ToUnicode mapping to that character.
+            if xref not in font_cache:
+                font_cache[xref] = font_resource_proofs(page.parent, xref)
+            font, gid_to_text = font_cache[xref]
+            if font is None or gid_to_text.get(glyph_id) != character:
+                conflicting.add(key)
+                continue
+            proof_key = (xref, glyph_id)
+            if proof_key not in glyph_typography:
+                glyph_typography[proof_key] = measure_glyph_typography(font, glyph_id, character)
+            proof = {
+                field: {**evidence, "fontXref": xref, "glyphId": glyph_id}
+                for field, evidence in glyph_typography[proof_key].items()
+            }
+            if key in seen and proofs.get(key, {}) != proof:
+                conflicting.add(key)
+            seen.add(key)
+            if proof:
+                proofs[key] = proof
+    return {key: proof for key, proof in proofs.items() if key not in conflicting}
+
+
 def rotate_point(x: float, y: float, width: float, height: float, rotation: int) -> tuple[float, float]:
     """Map an unrotated PDF top-left point into the displayed page frame.
 
@@ -318,12 +461,14 @@ def extract_text_blocks(pdf_path: Path, presentation_regions: bool = True) -> di
     pages: list[dict[str, Any]] = []
     with pymupdf.open(pdf_path) as document:
         font_cache: dict = {}
+        font_typography: dict = {}
         for page_index, page in enumerate(document, start=1):
             rotation = int(page.rotation or 0) % 360
             raw_width = float(page.cropbox.width)
             raw_height = float(page.cropbox.height)
             raw = page.get_text("rawdict", sort=True)
             glyph_proofs = visible_font_glyph_proofs(page, raw, font_cache)
+            typography_proofs = visible_glyph_typography(page, raw, font_cache, font_typography)
             spans: list[dict[str, Any]] = []
             for block_index, block in enumerate(raw.get("blocks", [])):
                 if block.get("type") != 0:
@@ -331,7 +476,7 @@ def extract_text_blocks(pdf_path: Path, presentation_regions: bool = True) -> di
                 for line_index, line in enumerate(block.get("lines", [])):
                     for span_index, span in enumerate(line.get("spans", [])):
                         raw_text = span_text(span)
-                        chars = span_chars(span, glyph_proofs)
+                        chars = span_chars(span, glyph_proofs, typography_proofs)
                         text = ("".join(char["text"] for char in chars) or raw_text).strip()
                         if not text:
                             continue

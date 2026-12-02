@@ -1,0 +1,245 @@
+{
+  "anchorEvidenceSha256": "0fac778cb8ff6b1d46632e753b5b16472c7310d5633a6f73f239a83c8a8d8fbc",
+  "records": [
+    {
+      "caseId": "HC-01",
+      "questionId": "0478-S25-QP-12-Q1",
+      "relativePdf": "caie-igcse-0478/2025-May-June/0478_s25_qp_12.pdf",
+      "sourcePdfSha256": "1e8dfa4e4b3cf5caa95fc3d1523ebd82b88ca9f665196a1872c3d0d8485a4c31",
+      "formalSemanticIrHash": "af2d1483e83ca5cbf0673ff7deaa68938677c41f80912b71d9d14f734ee69f64",
+      "checks": {
+        "sourceIdentityConserved": true,
+        "leafOrderAndScoresConserved": true,
+        "scoreTextAndSpansConserved": true,
+        "physicalSlotsConserved": true,
+        "scoreTotalConserved": true,
+        "existingPrintedCodeLinesConserved": true,
+        "ownershipPass": true,
+        "boundSemanticEvidencePass": true
+      },
+      "existingMarkProvenance": {
+        "status": "PASS",
+        "failures": []
+      },
+      "relevantChanges": {},
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "caseId": "HC-02",
+      "questionId": "9618-S21-QP-11-Q1",
+      "relativePdf": "caie-as-a-level-9618/2021 May June/9618_s21_qp_11.pdf",
+      "sourcePdfSha256": "d73fa3294ec38a62d756742887a1bfc99909a2135ea86ac4a6713915fc305453",
+      "formalSemanticIrHash": "aa15732e299a37814fb4ecf664af6089d050a4495d2e8c7b9ab210e989c6efe2",
+      "checks": {
+        "sourceIdentityConserved": true,
+        "leafOrderAndScoresConserved": true,
+        "scoreTextAndSpansConserved": true,
+        "physicalSlotsConserved": true,
+        "scoreTotalConserved": true,
+        "existingPrintedCodeLinesConserved": true,
+        "ownershipPass": true,
+        "boundSemanticEvidencePass": true
+      },
+      "existingMarkProvenance": {
+        "status": "PASS",
+        "failures": []
+      },
+      "relevantChanges": {},
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "caseId": "HR-01",
+      "questionId": "0478-M19-QP-12-Q4",
+      "relativePdf": "caie-igcse-0478/2019-March/0478_m19_qp_12.pdf",
+      "sourcePdfSha256": "be7caf4bdc0e0b6f60968af52f618b589006a140e8f87da0ba46eaa18341084d",
+      "formalSemanticIrHash": "50cf46183841b229d9689843c355db9e4be196510c8038c5110714257f111b70",
+      "checks": {
+        "sourceIdentityConserved": true,
+        "leafOrderAndScoresConserved": true,
+        "scoreTextAndSpansConserved": true,
+        "physicalSlotsConserved": true,
+        "scoreTotalConserved": true,
+        "existingPrintedCodeLinesConserved": true,
+        "ownershipPass": true,
+        "boundSemanticEvidencePass": true
+      },
+      "existingMarkProvenance": {
+        "status": "PASS",
+        "failures": []
+      },
+      "relevantChanges": {},
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "caseId": "HR-02",
+      "questionId": "9618-S24-QP-22-Q1",
+      "relativePdf": "caie-as-a-level-9618/2024 May June/9618_s24_qp_22.pdf",
+      "sourcePdfSha256": "2a454e3660ac7d44569a829e3039acdd32204216385d645a370f1c00a7714c46",
+      "formalSemanticIrHash": "6f5d5042a9d9d47d43bef9c5c06eb467441dc693eb1ee0d1426fd8aa9dcd04f2",
+      "checks": {
+        "sourceIdentityConserved": true,
+        "leafOrderAndScoresConserved": true,
+        "scoreTextAndSpansConserved": true,
+        "physicalSlotsConserved": true,
+        "scoreTotalConserved": true,
+        "existingPrintedCodeLinesConserved": true,
+        "ownershipPass": true,
+        "boundSemanticEvidencePass": true
+      },
+      "existingMarkProvenance": {
+        "status": "PASS",
+        "failures": []
+      },
+      "relevantChanges": {},
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "caseId": "HR-03",
+      "questionId": "9618-W25-QP-13-Q7",
+      "relativePdf": "caie-as-a-level-9618/2025 Oct Nov/9618_w25_qp_13.pdf",
+      "sourcePdfSha256": "9b5d7e33de24afb406ddc00c253ebf37b4240e6b21f3c1a7f6f1eb82aba78cc6",
+      "formalSemanticIrHash": "ca80b9a2076cb102e2f4c447976fdbbbde9f67f13b8687aedf28636d39b768b6",
+      "checks": {
+        "sourceIdentityConserved": true,
+        "leafOrderAndScoresConserved": true,
+        "scoreTextAndSpansConserved": true,
+        "physicalSlotsConserved": true,
+        "scoreTotalConserved": true,
+        "existingPrintedCodeLinesConserved": true,
+        "ownershipPass": true,
+        "boundSemanticEvidencePass": true
+      },
+      "existingMarkProvenance": {
+        "status": "PASS",
+        "failures": []
+      },
+      "relevantChanges": {},
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "caseId": "HR-04",
+      "questionId": "0478-S25-QP-23-Q3",
+      "relativePdf": "caie-igcse-0478/2025-May-June/0478_s25_qp_23.pdf",
+      "sourcePdfSha256": "36be017d37e85d983e6f933302954abeabba9437eb0983c1c97b40e3a0981a20",
+      "formalSemanticIrHash": "bec54c6c650f3eefb9c4dac1bb9ddef9965196eb30ff27b717862bdc6a2376cb",
+      "checks": {
+        "sourceIdentityConserved": true,
+        "leafOrderAndScoresConserved": true,
+        "scoreTextAndSpansConserved": true,
+        "physicalSlotsConserved": true,
+        "scoreTotalConserved": true,
+        "existingPrintedCodeLinesConserved": true,
+        "ownershipPass": true,
+        "boundSemanticEvidencePass": true
+      },
+      "existingMarkProvenance": {
+        "status": "PASS",
+        "failures": []
+      },
+      "relevantChanges": {},
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "caseId": "HR-05",
+      "questionId": "9618-S24-QP-31-Q10",
+      "relativePdf": "caie-as-a-level-9618/2024 May June/9618_s24_qp_31.pdf",
+      "sourcePdfSha256": "450570faa4a9960fd61ca3ec40b68ad4b34cac382f80fcb0b31f744e47b5cc1f",
+      "formalSemanticIrHash": "1d5d322ca0e4b214c641929f8de9e13f13c42ac3a291700821f3e6fc8f5ac96d",
+      "checks": {
+        "sourceIdentityConserved": true,
+        "leafOrderAndScoresConserved": true,
+        "scoreTextAndSpansConserved": true,
+        "physicalSlotsConserved": true,
+        "scoreTotalConserved": true,
+        "existingPrintedCodeLinesConserved": true,
+        "ownershipPass": true,
+        "boundSemanticEvidencePass": true
+      },
+      "existingMarkProvenance": {
+        "status": "PASS",
+        "failures": []
+      },
+      "relevantChanges": {},
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "caseId": "HR-06",
+      "questionId": "9618-S23-QP-31-Q10",
+      "relativePdf": "caie-as-a-level-9618/2023 May June/9618_s23_qp_31.pdf",
+      "sourcePdfSha256": "bf8defaaaca6593f2e2ff3091793d2582a7db9e6ba5578f819c1ddf39e37e0c3",
+      "formalSemanticIrHash": "ac8712efe67b76a1e56de95e379795a858abc6bd993799753444869bb80a8f89",
+      "checks": {
+        "sourceIdentityConserved": true,
+        "leafOrderAndScoresConserved": true,
+        "scoreTextAndSpansConserved": true,
+        "physicalSlotsConserved": true,
+        "scoreTotalConserved": true,
+        "existingPrintedCodeLinesConserved": true,
+        "ownershipPass": true,
+        "boundSemanticEvidencePass": true
+      },
+      "existingMarkProvenance": {
+        "status": "PASS",
+        "failures": []
+      },
+      "relevantChanges": {},
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "caseId": "HR-07",
+      "questionId": "0478-W22-QP-23-Q2",
+      "relativePdf": "caie-igcse-0478/2022-Oct-Nov/0478_w22_qp_23.pdf",
+      "sourcePdfSha256": "f22abe2612555e8bf4496d3ec59e7776361ca56a6e404ab094d91619d16d36ae",
+      "formalSemanticIrHash": "b8f8cb5bd608635e318a15e9ce5a2955199c4df50032569b34ad5a8f181fee59",
+      "checks": {
+        "sourceIdentityConserved": true,
+        "leafOrderAndScoresConserved": true,
+        "scoreTextAndSpansConserved": true,
+        "physicalSlotsConserved": true,
+        "scoreTotalConserved": true,
+        "existingPrintedCodeLinesConserved": true,
+        "ownershipPass": true,
+        "boundSemanticEvidencePass": true
+      },
+      "existingMarkProvenance": {
+        "status": "PASS",
+        "failures": []
+      },
+      "relevantChanges": {},
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "caseId": "HR-08",
+      "questionId": "9618-S22-QP-32-Q8",
+      "relativePdf": "caie-as-a-level-9618/2022 May June/9618_s22_qp_32.pdf",
+      "sourcePdfSha256": "ddd5b51cf1b262303f6dbb0c6f58dd8c41484ca91a7446e26fc17345105d7071",
+      "formalSemanticIrHash": "5d59b9f43620d6bd887cd641460a95934a869d2dd05f77f878b5dcc9a0088299",
+      "checks": {
+        "sourceIdentityConserved": true,
+        "leafOrderAndScoresConserved": true,
+        "scoreTextAndSpansConserved": true,
+        "physicalSlotsConserved": true,
+        "scoreTotalConserved": true,
+        "existingPrintedCodeLinesConserved": true,
+        "ownershipPass": true,
+        "boundSemanticEvidencePass": true
+      },
+      "existingMarkProvenance": {
+        "status": "PASS",
+        "failures": []
+      },
+      "relevantChanges": {},
+      "failures": [],
+      "status": "PASS"
+    }
+  ]
+}

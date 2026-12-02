@@ -175,6 +175,162 @@ function nativeDrawingScaffold(page, body, scoreBox) {
   };
 }
 
+const qbeLabelNames = ["field:", "table:", "sort:", "show:", "criteria:", "or:"];
+const tablesByPage = new WeakMap();
+
+function verticalCenter(box) {
+  return (box.yMin + box.yMax) / 2;
+}
+
+function layoutLabels(page) {
+  return (page.items || []).filter(item => item.regionType === "content" && item.sourceGeometryVerified === true
+    && /^[A-Za-z][A-Za-z0-9_]{0,18}:$/.test(item.text) && topBox(item));
+}
+
+function ruledAxes(page) {
+  const horizontal = [];
+  const vertical = [];
+  for (const drawing of page.drawings || []) {
+    if (!drawing.drawingId || !drawing.color || drawing.color.every(channel => channel > .95)
+      || drawing.strokeOpacity === 0) continue;
+    for (const item of drawing.items || []) {
+      if (item.kind !== "line" || !item.start || !item.end) continue;
+      const [x1, y1] = item.start;
+      const [x2, y2] = item.end;
+      if (Math.abs(y1 - y2) <= .2 && Math.abs(x1 - x2) >= 8) {
+        horizontal.push({ rail: (y1 + y2) / 2, from: Math.min(x1, x2), to: Math.max(x1, x2), id: drawing.drawingId });
+      } else if (Math.abs(x1 - x2) <= .2 && Math.abs(y1 - y2) >= 8) {
+        vertical.push({ rail: (x1 + x2) / 2, from: Math.min(y1, y2), to: Math.max(y1, y2), id: drawing.drawingId });
+      }
+    }
+  }
+  return { horizontal, vertical };
+}
+
+function ruleRails(segments) {
+  const rails = [];
+  for (const segment of segments.sort((a, b) => a.rail - b.rail || a.from - b.from)) {
+    const previous = rails.at(-1);
+    if (previous && segment.rail - previous.position <= .4) previous.segments.push(segment);
+    else rails.push({ position: segment.rail, segments: [segment] });
+  }
+  return rails;
+}
+
+function spanIsRuled(segments, from, to) {
+  let end = from;
+  for (const segment of segments.slice().sort((a, b) => a.from - b.from)) {
+    // PDF authors often paint cell borders separately, leaving tiny joins.
+    if (segment.from > end + .55) return false;
+    end = Math.max(end, segment.to);
+  }
+  return end >= to - .55;
+}
+
+function blankQbeTable(page, labelItems, axes, existingTables) {
+  const labels = labelItems.map(topBox);
+  const right = Math.max(...labels.map(box => box.xMax));
+  const centers = labels.map(verticalCenter);
+  if (labels.some(box => right - box.xMax > 1.5)
+    || centers.slice(1).some((y, index) => y - centers[index] < 12 || y - centers[index] > 46)) return null;
+
+  const horizontal = ruleRails(axes.horizontal.filter(segment => segment.from >= right
+    && segment.rail >= centers[0] - 40 && segment.rail <= centers.at(-1) + 40)).flatMap(rail => {
+    const left = Math.min(...rail.segments.map(segment => segment.from));
+    const rightEdge = Math.max(...rail.segments.map(segment => segment.to));
+    return left - right >= 1.5 && left - right <= 18 && rightEdge - left >= 65
+      && spanIsRuled(rail.segments, left, rightEdge) ? [{ ...rail, left, rightEdge }] : [];
+  });
+  const lattices = [];
+  for (const first of horizontal.filter(rail => rail.position < centers[0])) {
+    const matching = horizontal.filter(rail => rail.position >= first.position
+      && Math.abs(rail.left - first.left) <= .55 && Math.abs(rail.rightEdge - first.rightEdge) <= .55);
+    const afterLastLabel = matching.findIndex(rail => rail.position > centers.at(-1));
+    if (afterLastLabel !== centers.length) continue;
+    const rows = matching.slice(0, afterLastLabel + 1);
+    if (centers.every((y, index) => Math.abs(y - (rows[index].position + rows[index + 1].position) / 2) <= 4)) {
+      lattices.push(rows);
+    }
+  }
+  if (lattices.length !== 1) return null;
+  const [rowRails] = lattices;
+  const { left, rightEdge } = rowRails[0];
+  const top = rowRails[0].position;
+  const bottom = rowRails.at(-1).position;
+  const columns = ruleRails(axes.vertical.filter(segment => segment.rail >= left - .55
+    && segment.rail <= rightEdge + .55 && segment.from >= top - .55 && segment.to <= bottom + .55));
+  if (columns.length < 2 || Math.abs(columns[0].position - left) > .55 || Math.abs(columns.at(-1).position - rightEdge) > .55
+    || columns.some(rail => !spanIsRuled(rail.segments, top, bottom))
+    || columns.slice(1).some((rail, index) => rail.position - columns[index].position < 12)) return null;
+
+  const bounds = [columns[0].position, top, columns.at(-1).position, bottom];
+  const bbox = normalizedBox(bounds);
+  if (existingTables.some(table => {
+    const existing = normalizedBox(table.bbox);
+    return existing && overlapArea(existing, bbox) > 0;
+  }) || (page.items || []).some(item => item.regionType === "content" && containsCenter(bbox, topBox(item)))) return null;
+  const cells = rowRails.slice(1).flatMap((row, rowIndex) => columns.slice(1).map((column, columnIndex) => ({
+    rowIndex, columnIndex, rowSpan: 1, colSpan: 1,
+    bbox: [columns[columnIndex].position, rowRails[rowIndex].position, column.position, row.position],
+  })));
+  return {
+    regionId: `${page.pageNumber}:grid:blank:${Math.round(top)}`,
+    bbox: bounds, rowCount: rowRails.length - 1, columnCount: columns.length - 1, cells,
+    qbeLabelSourceSpanIds: labelItems.map(sourceIdentity),
+    drawingIds: [...new Set([...rowRails, ...columns].flatMap(rail => rail.segments.map(segment => segment.id)))],
+  };
+}
+
+function sourceTables(page) {
+  if (tablesByPage.has(page)) return tablesByPage.get(page);
+  const native = [...(page.nativeTables || [])];
+  // Word-based table extraction can omit a table whose cells are all empty.
+  // Only recover a blank QBE grid when both the label rail and the full ruled
+  // topology are present. The result keeps the original drawing identities.
+  const labels = layoutLabels(page).filter(item => qbeLabelNames.includes(item.text.toLowerCase()))
+    .sort((a, b) => verticalCenter(topBox(a)) - verticalCenter(topBox(b)));
+  if (labels.length >= qbeLabelNames.length) {
+    const axes = ruledAxes(page);
+    for (let index = 0; index + qbeLabelNames.length <= labels.length; index += 1) {
+      const group = labels.slice(index, index + qbeLabelNames.length);
+      if (!group.every((item, ordinal) => item.text.toLowerCase() === qbeLabelNames[ordinal])) continue;
+      const table = blankQbeTable(page, group, axes, native);
+      if (table) native.push(table);
+    }
+  }
+  tablesByPage.set(page, native);
+  return native;
+}
+
+function nativeQbeResponseBounds(items, geometry) {
+  if (!items.some(item => item.regionType === "content" && /^criteria:$/i.test(item.text))) return [];
+  const sourceIds = new Set(items.map(sourceIdentity));
+  return (geometry?.pages || []).flatMap(page => {
+    const body = items.filter(item => item.pageNumber === page.pageNumber && topBox(item));
+    if (!body.length) return [];
+    const scores = body.filter(item => isSourceMarkAllocation(item, page.items, page.width));
+    return sourceTables(page).flatMap(table => {
+      if (!table.qbeLabelSourceSpanIds?.every(id => sourceIds.has(id))) return [];
+      const bbox = normalizedBox(table.bbox);
+      if (!scores.some(item => {
+        const box = topBox(item);
+        return box.yMax >= bbox.yMax && box.yMax - bbox.yMax <= 80;
+      })) return [];
+      const prompt = body.filter(item => item.regionType === "content"
+        && topBox(item).yMax <= bbox.yMin && topBox(item).yMax >= bbox.yMin - 200)
+        .sort((a, b) => topBox(a).yMin - topBox(b).yMin || topBox(a).xMin - topBox(b).xMin)
+        .map(item => item.text).join(" ");
+      const mentionsQbe = /\bquery[- ‑–]by[- ‑–]example\b/i.test(prompt);
+      const requestsEntry = /\b(?:complete|fill(?: in)?|write|rewrite|enter|construct)\b[^.!?]*\b(?:grid|column|query[- ‑–]by[- ‑–]example)\b/i.test(prompt);
+      return mentionsQbe && requestsEntry ? [{
+        ...bbox, pageNumber: page.pageNumber, detection: "native_answer_grid",
+        nativeRegionId: table.regionId, sourceDrawingIds: table.drawingIds,
+        labelSourceSpanIds: table.qbeLabelSourceSpanIds,
+      }] : [];
+    });
+  });
+}
+
 function nativeResponseBounds(items, geometry, type) {
   const pages = (geometry?.pages || []).filter(page => items.some(item => item.pageNumber === page.pageNumber));
   for (const page of pages.slice().reverse()) {
@@ -188,7 +344,7 @@ function nativeResponseBounds(items, geometry, type) {
     const start = Math.min(...bodyBoxes.map(box => box.yMin));
     const bottom = Math.max(...bodyBoxes.map(box => box.yMax));
     if (areaTypesForGrids.has(type)) {
-      const ranked = (page.nativeTables || []).filter(table => {
+      const ranked = sourceTables(page).filter(table => {
         const box = normalizedBox(table.bbox);
         if (!box || box.yMin < start + 5 || box.yMax > scoreBox.yMax + 5) return false;
         const blankCount = table.cells.filter(cell => {
@@ -251,10 +407,160 @@ function sortedCellRows(items) {
   return rows.map(row => row.items.sort((a, b) => topBox(a).xMin - topBox(b).xMin));
 }
 
+function cellLineBox(row) {
+  if (!row.length) return null;
+  const boxes = row.map(topBox);
+  return {
+    xMin: Math.min(...boxes.map(box => box.xMin)), yMin: Math.min(...boxes.map(box => box.yMin)),
+    xMax: Math.max(...boxes.map(box => box.xMax)), yMax: Math.max(...boxes.map(box => box.yMax)),
+  };
+}
+
+function cellSeparator(previous, next) {
+  const earlier = cellLineBox(previous);
+  const later = cellLineBox(next);
+  const baseline = (row, fallback) => row.find(item => Number.isFinite(item.baselineY))?.baselineY ?? fallback;
+  const gap = later.yMin - earlier.yMax;
+  const pitch = baseline(next, later.yMin) - baseline(previous, earlier.yMin);
+  if (gap >= 8 || pitch >= 22) return "\n\n";
+  const declaration = row => /^\s*[A-Za-z_]\w*\s*:\s*(?:ARRAY|INTEGER|STRING|REAL|BOOLEAN|CHAR|DATE|RECORD)\b/i
+    .test(row.map(item => item.text).join(" "));
+  if (declaration(previous) || declaration(next)
+    || previous.every(item => item.monospace) && next.every(item => item.monospace)) return "\n";
+  const prose = row => row.some(item => /\p{L}{2}/u.test(item.text) && !item.monospace);
+  return gap <= 4 && prose(previous) && prose(next)
+    && !/[.!?:;]$/.test(previous.at(-1).text) && !/^[•●▪]/.test(next[0].text) ? " " : "\n";
+}
+
+function cellAlignment(items, frame) {
+  const rows = sortedCellRows(items);
+  if (!rows.length) return {};
+  const centered = rows.every(row => {
+    const bounds = cellLineBox(row);
+    const left = bounds.xMin - frame.xMin;
+    const right = frame.xMax - bounds.xMax;
+    // A line reaching both ordinary padding rails is flush-left evidence,
+    // even when the remaining space is symmetric.
+    const fillsBodyRail = left <= 6.5 && right <= 7.5
+      && bounds.xMax - bounds.xMin >= (frame.xMax - frame.xMin) * .82;
+    return left >= 3 && right >= 3 && Math.abs(left - right) <= 4 && !fillsBodyRail;
+  });
+  const content = cellLineBox(items);
+  return {
+    ...(centered && { textAlign: "center" }),
+    ...(Math.abs((content.yMin - frame.yMin) - (frame.yMax - content.yMax)) <= 5 && { verticalAlign: "middle" }),
+  };
+}
+
+function indexedArrayExtension(table, box, page) {
+  if (table.rowCount < 3 || table.columnCount < 2 || table.columnCount > 5) return null;
+  const printed = page.items.filter(item => item.regionType === "content" && item.sourceGeometryVerified === true && topBox(item));
+  const centerX = bbox => (bbox.xMin + bbox.xMax) / 2;
+  const centerY = bbox => (bbox.yMin + bbox.yMax) / 2;
+  const headers = printed.filter(item => /^index$/i.test(item.text) && topBox(item).xMax <= box.xMin
+    && box.xMin - topBox(item).xMax < 22 && Math.abs(topBox(item).yMax - box.yMin) <= 6);
+  if (headers.length !== 1) return null;
+  const indexHeader = headers[0];
+  const headBox = topBox(indexHeader);
+  const first = table.cells.filter(cell => cell.rowIndex === 0 && cell.rowSpan === 1 && cell.colSpan === 1)
+    .sort((a, b) => a.columnIndex - b.columnIndex).map(cell => normalizedBox(cell.bbox));
+  if (first.length !== table.columnCount || first.some(cell => !cell)) return null;
+  const alignedHeaders = first.map(cell => printed.filter(item => /^[A-Za-z_]\w*$/.test(item.text)
+    && Math.abs(centerX(topBox(item)) - centerX(cell)) <= 4
+    && Math.abs(centerY(topBox(item)) - centerY(headBox)) <= 4));
+  if (alignedHeaders.some(row => row.length !== 1) || new Set(alignedHeaders.flat().map(sourceIdentity)).size !== first.length) return null;
+  const indexRows = [];
+  for (let index = 0; index < table.rowCount; index += 1) {
+    const band = normalizedBox(table.cells.find(cell => cell.rowIndex === index && cell.columnIndex === 0)?.bbox);
+    if (!band) return null;
+    const items = printed.filter(item => /^\d+$/.test(item.text) && topBox(item).xMax < box.xMin
+      && Math.abs(centerX(topBox(item)) - centerX(headBox)) <= 5
+      && centerY(topBox(item)) >= band.yMin && centerY(topBox(item)) < band.yMax);
+    if (items.length !== 1) return null;
+    indexRows.push({ item: items[0], band });
+  }
+  const start = Number(indexRows[0].item.text);
+  if (![0, 1].includes(start) || indexRows.some(({ item }, index) => Number(item.text) !== start + index)) return null;
+  const left = headBox.xMin - 5;
+  const top = Math.min(headBox.yMin, ...alignedHeaders.flat().map(item => topBox(item).yMin));
+  const labelCell = (item, rowIndex, columnIndex, bbox) => ({
+    rowIndex, columnIndex, rowSpan: 1, colSpan: 1, bbox, ...cellDisplay([item]), sourceSpanIds: [sourceIdentity(item)],
+    textAlign: "center", verticalAlign: "middle", editable: false, borderless: true,
+  });
+  const header = (item, column, xMin, xMax) => labelCell(item, 0, column, { xMin, xMax, yMin: top, yMax: box.yMin });
+  return {
+    bbox: { ...box, xMin: left, yMin: top },
+    header: { rowIndex: 0, isHeader: true, cells: [
+      header(indexHeader, 0, left, box.xMin),
+      ...alignedHeaders.map(([item], index) => header(item, index + 1, first[index].xMin, first[index].xMax)),
+    ] },
+    rows: indexRows.map(({ item, band }, index) => labelCell(item, index + 1, 0, { ...band, xMin: left, xMax: box.xMin })),
+    sourceSpanIds: [indexHeader, ...alignedHeaders.flat(), ...indexRows.map(row => row.item)].map(sourceIdentity),
+  };
+}
+
+function borderlessRowLabelExtension(table, box, page) {
+  if (table.rowCount < 3 || !table.drawingIds?.length) return null;
+  const labels = layoutLabels(page).filter(item => {
+    const gap = box.xMin - topBox(item).xMax;
+    return gap >= 1.5 && gap <= 18;
+  });
+  const rows = [];
+  for (let rowIndex = 0; rowIndex < table.rowCount; rowIndex += 1) {
+    const band = normalizedBox(table.cells.find(cell =>
+      cell.rowIndex === rowIndex && cell.columnIndex === 0 && cell.rowSpan === 1)?.bbox);
+    if (!band) return null;
+    const aligned = labels.filter(item => Math.abs(verticalCenter(topBox(item)) - verticalCenter(band)) <= 4);
+    if (aligned.length !== 1) return null;
+    rows.push({ item: aligned[0], band });
+  }
+  const labelBoxes = rows.map(row => topBox(row.item));
+  const right = Math.max(...labelBoxes.map(bounds => bounds.xMax));
+  if (labelBoxes.some(bounds => right - bounds.xMax > 1.5)
+    || new Set(rows.map(row => row.item.text.toLowerCase())).size !== rows.length) return null;
+  const left = Math.min(...labelBoxes.map(bounds => bounds.xMin));
+  const entries = rows.map(({ item, band }, rowIndex) => ({
+    rowIndex, columnIndex: 0, rowSpan: 1, colSpan: 1,
+    bbox: { ...band, xMin: left, xMax: box.xMin }, ...cellDisplay([item]), sourceSpanIds: [sourceIdentity(item)],
+    textAlign: "right", verticalAlign: "middle", editable: false, borderless: true, rowHeader: true,
+  }));
+  return { bbox: { ...box, xMin: left }, rows: entries, sourceSpanIds: entries.flatMap(cell => cell.sourceSpanIds) };
+}
+
+function qbeCheckboxes(table, rowLabels, page) {
+  if (!rowLabels || rowLabels.rows.length !== qbeLabelNames.length
+    || !rowLabels.rows.every((cell, index) => cell.text.toLowerCase() === qbeLabelNames[index])) return new Map();
+  const rowIndex = qbeLabelNames.indexOf("show:");
+  const cells = table.cells.filter(cell => cell.rowIndex === rowIndex);
+  const boxes = new Map();
+  if (cells.length !== table.columnCount) return boxes;
+  for (const cell of cells) {
+    const frame = normalizedBox(cell.bbox);
+    if (!frame) return new Map();
+    const matches = (page.drawings || []).filter(drawing => {
+      if (!drawing.drawingId || !drawing.color || drawing.color.every(channel => channel > .95)
+        || drawing.fill || drawing.strokeOpacity === 0
+        || drawing.items?.length !== 1 || drawing.items[0].kind !== "rect") return false;
+      const box = normalizedBox(drawing.rect);
+      if (!box || box.xMin <= frame.xMin || box.xMax >= frame.xMax
+        || box.yMin <= frame.yMin || box.yMax >= frame.yMax) return false;
+      const width = box.xMax - box.xMin;
+      const height = box.yMax - box.yMin;
+      return width >= 8 && width <= 20 && Math.abs(width - height) <= 1
+        && Math.abs((box.xMin + box.xMax - frame.xMin - frame.xMax) / 2) <= 3
+        && Math.abs(verticalCenter(box) - verticalCenter(frame)) <= 3;
+    });
+    if (matches.length !== 1) return new Map();
+    boxes.set(cell, matches[0].drawingId);
+  }
+  return boxes;
+}
+
 function cellDisplay(items) {
   const runs = [];
-  for (const [lineNumber, row] of sortedCellRows(items).entries()) {
-    if (lineNumber) runs.push({ text: "\n" });
+  const rows = sortedCellRows(items);
+  for (const [lineNumber, row] of rows.entries()) {
+    if (lineNumber) runs.push({ text: cellSeparator(rows[lineNumber - 1], row) });
     for (const [index, item] of row.entries()) {
       const prefix = index > 0 && !row[index - 1].text.endsWith("(") && !/^[),.;]/.test(item.text) ? " " : "";
       runs.push({
@@ -299,6 +605,8 @@ function labelledGridFields(table, page, leaf) {
 
 function gridProjection(table, page, ownerQuestionId, area, sourcePdfSha256, leaf) {
   const bbox = normalizedBox(table.bbox);
+  const sideLabels = borderlessRowLabelExtension(table, bbox, page);
+  const checkboxes = qbeCheckboxes(table, sideLabels, page);
   const tableItems = (page.items || []).filter(item => containsCenter(bbox, topBox(item))
     && ["content", "answer_line", "answer_line_label", "response_area_label"].includes(item.regionType));
   const rows = Array.from({ length: table.rowCount }, (_, rowIndex) => ({ rowIndex, cells: [] }));
@@ -314,23 +622,42 @@ function gridProjection(table, page, ownerQuestionId, area, sourcePdfSha256, lea
     const masked = fill !== null && fill.every(value => value < .94);
     rows[cell.rowIndex].cells.push({
       rowIndex: cell.rowIndex, columnIndex: cell.columnIndex, rowSpan: cell.rowSpan, colSpan: cell.colSpan,
-      bbox: cellBox, ...cellDisplay(printed), sourceSpanIds: items.map(sourceIdentity),
+      bbox: cellBox, ...cellDisplay(printed), ...cellAlignment(printed, cellBox), sourceSpanIds: items.map(sourceIdentity),
       ...(fill ? { fill } : {}),
       ...(cell.crossed ? { crossed: true } : {}),
       ...(inlineLines.length ? { answerLines: inlineLines } : {}),
+      ...(checkboxes.has(cell) && { controlType: "checkbox", controlSourceDrawingId: checkboxes.get(cell) }),
       editable: !cell.crossed && !masked && (
-        inlineLines.length > 0 || Boolean(area && !printed.length && cell.rowIndex > 0)
+        inlineLines.length > 0 || Boolean(area && !printed.length && (cell.rowIndex > 0 || sideLabels))
       ),
     });
   }
   for (const row of rows) row.cells.sort((a, b) => a.columnIndex - b.columnIndex);
+  const extension = sideLabels || indexedArrayExtension(table, bbox, page);
+  if (extension) {
+    const rowOffset = Number(Boolean(extension.header));
+    for (const row of rows) {
+      const label = extension.rows[row.rowIndex];
+      row.rowIndex += rowOffset;
+      row.isHeader = false;
+      for (const cell of row.cells) {
+        cell.rowIndex += rowOffset;
+        cell.columnIndex += 1;
+      }
+      row.cells.unshift(label);
+    }
+    if (extension.header) rows.unshift(extension.header);
+  }
+  const sourceBbox = extension?.bbox || bbox;
   return {
     nodeId: `${ownerQuestionId}::GRID::${table.regionId}`, nodeType: "TABLE",
     projectionRole: "SOURCE_GRID", ownerQuestionId, sourceOwning: false,
     sourcePageNumbers: [page.pageNumber], sourcePdfSha256,
-    sourceSpanIds: tableItems.map(sourceIdentity), sourceDrawingIds: table.drawingIds,
-    sourceBbox: bbox, geometry: { bbox, origin: "TOP_LEFT", coordinateSpace: "PDF_POINTS" },
-    rowCount: table.rowCount, columnCount: table.columnCount, rows,
+    sourceSpanIds: [...tableItems.map(sourceIdentity), ...(extension?.sourceSpanIds || [])],
+    sourceDrawingIds: [...new Set([...table.drawingIds, ...checkboxes.values()])],
+    sourceBbox, geometry: { bbox: sourceBbox, origin: "TOP_LEFT", coordinateSpace: "PDF_POINTS" },
+    ...(extension && { nativeGridBbox: bbox }),
+    rowCount: rows.length, columnCount: table.columnCount + Number(Boolean(extension)), sourcePageWidth: page.width, rows,
     ...(area ? { responseAreaId: area.id, supplementalFields: labelledGridFields(table, page, leaf) } : {}),
   };
 }
@@ -516,7 +843,7 @@ function questionPresentationRegions(question, following, geometry, sourcePdfSha
     const plate = syntaxDiagramPlate(question, page, vector, bounds);
     const plateBox = normalizedBox(plate?.bbox);
     const diagramBoxes = [plateBox, ...verifiedDiagrams.map(region => normalizedBox(region.bbox))].filter(Boolean);
-    const grids = (page.nativeTables || []).filter(table => {
+    const grids = sourceTables(page).filter(table => {
       const box = normalizedBox(table.bbox);
       return contained(box) && !diagramBoxes.some(diagram => overlapArea(diagram, box) >= (box.xMax - box.xMin) * (box.yMax - box.yMin) * .98);
     });
@@ -587,4 +914,4 @@ function questionPresentationRegions(question, following, geometry, sourcePdfSha
   return regions;
 }
 
-module.exports = { nativeResponseBounds, questionPresentationRegions };
+module.exports = { nativeResponseBounds, nativeQbeResponseBounds, questionPresentationRegions };

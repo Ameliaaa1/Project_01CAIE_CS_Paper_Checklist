@@ -192,3 +192,211 @@ const caseFlow = buildCandidateRenderingFlow(caseEntry, caseQuestion, caseGeomet
 assert.equal(caseFlow.length, 1);
 assert.match(caseFlow[0].lines[1].text, /1: R ← 4/);
 assert.equal(caseFlow[0].lines[1].sourceDrawingId, arrow.drawingId);
+
+const firstNestedLine = trace(3, 30, 0, "A supplied value", box(95, 39.8, 180, 51));
+const secondNestedLine = trace(3, 30, 1, "sets the state.", box(95, 54, 165, 65));
+const firstPromptLine = trace(3, 32, 0, "Describe how", box(118, 79.8, 195, 91));
+const secondPromptLine = trace(3, 32, 1, "the state changes.", box(118, 95, 220, 106));
+const merged = (textValue, ...tokens) => ({
+  ...text(textValue, ...tokens), bbox: box(tokens[0].bbox.xMin, tokens[0].bbox.yMin, 500, tokens.at(-1).bbox.yMax),
+});
+const nestedBlock = merged("A supplied value sets the state.", firstNestedLine, secondNestedLine);
+const promptBlock = merged("Describe how the state changes.", firstPromptLine, secondPromptLine);
+const orderedEntry = { ...splitEntry, parent: { layoutBlocks: [] }, children: [{
+  id: "leaf", normalizedLabel: "(a)(i)", layoutBlocks: [promptBlock], responseAreas: [],
+}] };
+const orderedQuestion = {
+  marker: { pageNumber: 3 },
+  nestedSharedContexts: [{ memberChildIds: ["leaf"], sourceSpanIds: nestedBlock.sourceTrace.map(id) }],
+  leafQuestions: [{
+    id: "leaf", contextLayoutBlocks: [nestedBlock],
+    hierarchyLabels: { part: marker("(a)", 3, box(72, 40, 86, 51)), subpart: marker("(i)", 3, box(96, 80, 106, 91)) },
+  }],
+};
+const ordered = buildCandidateRenderingFlow(orderedEntry, orderedQuestion).question;
+assert.deepEqual(ordered.map(item => [item.type, item.scope]), [
+  ["groupHeading", undefined], ["text", "sharedContext"], ["heading", undefined], ["text", "leaf"],
+], "source ownership outranks smaller ascender y on a multi-line prompt");
+
+const endingBody = text("First prompt", trace(3, 45, 0, "First prompt", box(95, 105, 225, 117)));
+const nextContext = text("For the remaining steps", trace(4, 46, 0, "For the remaining steps", box(72, 56, 228, 66)));
+const nextPrompt = text("Continue below", trace(4, 47, 0, "Continue below", box(95, 80, 185, 91)));
+const transitionEntry = { ...orderedEntry, children: [
+  { id: "completed", normalizedLabel: "(a)", marks: 3, layoutBlocks: [endingBody], responseAreas: [] },
+  { id: "next", normalizedLabel: "(b)", marks: 1, layoutBlocks: [nextPrompt], responseAreas: [] },
+] };
+const transitionQuestion = {
+  marker: { pageNumber: 3 }, leafQuestions: [{
+    id: "completed", marks: 3, questionLayoutBlocks: [endingBody], responseAreas: [],
+    hierarchyLabels: { part: marker("(a)", 3, box(72, 105, 85, 117)) },
+  }, {
+    id: "next", contextLayoutBlocks: [nextContext], hierarchyLabels: { part: marker("(b)", 4, box(72, 80, 85, 91)) },
+  }],
+};
+const score = {
+  text: "[3]", pageNumber: 3, x: 531, y: 691, bboxTopLeft: [531, 120, 547, 131], sourceGeometryVerified: true,
+};
+const actualTransition = buildCandidateRenderingFlow(transitionEntry, transitionQuestion, {
+  pages: [{ pageNumber: 3, width: 595, items: [score] }, { pageNumber: 4, width: 595, items: [] }],
+}).question;
+assert.deepEqual(actualTransition.slice(2).map(item => item.label || item.text), [
+  "(b)", "For the remaining steps", "Continue below",
+]);
+assert.equal(actualTransition[3].scope, "leaf");
+const noScore = buildCandidateRenderingFlow(transitionEntry, transitionQuestion, {
+  pages: [{ pageNumber: 3, width: 595, items: [{ ...score, x: 100 }] }],
+}).question;
+assert.deepEqual(noScore.slice(2).map(item => item.label || item.text), [
+  "For the remaining steps", "(b)", "Continue below",
+], "a bracketed token outside the allocation rail cannot prove a completed sibling");
+
+const arrayLabel = trace(2, 50, 0, "startPointer", box(130, 97, 211, 117));
+const arrayValue = trace(2, 50, 1, "0", box(233, 100, 240, 114));
+const arrayIndex = trace(2, 50, 2, "1", box(310, 100, 317, 114));
+const arrayData = trace(2, 50, 3, "anItem", box(346, 100, 359, 114));
+const nextCode = trace(2, 51, 0, "INPUT Key", box(130, 129, 197, 142));
+const framedCode = { ...fromRows([
+  { text: "startPointer 0 1 anItem", sourceTrace: [arrayLabel, arrayValue, arrayIndex, arrayData], bbox: box(130, 97, 360, 117) },
+  { text: "INPUT Key", sourceTrace: [nextCode], bbox: nextCode.bbox },
+]), role: "context", page: 2 };
+const frameEntry = { ...splitEntry, parent: { layoutBlocks: [framedCode] }, structures: [
+  printed("array", 2, box(300, 91, 430, 161), [id(arrayIndex), id(arrayData)]),
+] };
+const drawingLine = (drawingId, xMin, yMin, xMax, yMax) => ({
+  drawingId, rect: [xMin, yMin, xMax, yMax], items: [{ kind: "line" }],
+});
+const framedPage = {
+  pageNumber: 2, width: 595, drawings: [
+    drawingLine("top", 215, 97, 257, 97), drawingLine("left", 215, 97, 215, 117),
+    drawingLine("right", 257, 97, 257, 117), drawingLine("bottom", 215, 117, 257, 117),
+  ],
+  items: [arrayLabel, arrayValue, arrayIndex, arrayData, nextCode].map(item => ({
+    ...item, pageNumber: 2, regionType: "content", bboxTopLeft: item.bbox, sourceGeometryVerified: true,
+  })),
+};
+const framed = buildCandidateRenderingFlow(frameEntry, { marker: { pageNumber: 2 } }, { pages: [framedPage] }).question;
+const scalar = framed.find(item => item.boxedValue);
+assert.deepEqual(scalar?.boxedValue, { label: "startPointer", value: "0" });
+assert.deepEqual(scalar?.sourceDrawingIds, ["top", "left", "right", "bottom"]);
+assert.deepEqual(framed.filter(item => item.type === "code").map(item => item.text), ["INPUT Key"]);
+const openFrame = buildCandidateRenderingFlow(frameEntry, { marker: { pageNumber: 2 } }, {
+  pages: [{ ...framedPage, drawings: framedPage.drawings.slice(0, 3) }],
+}).question;
+assert(!openFrame.some(item => item.boxedValue), "an open frame is not a native scalar");
+
+const margin = trace(2, 60, 0, "Source conditions", box(95, 200, 195, 212));
+const aligned = trace(2, 61, 0, "or", box(292, 220, 303, 232));
+const inset = trace(2, 62, 0, "Condition A", box(144, 238, 332, 250));
+const positionEntry = { ...splitEntry, parent: { layoutBlocks: [
+  text(margin.text, margin), text(aligned.text, aligned), text(inset.text, inset),
+] } };
+const positioned = buildCandidateRenderingFlow(positionEntry, { marker: { pageNumber: 2 } }, { pages: [framedPage] }).question;
+assert.equal(positioned[1].textAlign, "center");
+assert(positioned[2].indentRatio > .1);
+
+const quotedLabel = { ...branch[0], text: "'T'" };
+const quotedLhs = [quotedLabel, ...branch.slice(1, 3)];
+const crossSpanRhs = { ...branch[3], lineIndex: 7 };
+const quotedEntry = { ...splitEntry, parent: { layoutBlocks: [
+  fromRows([openCase, asRow("'T': R", quotedLhs)]),
+  fromRows([asRow("4", [crossSpanRhs]), closeCase]),
+] } };
+const quotedGeometry = drawings => ({ pages: [{
+  pageNumber: 3, drawings, items: [...openCase.sourceTrace, ...quotedLhs, crossSpanRhs, ...closeCase.sourceTrace],
+}] });
+const quoted = buildCandidateRenderingFlow(quotedEntry, caseQuestion, quotedGeometry([arrow])).question;
+assert.deepEqual(quoted[0].lines.map(row => row.text), ["CASE OF Value", "'T': R ← 4", "ENDCASE"]);
+assert.equal(quoted[0].lines[1].sourceDrawingId, arrow.drawingId);
+assert.deepEqual(new Set(quoted[0].sourceSpanIds),
+  new Set([...openCase.sourceTrace, ...quotedLhs, crossSpanRhs, ...closeCase.sourceTrace].map(id)));
+const noArrow = buildCandidateRenderingFlow(quotedEntry, caseQuestion, quotedGeometry([])).question;
+assert(!noArrow.flatMap(block => block.lines || []).some(row => row.text.includes("←")));
+const twoArrows = buildCandidateRenderingFlow(quotedEntry, caseQuestion, quotedGeometry([arrow, { ...arrow, drawingId: "duplicate" }])).question;
+assert(!twoArrows.flatMap(block => block.lines || []).some(row => row.text.includes("←")), "requires a unique PDF drawing");
+
+function sourceCodeFixture(definitions) {
+  const rows = definitions.map(([value, nativeBlock, y, x = 70], lineIndex) => {
+    const b = box(x, y, x + value.length * 6.5, y + 11);
+    const token = {
+      ...trace(3, nativeBlock, 0, value, b), lineIndex, pageNumber: 3, bboxTopLeft: b,
+      sourceGeometryVerified: true, regionType: "content", font: "TestMono", size: 11, monospace: true,
+    };
+    return { text: value, indentLevel: 0, bbox: b, sourceTrace: [token] };
+  });
+  const blocks = rows.map(row => fromRows([row]));
+  return { rows, blocks, items: rows.flatMap(row => row.sourceTrace) };
+}
+
+function sourceCodeRun(blocks, items, responseAreas = []) {
+  return buildCandidateRenderingFlow({ ...splitEntry, parent: { layoutBlocks: blocks, sourcePages: [3] }, responseAreas },
+    { marker: { pageNumber: 3 } }, { pages: [{ pageNumber: 3, items }] }).question;
+}
+
+const plainNative = sourceCodeFixture([["INPUT A", 51, 10], ["INPUT B", 51, 23], ["OUTPUT A", 52, 36], ["OUTPUT B", 52, 49]]);
+const plainBlocks = [fromRows(plainNative.rows.slice(0, 2)), fromRows(plainNative.rows.slice(2))];
+const adjacentNative = sourceCodeRun(plainBlocks, plainNative.items);
+assert.equal(adjacentNative.length, 1, "verified equal-pitch monospace neighbors cross a native block boundary");
+assert.deepEqual(adjacentNative[0].sourceSpanIds, plainNative.items.map(id));
+assert.equal(sourceCodeRun(plainBlocks, plainNative.items.map(item => item.blockIndex === 52 ? { ...item, size: 12 } : item)).length, 2,
+  "a changed font size keeps adjacent native code separate");
+assert.equal(sourceCodeRun(plainBlocks, plainNative.items.map(item => item.lineIndex === 2 ? { ...item, sourceGeometryVerified: false } : item)).length, 2,
+  "the seam needs verified native geometry on both sides");
+assert.deepEqual(sourceCodeRun(plainBlocks, plainNative.items, [area("between", 3, box(70, 33, 120, 34))])
+  .map(item => item.type), ["code", "response", "code"], "responses terminate code runs");
+
+const routine = sourceCodeFixture([
+  ["PROCEDURE Compute()", 61, 10], ["DECLARE X: INTEGER", 61, 23, 83], ["INPUT X", 61, 36, 83],
+  ["OUTPUT X", 62, 62, 83], ["ENDPROCEDURE", 63, 88],
+  ["PROCEDURE Other()", 64, 101], ["ENDPROCEDURE", 64, 114],
+]);
+const routineBlocks = [fromRows(routine.rows.slice(0, 3)), ...routine.blocks.slice(3, 5), fromRows(routine.rows.slice(5))];
+assert.deepEqual(sourceCodeRun(routineBlocks, routine.items).map(item => item.lines.length), [5, 2],
+  "repeated double pitch separates printed paragraphs inside the same routine without absorbing the next routine");
+const explicitGap = sourceCodeFixture([
+  ["PROCEDURE Compute()", 61, 10], ["DECLARE X: INTEGER", 61, 23, 83], ["INPUT X", 61, 36, 83],
+  ["OUTPUT X", 62, 75, 83], ["ENDPROCEDURE", 63, 101],
+]);
+assert.deepEqual(sourceCodeRun([fromRows(explicitGap.rows.slice(0, 3)), ...explicitGap.blocks.slice(3)], explicitGap.items)
+  .map(item => item.lines.length), [3, 1, 1], "a gap wider than the measured paragraph pitch stays visible");
+const ellipsisNative = sourceCodeFixture([["INPUT A", 51, 10], ["INPUT B", 51, 23], ["...", 52, 36], ["OUTPUT B", 53, 49]]);
+assert.deepEqual(sourceCodeRun([fromRows(ellipsisNative.rows.slice(0, 2)), ...ellipsisNative.blocks.slice(2)], ellipsisNative.items)
+  .map(item => item.lines.length), [2, 1, 1], "ellipsis remains a code run separator across native blocks");
+
+const emptyLabel = trace(2, 53, 0, "emptyList", box(145, 125, 209, 145));
+const emptyValue = trace(2, 53, 1, "5", box(233, 128, 240, 142));
+const emptyFrame = {
+  ...text("emptyList 5", emptyLabel, emptyValue), bbox: box(145, 125, 240, 145), role: "context",
+};
+const sidePage = {
+  ...framedPage,
+  items: [...framedPage.items, ...[emptyLabel, emptyValue].map(item => ({
+    ...item, pageNumber: 2, regionType: "content", bboxTopLeft: item.bbox, sourceGeometryVerified: true,
+  }))],
+  drawings: [...framedPage.drawings,
+    drawingLine("empty-top", 215, 125, 257, 125), drawingLine("empty-left", 215, 125, 215, 145),
+    drawingLine("empty-right", 257, 125, 257, 145), drawingLine("empty-bottom", 215, 145, 257, 145)],
+};
+const sideEntry = { ...frameEntry,
+  parent: { layoutBlocks: [{ ...framedCode, lines: framedCode.lines.slice(0, 1), sourceTrace: framedCode.lines[0].sourceTrace }, emptyFrame] },
+  structures: [printed("array", 2, box(300, 99, 430, 161), [id(arrayIndex), id(arrayData)])],
+};
+function sideFlow(subject = sideEntry, page = sidePage) {
+  return buildCandidateRenderingFlow(subject, { marker: { pageNumber: 2 } }, { pages: [page] }).question;
+}
+const pairedScalars = sideFlow();
+assert.deepEqual(pairedScalars.map(item => item.type), ["scalarGroup", "table"]);
+assert.equal(pairedScalars[0].tableNodeId, "array");
+assert.deepEqual(pairedScalars[0].parts.map(part => part.boxedValue), [
+  { label: "startPointer", value: "0" }, { label: "emptyList", value: "5" },
+]);
+assert.deepEqual(pairedScalars[0].parts.map(part => part.sourceSpanIds), [[id(arrayLabel), id(arrayValue)], [id(emptyLabel), id(emptyValue)]]);
+assert.equal(new Set(pairedScalars[0].parts.flatMap(part => part.sourceDrawingIds)).size, 8);
+const interveningProse = trace(2, 52, 0, "Printed explanation", box(110, 119, 211, 123));
+assert(!sideFlow({ ...sideEntry, parent: {
+  layoutBlocks: [...sideEntry.parent.layoutBlocks, text(interveningProse.text, interveningProse)],
+} }).some(item => item.type === "scalarGroup"), "an intervening prose component prevents moving boxes");
+assert(!sideFlow(sideEntry, { ...sidePage, drawings: sidePage.drawings.slice(0, 7) })
+  .some(item => item.type === "scalarGroup"), "the second box needs independent closed native drawing evidence");
+assert(!sideFlow({ ...sideEntry, structures: sideEntry.structures.map(table => ({
+  ...table, ownerQuestionId: "another-owner",
+})) }).some(item => item.type === "scalarGroup"), "the boxes and native table must have the same canonical owner");

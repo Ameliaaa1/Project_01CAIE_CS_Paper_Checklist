@@ -86,3 +86,43 @@ test("section navigation spans are preserved in metadata and unambiguous page re
   bindCandidatePageReferences(paper([inventory], [table, { ...table, nodeId: "table-2b" }]));
   assert.deepEqual(inventory.pageReferences.map(ref => ref.nodeId), ["table-2", "table-2b"]);
 });
+
+test("inline working space starts a draft group without a preceding score and ends at a named field", () => {
+  const page = { pageNumber: 1, width: 595, drawings: [], items: [
+    item("Working space ...........", 1, 3, [95, 150, 140, 160], "response_area_label"),
+    item("Final answer ...........", 1, 4, [95, 202, 140, 212], "response_area_label"),
+    item("[2]", 1, 5, [530, 215, 547, 227]),
+  ] };
+  const leaf = { layoutBlocks: [], responseAreas: [
+    area("inline", 1, 150, "Working space"),
+    area("continuation", 1, 176),
+    area("result", 1, 202, "Final answer"),
+  ] };
+  applyCandidatePresentationMetadata(paper([leaf]), null, { pages: [page] });
+  assert.deepEqual(leaf.responseAreas.map(a => [a.purpose || null, a.marks]), [
+    ["working_space", null], ["working_space", null], [null, 2],
+  ]);
+});
+
+test("offline table width, column proportions, headers, and cell alignment follow source geometry", () => {
+  const { renderCandidate } = require("../scripts/build-human-gate1-r2");
+  const cell = (text, rowIndex, columnIndex, xMin, xMax) => ({
+    rowIndex, columnIndex, text, bbox: coords([xMin, 99 + rowIndex * 20, xMax, 119 + rowIndex * 20]),
+    colSpan: 1, rowSpan: 1, textAlign: "center", verticalAlign: "middle",
+  });
+  const table = {
+    nodeId: "table", ownerQuestionId: "question", sourcePageNumbers: [3], sourcePageWidth: 600,
+    sourceBbox: coords([95, 99, 335, 139]), columnCount: 2, rows: [
+      { rowIndex: 0, isHeader: true, cells: [cell("Index", 0, 0, 95, 155), cell("data", 0, 1, 155, 335)] },
+      { rowIndex: 1, isHeader: false, cells: [cell("0", 1, 0, 95, 155), cell("5", 1, 1, 155, 335)] },
+    ],
+  };
+  const output = renderCandidate({
+    questionId: "question", children: [], parent: {}, markScheme: { entries: [] }, structures: [table],
+    renderedFlow: { preRelease: [], question: [{ type: "table", nodeId: table.nodeId }] },
+  });
+  assert.match(output, /<table style="width:50\.000%"/);
+  assert.match(output, /<colgroup><col style="width:25\.000%"><col style="width:75\.000%"><\/colgroup>/);
+  assert.match(output, /<th [^>]*text-align:center;vertical-align:middle[^>]*>Index<\/th>/);
+  assert.match(output, /<td [^>]*>5<\/td>/);
+});

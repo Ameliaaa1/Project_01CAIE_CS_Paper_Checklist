@@ -1,0 +1,2271 @@
+{
+  "artifactId": "PAPERLENS_GATE1_R5_CORPUS_AUDIT_AFTER",
+  "status": "TECHNICAL_PASS_AWAITING_HUMAN_GATE_1_R5_REVIEW",
+  "candidateSha256": "f6ee7326d61b6dcdd54af79661f625dcff05e8d38e1acd15886f05350ee10115",
+  "validationSha256": "d21d4cb4f518b20d2174f6742cf815a1852117ccfb0546c5d37ba7094f671077",
+  "baselineCandidateSha256": "f88c050c2ee52a8da160135e670d9e838ccbea2db823988b59f89958991036e8",
+  "r4ReviewExportSha256": "665b07d42053e12754b07ce47fd6e4568970e2edd62a5aee5e495fcd2b407963",
+  "humanAnchorsSha256": "0b4dcbb6500c9ef59a2ecf090ffc58533d6eaefd34b136efb888c283292a6e05",
+  "offlineRendererSha256": "f72059fce7c2c70e6bbd6bb30d88abf7318186bda6155ce4a7429516b7879ecb",
+  "coverage": {
+    "pdfPages": 3276,
+    "questions": 1690,
+    "leaves": 5180,
+    "layoutBlocks": 22762,
+    "tables": 996,
+    "printedFigureAssets": 120,
+    "preReleaseQuestions": 28,
+    "preReleaseQuestionsWithNativeGrid": 18,
+    "numberedAstLines": 69
+  },
+  "verifiedPapers": 216,
+  "r4ReviewVerdicts": {
+    "PASS": 31,
+    "PENDING": 2,
+    "FAIL": 2
+  },
+  "r4PassControlsPreserved": 31,
+  "r4PendingControlsPreserved": [
+    "0478-M19-QP-12-Q1",
+    "0478-M19-QP-22-Q1"
+  ],
+  "protectedControls": [
+    {
+      "questionId": "0478-M19-QP-12-Q1",
+      "r4Verdict": "PENDING",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-M19-QP-12-Q4",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-M19-QP-22-Q1",
+      "r4Verdict": "PENDING",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S19-QP-11-Q8",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S19-QP-12-Q6",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S19-QP-21-Q1",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S19-QP-22-Q1",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-W19-QP-11-Q7",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-W19-QP-12-Q9",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S20-QP-11-Q9",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S20-QP-21-Q4",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-W20-QP-21-Q3",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-M22-QP-22-Q2",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-W22-QP-21-Q2",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-W22-QP-23-Q2",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S24-QP-21-Q6",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S24-QP-23-Q8",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-M25-QP-22-Q7",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S25-QP-12-Q1",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-S25-QP-23-Q3",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-W25-QP-23-Q4",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S21-QP-11-Q1",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S21-QP-41-Q1",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S22-QP-32-Q4",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S22-QP-32-Q8",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-W22-QP-32-Q11",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S23-QP-31-Q6",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S24-QP-21-Q5",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S24-QP-31-Q10",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-W24-QP-41-Q2",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-S25-QP-33-Q11",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "9618-W25-QP-43-Q1",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    },
+    {
+      "questionId": "0478-W19-QP-21-Q1",
+      "r4Verdict": "PASS",
+      "checks": {
+        "pdfIdentity": true,
+        "questionAndLeafMarks": true,
+        "responseGeometry": true,
+        "recordedQuestionWords": true,
+        "printedCodeAndSlots": true,
+        "displayedFigureTableAndAnswerIds": true,
+        "figures": true,
+        "grids": true,
+        "preReleaseWords": true
+      }
+    }
+  ],
+  "beforeFocusChecks": {
+    "codeStoreMonospaceProseOccurrences": 0,
+    "codeStoreMonospaceTableOccurrences": 0,
+    "declarationInstructions": [
+      "Write the pseudocode required to declare and initialise the array CodeStore[] You do need to declare any variables used."
+    ],
+    "qbe": {
+      "grids": {
+        "C": {
+          "rowLabels": [],
+          "rightAlignedLabels": 0,
+          "editableCells": 0,
+          "printedCells": 16,
+          "drawings": 90,
+          "checkboxes": 0
+        }
+      },
+      "looseLabels": [
+        "Field:",
+        "Table:",
+        "Sort:",
+        "Show:",
+        "Criteria:",
+        "or:",
+        "Field:",
+        "Table:",
+        "Sort:",
+        "Show:",
+        "Criteria:",
+        "or:"
+      ],
+      "blankGridPrompts": [
+        {
+          "text": "Complete the query-by-example grid to output a list showing just the names and primary keys of all the beverages with a calorie count greater than 45. The list should be in alphabetical order of names.",
+          "indentRatio": 0.111
+        },
+        {
+          "text": "Field:",
+          "indentRatio": 0.023
+        },
+        {
+          "text": "Table:",
+          "indentRatio": 0.018
+        },
+        {
+          "text": "Sort:",
+          "indentRatio": 0.03
+        },
+        {
+          "text": "Show:",
+          "indentRatio": 0
+        },
+        {
+          "text": "Criteria:",
+          "indentRatio": 0
+        },
+        {
+          "text": "or:",
+          "indentRatio": 0.05
+        }
+      ]
+    },
+    "procedure": [
+      "PROCEDURE Process(Format: STRING)\n    DECLARE Count, Index, L: INTEGER\n    DECLARE Result: STRING\n    DECLARE C: CHAR",
+      "  Result ← \"****\"",
+      "FOR Count ← 1 TO LENGTH(Format) STEP 2\n    C ← MID(Format, Count, 1)\n    L ← STR_TO_NUM(MID(Format, Count + 1, 1))",
+      "    Index ← (Count + 1) DIV 2",
+      "CASE OF C\n    'X': Result ← TO_UPPER(Data[Index])\n    'Y': Result ← TO_LOWER(Data[Index])\n    'Z': Result ← \"**\" & Data[Index]\nENDCASE",
+      "    Data[Index] ← LEFT(Result, L)\n  NEXT Count",
+      "ENDPROCEDURE"
+    ],
+    "scalars": {
+      "grouped": false,
+      "adjacentToLinkedTable": false,
+      "references": [
+        {
+          "page": 2,
+          "bbox": {
+            "xMin": 134.95,
+            "yMin": 342.01,
+            "xMax": 262.5050048828125,
+            "yMax": 363.26
+          },
+          "sourceSpanIds": [
+            "2:11:0:0:0",
+            "2:11:1:0:0"
+          ],
+          "sourceDrawingIds": [
+            "2:drawing:0",
+            "2:drawing:1",
+            "2:drawing:2",
+            "2:drawing:3"
+          ],
+          "boxedValue": {
+            "label": "startPointer",
+            "value": "0"
+          }
+        },
+        {
+          "page": 2,
+          "bbox": {
+            "xMin": 154.75,
+            "yMin": 383.55,
+            "xMax": 262.50494384765625,
+            "yMax": 404.79
+          },
+          "sourceSpanIds": [
+            "2:13:0:0:0",
+            "2:13:1:0:0"
+          ],
+          "sourceDrawingIds": [
+            "2:drawing:9",
+            "2:drawing:10",
+            "2:drawing:11",
+            "2:drawing:17"
+          ],
+          "boxedValue": {
+            "label": "emptyList",
+            "value": "5"
+          }
+        }
+      ]
+    },
+    "horse": {
+      "falseCenters": 3,
+      "shortHeaderCentered": true
+    },
+    "board": {
+      "falseCenters": 2,
+      "shortHeaderCentered": true
+    }
+  },
+  "focusChecks": {
+    "codeStoreMonospaceProseOccurrences": 3,
+    "codeStoreMonospaceTableOccurrences": 1,
+    "declarationInstructions": [
+      "Write the pseudocode required to declare and initialise the array CodeStore[]",
+      "You do need to declare any variables used."
+    ],
+    "qbe": {
+      "grids": {
+        "C": {
+          "rowLabels": [
+            "Field:",
+            "Table:",
+            "Sort:",
+            "Show:",
+            "Criteria:",
+            "or:"
+          ],
+          "rightAlignedLabels": 6,
+          "editableCells": 0,
+          "printedCells": 16,
+          "drawings": 90,
+          "checkboxes": 6
+        },
+        "D": {
+          "rowLabels": [
+            "Field:",
+            "Table:",
+            "Sort:",
+            "Show:",
+            "Criteria:",
+            "or:"
+          ],
+          "rightAlignedLabels": 6,
+          "editableCells": 36,
+          "printedCells": 0,
+          "drawings": 90,
+          "checkboxes": 6
+        }
+      },
+      "looseLabels": [],
+      "blankGridPrompts": [
+        {
+          "text": "Complete the query-by-example grid to output a list showing just the names and primary keys of all the beverages with a calorie count greater than 45. The list should be in alphabetical order of names.",
+          "indentRatio": 0
+        }
+      ]
+    },
+    "procedure": [
+      "PROCEDURE Process(Format: STRING)\n    DECLARE Count, Index, L: INTEGER\n    DECLARE Result: STRING\n    DECLARE C: CHAR\n    Result ← \"****\"\n    FOR Count ← 1 TO LENGTH(Format) STEP 2\n      C ← MID(Format, Count, 1)\n      L ← STR_TO_NUM(MID(Format, Count + 1, 1))\n      Index ← (Count + 1) DIV 2\n      CASE OF C\n          'X': Result ← TO_UPPER(Data[Index])\n          'Y': Result ← TO_LOWER(Data[Index])\n          'Z': Result ← \"**\" & Data[Index]\n      ENDCASE\n      Data[Index] ← LEFT(Result, L)\n    NEXT Count\nENDPROCEDURE"
+    ],
+    "scalars": {
+      "grouped": true,
+      "adjacentToLinkedTable": true,
+      "references": [
+        {
+          "page": 2,
+          "bbox": {
+            "xMin": 134.95,
+            "yMin": 342.01,
+            "xMax": 262.5050048828125,
+            "yMax": 363.26
+          },
+          "sourceSpanIds": [
+            "2:11:0:0:0",
+            "2:11:1:0:0"
+          ],
+          "sourceDrawingIds": [
+            "2:drawing:0",
+            "2:drawing:1",
+            "2:drawing:2",
+            "2:drawing:3"
+          ],
+          "boxedValue": {
+            "label": "startPointer",
+            "value": "0"
+          }
+        },
+        {
+          "page": 2,
+          "bbox": {
+            "xMin": 154.75,
+            "yMin": 383.55,
+            "xMax": 262.50494384765625,
+            "yMax": 404.79
+          },
+          "sourceSpanIds": [
+            "2:13:0:0:0",
+            "2:13:1:0:0"
+          ],
+          "sourceDrawingIds": [
+            "2:drawing:9",
+            "2:drawing:10",
+            "2:drawing:11",
+            "2:drawing:17"
+          ],
+          "boxedValue": {
+            "label": "emptyList",
+            "value": "5"
+          }
+        }
+      ]
+    },
+    "horse": {
+      "falseCenters": 0,
+      "shortHeaderCentered": true
+    },
+    "board": {
+      "falseCenters": 0,
+      "shortHeaderCentered": true
+    }
+  },
+  "r5Indicators": {
+    "sourceBoundQbeGridsWithSixRowLabels": 40,
+    "sourceBoundQbeRowLabels": 240,
+    "editableBlankQbeGrids": 26,
+    "sourceBoundQbePapers": 28,
+    "sourceBoundQbePages": 30,
+    "exclusivePromptBeforeOwnHeading": {
+      "before": 0,
+      "after": 0
+    },
+    "nativeGridSpanRepeatedInCode": {
+      "before": 0,
+      "after": 0
+    }
+  },
+  "sharedIndicators": {
+    "before": {
+      "questionsWithoutUnifiedFlow": 0,
+      "preReleaseWithoutLayout": 0,
+      "blocksMissingNativeStyle_bold": 0,
+      "blocksMissingNativeStyle_italic": 0,
+      "blocksMissingNativeStyle_code": 34,
+      "mixedFontCodeBlockCandidates": 13,
+      "possibleUnattachedListContinuations": 0,
+      "sectionNavigationInText": 0,
+      "unboundPageReferenceCandidates": 0,
+      "paper4SubmissionTextInLeaf": 0,
+      "shortVisualResponseCandidates": 0,
+      "ordinaryLinesInWorkingSpaceLeafCandidates": 0,
+      "logicGatePromptWithoutPageFigureCandidates": 0,
+      "adjacentCodeBlockQuestions": 118,
+      "allZeroNumberedAstCandidates": 0
+    },
+    "after": {
+      "questionsWithoutUnifiedFlow": 0,
+      "preReleaseWithoutLayout": 0,
+      "blocksMissingNativeStyle_bold": 0,
+      "blocksMissingNativeStyle_italic": 0,
+      "blocksMissingNativeStyle_code": 34,
+      "mixedFontCodeBlockCandidates": 13,
+      "possibleUnattachedListContinuations": 0,
+      "sectionNavigationInText": 0,
+      "unboundPageReferenceCandidates": 0,
+      "paper4SubmissionTextInLeaf": 0,
+      "shortVisualResponseCandidates": 0,
+      "ordinaryLinesInWorkingSpaceLeafCandidates": 0,
+      "logicGatePromptWithoutPageFigureCandidates": 0,
+      "adjacentCodeBlockQuestions": 118,
+      "allZeroNumberedAstCandidates": 0
+    }
+  },
+  "scopeOfInheritedSignals": "Candidate signals. Signals labelled Candidates require PDF adjudication. An all-zero AST may be legitimately flat. Style counts detect at least one native styled span with no matching style run anywhere in the block; counts do not prove run-by-run completeness. A page figure alone does not prove the required figure is present. The lack of unified flow measures structural capability; it is not a count of all physical misorderings.",
+  "inheritedSourceAuditSignals": {
+    "questionsWithoutUnifiedFlow": [],
+    "preReleaseWithoutLayout": [],
+    "blocksMissingNativeStyle_bold": [],
+    "blocksMissingNativeStyle_italic": [],
+    "blocksMissingNativeStyle_code": [
+      [
+        "0478-S20-QP-23-Q2",
+        8,
+        7
+      ],
+      [
+        "0478-S20-QP-23-Q2",
+        8,
+        11
+      ],
+      [
+        "0478-M22-QP-22-Q2-A",
+        8,
+        1
+      ],
+      [
+        "0478-W22-QP-21-Q2-A",
+        8,
+        1
+      ],
+      [
+        "0478-W22-QP-23-Q2-A",
+        8,
+        1
+      ],
+      [
+        "0478-M23-QP-22-Q2-A",
+        2,
+        4
+      ],
+      [
+        "0478-M23-QP-22-Q2-A",
+        2,
+        10
+      ],
+      [
+        "0478-W23-QP-23-Q4-B",
+        4,
+        1
+      ],
+      [
+        "9618-W21-QP-31-Q10-D",
+        14,
+        7
+      ],
+      [
+        "9618-W21-QP-32-Q10-D",
+        14,
+        7
+      ],
+      [
+        "9618-S22-QP-32-Q8-A",
+        11,
+        1
+      ],
+      [
+        "9618-W22-QP-31-Q11-B",
+        10,
+        4
+      ],
+      [
+        "9618-W22-QP-31-Q12-A",
+        11,
+        2
+      ],
+      [
+        "9618-W22-QP-32-Q11-B",
+        11,
+        2
+      ],
+      [
+        "9618-W22-QP-33-Q11-B",
+        10,
+        4
+      ],
+      [
+        "9618-W22-QP-33-Q12-A",
+        11,
+        2
+      ],
+      [
+        "9618-S23-QP-23-Q2-A",
+        4,
+        2
+      ],
+      [
+        "9618-S23-QP-31-Q10",
+        10,
+        2
+      ],
+      [
+        "9618-S23-QP-31-Q11-B",
+        11,
+        3
+      ],
+      [
+        "9618-S23-QP-32-Q6-B",
+        7,
+        2
+      ],
+      [
+        "9618-S23-QP-33-Q10",
+        10,
+        2
+      ],
+      [
+        "9618-S23-QP-33-Q11-B",
+        11,
+        3
+      ],
+      [
+        "9618-W23-QP-31-Q8-A",
+        8,
+        4
+      ],
+      [
+        "9618-W23-QP-31-Q10-B",
+        10,
+        2
+      ],
+      [
+        "9618-W23-QP-32-Q9-A-II",
+        8,
+        6
+      ],
+      [
+        "9618-W23-QP-32-Q12-B",
+        12,
+        5
+      ],
+      [
+        "9618-W23-QP-33-Q8-A",
+        8,
+        4
+      ],
+      [
+        "9618-W23-QP-33-Q10-B",
+        10,
+        2
+      ],
+      [
+        "9618-S24-QP-21-Q6-A",
+        13,
+        7
+      ],
+      [
+        "9618-S24-QP-21-Q8-A",
+        19,
+        1
+      ],
+      [
+        "9618-S24-QP-22-Q8-B",
+        19,
+        8
+      ],
+      [
+        "9618-S24-QP-31-Q10-B",
+        10,
+        1
+      ],
+      [
+        "9618-S24-QP-32-Q8-A",
+        9,
+        1
+      ],
+      [
+        "9618-S24-QP-33-Q10-B",
+        10,
+        1
+      ]
+    ],
+    "mixedFontCodeBlockCandidates": [
+      [
+        "9618-W21-QP-31-Q10-D",
+        14,
+        7
+      ],
+      [
+        "9618-W21-QP-32-Q10-D",
+        14,
+        7
+      ],
+      [
+        "9618-W22-QP-31-Q11-B",
+        10,
+        4
+      ],
+      [
+        "9618-W22-QP-33-Q11-B",
+        10,
+        4
+      ],
+      [
+        "9618-S23-QP-31-Q11-B",
+        11,
+        3
+      ],
+      [
+        "9618-S23-QP-33-Q11-B",
+        11,
+        3
+      ],
+      [
+        "9618-W23-QP-31-Q10-B",
+        10,
+        2
+      ],
+      [
+        "9618-W23-QP-32-Q9-A-II",
+        8,
+        6
+      ],
+      [
+        "9618-W23-QP-33-Q10-B",
+        10,
+        2
+      ],
+      [
+        "9618-S24-QP-21-Q6-A",
+        13,
+        7
+      ],
+      [
+        "9618-S24-QP-21-Q8-A",
+        19,
+        1
+      ],
+      [
+        "9618-S24-QP-22-Q8-B",
+        19,
+        8
+      ],
+      [
+        "9618-S24-QP-32-Q5-B",
+        6,
+        3
+      ]
+    ],
+    "possibleUnattachedListContinuations": [],
+    "sectionNavigationInText": [],
+    "unboundPageReferenceCandidates": [],
+    "paper4SubmissionTextInLeaf": [],
+    "shortVisualResponseCandidates": [],
+    "ordinaryLinesInWorkingSpaceLeafCandidates": [],
+    "logicGatePromptWithoutPageFigureCandidates": [],
+    "adjacentCodeBlockQuestions": [
+      [
+        "0478-M19-QP-22-Q3",
+        [
+          "0478-M19-QP-22-Q3"
+        ]
+      ],
+      [
+        "0478-S19-QP-22-Q2",
+        [
+          "0478-S19-QP-22-Q2-A"
+        ]
+      ],
+      [
+        "0478-S19-QP-22-Q3",
+        [
+          "0478-S19-QP-22-Q3"
+        ]
+      ],
+      [
+        "0478-S19-QP-23-Q2",
+        [
+          "0478-S19-QP-23-Q2-A"
+        ]
+      ],
+      [
+        "0478-S19-QP-23-Q3",
+        [
+          "0478-S19-QP-23-Q3"
+        ]
+      ],
+      [
+        "0478-W19-QP-23-Q4",
+        [
+          "0478-W19-QP-23-Q4"
+        ]
+      ],
+      [
+        "0478-W19-QP-23-Q5",
+        [
+          "0478-W19-QP-23-Q5"
+        ]
+      ],
+      [
+        "0478-M20-QP-22-Q3",
+        [
+          "0478-M20-QP-22-Q3"
+        ]
+      ],
+      [
+        "0478-S20-QP-21-Q5",
+        [
+          "0478-S20-QP-21-Q5"
+        ]
+      ],
+      [
+        "0478-S20-QP-22-Q4",
+        [
+          "0478-S20-QP-22-Q4"
+        ]
+      ],
+      [
+        "0478-S20-QP-23-Q3",
+        [
+          "0478-S20-QP-23-Q3"
+        ]
+      ],
+      [
+        "0478-S20-QP-23-Q5",
+        [
+          "0478-S20-QP-23-Q5"
+        ]
+      ],
+      [
+        "0478-W20-QP-21-Q4",
+        [
+          "0478-W20-QP-21-Q4"
+        ]
+      ],
+      [
+        "0478-W20-QP-22-Q4",
+        [
+          "0478-W20-QP-22-Q4"
+        ]
+      ],
+      [
+        "0478-W20-QP-22-Q5",
+        [
+          "0478-W20-QP-22-Q5"
+        ]
+      ],
+      [
+        "0478-W20-QP-23-Q4",
+        [
+          "0478-W20-QP-23-Q4"
+        ]
+      ],
+      [
+        "0478-M21-QP-22-Q3",
+        [
+          "0478-M21-QP-22-Q3"
+        ]
+      ],
+      [
+        "0478-S21-QP-21-Q5",
+        [
+          "0478-S21-QP-21-Q5"
+        ]
+      ],
+      [
+        "0478-S21-QP-23-Q5",
+        [
+          "0478-S21-QP-23-Q5"
+        ]
+      ],
+      [
+        "0478-W21-QP-21-Q2",
+        [
+          "0478-W21-QP-21-Q2"
+        ]
+      ],
+      [
+        "0478-W21-QP-21-Q4",
+        [
+          "0478-W21-QP-21-Q4"
+        ]
+      ],
+      [
+        "0478-W21-QP-22-Q4",
+        [
+          "0478-W21-QP-22-Q4"
+        ]
+      ],
+      [
+        "0478-W21-QP-22-Q5",
+        [
+          "0478-W21-QP-22-Q5"
+        ]
+      ],
+      [
+        "0478-W21-QP-23-Q2",
+        [
+          "0478-W21-QP-23-Q2"
+        ]
+      ],
+      [
+        "0478-W21-QP-23-Q4",
+        [
+          "0478-W21-QP-23-Q4"
+        ]
+      ],
+      [
+        "0478-M22-QP-22-Q4",
+        [
+          "0478-M22-QP-22-Q4"
+        ]
+      ],
+      [
+        "0478-S22-QP-21-Q4",
+        [
+          "0478-S22-QP-21-Q4-A"
+        ]
+      ],
+      [
+        "0478-S22-QP-22-Q4",
+        [
+          "0478-S22-QP-22-Q4"
+        ]
+      ],
+      [
+        "0478-S22-QP-23-Q5",
+        [
+          "0478-S22-QP-23-Q5"
+        ]
+      ],
+      [
+        "0478-W22-QP-21-Q4",
+        [
+          "0478-W22-QP-21-Q4"
+        ]
+      ],
+      [
+        "0478-W22-QP-22-Q6",
+        [
+          "0478-W22-QP-22-Q6"
+        ]
+      ],
+      [
+        "0478-W22-QP-23-Q4",
+        [
+          "0478-W22-QP-23-Q4"
+        ]
+      ],
+      [
+        "0478-M23-QP-22-Q2",
+        [
+          "0478-M23-QP-22-Q2-A"
+        ]
+      ],
+      [
+        "0478-M23-QP-22-Q8",
+        [
+          "0478-M23-QP-22-Q8"
+        ]
+      ],
+      [
+        "0478-S23-QP-21-Q4",
+        [
+          "0478-S23-QP-21-Q4"
+        ]
+      ],
+      [
+        "0478-S23-QP-21-Q7",
+        [
+          "0478-S23-QP-21-Q7"
+        ]
+      ],
+      [
+        "0478-S23-QP-22-Q9",
+        [
+          "0478-S23-QP-22-Q9"
+        ]
+      ],
+      [
+        "0478-S23-QP-23-Q2",
+        [
+          "0478-S23-QP-23-Q2"
+        ]
+      ],
+      [
+        "0478-S23-QP-23-Q7",
+        [
+          "0478-S23-QP-23-Q7"
+        ]
+      ],
+      [
+        "0478-W23-QP-21-Q8",
+        [
+          "0478-W23-QP-21-Q8-B"
+        ]
+      ],
+      [
+        "0478-W23-QP-21-Q9",
+        [
+          "0478-W23-QP-21-Q9-C"
+        ]
+      ],
+      [
+        "0478-W23-QP-22-Q6",
+        [
+          "0478-W23-QP-22-Q6"
+        ]
+      ],
+      [
+        "0478-W23-QP-23-Q5",
+        [
+          "0478-W23-QP-23-Q5",
+          "0478-W23-QP-23-Q5-B"
+        ]
+      ],
+      [
+        "0478-W23-QP-23-Q8",
+        [
+          "0478-W23-QP-23-Q8"
+        ]
+      ],
+      [
+        "0478-M24-QP-22-Q8",
+        [
+          "0478-M24-QP-22-Q8"
+        ]
+      ],
+      [
+        "0478-S24-QP-21-Q4",
+        [
+          "0478-S24-QP-21-Q4"
+        ]
+      ],
+      [
+        "0478-S24-QP-21-Q6",
+        [
+          "0478-S24-QP-21-Q6"
+        ]
+      ],
+      [
+        "0478-S24-QP-22-Q9",
+        [
+          "0478-S24-QP-22-Q9"
+        ]
+      ],
+      [
+        "0478-S24-QP-23-Q5",
+        [
+          "0478-S24-QP-23-Q5"
+        ]
+      ],
+      [
+        "0478-S24-QP-23-Q8",
+        [
+          "0478-S24-QP-23-Q8-C"
+        ]
+      ],
+      [
+        "0478-W24-QP-21-Q6",
+        [
+          "0478-W24-QP-21-Q6"
+        ]
+      ],
+      [
+        "0478-W24-QP-22-Q7",
+        [
+          "0478-W24-QP-22-Q7"
+        ]
+      ],
+      [
+        "0478-W24-QP-23-Q9",
+        [
+          "0478-W24-QP-23-Q9"
+        ]
+      ],
+      [
+        "0478-S25-QP-21-Q3",
+        [
+          "0478-S25-QP-21-Q3"
+        ]
+      ],
+      [
+        "0478-S25-QP-21-Q10",
+        [
+          "0478-S25-QP-21-Q10"
+        ]
+      ],
+      [
+        "0478-S25-QP-22-Q6",
+        [
+          "0478-S25-QP-22-Q6"
+        ]
+      ],
+      [
+        "0478-S25-QP-23-Q6",
+        [
+          "0478-S25-QP-23-Q6"
+        ]
+      ],
+      [
+        "0478-W25-QP-21-Q7",
+        [
+          "0478-W25-QP-21-Q7",
+          "0478-W25-QP-21-Q7-D"
+        ]
+      ],
+      [
+        "0478-W25-QP-22-Q5",
+        [
+          "0478-W25-QP-22-Q5"
+        ]
+      ],
+      [
+        "0478-W25-QP-22-Q8",
+        [
+          "0478-W25-QP-22-Q8"
+        ]
+      ],
+      [
+        "0478-W25-QP-23-Q6",
+        [
+          "0478-W25-QP-23-Q6"
+        ]
+      ],
+      [
+        "9618-S21-QP-41-Q2",
+        [
+          "9618-S21-QP-41-Q2-C"
+        ]
+      ],
+      [
+        "9618-S21-QP-42-Q2",
+        [
+          "9618-S21-QP-42-Q2-C"
+        ]
+      ],
+      [
+        "9618-S21-QP-43-Q2",
+        [
+          "9618-S21-QP-43-Q2-C"
+        ]
+      ],
+      [
+        "9618-W21-QP-11-Q6",
+        [
+          "9618-W21-QP-11-Q6-A"
+        ]
+      ],
+      [
+        "9618-W21-QP-12-Q6",
+        [
+          "9618-W21-QP-12-Q6-A-II"
+        ]
+      ],
+      [
+        "9618-W21-QP-13-Q6",
+        [
+          "9618-W21-QP-13-Q6-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-12-Q5",
+        [
+          "9618-S22-QP-12-Q5-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-13-Q3",
+        [
+          "9618-S22-QP-13-Q3-C"
+        ]
+      ],
+      [
+        "9618-S22-QP-22-Q5",
+        [
+          "9618-S22-QP-22-Q5"
+        ]
+      ],
+      [
+        "9618-S22-QP-22-Q6",
+        [
+          "9618-S22-QP-22-Q6"
+        ]
+      ],
+      [
+        "9618-S22-QP-23-Q6",
+        [
+          "9618-S22-QP-23-Q6-B"
+        ]
+      ],
+      [
+        "9618-S22-QP-23-Q8",
+        [
+          "9618-S22-QP-23-Q8-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-31-Q7",
+        [
+          "9618-S22-QP-31-Q7-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-31-Q9",
+        [
+          "9618-S22-QP-31-Q9-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-32-Q4",
+        [
+          "9618-S22-QP-32-Q4-A",
+          "9618-S22-QP-32-Q4-B"
+        ]
+      ],
+      [
+        "9618-S22-QP-33-Q7",
+        [
+          "9618-S22-QP-33-Q7-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-33-Q9",
+        [
+          "9618-S22-QP-33-Q9-A"
+        ]
+      ],
+      [
+        "9618-S22-QP-41-Q3",
+        [
+          "9618-S22-QP-41-Q3-B"
+        ]
+      ],
+      [
+        "9618-S22-QP-43-Q3",
+        [
+          "9618-S22-QP-43-Q3-B"
+        ]
+      ],
+      [
+        "9618-W22-QP-11-Q4",
+        [
+          "9618-W22-QP-11-Q4-A"
+        ]
+      ],
+      [
+        "9618-W22-QP-21-Q6",
+        [
+          "9618-W22-QP-21-Q6"
+        ]
+      ],
+      [
+        "9618-W22-QP-32-Q10",
+        [
+          "9618-W22-QP-32-Q10-B"
+        ]
+      ],
+      [
+        "9618-W22-QP-42-Q3",
+        [
+          "9618-W22-QP-42-Q3-D"
+        ]
+      ],
+      [
+        "9618-S23-QP-22-Q1",
+        [
+          "9618-S23-QP-22-Q1"
+        ]
+      ],
+      [
+        "9618-S23-QP-22-Q5",
+        [
+          "9618-S23-QP-22-Q5"
+        ]
+      ],
+      [
+        "9618-S23-QP-23-Q1",
+        [
+          "9618-S23-QP-23-Q1"
+        ]
+      ],
+      [
+        "9618-S23-QP-31-Q6",
+        [
+          "9618-S23-QP-31-Q6-A",
+          "9618-S23-QP-31-Q6-B"
+        ]
+      ],
+      [
+        "9618-S23-QP-31-Q11",
+        [
+          "9618-S23-QP-31-Q11-B"
+        ]
+      ],
+      [
+        "9618-S23-QP-32-Q3",
+        [
+          "9618-S23-QP-32-Q3-A",
+          "9618-S23-QP-32-Q3-B"
+        ]
+      ],
+      [
+        "9618-S23-QP-33-Q6",
+        [
+          "9618-S23-QP-33-Q6-A",
+          "9618-S23-QP-33-Q6-B"
+        ]
+      ],
+      [
+        "9618-S23-QP-33-Q11",
+        [
+          "9618-S23-QP-33-Q11-B"
+        ]
+      ],
+      [
+        "9618-S23-QP-41-Q3",
+        [
+          "9618-S23-QP-41-Q3-B-I",
+          "9618-S23-QP-41-Q3-B-II"
+        ]
+      ],
+      [
+        "9618-S23-QP-42-Q1",
+        [
+          "9618-S23-QP-42-Q1-C"
+        ]
+      ],
+      [
+        "9618-S23-QP-43-Q3",
+        [
+          "9618-S23-QP-43-Q3-B-I",
+          "9618-S23-QP-43-Q3-B-II"
+        ]
+      ],
+      [
+        "9618-W23-QP-11-Q3",
+        [
+          "9618-W23-QP-11-Q3-A"
+        ]
+      ],
+      [
+        "9618-W23-QP-13-Q3",
+        [
+          "9618-W23-QP-13-Q3-B-I"
+        ]
+      ],
+      [
+        "9618-W23-QP-21-Q5",
+        [
+          "9618-W23-QP-21-Q5"
+        ]
+      ],
+      [
+        "9618-W23-QP-22-Q5",
+        [
+          "9618-W23-QP-22-Q5"
+        ]
+      ],
+      [
+        "9618-W23-QP-23-Q5",
+        [
+          "9618-W23-QP-23-Q5"
+        ]
+      ],
+      [
+        "9618-W23-QP-31-Q10",
+        [
+          "9618-W23-QP-31-Q10-B"
+        ]
+      ],
+      [
+        "9618-W23-QP-32-Q9",
+        [
+          "9618-W23-QP-32-Q9-A-II"
+        ]
+      ],
+      [
+        "9618-W23-QP-33-Q10",
+        [
+          "9618-W23-QP-33-Q10-B"
+        ]
+      ],
+      [
+        "9618-W23-QP-42-Q2",
+        [
+          "9618-W23-QP-42-Q2"
+        ]
+      ],
+      [
+        "9618-S24-QP-21-Q5",
+        [
+          "9618-S24-QP-21-Q5"
+        ]
+      ],
+      [
+        "9618-S24-QP-22-Q5",
+        [
+          "9618-S24-QP-22-Q5"
+        ]
+      ],
+      [
+        "9618-S24-QP-23-Q5",
+        [
+          "9618-S24-QP-23-Q5"
+        ]
+      ],
+      [
+        "9618-S24-QP-42-Q3",
+        [
+          "9618-S24-QP-42-Q3-B-I"
+        ]
+      ],
+      [
+        "9618-W24-QP-22-Q4",
+        [
+          "9618-W24-QP-22-Q4"
+        ]
+      ],
+      [
+        "9618-W24-QP-22-Q5",
+        [
+          "9618-W24-QP-22-Q5"
+        ]
+      ],
+      [
+        "9618-W24-QP-42-Q2",
+        [
+          "9618-W24-QP-42-Q2-C"
+        ]
+      ],
+      [
+        "9618-S25-QP-21-Q4",
+        [
+          "9618-S25-QP-21-Q4"
+        ]
+      ],
+      [
+        "9618-S25-QP-22-Q6",
+        [
+          "9618-S25-QP-22-Q6"
+        ]
+      ],
+      [
+        "9618-S25-QP-23-Q7",
+        [
+          "9618-S25-QP-23-Q7-B-II"
+        ]
+      ],
+      [
+        "9618-W25-QP-21-Q5",
+        [
+          "9618-W25-QP-21-Q5"
+        ]
+      ],
+      [
+        "9618-W25-QP-22-Q4",
+        [
+          "9618-W25-QP-22-Q4-B"
+        ]
+      ],
+      [
+        "9618-W25-QP-23-Q5",
+        [
+          "9618-W25-QP-23-Q5"
+        ]
+      ],
+      [
+        "0478-W19-QP-22-Q3",
+        [
+          "0478-W19-QP-22-Q3-A"
+        ]
+      ]
+    ],
+    "allZeroNumberedAstCandidates": []
+  },
+  "reviewFocus": [
+    {
+      "questionId": "9618-W22-QP-32-Q11",
+      "reason": "回归 · 链表原表与作答表、删除标记、赋值分行和五个作答槽"
+    },
+    {
+      "questionId": "0478-M19-QP-12-Q1",
+      "reason": "R4 待确认 · 核对 (a)/(b) 表头、勾选格、分值与题目边界"
+    },
+    {
+      "questionId": "0478-M19-QP-22-Q1",
+      "reason": "R4 待确认 · 核对预发材料、TASK 3 和 Section B 边界"
+    },
+    {
+      "questionId": "9618-W25-QP-43-Q1",
+      "reason": "R5 · Board 表格说明按原卷靠左，短表头保留居中"
+    },
+    {
+      "questionId": "9618-W24-QP-41-Q2",
+      "reason": "R5 · Horse 多行定义按原卷靠左，Risk/Modifier 表格保留正确对齐"
+    },
+    {
+      "questionId": "0478-W25-QP-22-Q5",
+      "reason": "R5 · 第 7 至 8 页 CodeStore[] 等宽且无底色；(c) 两条指令独立换行"
+    },
+    {
+      "questionId": "9618-S21-QP-41-Q1",
+      "reason": "R5 · 第 2 页 startPointer [0] 与 emptyList [5] 成组，紧邻数组表"
+    },
+    {
+      "questionId": "9618-S24-QP-21-Q5",
+      "reason": "R5 · 第 10 页 PROCEDURE Process 至 ENDPROCEDURE 在同一代码块"
+    },
+    {
+      "questionId": "0478-S19-QP-21-Q5",
+      "reason": "R5 · 第 13 页 (c)/(d) 各有一张 QBE 表、左侧标签与独立作答格"
+    }
+  ],
+  "reviewCases": [
+    {
+      "questionId": "0478-M20-QP-22-Q5",
+      "pages": [
+        15
+      ],
+      "reason": "全库追加 · (b)(ii) 原卷单列重写表与 (b)(i) 四列表分开"
+    },
+    {
+      "questionId": "0478-S19-QP-22-Q6",
+      "pages": [
+        13
+      ],
+      "reason": "全库追加 · (b) 独立文字答题线与下方四列 QBE 重写表同时保留"
+    }
+  ],
+  "sourceQbeVariationChecks": [
+    {
+      "questionId": "0478-M20-QP-22-Q5",
+      "leafId": "0478-M20-QP-22-Q5-B-II",
+      "nodeId": "0478-M20-QP-22-Q5-B-II::GRID::15:grid:blank:338",
+      "columns": 1,
+      "answerLinesKept": 0,
+      "page": 15
+    },
+    {
+      "questionId": "0478-S19-QP-22-Q6",
+      "leafId": "0478-S19-QP-22-Q6-B",
+      "nodeId": "0478-S19-QP-22-Q6-B::GRID::13:grid:blank:402",
+      "columns": 4,
+      "answerLinesKept": 5,
+      "page": 13
+    }
+  ],
+  "sourceBoundQbePlacements": [
+    {
+      "questionId": "0478-M19-QP-22-Q6",
+      "ownerQuestionId": "0478-M19-QP-22-Q6",
+      "nodeId": "0478-M19-QP-22-Q6::GRID::14:grid:1",
+      "page": 14,
+      "pdfSha256": "cb054e030bb00e45fefae2186045512eafd9197e03240e20f908ccec4dfa58e3",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 0
+    },
+    {
+      "questionId": "0478-M19-QP-22-Q6",
+      "ownerQuestionId": "0478-M19-QP-22-Q6",
+      "nodeId": "0478-M19-QP-22-Q6::GRID::14:grid:blank:653",
+      "page": 14,
+      "pdfSha256": "cb054e030bb00e45fefae2186045512eafd9197e03240e20f908ccec4dfa58e3",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-S19-QP-21-Q5",
+      "ownerQuestionId": "0478-S19-QP-21-Q5",
+      "nodeId": "0478-S19-QP-21-Q5::GRID::13:grid:0",
+      "page": 13,
+      "pdfSha256": "5a9d1115d730e8e3b6759e92173c35081bff6805f43ddaa1518a1238f7f3ac9e",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 0
+    },
+    {
+      "questionId": "0478-S19-QP-21-Q5",
+      "ownerQuestionId": "0478-S19-QP-21-Q5-D",
+      "nodeId": "0478-S19-QP-21-Q5-D::GRID::13:grid:blank:395",
+      "page": 13,
+      "pdfSha256": "5a9d1115d730e8e3b6759e92173c35081bff6805f43ddaa1518a1238f7f3ac9e",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 36
+    },
+    {
+      "questionId": "0478-S19-QP-22-Q6",
+      "ownerQuestionId": "0478-S19-QP-22-Q6",
+      "nodeId": "0478-S19-QP-22-Q6::GRID::13:grid:0",
+      "page": 13,
+      "pdfSha256": "e5ca717bae01d57afaf78a7cd97c3785166ac3c89b0428e66889080294a26360",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 0
+    },
+    {
+      "questionId": "0478-S19-QP-22-Q6",
+      "ownerQuestionId": "0478-S19-QP-22-Q6-B",
+      "nodeId": "0478-S19-QP-22-Q6-B::GRID::13:grid:blank:402",
+      "page": 13,
+      "pdfSha256": "e5ca717bae01d57afaf78a7cd97c3785166ac3c89b0428e66889080294a26360",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-S19-QP-23-Q6",
+      "ownerQuestionId": "0478-S19-QP-23-Q6",
+      "nodeId": "0478-S19-QP-23-Q6::GRID::15:grid:0",
+      "page": 15,
+      "pdfSha256": "c3e51c431401694e5c6082f5e1cab3c19b83c4a7e4745f9f2c3d841e4017a363",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 0
+    },
+    {
+      "questionId": "0478-S19-QP-23-Q6",
+      "ownerQuestionId": "0478-S19-QP-23-Q6-B",
+      "nodeId": "0478-S19-QP-23-Q6-B::GRID::15:grid:blank:403",
+      "page": 15,
+      "pdfSha256": "c3e51c431401694e5c6082f5e1cab3c19b83c4a7e4745f9f2c3d841e4017a363",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-W19-QP-23-Q7",
+      "ownerQuestionId": "0478-W19-QP-23-Q7-C",
+      "nodeId": "0478-W19-QP-23-Q7-C::GRID::12:grid:blank:428",
+      "page": 12,
+      "pdfSha256": "b4bfdd54c8541849d2c268d9a1d853b1d674313e76b443434877b6c375f050c0",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-M20-QP-22-Q5",
+      "ownerQuestionId": "0478-M20-QP-22-Q5-B-I",
+      "nodeId": "0478-M20-QP-22-Q5-B-I::GRID::15:grid:blank:103",
+      "page": 15,
+      "pdfSha256": "08a6fba6efbac2816aa677b0875abf417a8803f031e76fe65fba1578caa7b328",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-M20-QP-22-Q5",
+      "ownerQuestionId": "0478-M20-QP-22-Q5-B-II",
+      "nodeId": "0478-M20-QP-22-Q5-B-II::GRID::15:grid:blank:338",
+      "page": 15,
+      "pdfSha256": "08a6fba6efbac2816aa677b0875abf417a8803f031e76fe65fba1578caa7b328",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 6
+    },
+    {
+      "questionId": "0478-S20-QP-21-Q6",
+      "ownerQuestionId": "0478-S20-QP-21-Q6",
+      "nodeId": "0478-S20-QP-21-Q6::GRID::13:grid:0",
+      "page": 13,
+      "pdfSha256": "d19e28bdb336c79b3e3638f03a535510a60e5560beda0578cd7f750522946b47",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 0
+    },
+    {
+      "questionId": "0478-S20-QP-21-Q6",
+      "ownerQuestionId": "0478-S20-QP-21-Q6-C",
+      "nodeId": "0478-S20-QP-21-Q6-C::GRID::13:grid:blank:464",
+      "page": 13,
+      "pdfSha256": "d19e28bdb336c79b3e3638f03a535510a60e5560beda0578cd7f750522946b47",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-S20-QP-22-Q6",
+      "ownerQuestionId": "0478-S20-QP-22-Q6-B",
+      "nodeId": "0478-S20-QP-22-Q6-B::GRID::13:grid:blank:545",
+      "page": 13,
+      "pdfSha256": "24c3b268e2dd7bac29645c9dc9280dc5c5247b47a63fa948b2371394e7eb1a89",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-S20-QP-23-Q7",
+      "ownerQuestionId": "0478-S20-QP-23-Q7-B",
+      "nodeId": "0478-S20-QP-23-Q7-B::GRID::12:grid:blank:546",
+      "page": 12,
+      "pdfSha256": "40fd04dff5c4e8918d5e4a78f01ffef21a6405bc448b13ce79289cc48ea79954",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-W20-QP-21-Q5",
+      "ownerQuestionId": "0478-W20-QP-21-Q5",
+      "nodeId": "0478-W20-QP-21-Q5::GRID::12:grid:1",
+      "page": 12,
+      "pdfSha256": "3f4ab54651149897f3bf3d70611fe92b1ff3dfdea452b6474c34b132431f082a",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 0
+    },
+    {
+      "questionId": "0478-W20-QP-21-Q5",
+      "ownerQuestionId": "0478-W20-QP-21-Q5-C",
+      "nodeId": "0478-W20-QP-21-Q5-C::GRID::13:grid:blank:103",
+      "page": 13,
+      "pdfSha256": "3f4ab54651149897f3bf3d70611fe92b1ff3dfdea452b6474c34b132431f082a",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-W20-QP-22-Q7",
+      "ownerQuestionId": "0478-W20-QP-22-Q7-C",
+      "nodeId": "0478-W20-QP-22-Q7-C::GRID::12:grid:blank:647",
+      "page": 12,
+      "pdfSha256": "ea1d600ec99a49757a99c282e7116d8a4d867fe3491efa035ff1c0cbf54997c6",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-W20-QP-23-Q5",
+      "ownerQuestionId": "0478-W20-QP-23-Q5",
+      "nodeId": "0478-W20-QP-23-Q5::GRID::14:grid:1",
+      "page": 14,
+      "pdfSha256": "36294944d47a7fa5271a1aafb6f3c38c7a2ed8a3f796ffb989d362675e1a0a93",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 0
+    },
+    {
+      "questionId": "0478-W20-QP-23-Q5",
+      "ownerQuestionId": "0478-W20-QP-23-Q5-C",
+      "nodeId": "0478-W20-QP-23-Q5-C::GRID::15:grid:blank:103",
+      "page": 15,
+      "pdfSha256": "36294944d47a7fa5271a1aafb6f3c38c7a2ed8a3f796ffb989d362675e1a0a93",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 30
+    },
+    {
+      "questionId": "0478-M21-QP-22-Q5",
+      "ownerQuestionId": "0478-M21-QP-22-Q5-B",
+      "nodeId": "0478-M21-QP-22-Q5-B::GRID::12:grid:blank:545",
+      "page": 12,
+      "pdfSha256": "05a3cfb6c944d246e13ba7911639c9dc1ddd3c982250f6d35312aa0957f0956c",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-S21-QP-21-Q6",
+      "ownerQuestionId": "0478-S21-QP-21-Q6-C",
+      "nodeId": "0478-S21-QP-21-Q6-C::GRID::13:grid:blank:112",
+      "page": 13,
+      "pdfSha256": "5b5d378fad52ed81b6aeb1bdf45d7874cc3db7df45bae6f9ac7d0f60433cd10c",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 30
+    },
+    {
+      "questionId": "0478-S21-QP-22-Q6",
+      "ownerQuestionId": "0478-S21-QP-22-Q6",
+      "nodeId": "0478-S21-QP-22-Q6::GRID::12:grid:0",
+      "page": 12,
+      "pdfSha256": "9e98f86dab129717d587ab293abb7cc07393a67ec734fbebd873f3ff5433fb30",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 0
+    },
+    {
+      "questionId": "0478-S21-QP-22-Q6",
+      "ownerQuestionId": "0478-S21-QP-22-Q6",
+      "nodeId": "0478-S21-QP-22-Q6::GRID::12:grid:blank:577",
+      "page": 12,
+      "pdfSha256": "9e98f86dab129717d587ab293abb7cc07393a67ec734fbebd873f3ff5433fb30",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 36
+    },
+    {
+      "questionId": "0478-S21-QP-23-Q6",
+      "ownerQuestionId": "0478-S21-QP-23-Q6-B",
+      "nodeId": "0478-S21-QP-23-Q6-B::GRID::12:grid:0",
+      "page": 12,
+      "pdfSha256": "b7f63c2c8fa95370321aafcb34277829f573fa5710a14584c55011677b1ad417",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 30
+    },
+    {
+      "questionId": "0478-W21-QP-21-Q5",
+      "ownerQuestionId": "0478-W21-QP-21-Q5-B",
+      "nodeId": "0478-W21-QP-21-Q5-B::GRID::15:grid:blank:99",
+      "page": 15,
+      "pdfSha256": "a267e001f19c9cba531397bb32485395a6262c1c982bc0af3502a95f420647c9",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-W21-QP-22-Q6",
+      "ownerQuestionId": "0478-W21-QP-22-Q6-B",
+      "nodeId": "0478-W21-QP-22-Q6-B::GRID::12:grid:blank:425",
+      "page": 12,
+      "pdfSha256": "54751f0de65f73eee48017fad23649dd529ff2c23aa081c43440b21974a0dd3f",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 30
+    },
+    {
+      "questionId": "0478-W21-QP-23-Q5",
+      "ownerQuestionId": "0478-W21-QP-23-Q5-B",
+      "nodeId": "0478-W21-QP-23-Q5-B::GRID::13:grid:blank:99",
+      "page": 13,
+      "pdfSha256": "f1f682fa7aeb0a89fddac69d591c0e1b375f564e4383d803b3aa2ab3f28c9b9e",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 30
+    },
+    {
+      "questionId": "0478-M22-QP-22-Q5",
+      "ownerQuestionId": "0478-M22-QP-22-Q5",
+      "nodeId": "0478-M22-QP-22-Q5::GRID::13:grid:0",
+      "page": 13,
+      "pdfSha256": "5a22b42db276850d8c3173bff893ab286f01ab43a72d67fc47da320bfd44440b",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 0
+    },
+    {
+      "questionId": "0478-M22-QP-22-Q5",
+      "ownerQuestionId": "0478-M22-QP-22-Q5",
+      "nodeId": "0478-M22-QP-22-Q5::GRID::13:grid:blank:425",
+      "page": 13,
+      "pdfSha256": "5a22b42db276850d8c3173bff893ab286f01ab43a72d67fc47da320bfd44440b",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-S22-QP-21-Q6",
+      "ownerQuestionId": "0478-S22-QP-21-Q6-C",
+      "nodeId": "0478-S22-QP-21-Q6-C::GRID::12:grid:blank:502",
+      "page": 12,
+      "pdfSha256": "7b81b4a8ac008efb1860d1d6169cce8d1ff916f0a828ebc714a0db36163acd42",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 30
+    },
+    {
+      "questionId": "0478-S22-QP-22-Q5",
+      "ownerQuestionId": "0478-S22-QP-22-Q5-A",
+      "nodeId": "0478-S22-QP-22-Q5-A::GRID::12:grid:blank:327",
+      "page": 12,
+      "pdfSha256": "81ecfca1c693de40dd282d6f243218ba57cf16d397b803c032829058a179b2f0",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 30
+    },
+    {
+      "questionId": "0478-S22-QP-23-Q6",
+      "ownerQuestionId": "0478-S22-QP-23-Q6-B",
+      "nodeId": "0478-S22-QP-23-Q6-B::GRID::11:grid:1",
+      "page": 11,
+      "pdfSha256": "f72bd6a20c878291cf5a1d7a54496df7998a0aab7da4b7a3dcc48f9d7b374ed6",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 25
+    },
+    {
+      "questionId": "0478-W22-QP-21-Q5",
+      "ownerQuestionId": "0478-W22-QP-21-Q5-B",
+      "nodeId": "0478-W22-QP-21-Q5-B::GRID::14:grid:0",
+      "page": 14,
+      "pdfSha256": "a4d919ac5355ecf4eadbc06c8f1d1f0c2a7cd9195a262a1c25755f5a5444672b",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 20
+    },
+    {
+      "questionId": "0478-W22-QP-22-Q7",
+      "ownerQuestionId": "0478-W22-QP-22-Q7",
+      "nodeId": "0478-W22-QP-22-Q7::GRID::13:grid:0",
+      "page": 13,
+      "pdfSha256": "cbf4c56999764cc42bdf3a27be4fabb6634c30f38ec3e93804b2cf8d12623f2e",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 0
+    },
+    {
+      "questionId": "0478-W22-QP-22-Q7",
+      "ownerQuestionId": "0478-W22-QP-22-Q7-C",
+      "nodeId": "0478-W22-QP-22-Q7-C::GRID::13:grid:blank:447",
+      "page": 13,
+      "pdfSha256": "cbf4c56999764cc42bdf3a27be4fabb6634c30f38ec3e93804b2cf8d12623f2e",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 30
+    },
+    {
+      "questionId": "0478-W22-QP-23-Q5",
+      "ownerQuestionId": "0478-W22-QP-23-Q5-B",
+      "nodeId": "0478-W22-QP-23-Q5-B::GRID::14:grid:blank:350",
+      "page": 14,
+      "pdfSha256": "f22abe2612555e8bf4496d3ec59e7776361ca56a6e404ab094d91619d16d36ae",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    },
+    {
+      "questionId": "0478-W19-QP-21-Q5",
+      "ownerQuestionId": "0478-W19-QP-21-Q5-C",
+      "nodeId": "0478-W19-QP-21-Q5-C::GRID::11:grid:blank:557",
+      "page": 11,
+      "pdfSha256": "d8c0920030a04a034b77e2f159fff4703ec5183e3c2c1b84c3465d086f464134",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 30
+    },
+    {
+      "questionId": "0478-W19-QP-22-Q7",
+      "ownerQuestionId": "0478-W19-QP-22-Q7",
+      "nodeId": "0478-W19-QP-22-Q7::GRID::13:grid:0",
+      "page": 13,
+      "pdfSha256": "e728684f59959638029eb310064bab111e308cfd93cfe9fc140f1738b6f3d66b",
+      "rowLabels": 6,
+      "blank": false,
+      "editableCells": 0
+    },
+    {
+      "questionId": "0478-W19-QP-22-Q7",
+      "ownerQuestionId": "0478-W19-QP-22-Q7-B",
+      "nodeId": "0478-W19-QP-22-Q7-B::GRID::13:grid:blank:403",
+      "page": 13,
+      "pdfSha256": "e728684f59959638029eb310064bab111e308cfd93cfe9fc140f1738b6f3d66b",
+      "rowLabels": 6,
+      "blank": true,
+      "editableCells": 24
+    }
+  ],
+  "remainingKnownDifferences": []
+}

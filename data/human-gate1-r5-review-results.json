@@ -1,0 +1,216 @@
+{
+  "artifactId": "PAPERLENS_HUMAN_GATE_1_R5_REVIEW_RESULTS",
+  "status": "HUMAN_REVIEW_PASS",
+  "reviewEvidence": {
+    "type": "USER_CHAT_CONFIRMATION",
+    "statement": "全部通过",
+    "confirmedDate": "2026-12-01",
+    "timeZone": "America/Los_Angeles",
+    "scope": "All 37 questions in the Human Gate #1 R5 spot-check packet"
+  },
+  "candidateIndexSha256": "f6ee7326d61b6dcdd54af79661f625dcff05e8d38e1acd15886f05350ee10115",
+  "reviewHtmlSha256": "4c3e0670da4e22289b9ae3604f3a13d649e33d3fdcabd26feb6520c1b059d956",
+  "reviewEvidenceSha256": "3e2fb7f2e5630cb55c45fc0b13730227e6c1fa912f611d4ed4e145d8e7d0686e",
+  "spotcheckPacketSha256": "5157d28e0377fec333c9639f96fe61f98e742c999b03a6ba15ebe9f44f0acb1f",
+  "corpusAuditSha256": "645ba59613bfe6419f2d895619d0df011ed3774444848d206ff4bd552662b39c",
+  "summary": {
+    "total": 37,
+    "pass": 37,
+    "fail": 0,
+    "pending": 0
+  },
+  "records": [
+    {
+      "number": 1,
+      "questionId": "0478-M19-QP-12-Q4",
+      "verdict": "PASS"
+    },
+    {
+      "number": 2,
+      "questionId": "0478-S25-QP-23-Q3",
+      "verdict": "PASS"
+    },
+    {
+      "number": 3,
+      "questionId": "9618-S24-QP-31-Q10",
+      "verdict": "PASS"
+    },
+    {
+      "number": 4,
+      "questionId": "9618-S22-QP-32-Q8",
+      "verdict": "PASS"
+    },
+    {
+      "number": 5,
+      "questionId": "0478-S25-QP-12-Q1",
+      "verdict": "PASS"
+    },
+    {
+      "number": 6,
+      "questionId": "9618-S21-QP-11-Q1",
+      "verdict": "PASS"
+    },
+    {
+      "number": 7,
+      "questionId": "9618-W22-QP-32-Q11",
+      "verdict": "PASS"
+    },
+    {
+      "number": 8,
+      "questionId": "9618-S25-QP-33-Q11",
+      "verdict": "PASS"
+    },
+    {
+      "number": 9,
+      "questionId": "0478-W22-QP-23-Q2",
+      "verdict": "PASS"
+    },
+    {
+      "number": 10,
+      "questionId": "0478-M22-QP-22-Q2",
+      "verdict": "PASS"
+    },
+    {
+      "number": 11,
+      "questionId": "0478-W19-QP-21-Q1",
+      "verdict": "PASS"
+    },
+    {
+      "number": 12,
+      "questionId": "0478-M19-QP-12-Q1",
+      "verdict": "PASS"
+    },
+    {
+      "number": 13,
+      "questionId": "0478-M19-QP-22-Q1",
+      "verdict": "PASS"
+    },
+    {
+      "number": 14,
+      "questionId": "0478-S24-QP-23-Q8",
+      "verdict": "PASS"
+    },
+    {
+      "number": 15,
+      "questionId": "0478-W25-QP-23-Q4",
+      "verdict": "PASS"
+    },
+    {
+      "number": 16,
+      "questionId": "9618-S22-QP-32-Q4",
+      "verdict": "PASS"
+    },
+    {
+      "number": 17,
+      "questionId": "9618-S23-QP-31-Q6",
+      "verdict": "PASS"
+    },
+    {
+      "number": 18,
+      "questionId": "9618-W25-QP-43-Q1",
+      "verdict": "PASS"
+    },
+    {
+      "number": 19,
+      "questionId": "9618-W24-QP-41-Q2",
+      "verdict": "PASS"
+    },
+    {
+      "number": 20,
+      "questionId": "0478-S24-QP-21-Q6",
+      "verdict": "PASS"
+    },
+    {
+      "number": 21,
+      "questionId": "0478-S19-QP-11-Q8",
+      "verdict": "PASS"
+    },
+    {
+      "number": 22,
+      "questionId": "0478-S19-QP-21-Q1",
+      "verdict": "PASS"
+    },
+    {
+      "number": 23,
+      "questionId": "0478-S19-QP-22-Q1",
+      "verdict": "PASS"
+    },
+    {
+      "number": 24,
+      "questionId": "0478-W22-QP-21-Q2",
+      "verdict": "PASS"
+    },
+    {
+      "number": 25,
+      "questionId": "0478-S19-QP-12-Q6",
+      "verdict": "PASS"
+    },
+    {
+      "number": 26,
+      "questionId": "0478-W25-QP-22-Q5",
+      "verdict": "PASS"
+    },
+    {
+      "number": 27,
+      "questionId": "0478-W19-QP-11-Q7",
+      "verdict": "PASS"
+    },
+    {
+      "number": 28,
+      "questionId": "0478-S20-QP-11-Q9",
+      "verdict": "PASS"
+    },
+    {
+      "number": 29,
+      "questionId": "0478-S20-QP-21-Q4",
+      "verdict": "PASS"
+    },
+    {
+      "number": 30,
+      "questionId": "0478-W20-QP-21-Q3",
+      "verdict": "PASS"
+    },
+    {
+      "number": 31,
+      "questionId": "0478-M25-QP-22-Q7",
+      "verdict": "PASS"
+    },
+    {
+      "number": 32,
+      "questionId": "9618-S21-QP-41-Q1",
+      "verdict": "PASS"
+    },
+    {
+      "number": 33,
+      "questionId": "9618-S24-QP-21-Q5",
+      "verdict": "PASS"
+    },
+    {
+      "number": 34,
+      "questionId": "0478-S19-QP-21-Q5",
+      "verdict": "PASS"
+    },
+    {
+      "number": 35,
+      "questionId": "0478-W19-QP-12-Q9",
+      "verdict": "PASS"
+    },
+    {
+      "number": 36,
+      "questionId": "0478-M20-QP-22-Q5",
+      "verdict": "PASS"
+    },
+    {
+      "number": 37,
+      "questionId": "0478-S19-QP-22-Q6",
+      "verdict": "PASS"
+    }
+  ],
+  "humanReviewComplete": true,
+  "canonicalPromotionAuthorized": false,
+  "phase2Started": false,
+  "protectedIndexSha256": {
+    "generated/production-question-index.json": "a95f5c5f5ff6b0bd5d54eadca275873c58947dca1705d75aeaf307d2eb130632",
+    "public/assets/question-index.json": "cf6193c7872d81c3b061fd6f30eb5f27070c7ecbd202eb4926f79026103e91ab"
+  }
+}

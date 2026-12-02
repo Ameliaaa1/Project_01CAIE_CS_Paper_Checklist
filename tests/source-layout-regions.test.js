@@ -208,3 +208,144 @@ test("linked arrays remain one illustration between the printed introduction and
   assert.equal(labels.includes("illustrates"), false);
   assert.equal(regions.some(r => r.projectionRole === "SOURCE_GRID" && r.sourcePageNumbers.includes(diagram.sourcePageNumber)), false);
 });
+
+test("indexed native grid binds external headers and sequential index rail without consuming the first data row", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const path = require("node:path");
+  const pdf = path.join(__dirname, "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 May June/9618_s21_qp_41.pdf");
+  const geometry = await extractPdfGeometry(pdf);
+  const questions = sliceQuestionPaper(geometry, { paperId: "9618_s21_qp_41" });
+  const table = questionPresentationRegions(questions[0], questions[1], geometry, "source").find(
+    node => node.projectionRole === "SOURCE_GRID" && node.nativeGridBbox && node.sourcePageNumbers[0] === 2);
+  assert.ok(table);
+  assert.deepEqual(table.rows[0].cells.map(cell => cell.text), ["Index", "data", "nextNode"]);
+  assert.deepEqual(table.rows[1].cells.map(cell => cell.text), ["0", "1", "1"]);
+  assert.equal(table.rows[0].isHeader, true);
+  assert.deepEqual(table.rows.slice(1).map(row => row.cells[0].text), Array.from({ length: 10 }, (_, i) => String(i)));
+  assert.ok(table.rows.slice(1).every(row => row.isHeader === false && row.cells[0].borderless));
+});
+
+test("native cell flow unwraps tight source prose while retaining gaps between descriptive entries", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const path = require("node:path");
+  const pdf = path.join(__dirname, "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2024 Oct Nov/9618_w24_qp_41.pdf");
+  const geometry = await extractPdfGeometry(pdf);
+  const questions = sliceQuestionPaper(geometry, { paperId: "9618_w24_qp_41" });
+  const q2 = questions.findIndex(q => q.questionNumber === "2");
+  const regions = questionPresentationRegions(questions[q2], questions[q2 + 1], geometry, "source");
+  const cell = regions.filter(node => node.projectionRole === "SOURCE_GRID")
+    .flatMap(node => node.rows.flatMap(row => row.cells)).find(cell => /horse can jump/.test(cell.text));
+  assert.ok(cell);
+  assert.match(cell.text, /horse\n\nstores the maximum height/);
+  assert.match(cell.text, /132\n\nstores the percentage chance/);
+});
+
+test("QBE grids bind the six side labels, original checkboxes, and the blank editable lattice", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const path = require("node:path");
+  const pdf = path.join(__dirname, "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2019-May-June/0478_s19_qp_21.pdf");
+  const geometry = await extractPdfGeometry(pdf);
+  const paperId = "0478_s19_qp_21";
+  const questions = sliceQuestionPaper(geometry, { paperId });
+  const index = questions.findIndex(question => question.questionNumber === "5");
+  assert.ok(index >= 0);
+  const grids = questionPresentationRegions(questions[index], questions[index + 1], geometry, "source")
+    .filter(node => node.projectionRole === "SOURCE_GRID" && node.sourcePageNumbers[0] === 13);
+  assert.equal(grids.length, 2);
+  const [reference, answer] = grids;
+  const labels = ["Field:", "Table:", "Sort:", "Show:", "Criteria:", "or:"];
+  for (const table of grids) {
+    assert.equal(table.rowCount, 6);
+    assert.equal(table.columnCount, 7);
+    assert.deepEqual(table.rows.map(row => row.cells[0].text), labels);
+    assert.equal(table.sourceDrawingIds.length, 90);
+    assert.ok(table.rows.every(row => !row.isHeader && row.cells[0].rowHeader
+      && row.cells[0].borderless && !row.cells[0].editable && row.cells[0].sourceSpanIds.length === 1
+      && table.sourceSpanIds.includes(row.cells[0].sourceSpanIds[0])));
+    assert.ok(table.sourceBbox.xMin < table.nativeGridBbox.xMin);
+    assert.deepEqual(table.rows[3].cells.slice(1).map(cell => cell.controlType), Array(6).fill("checkbox"));
+  }
+  assert.equal(new Set([...reference.sourceSpanIds, ...answer.sourceSpanIds]).size,
+    reference.sourceSpanIds.length + answer.sourceSpanIds.length);
+  assert.equal(reference.rows.flatMap(row => row.cells).filter(cell => cell.text === "✓").length, 2);
+  assert.ok(reference.rows.every(row => row.cells.every(cell => !cell.editable)));
+  assert.equal(answer.ownerQuestionId, questions[index].leafQuestions.at(-1).id);
+  assert.equal(answer.responseAreaId, questions[index].leafQuestions.at(-1).responseAreas[0].id);
+  assert.ok(answer.rows.every(row => row.cells.slice(1).every(cell => cell.editable && cell.text === "")));
+
+  // Removing a top-rail segment leaves a real opening in the source lattice.
+  const page = geometry.pages[12];
+  const incomplete = { ...geometry, pages: geometry.pages.map(current => current === page
+    ? { ...page, drawings: page.drawings.filter(drawing => drawing.drawingId !== "13:drawing:90") } : current) };
+  const broken = sliceQuestionPaper(incomplete, { paperId });
+  assert.ok(questionPresentationRegions(broken[index], broken[index + 1], incomplete, "source")
+    .every(node => node.projectionRole !== "SOURCE_GRID" || node.ownerQuestionId !== answer.ownerQuestionId));
+});
+
+test("real declaration and prose cells stay left while independently centered physical rows remain centered", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const path = require("node:path");
+  async function grids(session, paper, q) {
+    const geometry = await extractPdfGeometry(path.join(__dirname,
+      "../public/textbook_syllabus/pastpaper/caie-as-a-level-9618", session, paper + ".pdf"));
+    const questions = sliceQuestionPaper(geometry, { paperId: paper });
+    const index = questions.findIndex(question => question.questionNumber === q);
+    assert.ok(index >= 0);
+    return questionPresentationRegions(questions[index], questions[index + 1], geometry, "source")
+      .filter(node => node.projectionRole === "SOURCE_GRID");
+  }
+
+  const horseGrids = await grids("2024 Oct Nov", "9618_w24_qp_41", "2");
+  const horse = horseGrids.find(table => table.rows[0].cells[0].text === "Horse");
+  assert.equal(horse.rows[0].cells[0].textAlign, "center");
+  for (const [row, column] of [[1, 0], [1, 1], [2, 1]]) {
+    assert.notEqual(horse.rows[row].cells[column].textAlign, "center");
+  }
+  for (const text of ["Risk", "Modifier", "0.6"]) {
+    const value = horseGrids.flatMap(table => table.rows.flatMap(row => row.cells)).find(cell => cell.text === text);
+    assert.equal(value.textAlign, "center");
+  }
+
+  const boardGrids = await grids("2025 Oct Nov", "9618_w25_qp_43", "1");
+  const board = boardGrids.find(table => table.rows[0].cells[0].text === "Board");
+  assert.equal(board.rows[0].cells[0].textAlign, "center");
+  assert.notEqual(board.rows[1].cells[0].textAlign, "center");
+  assert.notEqual(board.rows[2].cells[1].textAlign, "center");
+  assert.ok(boardGrids.some(table => table.rows[0].cells.some(cell =>
+    cell.text === "Variable identifier" && cell.textAlign === "center")));
+});
+
+test("QBE source geometry retains a single-column rewrite and preserves preceding explanation lines", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const path = require("node:path");
+  async function extract(session, paperId, questionNumber) {
+    const source = path.join(__dirname, "../public/textbook_syllabus/pastpaper/caie-igcse-0478", session, paperId + ".pdf");
+    const geometry = await extractPdfGeometry(source);
+    const questions = sliceQuestionPaper(geometry, { paperId });
+    const index = questions.findIndex(question => question.questionNumber === questionNumber);
+    assert.ok(index >= 0);
+    return {
+      leaves: questions[index].leafQuestions,
+      grids: questionPresentationRegions(questions[index], questions[index + 1], geometry, "source")
+        .filter(node => node.projectionRole === "SOURCE_GRID" && node.rows[0].cells[0].text === "Field:"),
+    };
+  }
+
+  const walnut = await extract("2020-March", "0478_m20_qp_22", "5");
+  assert.deepEqual(walnut.grids.map(grid => grid.columnCount), [5, 2]);
+  const rewrite = walnut.grids[1];
+  assert.equal(rewrite.ownerQuestionId, walnut.leaves.at(-1).id);
+  assert.equal(rewrite.rows.length, 6);
+  assert.ok(rewrite.rows.every(row => !row.cells[0].editable && row.cells[1].editable));
+
+  const flights = await extract("2019-May-June", "0478_s19_qp_22", "6");
+  assert.equal(flights.grids.length, 2);
+  const [reference, answer] = flights.grids;
+  assert.ok(reference.rows.every(row => row.cells.every(cell => !cell.editable)));
+  const explanationAndGrid = flights.leaves.find(leaf => leaf.id === answer.ownerQuestionId);
+  assert.equal(explanationAndGrid.responseAreas.filter(area => area.type === "answer_line").length, 5);
+  const designated = explanationAndGrid.responseAreas.find(area => area.id === answer.responseAreaId);
+  assert.equal(designated.type, "structured_response_area");
+  assert.equal(designated.marks, null);
+  assert.ok(answer.rows.every(row => row.cells.slice(1).every(cell => cell.editable)));
+});

@@ -36,6 +36,96 @@ function testRichTextLayout() {
   assert.equal(list.itemEvidence[0].lines.length, 2);
   assert.deepEqual(list.itemEvidence[0].lines.map(line => line.sourceTrace.map(trace => trace.text)),
     [["•", "read", "the"], ["array", "first."]]);
+
+  const displayRows = semanticLayoutForItems([
+    token("-", 100, 100, { monospace: true }), token("X", 110, 100, { monospace: true }),
+    token("-", 120, 100, { monospace: true }), token("-", 100, 113, { monospace: true }),
+    token("-", 110, 113, { monospace: true }), token("-", 120, 113, { monospace: true }),
+  ]).blocks;
+  assert.equal(displayRows.length, 1);
+  assert.equal(displayRows[0].type, "code");
+  assert.deepEqual(displayRows[0].lines.map(line => line.text), ["- X -", "- - -"]);
+
+  const continuation = semanticLayoutForItems([
+    token("-", 100, 100), token("The", 120, 100), token("instance", 140, 100),
+    token("of", 495, 100),
+    token("an", 120, 113), token("object", 135, 113), token("has", 170, 113),
+    token("Value", 190, 113, { monospace: true }), token("=", 218, 113), token("0", 228, 113),
+  ]).blocks;
+  assert.deepEqual(continuation.map(block => block.type), ["list"]);
+  assert.deepEqual(continuation[0].items, ["The instance of an object has Value = 0"]);
+  assert.ok(continuation[0].itemEvidence[0].runs.some(run => run.code && run.text.trim() === "Value"));
+
+  const glyph = { monospace: true, monospaceSource: "EMBEDDED_CFF_MONOSPACE_OUTLINE" };
+  const [embeddedInline] = semanticLayoutForItems([token("Store[]", 120, 100, glyph)]).blocks;
+  assert.equal(embeddedInline.type, "paragraph");
+  assert.deepEqual(embeddedInline.runs, [{ text: "Store[]", code: true }]);
+  const [embeddedCode] = semanticLayoutForItems([
+    token("DECLARE", 120, 100, glyph), token("Count", 165, 100, glyph),
+  ]).blocks;
+  assert.equal(embeddedCode.type, "code");
+
+  const steps = semanticLayoutForItems([
+    token("Read the array", 120, 100, { size: 11 }), token("Test the value", 120, 126, { size: 11 }),
+    token("using the result.", 120, 139, { size: 11 }),
+  ]).blocks;
+  assert.deepEqual(steps.map(block => block.text), ["Read the array", "Test the value using the result."]);
+
+  const line = (text, x, y) => token(text, x, y, { pageWidth: 595, size: 11 });
+  const instruction = semanticLayoutForItems([
+    line("Declare the array", 100, 100), line("Store[]", 195, 100),
+    line("You", 100, 113), line("must initialise it.", 125, 113),
+  ]).blocks;
+  assert.deepEqual(instruction.map(block => block.text), ["Declare the array Store[]", "You must initialise it."]);
+  const wrapped = semanticLayoutForItems([
+    line("Copy the supplied", 100, 100), line("Store[]", 507, 100),
+    line("before editing it.", 100, 113),
+  ]).blocks;
+  assert.deepEqual(wrapped.map(block => block.text), ["Copy the supplied Store[] before editing it."]);
+
+}
+
+async function r4PhysicalLayoutFixtures() {
+  const source = path.join(__dirname, "..", "public", "textbook_syllabus", "pastpaper");
+  const loadQuestion = async (file, paperId, number) => {
+    const geometry = await extractPdfGeometry(path.join(source, file));
+    return sliceQuestionPaper(geometry, { paperId }).find(item => Number(item.questionNumber) === number);
+  };
+  const [board, list, trace] = await Promise.all([
+    loadQuestion("caie-as-a-level-9618/2025 Oct Nov/9618_w25_qp_43.pdf", "9618-W25-QP-43-QP", 1),
+    loadQuestion("caie-as-a-level-9618/2021 May June/9618_s21_qp_41.pdf", "9618-S21-QP-41-QP", 1),
+    loadQuestion("caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_22.pdf", "0478-W25-QP-22-QP", 5),
+  ]);
+
+  const matrix = board.leafQuestions.find(leaf => leaf.id.endsWith("-B-IV")).questionLayoutBlocks
+    .find(block => block.type === "code" && block.lines.some(line => /^- C /.test(line.text)));
+  assert.equal(matrix.lines.length, 10);
+  assert.ok(matrix.lines.every(line => line.sourceTrace.length === 10 && line.sourceTrace[0].text === "-"));
+  assert.equal(matrix.lines[0].text, "- - - - - - - A - B");
+  assert.equal(matrix.lines[1].text, "- C - - - - - - - -");
+
+  const boardDefinition = board.leafQuestions.find(leaf => leaf.id.endsWith("-B-I")).contextLayoutBlocks;
+  assert.ok(boardDefinition.some(block => block.type === "list" && block.items.some(item => /has Code = "-" and Value = 0/.test(item))));
+  assert.ok(boardDefinition.some(block => block.type === "paragraph" && /with Code = "-" and Value = 0/.test(block.text)));
+  const setter = board.leafQuestions.find(leaf => leaf.id.endsWith("-B-III")).questionLayoutBlocks
+    .find(block => block.type === "paragraph" && /column position in TheBoard$/.test(block.text));
+  assert.ok(setter?.runs.some(run => run.code && run.text.trim() === "TheBoard"));
+
+  const methodCalls = list.leafQuestions.find(leaf => leaf.id.endsWith("-D-II")).questionLayoutBlocks
+    .find(block => block.type === "list" && block.items.some(item => /once after calling addNode\(\)\.$/.test(item)));
+  assert.equal(methodCalls.itemEvidence.at(-1).lines.length, 2);
+  assert.ok(methodCalls.itemEvidence.at(-1).runs.some(run => run.code && run.text.trim() === "addNode()"));
+
+  const tracePrompt = trace.leafQuestions.find(leaf => leaf.id.endsWith("-A")).questionLayoutBlocks;
+  const firstParagraph = tracePrompt.findIndex(block => /currently stored in CodeStore\[\]$/.test(block.text || ""));
+  assert.ok(firstParagraph >= 0);
+  assert.match(tracePrompt[firstParagraph + 1].text, /^Complete the trace table/);
+  const partC = trace.leafQuestions.find(leaf => leaf.id.endsWith("-C")).questionLayoutBlocks;
+  const declaration = partC.findIndex(block => /^Write the pseudocode/.test(block.text || ""));
+  assert.ok(declaration >= 0);
+  assert.match(partC[declaration].text, /CodeStore\[\]$/);
+  assert.equal(partC[declaration + 1].text, "You do need to declare any variables used.");
+
 }
 
 async function main() {
@@ -148,6 +238,7 @@ async function main() {
     "Task 1 – Setting up the data storage.", "Task 2 – Working out the statistics.", "Task 3 – Checking specific days.",
   ]);
   assert.ok(taskHeadings.every((block, index) => block.sourceTrace.some(trace => trace.text === String(index + 1))));
+  await r4PhysicalLayoutFixtures();
 
   process.stdout.write("source-layout-semantic-linearization: PASS\n");
 }

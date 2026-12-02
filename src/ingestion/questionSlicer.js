@@ -4,7 +4,7 @@ const { serializeCanonicalQuestionText } = require("./canonicalQuestionBoundaryC
 const { buildSemanticMetadata } = require("./semanticBlockDetection");
 const { classifyParentApplicability } = require("./parentPreambleApplicability");
 const { isBracketedNumber, hasAllocationCoordinates, isSourceMarkAllocation } = require("./sourceMarkAllocation");
-const { nativeResponseBounds } = require("./sourceLayoutRegions");
+const { nativeQbeResponseBounds, nativeResponseBounds } = require("./sourceLayoutRegions");
 
 function sliceQuestionPaper(geometry, options = {}) {
   const maxQuestions = Number(options.maxQuestions || 30);
@@ -964,15 +964,23 @@ function semanticLines(items, preserveSourceLabels) {
     const contentTokens = preserveSourceLabels ? sorted : sorted.filter((item, index) => !isLayoutStructuralToken(item, sorted.slice(0, index))
       && (!isBracketedNumber(item) || (hasAllocationCoordinates(item) && !isSourceMarkAllocation(item, sorted))));
     const text = joinLayoutTokens(contentTokens.map((item) => item.text));
-    const bullet = /^(?:•\s*|[-–]\s+)/.test(text);
+    const substantive = contentTokens.filter(item => /[\p{L}\p{N}]/u.test(item.text));
+    // The visible font of an inline glyph is not a structural code-row role.
+    const monospace = contentTokens.length > 0 && (substantive.length ? substantive : contentTokens).every(isMonospaceRowToken);
+    const proseDash = /^[-–]\s+/.test(text) && !monospace && substantive.some(item =>
+      !isMonospaceRowToken(item) && /\p{L}{2}/u.test(item.text));
+    const bullet = /^•/.test(text) || proseDash;
     const cleanText = bullet ? text.replace(/^(?:•\s*|[-–]\s+)/, "").trim() : text;
     const xMin = contentTokens.length ? Math.min(...contentTokens.map((item) => Number(item.x || 0))) : 0;
     const body = bullet ? [
       { ...contentTokens[0], text: contentTokens[0].text.replace(/^(?:•|[-–])/, "").trim() },
       ...contentTokens.slice(1),
     ].filter(item => item.text) : contentTokens;
-    const substantive = body.filter(item => /[\p{L}\p{N}]/u.test(item.text));
     const rowPrefix = printedCodeRowNumber(contentTokens[0], contentTokens[1]);
+    const statement = /^(?:(?:\d|O)\d\s+)?(?:DECLARE|CONSTANT|IF|ELSE|ENDIF|WHILE|ENDWHILE|FOR|NEXT|CASE|ENDCASE|REPEAT|UNTIL|PROCEDURE|FUNCTION|INPUT|OUTPUT|RETURN)\b/.test(cleanText)
+      || /^(?:(?:\d|O)\d\s+)?(?:THEN|ENDPROCEDURE|ENDFUNCTION|ENDTYPE)$/.test(cleanText)
+      || /^(?:(?:\d|O)\d\s+)?(?:OPENFILE|CLOSEFILE|READFILE|WRITEFILE|SEEK|GETRECORD|PUTRECORD)\s+(?:"[^"]+"|[A-Za-z_]\w*(?:,|$))/.test(cleanText)
+      || isMathematicalLayoutLine(cleanText);
     return {
       ...group,
       items: contentTokens,
@@ -982,11 +990,9 @@ function semanticLines(items, preserveSourceLabels) {
       runs: richTextRuns(body),
       bodyX: Number(body[0]?.x ?? xMin),
       rowPrefix,
-      code: !bullet && (body.length > 0 && (substantive.length ? substantive : body).every(isMonospace)
-        || /^(?:(?:\d|O)\d\s+)?(?:DECLARE|CONSTANT|IF|ELSE|ENDIF|WHILE|ENDWHILE|FOR|NEXT|CASE|ENDCASE|REPEAT|UNTIL|PROCEDURE|FUNCTION|INPUT|OUTPUT|RETURN)\b/.test(cleanText)
-        || /^(?:(?:\d|O)\d\s+)?(?:THEN|ENDPROCEDURE|ENDFUNCTION|ENDTYPE)$/.test(cleanText)
-        || /^(?:(?:\d|O)\d\s+)?(?:OPENFILE|CLOSEFILE|READFILE|WRITEFILE|SEEK|GETRECORD|PUTRECORD)\s+(?:"[^"]+"|[A-Za-z_]\w*(?:,|$))/.test(cleanText)
-        || isMathematicalLayoutLine(cleanText)),
+      code: !bullet && !/^(?:Field|Table|Sort|Show|Criteria|or):$/i.test(cleanText) && (monospace || statement),
+      inlineCodeFragment: monospace && !statement && !rowPrefix
+        && /^[\p{L}_][\w.]*(?:\([^()]*\)|\[[^\]\r\n]+\])?[.,;!?]?$/u.test(cleanText),
       sourceBlocks: [...new Set(contentTokens.map((item) => item.blockIndex).filter((value) => value !== null && value !== undefined))]
     };
   }).filter((line) => line.text);
@@ -1030,6 +1036,10 @@ function isMonospace(item) {
   return item.monospace === true || /Courier|Mono|Code/i.test(String(item.font || ""));
 }
 
+function isMonospaceRowToken(item) {
+  return item.monospaceSource !== "EMBEDDED_CFF_MONOSPACE_OUTLINE" && isMonospace(item);
+}
+
 function richTextRuns(items) {
   const runs = [];
   for (const item of items) {
@@ -1051,6 +1061,7 @@ function isMathematicalLayoutLine(text) {
   const value = String(text || "").trim();
   if (!value || /[.!?]$/.test(value) || value.split(/\s+/).length > 14) return false;
   if (/^(?:(?:\d|O)\d\s+)?[A-Za-z_]\w*(?:\s*(?:\.\s*\w+|\[[^\]]*\]))*\s*(?:←|<-|:=)/.test(value)) return true;
+  if (/^(?:and|or|but|has|have|had|with|where|including)\s+(?=[\p{L}_])/iu.test(value)) return false;
   return /(?:=|≤|≥|≠|∫|∑|√|→|\^\d|\b(?:sin|cos|tan|log|ln)\s*\()/.test(value)
     && !/[a-z]{2,}\s+[a-z]{2,}\s+[a-z]{2,}/i.test(value);
 }
@@ -1081,6 +1092,38 @@ function typicalSemanticLineGap(lines) {
     .filter((gap) => Number.isFinite(gap) && gap >= 8 && gap <= 22)
     .sort((a, b) => a - b);
   return gaps.length ? gaps[Math.floor(gaps.length / 2)] : 13;
+}
+
+function isNormalProseSpacing(previous, line, threshold) {
+  if (!previous || previous.page !== line.page) return false;
+  const fontSize = Math.max(...[previous, line].flatMap(row =>
+    row.items.map(item => Number(item.size)).filter(size => Number.isFinite(size) && size > 0)), 0);
+  const limit = fontSize ? Math.min(threshold, Math.max(15, fontSize * 1.72)) : Math.min(threshold, 22);
+  return line.baseline - previous.baseline <= limit
+    && line.top - previous.bottom <= Math.max(7, fontSize * .72);
+}
+
+function canWrapMonospaceFragment(previous, line, startsOnTextRail) {
+  return line.inlineCodeFragment && !line.verifiedCodeRow && startsOnTextRail
+    && !/[.!?:;]$/.test(previous.text)
+    && previous.items.some(item => /\p{L}{2}/u.test(item.text) && !isMonospaceRowToken(item))
+    && previous.items.some(item => Number(item.x) + Number(item.width) >= Number(item.pageWidth || 595) * .84);
+}
+
+function isExplicitInstructionBreak(previous, line) {
+  if (!previous || !/^\p{Lu}/u.test(line.text)
+    || !/^(?:You\s+(?:do|must|may|should|can|will|are)\b|(?:Write|State|Give|Describe|Explain|Draw|Complete|Show|Identify|Calculate|Use|Name|List|Tick|Select|Suggest|Copy|Do)\b)/u.test(line.text)) return false;
+  const end = previous.items.at(-1);
+  const start = line.items[0];
+  if (!end || !start || /[.!?,:;]$/.test(previous.text)
+    || !(/[\])}]$/.test(previous.text) || isMonospace(end) && /^[\p{L}_][\w.]*$/u.test(end.text))) return false;
+  const pageWidth = Number(end.pageWidth || start.pageWidth);
+  const endX = Number(end.x) + Number(end.width);
+  const wordWidth = Number(start.width);
+  if (![pageWidth, endX, wordWidth].every(Number.isFinite) || wordWidth <= 0) return false;
+  // A deliberate source break has room for the next printed word and a
+  // full word space within the text rail, even with no terminal period.
+  return pageWidth * .92 - endX >= wordWidth + Math.max(8, Number(end.size || 11) * .75);
 }
 
 function semanticBlocksFromLines(lines, { role, typicalGap }) {
@@ -1122,9 +1165,12 @@ function semanticBlocksFromLines(lines, { role, typicalGap }) {
       return;
     }
     const currentListItem = last?.type === "list" ? last.itemEvidence.at(-1) : null;
-    if (currentListItem && !line.code && last.page === line.page
-      && previousGap !== null && previousGap <= continuationThreshold
-      && Math.abs(line.xMin - currentListItem.bodyX) <= 3) {
+    const normalSpacing = isNormalProseSpacing(previousLine, line, continuationThreshold);
+    const alignsWithListText = currentListItem && Math.abs(line.xMin - currentListItem.bodyX) <= 3;
+    const alignsWithPrevious = previousLine && Math.abs(previousLine.xMin - line.xMin) <= 4;
+    const wrappedCodeAsText = normalSpacing && canWrapMonospaceFragment(previousLine, line,
+      alignsWithListText || last?.type === "paragraph" && alignsWithPrevious);
+    if (alignsWithListText && normalSpacing && (!line.code || wrappedCodeAsText)) {
       currentListItem.text = joinLayoutTokens([currentListItem.text, line.text]);
       currentListItem.runs.push({ text: " " }, ...line.runs);
       currentListItem.lines.push(lineEvidence);
@@ -1136,7 +1182,7 @@ function semanticBlocksFromLines(lines, { role, typicalGap }) {
       last.nextGap = nextGap;
       return;
     }
-    if (line.code) {
+    if (line.code && !wrappedCodeAsText) {
       const codeRow = {
         ...lineEvidence,
         indentLevel: line.indentLevel,
@@ -1158,13 +1204,12 @@ function semanticBlocksFromLines(lines, { role, typicalGap }) {
       return;
     }
     const isContinuation = last?.type === "paragraph"
-      && last.page === line.page
-      && previousGap !== null
-      && previousGap <= continuationThreshold
-      && Math.abs(previousLine.xMin - line.xMin) <= 4
+      && normalSpacing
+      && alignsWithPrevious
       && (!/[.!?:]$/.test(previousLine.text) || previousLine.items.some(item =>
         Number(item.x) + Number(item.width) >= Number(item.pageWidth || 595) * 0.88))
-      && !/^#[\da-f]{6}$/i.test(line.text);
+      && !/^#[\da-f]{6}$/i.test(line.text)
+      && !isExplicitInstructionBreak(previousLine, line);
     if (isContinuation) {
       last.text = joinLayoutTokens([last.text, line.text]);
       last.runs.push({ text: " " }, ...line.runs);
@@ -1397,10 +1442,10 @@ function responseAreasForItems(items, options = {}) {
   const visual = options.visual || {};
   if (looksLikeFillBlank(items.map((item) => item.text).join(" "))) {
     const inlineBlankAreas = inlineBlankAreasForItems(items);
-    if (inlineBlankAreas.length) return inlineBlankAreas;
+    if (inlineBlankAreas.length) return withNativeQbeAreas(inlineBlankAreas, items, options.geometry);
   }
   const answerLineAreas = answerLineAreasForItems(items);
-  if (answerLineAreas.length) return answerLineAreas;
+  if (answerLineAreas.length) return withNativeQbeAreas(answerLineAreas, items, options.geometry);
   const binaryWorkingArea = binaryWorkingAreaForItems(items, options);
   if (binaryWorkingArea) return [binaryWorkingArea];
   const layoutArea = layoutResponseAreaForItems(items, options);
@@ -1438,6 +1483,21 @@ function responseAreasForItems(items, options = {}) {
   const inferredArea = inferredResponseAreaForItems(items, { marks: options.marks });
   if (inferredArea) return [inferredArea];
   return [];
+}
+
+function withNativeQbeAreas(existing, items, geometry) {
+  const grids = nativeQbeResponseBounds(items, geometry);
+  if (!grids.length) return existing;
+  const areas = grids.map(({ pageNumber, detection, xMin, yMin, xMax, yMax, ...evidence }, index) => {
+    const bbox = { xMin, yMin, xMax, yMax };
+    return responseAreaFromBbox(`qbe-grid-response-${index + 1}`, "structured_response_area",
+      { ...bbox, pageStart: pageNumber }, null, {
+        ...evidence, pageNumber, detection, coordinateSpace: "PDF_POINTS",
+        geometryOrigin: "TOP_LEFT", bboxTopLeft: bbox, sourceBbox: bbox,
+      });
+  });
+  return [...existing, ...areas].sort((left, right) =>
+    left.pageNumber - right.pageNumber || left.bbox.yMin - right.bbox.yMin);
 }
 
 function layoutResponseAreaForItems(items, options = {}) {

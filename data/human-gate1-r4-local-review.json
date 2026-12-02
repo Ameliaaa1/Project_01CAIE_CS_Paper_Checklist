@@ -1,0 +1,180 @@
+{
+  "candidateIndexSha256": "f88c050c2ee52a8da160135e670d9e838ccbea2db823988b59f89958991036e8",
+  "records": [
+    {
+      "questionId": "0478-M19-QP-12-Q4",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-S25-QP-23-Q3",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "9618-S24-QP-31-Q10",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "9618-S22-QP-32-Q8",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-S25-QP-12-Q1",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "9618-S21-QP-11-Q1",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "9618-W22-QP-32-Q11",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "9618-S25-QP-33-Q11",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-W22-QP-23-Q2",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-M22-QP-22-Q2",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-W19-QP-21-Q1",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-M19-QP-12-Q1",
+      "verdict": "PENDING",
+      "note": ""
+    },
+    {
+      "questionId": "0478-M19-QP-22-Q1",
+      "verdict": "PENDING",
+      "note": ""
+    },
+    {
+      "questionId": "0478-S24-QP-23-Q8",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-W25-QP-23-Q4",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "9618-S22-QP-32-Q4",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "9618-S23-QP-31-Q6",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "9618-W25-QP-43-Q1",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "9618-W24-QP-41-Q2",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-S24-QP-21-Q6",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-S19-QP-11-Q8",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-S19-QP-21-Q1",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-S19-QP-22-Q1",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-W22-QP-21-Q2",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-S19-QP-12-Q6",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-W25-QP-22-Q5",
+      "verdict": "FAIL",
+      "note": "CodeStore[]的格式不对，Write the pseudocode required to declare and initialise the array CodeStore[] You do need to declare any variables used.没有换行"
+    },
+    {
+      "questionId": "0478-W19-QP-11-Q7",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-S20-QP-11-Q9",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-S20-QP-21-Q4",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-W20-QP-21-Q3",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "0478-M25-QP-22-Q7",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "questionId": "9618-S21-QP-41-Q1",
+      "verdict": "PASS",
+      "note": "emptyList5应该和startPointer0在一起"
+    },
+    {
+      "questionId": "9618-S24-QP-21-Q5",
+      "verdict": "PASS",
+      "note": "PROCEDURE Process(Format: STRING)\nDECLARE Count, Index, L: INTEGER\nDECLARE Result: STRING\nDECLARE C: CHAR\nResult ← \"****\"\nFOR Count ← 1 TO LENGTH(Format) STEP 2\nC ← MID(Format, Count, 1)\nL ← STR_TO_NUM(MID(Format, Count + 1, 1))\nIndex ← (Count + 1) DIV 2\nCASE OF C\n'X': Result ← TO_UPPER(Data[Index])\n'Y': Result ← TO_LOWER(Data[Index])\n'Z': Result ← \"**\" & Data[Index]\nENDCASE\nData[Index] ← LEFT(Result, L)\nNEXT Count\nENDPROCEDURE应该是一整个block不应该分成几个"
+    },
+    {
+      "questionId": "0478-S19-QP-21-Q5",
+      "verdict": "FAIL",
+      "note": "Field:\n\nTable:\n\nSort:\n\nShow:\n\nCriteria:\nor:位置不对，应该在表格左侧，Criteria:也不是code不应该划分一个block"
+    },
+    {
+      "questionId": "0478-W19-QP-12-Q9",
+      "verdict": "PASS",
+      "note": ""
+    }
+  ]
+}

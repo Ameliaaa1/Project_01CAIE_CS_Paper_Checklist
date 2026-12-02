@@ -309,6 +309,10 @@ function buildEntry(question, nextQuestion, paper, markSchemePaper, entriesByRef
     preReleaseContext: question.preReleaseContext || null,
     ...(standalone ? { contextDependency: originalLeaves[0].contextDependency || null } : {}),
   };
+  const sourceMarker = nativeById.get(question.marker.sourceSpanId);
+  if (sourceMarker?.sourceGeometryVerified === true) {
+    entry.sourceQuestionMarker = { page: sourceMarker.pageNumber, bbox: sourceMarker.bboxTopLeft, sourceSpanId: question.marker.sourceSpanId };
+  }
   applyCandidatePresentationMetadata(entry, question, geometry);
   entry.renderedFlow = buildCandidateRenderingFlow(entry, question, geometry);
   bindCandidatePageReferences(entry);

@@ -301,6 +301,13 @@ function spanToItems(span, pageHeight, pageNumber = null) {
     const tokenX1 = sourceBbox ? sourceBbox.xMax : Number(x0) + token.end * charWidth;
     const tokenY1 = sourceBbox ? sourceBbox.yMax : Number(y1);
     if (rawIndex >= 0) rawCursor = charEnd;
+    const exactSourceText = sourceChars.map((char) => char.text).join("") === token.text;
+    const visibleLetters = sourceChars.filter((entry) => /[\p{L}\p{N}]/u.test(entry.text));
+    const outlineBold = exactSourceText && visibleLetters.length > 0
+      && visibleLetters.every((entry) => entry.glyphWeightEvidence?.method === "EMBEDDED_CFF_OUTLINE_WEIGHT");
+    const visibleChars = sourceChars.filter((entry) => /\S/u.test(entry.text));
+    const outlineMonospace = exactSourceText && visibleChars.length > 0
+      && visibleChars.every((entry) => entry.glyphMonospaceEvidence?.method === "EMBEDDED_CFF_MONOSPACE_OUTLINE");
     const verifiedGlyphs = sourceChars.filter((entry) => entry.fontGlyphEvidence).map((entry) => ({
       index: sourceChars.indexOf(entry),
       text: entry.text,
@@ -308,7 +315,7 @@ function spanToItems(span, pageHeight, pageNumber = null) {
     }));
     return {
       text: token.text,
-      ...(verifiedGlyphs.length && sourceChars.map((char) => char.text).join("") === token.text ? { verifiedGlyphs } : {}),
+      ...(verifiedGlyphs.length && exactSourceText ? { verifiedGlyphs } : {}),
       sourceSpanText: text,
       pageNumber,
       x: tokenX0,
@@ -317,6 +324,16 @@ function spanToItems(span, pageHeight, pageNumber = null) {
       height: Math.max(1, tokenY1 - tokenY0),
       font: span.font || null,
       ...spanTypography(span),
+      ...(outlineBold ? {
+        bold: true,
+        boldSource: "EMBEDDED_CFF_OUTLINE_WEIGHT",
+        boldGlyphIds: [...new Set(visibleLetters.map((entry) => entry.glyphWeightEvidence.glyphId))],
+      } : {}),
+      ...(outlineMonospace ? {
+        monospace: true,
+        monospaceSource: "EMBEDDED_CFF_MONOSPACE_OUTLINE",
+        monospaceGlyphIds: [...new Set(visibleChars.map((entry) => entry.glyphMonospaceEvidence.glyphId))],
+      } : {}),
       size: Number(span.size || 0),
       bboxTopLeft: [tokenX0, tokenY0, tokenX1, tokenY1],
       geometrySource: sourceBbox ? "PYMUPDF_RAWDICT_CHAR_BBOX" : "SPAN_PROPORTIONAL_FALLBACK",
