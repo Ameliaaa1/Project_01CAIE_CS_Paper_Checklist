@@ -96,7 +96,8 @@ test("comparison rejects a substituted PDF and detects a new question-level diag
 
 test("marks at a table end and on the continuation page retain their respective leaves", async () => {
   const {
-    extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership
+    extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR,
+    validateSourceOwnership, validateMarkSourceProvenance
   } = require("../src/ingestion");
   const sourceFile = path.resolve(__dirname, "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2019-March/0478_m19_qp_12.pdf");
   const geometry = await extractPdfGeometry(sourceFile);
@@ -110,6 +111,17 @@ test("marks at a table end and on the continuation page retain their respective 
   assert.deepEqual(byLeaf.get(q4.id + "-C"), [4, 6]);
   assert.equal(allocations.length, 5);
   assert.equal(validateSourceOwnership(ir).duplicateSourceSpanOwnerCount, 0);
+  assert.equal(validateMarkSourceProvenance(ir).status, "PASS");
+  const table = q4.leafQuestions.find(leaf => leaf.id === q4.id + "-B");
+  const compression = q4.leafQuestions.find(leaf => leaf.id === q4.id + "-C");
+  assert.equal(table.pageEnd, 5);
+  assert.doesNotMatch(table.questionText, /sending several programs/);
+  assert.match(compression.contextText, /sending several programs.+friend Selma/);
+  const transition = compression.contextLayoutBlocks.flatMap(block => block.sourceTrace)
+    .filter(trace => trace.page === 6);
+  assert.ok(transition.length > 5);
+  assert.ok(transition.every(trace => !table.questionLayoutBlocks.flatMap(block => block.sourceTrace)
+    .some(item => item.page === trace.page && item.blockIndex === trace.blockIndex && item.lineIndex === trace.lineIndex)));
 
   const tableAllocation = allocations.find(node => node.ownerQuestionId === q4.id + "-B");
   const unreliable = structuredClone(geometry);
@@ -119,7 +131,10 @@ test("marks at a table end and on the continuation page retain their respective 
   assert.ok(actualMark);
   actualMark.sourceGeometryVerified = false;
   const unproven = buildFormalSemanticIR({ question: q4, geometry: unreliable, linearizeSourceLayout });
-  assert.ok(validateSourceOwnership(unproven).duplicateSourceSpanOwnerCount > 0);
+  const proof = validateMarkSourceProvenance(unproven);
+  assert.equal(proof.status, "BLOCKED");
+  assert.ok(proof.failures.some(failure => failure.reason === "MARK_VALUE_SUM_MISMATCH"
+    || failure.reason === "MARK_SOURCE_GEOMETRY_UNVERIFIED"));
 });
 
 test("a wrapped part reference retains its text and does not introduce another leaf", async () => {
@@ -266,7 +281,10 @@ test("numbered tasks in pre-release material do not start exam questions", async
   assert.match(q1.leafQuestions[0].questionText, /array you used for Task 1/);
   assert.equal(q1.preReleaseContext.kind, "PRE_RELEASE_SECTION");
   assert.deepEqual(q1.preReleaseContext.sourcePages, [2]);
+  assert.match(q1.preReleaseContext.text, /^Section A\b/);
   assert.match(q1.preReleaseContext.text, /Use the pre-release material.* to answer Question 1/);
+  assert.ok(q1.leafQuestions.every(leaf => leaf.pageEnd < q2.marker.pageNumber));
+  assert.ok(q1.leafQuestions.every(leaf => !/Section B$/.test(leaf.questionText)));
   assert.deepEqual(q1.leafQuestions.find(leaf => leaf.sectionPath.join(".") === "1.b").contextDependency,
     { kind: "PRE_RELEASE_SECTION", taskNumbers: ["2"] });
   assert.ok(!q1.leafQuestions.some(leaf => leaf.issues.some(issue => issue.code === "MISSING_PARENT_CONTEXT")));
@@ -513,7 +531,8 @@ test("a header on the next page cannot supply the preceding question's allocatio
 
 test("native left-arrow outlines reserve printed assignment fragments for one completion owner", async () => {
   const {
-    extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership
+    extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR, validateSourceOwnership,
+    validateSourceBoundSemanticEvidence, validateFormalPseudocodeTopology
   } = require("../src/ingestion");
   const file = path.resolve(__dirname,
     "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2025-May-June/0478_s25_qp_23.pdf");
@@ -527,6 +546,21 @@ test("native left-arrow outlines reserve printed assignment fragments for one co
     return { leaf, ir, ast };
   };
   const original = detect(geometry);
+  const assignment = original.ast.orderedLines.find(line => line.drawingOperator);
+  assert.equal(assignment.text, "Hold ← Values[ [BLANK_02] ]");
+  assert.equal(assignment.sourceTrace.filter(trace => trace.text === "←").length, 0);
+  const drawnToken = original.ir.nodes.find(node => node.nodeType === "PSEUDOCODE_FIXED_LINE"
+    && node.ownerQuestionId === original.leaf.id && node.lineNumber === assignment.lineNumber).operators[0];
+  assert.deepEqual(drawnToken.sourceSpanIds, []);
+  assert.equal(drawnToken.drawingSourceRef.kind, "PDF_DRAWING");
+  assert.equal(drawnToken.drawingSourceRef.drawingId, assignment.drawingOperator.drawingId);
+  assert.deepEqual(validateSourceBoundSemanticEvidence(original.ir).failures, []);
+  assert.deepEqual(validateFormalPseudocodeTopology(original.ir).failures, []);
+  const unproved = structuredClone(original.ir);
+  const entry = unproved.sourceGeometryCatalog.drawingEntries.find(({ drawing }) => drawing.drawingId === drawnToken.drawingSourceRef.drawingId);
+  entry.drawing.items = [];
+  assert.ok(validateSourceBoundSemanticEvidence(unproved).failures.some(failure => failure.reason === "PSEUDOCODE_TOKEN_SOURCE_EVIDENCE"));
+  assert.ok(validateFormalPseudocodeTopology(unproved).failures.some(failure => failure.reason === "FIXED_EDITABLE_SOURCE_PARTITION"));
   const physicalFragments = original.ast.orderedLines.filter(line => line.fixedText === "Hold" || /Values\[/.test(line.fixedText));
   const fixedSpans = physicalFragments.flatMap(line => line.sourceTrace.filter(trace => trace.regionType === "content")
     .map(trace => [trace.page, trace.blockIndex, trace.lineIndex, trace.spanIndex, trace.tokenIndex].join(":")));
@@ -785,5 +819,127 @@ test("native font evidence preserves accented words and linked-list null notatio
       for (const source of sources) delete source.verifiedGlyphs;
     }
     assert.ok(suspicious(getQuestion()), `${paperId} must block when the font evidence is missing`);
+  }
+});
+
+test("printed bracketed indices survive allocation cleaning, including a rightmost table index", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper, buildFormalSemanticIR, linearizeSourceLayout } = require("../src/ingestion");
+  const cases = [
+    ["caie-igcse-0478/2024-May-June/0478_s24_qp_21.pdf", "6", "a", "[7]", "[7]", 1],
+    ["caie-as-a-level-9618/2025 May June/9618_s25_qp_33.pdf", "13", null, "[10]", "[4]", 2],
+  ];
+  for (const [relative, number, part, printedIndex, allocation, count] of cases) {
+    const file = path.resolve(__dirname, "../public/textbook_syllabus/pastpaper", relative);
+    const geometry = await extractPdfGeometry(file);
+    const question = sliceQuestionPaper(geometry, { paperId: path.basename(file, ".pdf") })
+      .find(entry => entry.questionNumber === number);
+    const leaf = question.leafQuestions.find(entry => (entry.sectionPath[1] || null) === part);
+    assert.equal(leaf.questionText.split(printedIndex).length - 1, count);
+    assert.deepEqual(leaf.textNormalization.removedMarkAllocations, [allocation]);
+    const native = leaf.questionLayoutBlocks.flatMap(block => block.sourceTrace).filter(trace => trace.text === printedIndex);
+    assert.equal(native.length, count);
+    const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+    const markNodes = ir.nodes.filter(node => node.ownerQuestionId === leaf.id && node.nodeType === "MARK_VALUE_SOURCE");
+    assert.deepEqual(markNodes.map(node => node.sourceText), [allocation]);
+  }
+});
+
+test("the flat parent prompt keeps each verified list marker with its printed list item", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const cases = [
+    ["2022-Oct-Nov/0478_w22_qp_23.pdf", /to: • set all 50 elements/],
+    ["2022-March/0478_m22_qp_22.pdf", /to: • input the ages of 100 students/],
+  ];
+  for (const [relative, firstBullet] of cases) {
+    const file = path.resolve(__dirname, "../public/textbook_syllabus/pastpaper/caie-igcse-0478", relative);
+    const geometry = await extractPdfGeometry(file);
+    const question = sliceQuestionPaper(geometry, { paperId: path.basename(file, ".pdf") })
+      .find(entry => firstBullet.test(entry.parentContext.text));
+    assert.ok(question, relative);
+    const list = question.parentContext.layoutBlocks.find(block => block.type === "list");
+    assert.equal((question.parentContext.text.match(/•/g) || []).length, list.items.length);
+    assert.ok(question.parentContext.text.split("•").slice(1).every(item => item.trim()));
+  }
+});
+
+test("verified physical rows keep printed code in the same row as its editable operand", async () => {
+  const {
+    extractPdfGeometry, sliceQuestionPaper, linearizeSourceLayout, buildFormalSemanticIR,
+    validateSourceOwnership, validateSourceBoundSemanticEvidence,
+  } = require("../src/ingestion");
+  const { projectCandidatePseudocode } = require("../src/ingestion/sourceLayoutSemanticLinearization");
+  const inputs = [
+    {
+      path: "caie-as-a-level-9618/2025 May June/9618_s25_qp_33.pdf",
+      number: "11",
+      expected: ['GETRECORD "StockList.dat", [BLANK_03]'],
+    },
+    {
+      path: "caie-igcse-0478/2022-March/0478_m22_qp_22.pdf",
+      number: "2",
+      expected: [
+        '04 FOR Student ← 1 TO [BLANK_01]', '07 IF Age >= 7 [BLANK_02]',
+        '22 OUTPUT "There are ", [BLANK_04], " students aged 18 and over."',
+      ],
+    },
+    {
+      path: "caie-igcse-0478/2022-Oct-Nov/0478_w22_qp_21.pdf",
+      number: "2",
+      expected: ['01 FOR Count ← 1 TO [BLANK_01]'],
+    },
+    {
+      path: "caie-as-a-level-9618/2025 May June/9618_s25_qp_31.pdf",
+      number: "12",
+      expected: ['OPENFILE [BLANK_01]', 'GETRECORD [BLANK_03]'],
+    },
+  ];
+  for (const input of inputs) {
+    const file = path.join(__dirname, "../public/textbook_syllabus/pastpaper", input.path);
+    const paperId = path.basename(input.path, ".pdf");
+    const geometry = await extractPdfGeometry(file);
+    const question = sliceQuestionPaper(geometry, { paperId }).find(row => row.questionNumber === input.number);
+    const ir = buildFormalSemanticIR({ question, geometry, linearizeSourceLayout });
+    const ast = ir.nodes.find(node => node.nodeType === "PSEUDOCODE_AST");
+    const leaf = question.leafQuestions.find(item => item.id === ast.ownerQuestionId);
+    const projection = projectCandidatePseudocode({ blocks: leaf.questionLayoutBlocks, ast, geometry });
+    assert.ok(projection);
+    for (const fixedLine of input.expected) {
+      assert.ok(ast.orderedLines.some(row => row.text === fixedLine), fixedLine);
+      assert.ok(projection.blocks.some(block => block.lines?.some(row => row.text === fixedLine)), fixedLine);
+    }
+    assert.equal(ast.slotCount, leaf.responseAreas.length);
+    assert.equal(validateSourceOwnership(ir).status, "PASS");
+    assert.equal(validateSourceBoundSemanticEvidence(ir).status, "PASS");
+  }
+});
+
+
+test("a table column can contain a printed list marker alongside another column", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const file = path.resolve(__dirname, "../public/textbook_syllabus/pastpaper",
+    "caie-as-a-level-9618/2021 May June/9618_s21_qp_21.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: path.basename(file, ".pdf") })
+    .find(entry => entry.parentContext.text.includes("FNString"));
+  assert.ok(question);
+  assert.match(question.parentContext.text, /• Returns the character start position of that word/);
+  assert.doesNotMatch(question.parentContext.text, /position of that word in FNString or • GetStart/);
+});
+
+test("preview retains source-verified assignments inside distant diagram boxes", async () => {
+  const { extractPdfGeometry, sliceQuestionPaper } = require("../src/ingestion");
+  const { projectCandidatePseudocode } = require("../src/ingestion/sourceLayoutSemanticLinearization");
+  const file = path.join(__dirname,
+    "../public/textbook_syllabus/pastpaper/caie-igcse-0478/2025-May-June/0478_s25_qp_21.pdf");
+  const geometry = await extractPdfGeometry(file);
+  const question = sliceQuestionPaper(geometry, { paperId: "0478_s25_qp_21" })
+    .find(row => row.questionNumber === "10");
+  const projection = projectCandidatePseudocode({ blocks: question.parentContext.layoutBlocks, geometry });
+  assert.ok(projection);
+  for (const grade of ["A", "B", "C", "D"]) {
+    const row = projection.blocks.flatMap(block => block.lines || [])
+      .find(line => line.text === `Grade ← "${grade}"`);
+    assert.ok(row?.drawingOperator?.drawingId);
+    assert.ok(row.sourceTrace.every(trace => trace.text !== "←"));
   }
 });

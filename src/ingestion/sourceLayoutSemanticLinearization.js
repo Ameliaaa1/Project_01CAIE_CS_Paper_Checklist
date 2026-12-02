@@ -1,4 +1,6 @@
+const { isSourceMarkAllocation } = require("./sourceMarkAllocation");
 const { expressionGridFromGeometry, pseudocodeDisplayText } = require("./pseudocodeExpressionGrid");
+const { isPrintedPseudocodeSlotPrefix } = require("./pdfGeometry");
 
 function compact(value) {
   return String(value || "").replace(/\s+/g, " ").trim();
@@ -74,7 +76,7 @@ function geometryLineGroups(geometry, pageNumber, { includeAnswerLines = false }
     // A verified allocation at the paper's mark rail can share a native
     // line with an answer slot. Its text and span belong to mark attribution.
     if (item.regionType === "content" && item.sourceGeometryVerified === true
-      && item.x >= 0.82 * page.width && /^\[\d{1,2}\]$/.test(item.text)) continue;
+      && isSourceMarkAllocation(item, page.items, page.width)) continue;
     const key = `${item.blockIndex}:${item.lineIndex}`;
     const group = groups.get(key) || [];
     group.push(item);
@@ -170,6 +172,71 @@ function assignmentTarget(traces, sourceAreaIds) {
   return /^(?:\d+\s+)?(?:FOR\s+)?[A-Za-z_]\w*(?:\s*(?:\.\s*[A-Za-z_]\w*|\[[^\]]+\]))*$/i.test(tokens);
 }
 
+function physicalY(trace) {
+  return (trace.bbox.yMin + trace.bbox.yMax) / 2;
+}
+
+function codeRowCenter(traces) {
+  const centers = traces.filter(trace => trace.text !== "←").map(physicalY).sort((a, b) => a - b);
+  return centers[Math.floor(centers.length / 2)] ?? physicalY(traces[0]);
+}
+
+function assignmentDrawingForRow(traces, drawings, writableIds) {
+  if (!traces.length || traces.some(trace => trace.text === "←")) return null;
+  const candidates = (drawings || []).filter(drawing => {
+    if (!leftAssignmentDrawing(drawing)) return false;
+    const [left, top, right, bottom] = drawing.rect;
+    const y = (top + bottom) / 2;
+    const row = traces.filter(trace => y >= trace.bbox.yMin + 1 && y <= trace.bbox.yMax - 1
+      && ["content", "answer_line"].includes(trace.regionType));
+    if (row.some(trace => trace.bbox.xMin < right - 1 && trace.bbox.xMax > left + 1)) return false;
+    const lhs = row.filter(trace => trace.bbox.xMax <= left + 1);
+    const rhs = row.filter(trace => trace.bbox.xMin >= right - 1);
+    return lhs.length > 0 && rhs.length > 0 && lhs.at(-1).sourceGeometryVerified === true
+      && rhs[0].sourceGeometryVerified === true
+      && left - lhs.at(-1).bbox.xMax <= 24 && rhs[0].bbox.xMin - right <= 24
+      && assignmentTarget(lhs, writableIds);
+  });
+  return candidates.length === 1 ? candidates[0] : null;
+}
+
+function coalesceCodeRows(codeLines, geometry, writableIds) {
+  const byPage = new Map((geometry.pages || []).map(page => [Number(page.pageNumber), page.drawings]));
+  const groups = [];
+  for (const line of codeLines) {
+    if (!line.sourceTrace?.length) continue;
+    const center = codeRowCenter(line.sourceTrace);
+    const sameRow = groups.find(group => group.page === line.pageNumber && Math.abs(group.center - center) <= 2.5
+      && group.lines.every(entry => entry.sourceTrace.every(trace => trace.sourceGeometryVerified === true))
+      && line.sourceTrace.every(trace => trace.sourceGeometryVerified === true)
+      && group.lines.some(entry => {
+        const gap = Math.max(entry.xMin - line.xMax, line.xMin - entry.xMax);
+        return gap >= -0.75 && gap <= 32;
+      }));
+    if (sameRow) sameRow.lines.push(line);
+    else groups.push({ page: line.pageNumber, center, lines: [line] });
+  }
+  return groups.sort((a, b) => a.page - b.page || a.center - b.center).map(({ page, lines }) => {
+    if (lines.length === 1 && lines[0].sourceTrace.some(trace => trace.sourceGeometryVerified !== true)) return lines[0];
+    const sourceTrace = lines.flatMap(line => line.sourceTrace).sort((a, b) => a.x - b.x);
+    const drawing = assignmentDrawingForRow(sourceTrace, byPage.get(page), writableIds);
+    const drawingOperator = drawing ? {
+      drawingId: drawing.drawingId,
+      pageNumber: page,
+      text: "←",
+      bbox: { xMin: drawing.rect[0], yMin: drawing.rect[1], xMax: drawing.rect[2], yMax: drawing.rect[3] },
+    } : null;
+    const starts = sourceTrace.map(trace => trace.bbox.xMin);
+    return {
+      ...lines[0], sourceTrace,
+      xMin: Math.min(...starts),
+      xMax: Math.max(...sourceTrace.map(trace => trace.bbox.xMax)),
+      bbox: sourceTrace.reduce((bounds, trace) => mergeBbox(bounds, trace.bbox), null),
+      ...(drawingOperator ? { drawingOperator } : {}),
+    };
+  });
+}
+
 function verifiedCompletionOwnership(orderedLines, responseAreas, geometry) {
   const writableSpanIds = new Set(responseAreas.filter(area => area.source?.sourceGeometryVerified === true)
     .flatMap(area => area.source.sourceSpanIds || []));
@@ -177,12 +244,13 @@ function verifiedCompletionOwnership(orderedLines, responseAreas, geometry) {
   for (const page of geometry.pages || []) {
     for (const item of page.items || []) {
       const spanId = traceSpanKey({ ...item, page: page.pageNumber });
-      uniqueNativeSpans.set(spanId, uniqueNativeSpans.has(spanId) || item.sourceGeometryVerified !== true ? false : true);
+      uniqueNativeSpans.set(spanId, uniqueNativeSpans.has(spanId) || item.sourceGeometryVerified !== true ? null : item);
     }
   }
   const boundTraces = trace => {
     const spanId = traceSpanKey(trace);
-    return uniqueNativeSpans.get(spanId) === true
+    const native = uniqueNativeSpans.get(spanId);
+    return native != null && native.text === trace.text && native.regionType === trace.regionType
       && (trace.regionType === "content" || (trace.regionType === "answer_line" && writableSpanIds.has(spanId)));
   };
   const ownership = new Set();
@@ -196,6 +264,14 @@ function verifiedCompletionOwnership(orderedLines, responseAreas, geometry) {
     if (arrows.length === 1) {
       const index = traces.indexOf(arrows[0]);
       if (index < traces.length - 1 && assignmentTarget(traces.slice(0, index), writableSpanIds)) claim(traces);
+    }
+    const terminal = traces.at(-1);
+    if (terminal.regionType === "answer_line" && line.slotIds.length === 1) {
+      const prefix = traces.slice(0, -1);
+      if (isPrintedPseudocodeSlotPrefix(
+        prefix.map(trace => uniqueNativeSpans.get(traceSpanKey(trace))),
+        uniqueNativeSpans.get(traceSpanKey(terminal)),
+      )) claim(prefix);
     }
     const leadingSlot = traces[0].regionType === "answer_line" && line.slotIds.length === 1;
     // A condition suffix or printed file arguments can follow a writable
@@ -410,7 +486,9 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
     .replace(/^\d+\s+(?:\([a-z]+\)\s+)?/i, "")
     .replace(/^\([a-z]+\)\s+/i, "")
     .trim();
-  const codeLines = expressionGrid ? expressionLines : selectedLines.slice(listBoundary?.codeStart ?? absoluteCodeIndex);
+  const codeLines = expressionGrid ? expressionLines : coalesceCodeRows(
+    selectedLines.slice(listBoundary?.codeStart ?? absoluteCodeIndex), geometry, sourceAreaBySpan,
+  );
   const codeLeft = Math.min(...codeLines.flatMap((line) => line.sourceTrace
     .filter((trace) => trace.text !== "←")
     .map(() => line.xMin)));
@@ -433,9 +511,10 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
         if (previous && Math.abs(trace.x - previous.bbox.xMax) > 0.25) source += " ";
         if (trace.text === "," && trace.regionType === "glyph_noise") {
           const { spanIndex, tokenIndex } = trace;
+          const id = traceSpanKey(trace);
           if (Number.isInteger(spanIndex) && Number.isInteger(tokenIndex)
-            && traces.filter((t) => t.spanIndex === spanIndex && t.tokenIndex === tokenIndex).length === 1) {
-            commaAt.set(source.length, spanIndex + ":" + tokenIndex);
+            && traces.filter((t) => traceSpanKey(t) === id).length === 1) {
+            commaAt.set(source.length, id);
           }
         }
         source += trace.regionType === "answer_line" ? " _ " : trace.text;
@@ -517,12 +596,19 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
     const separatorIds = printedSeparators();
     const items = line.sourceTrace.filter(item => ["content", "answer_line"].includes(item.regionType)
       || (item.regionType === "glyph_noise" && item.text === "," && item.sourceGeometryVerified === true
-        && separatorIds.has(item.spanIndex + ":" + item.tokenIndex)));
+        && separatorIds.has(traceSpanKey(item))));
     const tokens = [];
+    const slotIds = [];
+    let drawingInserted = false;
     for (const item of items) {
+      if (!drawingInserted && line.drawingOperator && item.bbox.xMin >= line.drawingOperator.bbox.xMax - 1) {
+        tokens.push(line.drawingOperator.text);
+        drawingInserted = true;
+      }
       if (item.regionType === "answer_line") {
         slotNumber += 1;
         const slotId = `PSEUDOCODE_SLOT_${String(slotNumber).padStart(2, "0")}`;
+        slotIds.push(slotId);
         tokens.push(slotId.replace("PSEUDOCODE_SLOT_", "[BLANK_").concat("]"));
         const slotArea = sourceAreaBySpan.get(traceSpanKey(item)) || sourceArea;
         responseSlots.push({
@@ -556,9 +642,8 @@ function pseudocodeCompletionFromGeometry({ blocks = [], responseAreas = [], geo
       indentLevel: Math.max(0, Math.round((Number(line.xMin) - Number(codeLeft)) / 13)),
       text,
       fixedText: text.replace(/\[BLANK_\d+\]/g, "").replace(/\s+/g, " ").trim(),
-      slotIds: responseSlots.filter((slot) => slot.pageNumber === Number(line.pageNumber)
-        && slot.sourceAnchor.blockIndex === line.blockIndex
-        && slot.sourceAnchor.lineIndex === line.lineIndex).map((slot) => slot.slotId),
+      slotIds,
+      ...(drawingInserted ? { drawingOperator: line.drawingOperator } : {}),
       sourceTrace: line.sourceTrace,
       bbox: line.bbox,
     };
@@ -626,7 +711,7 @@ function nestedMultipartSharedContexts({ question = null, geometry = null } = {}
       && Number(item.blockIndex) < firstMemberBlock
       && item.regionType === "content"
       && !labelSpanIds.has([firstMemberPage, item.blockIndex, item.lineIndex, item.spanIndex, item.tokenIndex].join(":"))
-      && !/^\[\d+\]$/.test(compact(item.text))
+      && !isSourceMarkAllocation(item, page.items, Number(page.width))
       && compact(item.text).toLowerCase() !== `(${group.major.toLowerCase()})`);
     const lineGroups = new Map();
     for (const item of items) {
@@ -760,6 +845,102 @@ function moduleTableFromGeometry(geometry, headerBlock) {
   };
 }
 
+function candidateCodeBlock(lines, page) {
+  const sourceTrace = lines.flatMap(line => line.sourceTrace || []);
+  return {
+    type: "code",
+    role: "SOURCE_BOUND_PSEUDOCODE",
+    page,
+    sourceTrace,
+    bbox: lines.reduce((box, line) => mergeBbox(box, line.bbox), null),
+    text: lines.map(line => line.text).join("\n"),
+    lines: lines.map(line => ({ ...line, page })),
+    classificationReason: "VERIFIED_PHYSICAL_PSEUDOCODE_ROWS",
+  };
+}
+
+function candidateLayoutText(blocks) {
+  return (blocks || []).map(block => block.type === "list"
+    ? (block.items || []).map(item => `• ${item}`).join("\n")
+    : block.text || "").filter(Boolean).join("\n");
+}
+
+function replaceProvenCodeBlocks(blocks, replacements) {
+  const sourceReplacement = new Map();
+  for (const code of replacements) {
+    for (const trace of code.sourceTrace) sourceReplacement.set(traceSpanKey(trace), code);
+  }
+  const present = new Set();
+  const rebuilt = blocks.flatMap(block => {
+    const traces = block.sourceTrace || [];
+    if (!traces.some(trace => sourceReplacement.has(traceSpanKey(trace)))) return [block];
+    const groups = [];
+    for (const trace of traces) {
+      const replacement = sourceReplacement.get(traceSpanKey(trace)) || null;
+      const key = replacement || traceLineKey(trace);
+      const previous = groups.at(-1);
+      if (key === previous?.key) previous.traces.push(trace);
+      else groups.push({ key, replacement, traces: [trace] });
+    }
+    return groups.flatMap(({ replacement, traces: sourceTrace }) => {
+      if (replacement) {
+        if (present.has(replacement)) return [];
+        present.add(replacement);
+        return [replacement];
+      }
+      const sourceText = normalizePunctuation(sourceTrace.map(trace => trace.text).join(" "));
+      const bbox = sourceTrace.reduce((bounds, trace) => mergeBbox(bounds, trace.bbox), null);
+      if (block.type === "code") return [candidateCodeBlock([{ text: sourceText, sourceTrace, bbox }], block.page)];
+      return [{ ...block, sourceTrace, text: sourceText, bbox }];
+    });
+  });
+  return present.size === replacements.length ? rebuilt : null;
+}
+
+function projectCandidatePseudocode({ blocks = [], ast = null, geometry = null } = {}) {
+  if (!Array.isArray(blocks) || !blocks.length || !geometry || ast?.expressionGrid) return null;
+  const replacements = [];
+  if (ast?.orderedLines?.length) {
+    const perPage = new Map();
+    for (const line of ast.orderedLines) {
+      const page = line.sourceTrace?.[0]?.page;
+      if (!Number.isInteger(page) || !line.sourceTrace.every(trace => trace.page === page)) return null;
+      const rows = perPage.get(page) || [];
+      rows.push(line);
+      perPage.set(page, rows);
+    }
+    for (const [page, rows] of perPage) replacements.push(candidateCodeBlock(rows, page));
+  } else {
+    const codeBlocks = blocks.filter(block => block.type === "code");
+    if (!codeBlocks.length) return null;
+    const traces = blocks.filter(block => ["code", "paragraph"].includes(block.type)).flatMap(block => block.sourceTrace || []);
+    const scopes = new Set(traces.map(traceSpanKey));
+    const pages = [...new Set(traces.map(trace => trace.page))];
+    const sourceLines = pages.flatMap(pageNumber => geometryLineGroups(geometry, pageNumber).lines)
+      .map(line => {
+        const sourceTrace = line.sourceTrace.filter(trace => scopes.has(traceSpanKey(trace)));
+        const bbox = sourceTrace.reduce((bounds, trace) => mergeBbox(bounds, trace.bbox), null);
+        return { ...line, sourceTrace, bbox, xMin: bbox?.xMin, xMax: bbox?.xMax };
+      }).filter(line => line.sourceTrace.length);
+    for (const row of coalesceCodeRows(sourceLines, geometry, new Set())) {
+      // A verified native assignment may be inside a flowchart box or a
+      // branch far from the nearest text block classified as code.
+      if (!row.drawingOperator) continue;
+      const traces = row.sourceTrace;
+      const drawing = row.drawingOperator;
+      const next = traces.findIndex(trace => trace.bbox.xMin >= drawing.bbox.xMax - 1);
+      if (next <= 0) continue;
+      const text = normalizePunctuation([
+        ...traces.slice(0, next).map(trace => trace.text), drawing.text, ...traces.slice(next).map(trace => trace.text),
+      ].join(" "));
+      replacements.push(candidateCodeBlock([{ ...row, text }], row.pageNumber));
+    }
+  }
+  if (!replacements.length) return null;
+  const layout = replaceProvenCodeBlocks(blocks, replacements);
+  return layout ? { text: candidateLayoutText(layout), blocks: layout } : null;
+}
+
 function blockCenterInsideRegion(block, region) {
   if (!block?.bbox || !region?.regionBbox || Number(block.page) !== Number(region.pageNumber)) return false;
   const centerY = (Number(block.bbox.yMin) + Number(block.bbox.yMax)) / 2;
@@ -844,10 +1025,12 @@ function linearizeSourceLayout({ blocks = [], responseAreas = [], geometry = nul
 
 module.exports = {
   hasPseudocodeCompletionPrompt,
+  leftAssignmentDrawing,
   linearizeSourceLayout,
   moduleTableFromGeometry,
   nestedMultipartSharedContexts,
   normalizePunctuation,
+  projectCandidatePseudocode,
   pseudocodeCompletionFromGeometry,
   structuredRegionExtent,
 };

@@ -14,7 +14,11 @@ function serializeCanonicalQuestionText(value, options = {}) {
   const original = String(value || "").trim();
   const expectedLabel = canonicalLabel(options.hierarchyPath || options.label || options.normalizedLabel);
   const labelResult = removeOwnedStructuralLabel(original, expectedLabel);
-  const allocationResult = removeOwnedMarkAllocations(labelResult.text, options);
+  // The slicer may already have excluded allocation spans using native coordinates.
+  // In that case an equal numeral printed in a table or program is still content.
+  const allocationResult = Array.isArray(options.sourceMarkAllocations)
+    ? { text: labelResult.text, removed: options.sourceMarkAllocations, ambiguous: false }
+    : removeOwnedMarkAllocations(labelResult.text, options);
   const text = compactText(allocationResult.text);
   return { text, original, removedLabel: labelResult.removedLabel, removedMarkAllocations: allocationResult.removed, issues: allocationResult.ambiguous ? [ISSUE_CODES.AMBIGUOUS_SPAN_OWNERSHIP] : [], status: text ? "PASS" : "REVIEW_REQUIRED" };
 }

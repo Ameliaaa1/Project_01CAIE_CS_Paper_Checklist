@@ -9,6 +9,8 @@ from typing import Any
 
 import pymupdf
 
+from page_semantic_regions import page_semantic_regions
+
 
 def span_text(span: dict[str, Any]) -> str:
     if "text" in span:
@@ -32,8 +34,10 @@ def span_chars(span: dict[str, Any], glyph_proofs: dict) -> list[dict[str, Any]]
         if not value or not bbox or len(bbox) != 4:
             continue
         proof = glyph_proofs.get((span.get("font"), value, tuple(char.get("origin") or ())))
+        replacement = proof.get("displayText") if proof else None
         records.append({
-            "text": value,
+            "text": replacement or value,
+            **({"sourceText": value} if replacement else {}),
             "bbox": [float(value) for value in bbox],
             **({"fontGlyphEvidence": proof} if proof else {}),
         })
@@ -133,6 +137,36 @@ def font_resource_proofs(document: pymupdf.Document, xref: int) -> tuple[Any, di
         return font, {}
 
 
+# The supported legacy byte slots are from Adobe ZapfDingbats and
+# Microsoft Wingdings. Treat a byte as a symbol only with a visible glyph
+# and matching PDF font resource. Modern symbolic fonts already emit Unicode.
+ZAPF_SYMBOL_BYTES = {0x33: "✓", 0x34: "✔", 0x37: "✗", 0x38: "✘"}
+WINGDINGS_SYMBOL_BYTES = {0x6F: "☐", 0x9F: "•", 0xA1: "○", 0xFC: "✓"}
+
+
+def legacy_symbol_text(face: str, value: str) -> str | None:
+    if len(value) != 1:
+        return None
+    code = ord(value)
+    if re.fullmatch(r"ZapfDingbats(?:ITC)?", face, re.I):
+        return ZAPF_SYMBOL_BYTES.get(code)
+    if re.fullmatch(r"Wingdings(?:-Regular)?", face, re.I):
+        byte = code - 0xF000 if 0xF000 <= code <= 0xF0FF else code
+        return WINGDINGS_SYMBOL_BYTES.get(byte)
+    return None
+
+
+def embedded_simple_font_code(document: pymupdf.Document, xref: int, glyph_id: int, font: pymupdf.Font, value: str) -> bool:
+    # Some embedded Type 1 Zapf subsets expose their legacy code with no
+    # ToUnicode CMap. The native glyph and the declared code interval still
+    # bind the byte to this font resource.
+    if document.xref_get_key(xref, "Subtype") != ("name", "/Type1") or not 0 < glyph_id < font.glyph_count:
+        return False
+    first_type, first = document.xref_get_key(xref, "FirstChar")
+    last_type, last = document.xref_get_key(xref, "LastChar")
+    return first_type == last_type == "int" and int(first) <= ord(value) <= int(last)
+
+
 def visible_font_glyph_proofs(page: pymupdf.Page, raw: dict, font_cache: dict) -> dict:
     candidates = set()
     for block in raw.get("blocks", []):
@@ -140,8 +174,9 @@ def visible_font_glyph_proofs(page: pymupdf.Page, raw: dict, font_cache: dict) -
             for span in line.get("spans", []):
                 for char in span.get("chars", []):
                     value = char.get("c", "")
-                    if could_be_legitimate_non_ascii(value):
-                        candidates.add((span.get("font"), value, tuple(char.get("origin") or ())))
+                    face = span.get("font") or ""
+                    if could_be_legitimate_non_ascii(value) or legacy_symbol_text(face, value):
+                        candidates.add((face, value, tuple(char.get("origin") or ())))
     if not candidates:
         return {}
     face_xrefs: dict[str, set[int]] = {}
@@ -161,13 +196,23 @@ def visible_font_glyph_proofs(page: pymupdf.Page, raw: dict, font_cache: dict) -
             if key not in candidates:
                 continue
             evidence = []
+            display = legacy_symbol_text(face, value)
             matching_xrefs = face_xrefs.get(face, set())
             for xref in sorted(matching_xrefs):
                 if xref not in font_cache:
                     font_cache[xref] = font_resource_proofs(page.parent, xref)
                 font, identity_map = font_cache[xref]
                 embedded_gid = font.has_glyph(unicode_value, fallback=False) if font is not None else 0
-                if embedded_gid == glyph_id and identity_map.get(glyph_id, value) == value:
+                if display:
+                    if font is None or not 0 < glyph_id < font.glyph_count:
+                        continue
+                    if identity_map.get(glyph_id) == value:
+                        method = "IDENTITY_FONT_LEGACY_SYMBOL"
+                    elif embedded_simple_font_code(page.parent, xref, glyph_id, font, value):
+                        method = "SIMPLE_FONT_LEGACY_SYMBOL"
+                    else:
+                        continue
+                elif embedded_gid == glyph_id and identity_map.get(glyph_id, value) == value:
                     method = "EMBEDDED_FONT_CMAP"
                 elif not embedded_gid and identity_map.get(glyph_id) == value:
                     method = "IDENTITY_FONT_TO_UNICODE"
@@ -177,7 +222,11 @@ def visible_font_glyph_proofs(page: pymupdf.Page, raw: dict, font_cache: dict) -
             if not evidence or len(evidence) != len(matching_xrefs):
                 conflicts.add(key)
                 continue
-            proof = {"glyphId": glyph_id, "fontMappings": evidence}
+            proof = {
+                "glyphId": glyph_id,
+                "fontMappings": evidence,
+                **({"sourceText": value, "displayText": display} if display else {}),
+            }
             if key in proofs and proofs[key] != proof:
                 conflicts.add(key)
             proofs[key] = proof
@@ -252,12 +301,15 @@ def rotated_drawing(drawing: dict[str, Any], width: float, height: float, rotati
         elif item.get("kind") == "rect":
             entry["rawRect"] = item.get("rect")
             entry["rect"] = rotate_bbox(item.get("rect"), width, height, rotation)
+        elif item.get("kind") in ("curve", "quad"):
+            entry["rawPoints"] = item["points"]
+            entry["points"] = [list(rotate_point(x, y, width, height, rotation)) for x, y in item["points"]]
         transformed["items"].append(entry)
     transformed["rotation"] = rotation % 360
     return transformed
 
 
-def extract_text_blocks(pdf_path: Path) -> dict[str, Any]:
+def extract_text_blocks(pdf_path: Path, presentation_regions: bool = True) -> dict[str, Any]:
     if not pdf_path.exists():
         raise FileNotFoundError(f"PDF not found: {pdf_path}")
 
@@ -266,8 +318,8 @@ def extract_text_blocks(pdf_path: Path) -> dict[str, Any]:
         font_cache: dict = {}
         for page_index, page in enumerate(document, start=1):
             rotation = int(page.rotation or 0) % 360
-            raw_width = float(page.mediabox.width)
-            raw_height = float(page.mediabox.height)
+            raw_width = float(page.cropbox.width)
+            raw_height = float(page.cropbox.height)
             raw = page.get_text("rawdict", sort=True)
             glyph_proofs = visible_font_glyph_proofs(page, raw, font_cache)
             spans: list[dict[str, Any]] = []
@@ -277,13 +329,14 @@ def extract_text_blocks(pdf_path: Path) -> dict[str, Any]:
                 for line_index, line in enumerate(block.get("lines", [])):
                     for span_index, span in enumerate(line.get("spans", [])):
                         raw_text = span_text(span)
-                        text = raw_text.strip()
+                        chars = span_chars(span, glyph_proofs)
+                        text = ("".join(char["text"] for char in chars) or raw_text).strip()
                         if not text:
                             continue
                         spans.append(rotated_span({
                             "text": text,
                             "rawText": raw_text,
-                            "chars": span_chars(span, glyph_proofs),
+                            "chars": chars,
                             "font": span.get("font"),
                             "size": span.get("size"),
                             "bbox": span.get("bbox"),
@@ -298,7 +351,8 @@ def extract_text_blocks(pdf_path: Path) -> dict[str, Any]:
             # for the page rect/drawing API, so preserve the exact rectangle
             # and line endpoints without inventing a text span id.
             drawings: list[dict[str, Any]] = []
-            for drawing_index, drawing in enumerate(page.get_drawings()):
+            native_drawings = page.get_drawings()
+            for drawing_index, drawing in enumerate(native_drawings):
                 rect = drawing.get("rect")
                 rect_values = [float(value) for value in rect] if rect is not None else None
                 items: list[dict[str, Any]] = []
@@ -320,6 +374,14 @@ def extract_text_blocks(pdf_path: Path) -> dict[str, Any]:
                             "kind": "rect",
                             "itemIndex": item_index,
                             "rect": [float(value) for value in item_rect],
+                            **({"orientation": int(item[2])} if len(item) >= 3 else {}),
+                        })
+                    elif kind in ("c", "qu"):
+                        points = item[1:5] if kind == "c" else item[1]
+                        items.append({
+                            "kind": "curve" if kind == "c" else "quad",
+                            "itemIndex": item_index,
+                            "points": [[float(point.x), float(point.y)] for point in points],
                         })
                 drawings.append(rotated_drawing({
                     "drawingId": f"{page_index}:drawing:{drawing_index}",
@@ -329,6 +391,9 @@ def extract_text_blocks(pdf_path: Path) -> dict[str, Any]:
                     "items": items,
                     "color": drawing.get("color"),
                     "fill": drawing.get("fill"),
+                    "strokeOpacity": drawing.get("stroke_opacity"),
+                    "fillOpacity": drawing.get("fill_opacity"),
+                    "closePath": bool(drawing.get("closePath")),
                     "width": float(drawing.get("width") or 0),
                 }, raw_width, raw_height, rotation))
             pages.append({
@@ -338,6 +403,7 @@ def extract_text_blocks(pdf_path: Path) -> dict[str, Any]:
                 "rotation": rotation,
                 "spans": spans,
                 "drawings": drawings,
+                **(page_semantic_regions(page, native_drawings) if presentation_regions else {}),
             })
     return {"pageCount": len(pages), "pages": pages}
 
@@ -345,8 +411,9 @@ def extract_text_blocks(pdf_path: Path) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pdf", required=True)
+    parser.add_argument("--without-presentation-regions", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(extract_text_blocks(Path(args.pdf)), ensure_ascii=False))
+    print(json.dumps(extract_text_blocks(Path(args.pdf), not args.without_presentation_regions), ensure_ascii=False))
 
 
 if __name__ == "__main__":

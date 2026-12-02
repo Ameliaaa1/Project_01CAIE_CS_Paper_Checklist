@@ -3,26 +3,25 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { PDFParse } = require("pdf-parse");
 
-async function extractPdfGeometry(filePath) {
-  const pymupdfGeometry = extractPyMuPdfGeometry(filePath);
+async function extractPdfGeometry(filePath, options = {}) {
+  const pymupdfGeometry = extractPyMuPdfGeometry(filePath, options);
   if (pymupdfGeometry) return pymupdfGeometry;
   return extractPdfParseGeometry(filePath);
 }
 
-function extractPyMuPdfGeometry(filePath) {
+function extractPyMuPdfGeometry(filePath, options) {
   const scriptPath = path.resolve(__dirname, "..", "..", "tools", "pdf_inspector", "extract_text_blocks.py");
   if (!fs.existsSync(scriptPath)) return null;
-  const result = spawnSync("python3", [scriptPath, "--pdf", filePath], {
+  const extractorArgs = [scriptPath, "--pdf", filePath];
+  if (options.presentationRegions === false) extractorArgs.push("--without-presentation-regions");
+  const result = spawnSync("python3", extractorArgs, {
     encoding: "utf8",
     maxBuffer: 1024 * 1024 * 32
   });
   if (result.status !== 0) return null;
 
   const document = JSON.parse(result.stdout);
-  const pageSpans = document.pages.map((page) => page.spans || []);
-  const pageHeights = document.pages.map((page) => Number(page.height));
-  const repeatedFooterKeys = collectRepeatedFooterKeys(pageSpans, pageHeights);
-  const pages = document.pages.map((page) => canonicalPageFromSpans(page, document.pageCount, repeatedFooterKeys));
+  const pages = document.pages.map((page) => canonicalPageFromSpans(page, document.pageCount));
   return {
     pageCount: document.pageCount,
     pages
@@ -53,11 +52,12 @@ async function extractPdfParseGeometry(filePath) {
           ))
         .filter((item) => item.text);
       const ordered = readingOrderItemsWithDiagnostics(items, viewport.width, viewport.height, pageNumber);
+      const footer = footerItemsForPage(ordered.items, viewport.width, viewport.height);
       const answerLineLabels = classifyAnswerLineLabels(ordered.items.map((item, readingOrder) => ({
         ...item,
         readingOrder,
         globalOrder: (pageNumber - 1) * 10000 + readingOrder,
-        regionType: classifyRegion(item, viewport.width, viewport.height)
+        regionType: classifyRegion(item, viewport.width, viewport.height, footer)
       })), viewport.width, pageNumber);
       const sortedItems = answerLineLabels.items;
       const rawText = sortedItems.map((item) => item.text).join(" ");
@@ -200,16 +200,17 @@ function pdfParseItemTokens(
   });
 }
 
-function canonicalPageFromSpans(page, pageCount, repeatedFooterKeys) {
+function canonicalPageFromSpans(page, pageCount) {
   const width = Number(page.width);
   const height = Number(page.height);
   const rawItems = (page.spans || []).flatMap((span) => spanToItems(span, height, page.pageNumber)).filter((item) => item.text);
   const ordered = readingOrderItemsWithDiagnostics(rawItems, width, height, page.pageNumber);
+  const footer = footerItemsForPage(ordered.items, width, height);
   const answerLineLabels = classifyAnswerLineLabels(ordered.items.map((item, readingOrder) => ({
     ...item,
     readingOrder,
     globalOrder: (page.pageNumber - 1) * 10000 + readingOrder,
-    regionType: classifyRegion(item, width, height, repeatedFooterKeys)
+    regionType: classifyRegion(item, width, height, footer)
   })), width, page.pageNumber);
   const sortedItems = answerLineLabels.items;
   const rawText = sortedItems.map((item) => item.text).join(" ");
@@ -235,6 +236,9 @@ function canonicalPageFromSpans(page, pageCount, repeatedFooterKeys) {
     textQuality: textQuality(rawText, normalizedText, displayText),
     sourceBlocks: sourceBlocks(canonicalItems, page.pageNumber),
     drawings: page.drawings || [],
+    nativeTables: page.nativeTables || [],
+    nativeVectorRegions: page.nativeVectorRegions || [],
+    nativeImageRegions: page.nativeImageRegions || [],
     readingOrderDiagnostics: ordered.diagnostics.filter((entry) => entry.marker),
     sourceLineOrderDiagnostics: ordered.diagnostics.filter((entry) => entry.decision === "SOURCE_LINE_X_ORDER_NORMALIZED"),
     answerLineLabelDiagnostics: answerLineLabels.diagnostics,
@@ -257,7 +261,7 @@ function canonicalPageFromSpans(page, pageCount, repeatedFooterKeys) {
 
 function spanToItems(span, pageHeight, pageNumber = null) {
   const [x0, y0, x1, y1] = span.bbox || [0, 0, 0, 0];
-  const sourceText = normaliseLegacySymbolGlyph(span.text, span.font);
+  const sourceText = String(span.text || "");
   const preserveLegacyControl = /^[\u007f-\u009f]+$/.test(sourceText)
     && /Wingdings|Symbol|ZapfDingbats/i.test(String(span.font || ""));
   const text = preserveLegacyControl ? sourceText : normaliseInlineText(sourceText);
@@ -265,18 +269,16 @@ function spanToItems(span, pageHeight, pageNumber = null) {
   const tokens = textTokens(text);
   const spanWidth = Math.max(0, Number(x1) - Number(x0));
   const charWidth = text.length ? spanWidth / text.length : 0;
-  const rawText = String(span.rawText ?? span.text ?? "");
   const chars = Array.isArray(span.chars) ? span.chars : [];
+  const decodedChars = chars.map((character) => character?.text || "").join("");
   let rawCursor = 0;
   return tokens.map((token, tokenIndex) => {
     // Prefer the PDF's rawdict character boxes.  A single span often mixes a
     // label and a dotted answer line; proportional slicing of the span bbox
     // makes the label too narrow and starts the answer line too early.  The
-    // character range is located in the untrimmed raw span so leading spaces
-    // do not shift the source identity.
-    const rawIndex = chars.length
-      ? rawText.indexOf(token.text, rawCursor)
-      : -1;
+    // Search the untrimmed glyph records. Their decoded text may differ
+    // from the source byte, but their index and geometry are unchanged.
+    const rawIndex = decodedChars.indexOf(token.text, rawCursor);
     const charEnd = rawIndex >= 0 ? rawIndex + token.text.length : -1;
     const sourceChars = rawIndex >= 0
       ? chars.slice(rawIndex, charEnd).filter((entry) => entry && Array.isArray(entry.bbox) && entry.bbox.length === 4)
@@ -325,12 +327,6 @@ function spanToItems(span, pageHeight, pageNumber = null) {
       tokenIndex
     };
   });
-}
-
-function normaliseLegacySymbolGlyph(value, font) {
-  const text = String(value || "");
-  if (/^Wingdings(?:-Regular)?$/i.test(String(font || "")) && text === "ü") return "✓";
-  return text;
 }
 
 function textTokens(text) {
@@ -599,11 +595,8 @@ function roundCoordinate(value) {
   return Number(Number(value).toFixed(2));
 }
 
-function classifyRegion(item, pageWidth, pageHeight, repeatedFooterKeys = new Set()) {
+function classifyRegion(item, pageWidth, pageHeight, footer = new Set()) {
   const text = String(item.text || "").trim();
-  const normalized = text.toLowerCase().replace(/\s+/g, " ").trim();
-  const repeatedKey = normalizeRepeatedBlock(text);
-  const nearFooter = isNearFooter(item, pageHeight);
   const sourceSpanText = String(item.sourceSpanText || "");
   if (/^\[\d{1,2}\]$/.test(text)) return "content";
   if (/^\*\s*(?:\d\s*){8,16}\*$/.test(text)) return "barcode";
@@ -620,27 +613,7 @@ function classifyRegion(item, pageWidth, pageHeight, repeatedFooterKeys = new Se
   if (/DO NOT WRITE IN THIS MARGIN/i.test(sourceSpanText)) return "margin";
   if (/^,?$/.test(text) && item.y > pageHeight - 70) return "header";
   if (/^\d{1,2}$/.test(text) && item.y > pageHeight - 70 && item.x > pageWidth * 0.4 && item.x < pageWidth * 0.6) return "header";
-  if (isFooterControlToken(item, pageWidth, pageHeight)) return "footer";
-  if (nearFooter && /\bPage\s+©\s+UCLES\s+\d{1,3}\s+of\s+20\d{2}\s+\d{1,3}\b/i.test(sourceSpanText)) return "footer";
-  if (nearFooter && /^©\s+UCLES\s+20\d{2}$/i.test(sourceSpanText)) return "footer";
-  if (nearFooter && /^©\s+UCLES\b/i.test(sourceSpanText)) return "footer";
-  if (
-    nearFooter
-    && item.geometrySource === "PDF_PARSE"
-    && /^(?:©|UCLES(?:\s+20\d{2})?|20\d{2})$/i.test(sourceSpanText.trim())
-  ) return "footer";
-  if (isRotatedFooterSpan(item, pageWidth, sourceSpanText)) return "footer";
-  if (
-    nearFooter &&
-    (
-      /© UCLES|\b\d{4}\/\d{2}\/[A-Z]\/[A-Z]\/\d{2}\b|\[Turn over\]/i.test(text) ||
-      (item.x > pageWidth * 0.75 && /^\[?turn$|^over$/i.test(text)) ||
-      (item.size <= 8 && item.x < pageWidth * 0.2 && /^(?:©|UCLES|20\d{2})$/i.test(text)) ||
-      repeatedFooterKeys.has(repeatedKey) ||
-      suspiciousCharacterCount(text) >= 2 ||
-      item.font === "AllAndNone2"
-    )
-  ) return "footer";
+  if (footer.has(item)) return "footer";
   if (/Permission to reproduce|Copyright Acknowledgements|Cambridge Assessment|publisher \(UCLES\)/i.test(text)) return "back_matter";
   if (item.size > 0 && item.size <= 7 && Array.isArray(item.bboxTopLeft) && item.bboxTopLeft[1] > pageHeight * 0.72) return "back_matter";
   if (item.y < 150 && /publisher will be pleased|cambridgeinternational\.org|live examination series/i.test(text)) return "back_matter";
@@ -648,23 +621,57 @@ function classifyRegion(item, pageWidth, pageHeight, repeatedFooterKeys = new Se
   return "content";
 }
 
-function isFooterControlToken(item, pageWidth, pageHeight) {
-  if (!isNearFooter(item, pageHeight)) return false;
-  const text = String(item.text || "").trim();
-  if (!text) return false;
-  const smallFooterText = item.size > 0 && item.size <= 8.5;
-  if (!smallFooterText) return false;
-  if (/^(?:©|UCLES|20\d{2})$/i.test(text) && item.x < pageWidth * 0.18) return true;
-  if (/^(?:Page|of|Mark|Scheme|Cambridge|IGCSE|PUBLISHED|October\/November|May\/June|Feb\/March|March)$/i.test(text)) return true;
-  if (/^\d{4}\/\d{2}\/[A-Z]\/[A-Z]\/\d{2}$/i.test(text)) return true;
-  if (/^\d{1,2}$/.test(text) && item.x > pageWidth * 0.45 && item.x < pageWidth * 0.58) return true;
-  return false;
+function footerSignature(value) {
+  const text = normaliseInlineText(value);
+  return /^(?:©\s+(?:UCLES|Cambridge University Press & Assessment)\s+20\d{2}|Page\s+\d{1,3}\s+of\s+\d{1,3}|\d{4}\/\d{2}\/[A-Z]\/[A-Z]\/\d{2}|\[?\s*Turn\s+over\s*\]?)$/i.test(text);
 }
 
-function isRotatedFooterSpan(item, pageWidth, sourceSpanText) {
-  if (Number(item.x) < pageWidth * 0.85) return false;
-  return /^©\s+UCLES\s+20\d{2}$/i.test(sourceSpanText)
-    || /^Page\s+\d{1,3}\s+of\s+\d{1,3}$/i.test(sourceSpanText);
+function footerItemsForPage(items, pageWidth, pageHeight) {
+  const footer = new Set();
+  const rows = [];
+  const centerY = (item) => pageHeight - Number(item.y) - Number(item.height || 0) / 2;
+  const byY = [...items].sort((a, b) => centerY(a) - centerY(b));
+  for (const item of byY) {
+    if (item.x >= pageWidth * 0.85 && item.height > item.width * 1.5 && footerSignature(item.sourceSpanText)) {
+      footer.add(item);
+      continue;
+    }
+    if (!isNearFooter(item, pageHeight)) continue;
+    const midY = centerY(item);
+    const row = rows.at(-1);
+    if (row && midY - row.midY <= 4.5) row.items.push(item);
+    else rows.push({ midY, items: [item] });
+  }
+
+  // Footer columns on the same physical line are separated by visibly large
+  // gaps. Test each complete run, never tokens or a document-level repetition
+  // key. A lone page number also requires a row free of body text.
+  for (const row of rows) {
+    const runs = [];
+    for (const item of row.items.sort((a, b) => Number(a.x) - Number(b.x))) {
+      const last = runs.at(-1);
+      const right = Number(item.x) + Number(item.width || 0);
+      if (last && Number(item.x) - last.right <= 18) {
+        last.items.push(item);
+        last.right = Math.max(last.right, right);
+      } else {
+        runs.push({ items: [item], right });
+      }
+    }
+    const typedRuns = runs.map((run) => {
+      const text = run.items.map((item) => item.text).join(" ");
+      const [first] = run.items;
+      const centerX = (Number(first.x) + run.right) / 2;
+      const isolatedPageNumber = run.items.length === 1 && /^\d{1,3}$/.test(text)
+        && first.size > 0 && first.size <= 8.5 && centerX >= pageWidth * 0.44 && centerX <= pageWidth * 0.56;
+      return { ...run, signature: footerSignature(text), isolatedPageNumber };
+    });
+    const footerOnly = typedRuns.every((run) => run.signature || run.isolatedPageNumber);
+    for (const run of typedRuns) {
+      if (run.signature || (footerOnly && run.isolatedPageNumber)) run.items.forEach((item) => footer.add(item));
+    }
+  }
+  return footer;
 }
 
 function isLegacyControlBarcodeGlyph(item) {
@@ -715,6 +722,11 @@ function classifyAnswerLineLabels(items, pageWidth, pageNumber = null) {
       .filter((item) => !/^\[\d{1,2}\]$/.test(String(item.text || "")))
       .sort((a, b) => Number(a.x) - Number(b.x));
     const caption = normaliseInlineText(captionItems.map((item) => item.text).join(" "));
+    if (isPrintedPseudocodeSlotPrefix(captionItems, answerLine)) {
+      captionItems.filter(item => item.regionType === "answer_line_label")
+        .forEach(item => classifications.set(item, "content"));
+      return;
+    }
     if (!captionItems.length || !isResponseAreaCaption(caption, captionItems, pageWidth)) return;
     const regionType = captionItems.length === 1 && isAnswerLineLabelCandidateText(caption)
       ? "answer_line_label"
@@ -763,6 +775,21 @@ function classifyAnswerLineLabels(items, pageWidth, pageNumber = null) {
     diagnostics: diagnostics.filter((entry) => entry.regionType === "answer_line_label"),
     responseAreaDiagnostics: diagnostics.filter((entry) => entry.regionType === "response_area_label")
   };
+}
+
+function isPrintedPseudocodeSlotPrefix(items, answerLine) {
+  if (!items.length || answerLine.sourceGeometryVerified !== true
+    || !items.every(item => item.sourceGeometryVerified === true
+      && item.blockIndex === answerLine.blockIndex && item.lineIndex === answerLine.lineIndex)) return false;
+  const prefix = normaliseInlineText(items.map(item => item.text).join(" "));
+  const statement = prefix.replace(/^\d{1,2}\s+(?=[A-Z]{2,}\b)/, "");
+  return /^(?:FUNCTION|PROCEDURE)\s+[A-Za-z_]\w*\s*\([^)]*\)(?:\s+RETURNS)?$/.test(statement)
+    || /^DECLARE\s+[A-Za-z_]\w*\s*:$/.test(statement)
+    || /^(?:GETRECORD|PUTRECORD|READFILE|WRITEFILE|SEEK)\s+(?:"[^"]+"|[A-Za-z_]\w*)\s*,$/.test(statement)
+    || /^(?:IF|WHILE|UNTIL)\s+\S+(?:\s+\S+)*\s*(?:<>|<=|>=|[=<>])\s*\S+(?:\s+(?:AND|OR))?$/.test(statement)
+    || /^[+-]?\d+\s+(?:TO|STEP)$/.test(prefix)
+    || (/^(?:INPUT|OUTPUT|OPENFILE|CLOSEFILE|READFILE|WRITEFILE|GETRECORD|PUTRECORD|SEEK|CALL|RETURN)$/.test(statement)
+      && items.every(item => /(?:AllAndNone|Courier|Mono)/i.test(item.font || "")));
 }
 
 function structuredResponseBlockAnchor(items, captionItem) {
@@ -1054,31 +1081,8 @@ function isBackMatterText(value) {
 }
 
 function isNearFooter(item, pageHeight) {
-  if (Array.isArray(item.bboxTopLeft)) return Number(item.bboxTopLeft[1]) >= pageHeight * 0.8;
-  return item.y < pageHeight * 0.2;
-}
-
-function normalizeRepeatedBlock(text) {
-  return String(text || "")
-    .replace(/\d+/g, "<N>")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-}
-
-function collectRepeatedFooterKeys(pageSpans, pageHeights) {
-  const counts = new Map();
-  pageSpans.forEach((spans, pageIndex) => {
-    const pageHeight = pageHeights[pageIndex];
-    spans.forEach((span) => {
-      const [, y0] = span.bbox || [];
-      if (Number(y0) < pageHeight * 0.8) return;
-      const key = normalizeRepeatedBlock(span.text);
-      if (!key) return;
-      counts.set(key, (counts.get(key) || 0) + 1);
-    });
-  });
-  return new Set([...counts.entries()].filter(([, count]) => count >= 2).map(([key]) => key));
+  const top = item.bboxTopLeft?.[1] ?? (pageHeight - Number(item.y) - Number(item.height || 0));
+  return Number(top) >= pageHeight * 0.88;
 }
 
 module.exports = {
@@ -1092,6 +1096,8 @@ module.exports = {
   readingOrderItems,
   readingOrderItemsWithDiagnostics,
   classifyRegion,
+  footerItemsForPage,
+  isPrintedPseudocodeSlotPrefix,
   isBackMatterText,
   suspiciousCharacterCount
 };

@@ -3,6 +3,8 @@ const { normalizeQuestionLayoutBlocks, normalizeQuestionText } = require("./ques
 const { serializeCanonicalQuestionText } = require("./canonicalQuestionBoundaryContract");
 const { buildSemanticMetadata } = require("./semanticBlockDetection");
 const { classifyParentApplicability } = require("./parentPreambleApplicability");
+const { isBracketedNumber, hasAllocationCoordinates, isSourceMarkAllocation } = require("./sourceMarkAllocation");
+const { nativeResponseBounds } = require("./sourceLayoutRegions");
 
 function sliceQuestionPaper(geometry, options = {}) {
   const maxQuestions = Number(options.maxQuestions || 30);
@@ -398,7 +400,38 @@ function itemsBetweenMarkers(pages, start, end) {
       .filter((item) => item.globalOrder >= startOrder && (!end || item.globalOrder < end.globalOrder))
       .forEach((item) => output.push(item));
   });
-  return output.sort((a, b) => a.globalOrder - b.globalOrder);
+  return excludePaperFurniture(output.sort((a, b) => a.globalOrder - b.globalOrder), end);
+}
+
+function excludePaperFurniture(items, nextQuestionMarker) {
+  const lines = new Map();
+  for (const item of items) {
+    if (item.regionType !== "content" || item.sourceGeometryVerified !== true) continue;
+    const key = [item.pageNumber, item.blockIndex, item.lineIndex].join(":");
+    const line = lines.get(key) || [];
+    line.push(item);
+    lines.set(key, line);
+  }
+  const excluded = new Set();
+  for (const line of lines.values()) {
+    const ordered = [...line].sort((a, b) => a.x - b.x);
+    const text = ordered.map(item => item.text).join(" ");
+    const left = ordered[0].x;
+    const right = ordered.at(-1).x + ordered.at(-1).width;
+    const pageWidth = Number(ordered[0].pageWidth);
+    const centered = pageWidth > 0 && Math.abs((left + right) / 2 - pageWidth / 2) <= pageWidth * 0.06;
+    const navigation = /^(?:BLANK PAGE|Question \d+(?:\s*\([a-zivx]+\))* (?:(?:starts|begins) on page \d+|continues on the next page)\.?)$/i;
+    if (centered && navigation.test(text)) line.forEach(item => excluded.add(item));
+  }
+  const content = [...lines.values()].filter(line => line.some(item => !excluded.has(item)));
+  const terminal = content.at(-1);
+  if (terminal && nextQuestionMarker && terminal.every(item => item.pageNumber === nextQuestionMarker.pageNumber)
+    && /^Section [A-Z]$/i.test([...terminal].sort((a, b) => a.x - b.x).map(item => item.text).join(" "))
+    && terminal.every(item => itemBottom(item) <= itemTop(nextQuestionMarker) + 2)
+    && items.some(item => item.globalOrder < terminal[0].globalOrder && isSourceMarkAllocation(item, items))) {
+    terminal.forEach(item => excluded.add(item));
+  }
+  return excluded.size ? items.filter(item => !excluded.has(item)) : items;
 }
 
 function questionContentPages(pages) {
@@ -427,10 +460,13 @@ function splitLeafQuestions(question) {
 
   const parentStartOrder = Number(question.topLevelMarker?.globalOrder ?? question.items[0]?.globalOrder ?? -Infinity);
   const topStemItems = question.items.filter((item) => item.globalOrder > parentStartOrder && item.globalOrder < partMarkers[0].globalOrder);
+  const partTransitions = sourceTransitionContexts(question.items, partMarkers);
   const partLeaves = partMarkers.flatMap((partMarker, partIndex) => {
     const nextPart = partMarkers[partIndex + 1] || null;
+    const partEnd = partTransitions.get(nextPart)?.[0].globalOrder ?? nextPart?.globalOrder ?? Infinity;
+    const inheritedItems = [...topStemItems, ...(partTransitions.get(partMarker) || [])];
     const partItems = question.items.filter((item) =>
-      item.globalOrder >= partMarker.globalOrder && (!nextPart || item.globalOrder < nextPart.globalOrder)
+      item.globalOrder >= partMarker.globalOrder && item.globalOrder < partEnd
     );
     const subMarkers = markerItems(partItems, /^\(([ivx]+)\)$/i).filter((item) => isRomanNumeral(item.markerLabel));
     const partLabel = partMarker.markerLabel;
@@ -446,17 +482,19 @@ function splitLeafQuestions(question) {
         sectionPath,
         depth: 1,
         items: partItems,
-        contextItems: topStemItems,
+        contextItems: inheritedItems,
         visual: visualInfo(sectionPath.join(""), partItems, question.paperGroupId),
         geometry: question.geometry,
         partMarker
       })];
     }
 
+    const subTransitions = sourceTransitionContexts(partItems, subMarkers);
     const subLeaves = subMarkers.map((subMarker, subIndex) => {
-      const nextSub = subMarkers[subIndex + 1] || nextPart;
+      const nextSub = subMarkers[subIndex + 1] || null;
+      const subEnd = subTransitions.get(nextSub)?.[0].globalOrder ?? nextSub?.globalOrder ?? partEnd;
       const subItems = partItems.filter((item) =>
-        item.globalOrder >= subMarker.globalOrder && (!nextSub || item.globalOrder < nextSub.globalOrder)
+        item.globalOrder >= subMarker.globalOrder && item.globalOrder < subEnd
       );
       const sectionPath = [topLevelNumber, partLabel, subMarker.markerLabel];
       return leafQuestion({
@@ -465,7 +503,7 @@ function splitLeafQuestions(question) {
         sectionPath,
         depth: 2,
         items: subItems,
-        contextItems: [...topStemItems, ...partStemItems],
+        contextItems: [...inheritedItems, ...partStemItems, ...(subTransitions.get(subMarker) || [])],
         visual: visualInfo(sectionPath.join(""), [...partStemItems, ...subItems], question.paperGroupId),
         geometry: question.geometry,
         partMarker,
@@ -485,7 +523,7 @@ function splitLeafQuestions(question) {
       sectionPath,
       depth: 1,
       items: partStemItems,
-      contextItems: topStemItems,
+      contextItems: inheritedItems,
       visual: visualInfo(sectionPath.join(""), partStemItems, question.paperGroupId),
       geometry: question.geometry,
       partMarker
@@ -509,20 +547,49 @@ function splitLeafQuestions(question) {
   return partLeaves;
 }
 
+function sourceTransitionContexts(items, markers) {
+  const contexts = new Map();
+  for (let index = 1; index < markers.length; index += 1) {
+    const previous = markers[index - 1];
+    const next = markers[index];
+    if (previous.sourceGeometryVerified !== true || next.sourceGeometryVerified !== true) continue;
+    const between = items.filter(item => item.globalOrder > previous.globalOrder && item.globalOrder < next.globalOrder);
+    const allocation = between.findLast(item => item.sourceGeometryVerified === true && isSourceMarkAllocation(item, between));
+    if (!allocation) continue;
+    const preceding = between.filter(item => item.globalOrder < allocation.globalOrder);
+    const response = classifyResponseLayout(displayTextForItems(preceding), {
+      hasAnswerLines: preceding.some(item => item.regionType === "answer_line" && item.sourceGeometryVerified === true)
+    });
+    if (!["answer_line", "choice_area", "structured_table", "visual_response_area"].includes(response)) continue;
+    const tail = between.filter(item => item.globalOrder > allocation.globalOrder);
+    if (tail.length < 5 || !tail.every(item => item.sourceGeometryVerified === true
+      && item.regionType === "content" && item.pageNumber === next.pageNumber
+      && (item.pageNumber > allocation.pageNumber || itemTop(item) >= itemBottom(allocation) - 1)
+      && itemBottom(item) <= itemTop(next) + 2
+      && !/Courier|Mono|Code/i.test(String(item.font)))) continue;
+    if (Math.min(...tail.map(item => item.x)) > next.x + 36
+      || itemTop(next) - Math.max(...tail.map(itemBottom)) > 40) continue;
+    const intro = displayTextForItems(tail);
+    if (!/^[A-Z][\s\S]*[.!?]$/.test(intro)) continue;
+    const nextMarker = markers[index + 1];
+    const opening = items.filter(item => item.globalOrder > next.globalOrder
+      && (!nextMarker || item.globalOrder < nextMarker.globalOrder) && item.regionType === "content")
+      .slice(0, 8).map(item => item.text).join(" ");
+    if (/^(?:He|She|They|It|This|These|Those|The following)\b/.test(opening)) contexts.set(next, tail);
+  }
+  return contexts;
+}
+
 function explicitLayoutMarkTotal(items = [], options = {}) {
   const marks = items
-    .filter((item) => /^\[\d{1,2}\]$/.test(String(item.text || "")))
-    .filter((item) => Number.isFinite(Number(item.x)) && Number.isFinite(Number(item.pageWidth)))
-    .filter((item) => Number(item.x) >= Number(item.pageWidth) * 0.82)
+    .filter(item => isSourceMarkAllocation(item, items))
     .map((item) => Number(String(item.text).slice(1, -1)));
   return marks.length === Number(options.expectedMarkCount || 0) ? marks.reduce((sum, value) => sum + value, 0) : null;
 }
 
 function terminalLayoutMark(items = []) {
   const marks = items
-    .filter((item) => /^\[\d{1,2}\]$/.test(String(item.text || "")))
-    .filter((item) => Number.isFinite(Number(item.x)) && Number.isFinite(Number(item.pageWidth)))
-    .filter((item) => Number(item.x) >= Number(item.pageWidth) * 0.82)
+    .filter(item => isSourceMarkAllocation(item, items))
     .map((item) => Number(String(item.text).slice(1, -1)));
   return marks.length === 1 ? marks[0] : null;
 }
@@ -533,9 +600,19 @@ function leafQuestion({ paperGroupId, parentQuestionId, sectionPath, depth, item
   const fillBlank = looksLikeFillBlank(items.map((item) => item.text).join(" "));
   const label = sectionPath.slice(1).map((part) => `(${String(part).toLowerCase()})`).join("");
   const normalization = { normalizedLabel: label };
-  const textNormalization = normalizeQuestionText(cleanQuestionText(displayTextForItems(items, { preserveResponseAreas: fillBlank }), { preserveResponseAreas: fillBlank }), normalization);
-  const marks = estimateMarks(textNormalization.text, items, { expectedMarkCount: 1 }) || terminalLayoutMark(items);
-  const boundaryText = serializeCanonicalQuestionText(textNormalization.text, { hierarchyPath: sectionPath.slice(1), marks, removeTerminalAllocation: true });
+  const options = { preserveResponseAreas: fillBlank };
+  const sourceText = cleanQuestionText(displayTextForItems(items, options), options);
+  const marks = estimateMarks(sourceText, items, { expectedMarkCount: 1 }) || terminalLayoutMark(items);
+  const hasSourceAllocationGeometry = items.some(item => isBracketedNumber(item) && hasAllocationCoordinates(item));
+  const sourceAllocations = hasSourceAllocationGeometry ? items.filter(item => isSourceMarkAllocation(item, items)) : [];
+  const prompts = sourceAllocations.length ? items.filter(item => !sourceAllocations.includes(item)) : items;
+  const textNormalization = normalizeQuestionText(
+    prompts === items ? sourceText : cleanQuestionText(displayTextForItems(prompts, options), options), normalization
+  );
+  const boundaryText = serializeCanonicalQuestionText(textNormalization.text, {
+    hierarchyPath: sectionPath.slice(1), marks, removeTerminalAllocation: true,
+    ...(hasSourceAllocationGeometry ? { sourceMarkAllocations: sourceAllocations.map(item => item.text) } : {})
+  });
   const questionText = boundaryText.text;
   const displayText = [contextText, questionText].filter(Boolean).join("\n");
   const responseAreas = responseAreasForItems(items, { marks, visual, geometry });
@@ -649,9 +726,7 @@ function pageRangeForItems(items, fallback) {
 
 function estimateMarks(text, items = [], options = {}) {
   const layoutMarks = items
-    .filter((item) => /^\[\d{1,2}\]$/.test(String(item.text || "")))
-    .filter((item) => Number.isFinite(Number(item.x)) && Number.isFinite(Number(item.pageWidth)))
-    .filter((item) => Number(item.x) >= Number(item.pageWidth) * 0.82)
+    .filter(item => isSourceMarkAllocation(item, items))
     .map((item) => Number(String(item.text).slice(1, -1)));
   if (layoutMarks.length && layoutMarks.length === Number(options.expectedMarkCount || 0)) {
     return layoutMarks.reduce((total, value) => total + value, 0);
@@ -770,15 +845,37 @@ function cleanQuestionText(value, options = {}) {
 }
 
 function displayTextForItems(items, options = {}) {
-  const semanticItems = semanticPromptItems(items);
-  return semanticItems
+  const semanticItems = semanticPromptItems(items)
     .filter((item) => item.regionType === "content" || (
       options.preserveResponseAreas
       && item.regionType === "answer_line"
       && /\.{6,}/.test(String(item.text || ""))
-    ))
+    ));
+  return placeNativeListMarkers(semanticItems)
     .map((item) => options.glyphDiagnostic?.(item) ?? item.text)
     .join(" ");
+}
+
+function placeNativeListMarkers(items) {
+  const targetMarkers = new Map();
+  const movedMarkers = new Set();
+  for (const marker of items) {
+    if (marker.sourceGeometryVerified !== true || !/^[•●○▪]$/u.test(marker.text)) continue;
+    const row = items.filter(item => item !== marker && item.pageNumber === marker.pageNumber
+      && item.sourceGeometryVerified === true && item.regionType === "content"
+      && Math.abs(itemTop(item) - itemTop(marker)) <= 0.5 * Math.min(item.height, marker.height));
+    const first = row.filter(item => item.x > marker.x + marker.width
+      && item.x <= marker.x + marker.width + 50 && !/^[•●○▪]$/u.test(item.text))
+      .sort((a, b) => a.x - b.x)[0];
+    const inlinePredecessor = row.some(item => item.x + item.width <= marker.x
+      && (marker.x - item.x - item.width <= 8
+        || (item.blockIndex === marker.blockIndex && item.lineIndex === marker.lineIndex)));
+    if (!first || targetMarkers.has(first) || inlinePredecessor) continue;
+    targetMarkers.set(first, marker);
+    movedMarkers.add(marker);
+  }
+  return movedMarkers.size ? items.flatMap(item => movedMarkers.has(item)
+    ? [] : targetMarkers.has(item) ? [targetMarkers.get(item), item] : [item]) : items;
 }
 
 function semanticLayoutForItems(items, options = {}) {
@@ -867,7 +964,7 @@ function semanticLines(items) {
   const usableGroups = groups.map((group) => {
     const sorted = group.items.sort((a, b) => Number(a.x || 0) - Number(b.x || 0));
     const contentTokens = sorted.filter((item, index) => !isLayoutStructuralToken(item, sorted.slice(0, index))
-      && !/^\[\d{1,2}\]$/.test(String(item.text || "")));
+      && (!isBracketedNumber(item) || (hasAllocationCoordinates(item) && !isSourceMarkAllocation(item, sorted))));
     const text = joinLayoutTokens(contentTokens.map((item) => item.text));
     const bullet = /^(?:•\s*|[-–]\s+)/.test(text);
     const cleanText = bullet ? text.replace(/^(?:•\s*|[-–]\s+)/, "").trim() : text;
@@ -1211,7 +1308,7 @@ function responseAreasForItems(items, options = {}) {
   if (answerLineAreas.length) return answerLineAreas;
   const binaryWorkingArea = binaryWorkingAreaForItems(items, options);
   if (binaryWorkingArea) return [binaryWorkingArea];
-  const layoutArea = layoutResponseAreaForItems(items, { marks: options.marks, visual });
+  const layoutArea = layoutResponseAreaForItems(items, options);
   if (layoutArea) return [layoutArea];
   if (visual.hasVisualContent) {
     const bbox = boundingBox(items);
@@ -1250,29 +1347,36 @@ function responseAreasForItems(items, options = {}) {
 
 function layoutResponseAreaForItems(items, options = {}) {
   const text = cleanQuestionText(items.map((item) => item.text).join(" "));
-  const bbox = boundingBox(items);
-  if (!bbox) return null;
   const marks = Number(options.marks || estimateMarks(text) || 0) || null;
-  const legacyMultipleChoice = /\bone\b[\s\S]*\bA\b[\s\S]*\bB\b[\s\S]*\bC\b[\s\S]*\bD\b[\s\S]*\[1\]/.test(text);
-  if (/\btick\b|one box|circle/i.test(text) || legacyMultipleChoice) {
-    return responseAreaFromBbox("choice-area-1", "choice_area", bbox, marks, {
-      detection: "layout_keyword",
-      keywords: matchingKeywords(text, [/\btick\b/i, /one box/i, /circle/i, /\bone\b[\s\S]*\bA\b[\s\S]*\bB\b[\s\S]*\bC\b[\s\S]*\bD\b[\s\S]*\[1\]/])
+  const legacyChoice = /\bone\b[\s\S]*\bA\b[\s\S]*\bB\b[\s\S]*\bC\b[\s\S]*\bD\b[\s\S]*\[1\]/;
+  let spec;
+  if (/\btick\b|one box|circle/i.test(text) || legacyChoice.test(text)) {
+    spec = ["choice-area-1", "choice_area", [/\btick\b/i, /one box/i, /circle/i, legacyChoice]];
+  } else if (/\btable\b/i.test(text)) {
+    spec = ["table-response-1", "structured_response_area", [/\bcomplete the table\b/i, /\btable\b/i]];
+  } else if (/\bdraw\b|\bdiagram\b|annotate/i.test(text)) {
+    spec = ["visual-response-1", "visual_response_area", [/\bdraw\b/i, /\bdiagram\b/i, /annotate/i]];
+  }
+  if (!spec) return null;
+  const [id, type, patterns] = spec;
+  const keywords = matchingKeywords(text, patterns);
+  const native = nativeResponseBounds(items, options.geometry, type);
+  if (native) {
+    const { pageNumber, detection, ...evidence } = native;
+    const bbox = { xMin: native.xMin, yMin: native.yMin, xMax: native.xMax, yMax: native.yMax };
+    return responseAreaFromBbox(id, type, { ...bbox, pageStart: pageNumber }, marks, {
+      ...evidence, pageNumber, detection, keywords, coordinateSpace: "PDF_POINTS",
+      geometryOrigin: "TOP_LEFT", bboxTopLeft: bbox, sourceBbox: bbox
     });
   }
-  if (/\bcomplete the table\b|\btable\b/i.test(text)) {
-    return responseAreaFromBbox("table-response-1", "structured_response_area", bbox, marks, {
-      detection: "layout_keyword",
-      keywords: matchingKeywords(text, [/\bcomplete the table\b/i, /\btable\b/i])
-    });
-  }
-  if (/\bdraw\b|\bdiagram\b|annotate/i.test(text)) {
-    return responseAreaFromBbox("visual-response-1", "visual_response_area", bbox, marks, {
-      detection: "layout_keyword",
-      keywords: matchingKeywords(text, [/\bdraw\b/i, /\bdiagram\b/i, /annotate/i])
-    });
-  }
-  return null;
+  const pageStart = items[0]?.pageNumber;
+  const scopes = items.filter(item => item.pageNumber === pageStart).map(itemBboxTopLeft);
+  if (!scopes.length) return null;
+  const bbox = { ...scopes.reduce(mergeLayoutBbox, null), pageStart };
+  return responseAreaFromBbox(id, type, bbox, marks, {
+    detection: "layout_keyword", keywords, coordinateSpace: "PDF_POINTS", geometryOrigin: "TOP_LEFT",
+    boundingScope: "LEAF_CONTENT_FALLBACK"
+  });
 }
 
 function classifyResponseLayout(text, options = {}) {

@@ -1,5 +1,7 @@
+const { isBracketedNumber, isSourceMarkAllocation } = require("./sourceMarkAllocation");
 const crypto = require("node:crypto");
 const { pseudocodeDisplayText } = require("./pseudocodeExpressionGrid");
+const { leftAssignmentDrawing } = require("./sourceLayoutSemanticLinearization");
 
 const FORMAL_IR_SCHEMA_VERSION = "2.1";
 
@@ -253,7 +255,7 @@ function sourceTextFromGeometry(geometry, spanIds = []) {
  * Character-derived bboxes are supplied by the PyMuPDF rawdict extractor and
  * retain the exact span/token identity needed for independent provenance.
  */
-function buildSourceGeometryCatalog(geometry, pageStart = null, pageEnd = null, sourcePdfSha256 = null) {
+function buildSourceGeometryCatalog(geometry, pageStart = null, pageEnd = null, sourcePdfSha256 = null, includeDrawingEvidence = false) {
   const lower = Number.isFinite(Number(pageStart)) ? Number(pageStart) : -Infinity;
   const upper = Number.isFinite(Number(pageEnd)) ? Number(pageEnd) : Infinity;
   const entries = (geometry?.pages || [])
@@ -298,6 +300,14 @@ function buildSourceGeometryCatalog(geometry, pageStart = null, pageEnd = null, 
   return {
     schemaVersion: "2.1",
     contract: "IMMUTABLE_SOURCE_PDF_TEXT_SPAN_GEOMETRY",
+    ...(includeDrawingEvidence ? {
+      drawingEntries: (geometry?.pages || []).filter(page => Number(page.pageNumber) >= lower && Number(page.pageNumber) <= upper)
+        .flatMap(page => (page.drawings || []).filter(leftAssignmentDrawing).map(drawing => ({
+          pageNumber: Number(page.pageNumber),
+          sourcePdfSha256,
+          drawing: structuredClone(drawing),
+        }))),
+    } : {}),
     sourcePdfSha256: sourcePdfSha256 || null,
     pageStart: Number.isFinite(Number(pageStart)) ? Number(pageStart) : null,
     pageEnd: Number.isFinite(Number(pageEnd)) ? Number(pageEnd) : null,
@@ -467,7 +477,8 @@ function classifyPseudocodeSourceElement(element, authoritativePseudocodeSpans =
 
 function markValueItemsForLeaf(geometry, leaf) {
   const markItems = (geometry?.pages || []).flatMap((page) => (page.items || [])
-    .filter((item) => /^\[\d+\]$/.test(String(item.text || "")))
+    .filter(item => Number(page.width) > 0
+      ? isSourceMarkAllocation(item, page.items, Number(page.width)) : isBracketedNumber(item))
     .map((item) => ({ ...item, pageNumber: Number(page.pageNumber) })));
   if (!markItems.length || !leaf?.marks) return [];
   const leafBlockIndexes = new Set([
@@ -496,7 +507,7 @@ function reconcileCompetingMarkOwners(geometry, question) {
     for (const item of page.items || []) {
       const sourceId = traceId({ ...item, pageNumber: page.pageNumber });
       const entry = { ...item, pageNumber: Number(page.pageNumber) };
-      if (/^\[\d+\]$/.test(item.text) && item.x >= 0.82 * page.width) {
+      if (isSourceMarkAllocation(item, page.items, Number(page.width))) {
         if (!Number.isSafeInteger(item.globalOrder) && page.pageNumber >= question.pageStart
           && page.pageNumber <= question.pageEnd) return original;
         allocations.push({ sourceId, entry });
@@ -508,8 +519,10 @@ function reconcileCompetingMarkOwners(geometry, question) {
   }
   const starts = leaves.map(leaf => {
     const label = leaf.hierarchyLabels?.subpart || leaf.hierarchyLabels?.part;
-    if (label?.sourceSpanIds?.length !== 1) return undefined;
-    return native.get(label.sourceSpanIds[0])?.globalOrder;
+    const standalone = leaves.length === 1 && leaf.id === question.id;
+    const sourceId = label?.sourceSpanIds?.length === 1
+      ? label.sourceSpanIds[0] : standalone ? question.marker?.sourceSpanId : null;
+    return native.get(sourceId)?.globalOrder;
   });
   const end = question.nextQuestionBoundary;
   const boundary = end?.type === "DOCUMENT_END" && end.boundaryMarkerSpanId === null
@@ -1834,12 +1847,14 @@ function buildFormalSemanticIR({ question, geometry, linearizeSourceLayout, sour
         ...slot,
         semanticRole: inferPseudocodeSlotRole(pc.orderedLines || [], slot.slotId),
       }));
-      const lineSemantics = new Map((pc.orderedLines || []).map((line) => [Number(line.lineNumber), pseudocodeLineSemantics(line, slotSemanticInputs)]));
+      const lineSemantics = new Map((pc.orderedLines || []).map(line => [
+        Number(line.lineNumber), pseudocodeLineSemantics(line, slotSemanticInputs, sourcePdfSha256),
+      ]));
       // Keep every source line in the Formal IR, including blank-only answer
       // lines.  Fixed evidence and editable evidence are separate fields so a
       // blank can never masquerade as a fixed token.
       const fixedLineNodes = (pc.orderedLines || []).map((line, fixedIndex) => {
-        const semantics = lineSemantics.get(Number(line.lineNumber)) || pseudocodeLineSemantics(line, slotSemanticInputs);
+        const semantics = lineSemantics.get(Number(line.lineNumber));
         const allEvidenceSpans = [...new Set([...semantics.fixedSourceSpanIds, ...semantics.editableSourceSpanIds])];
         return factory({
           nodeType: "PSEUDOCODE_FIXED_LINE",
@@ -2090,7 +2105,8 @@ function buildFormalSemanticIR({ question, geometry, linearizeSourceLayout, sour
       pageEnd: question.pageEnd,
       marks: question.marks,
     },
-    sourceGeometryCatalog: buildSourceGeometryCatalog(geometry, question.pageStart, question.pageEnd, sourcePdfSha256),
+    sourceGeometryCatalog: buildSourceGeometryCatalog(geometry, question.pageStart, question.pageEnd, sourcePdfSha256,
+      nodes.some(node => node.nodeType === "PSEUDOCODE_FIXED_LINE" && node.operators?.some(token => token.drawingSourceRef))),
     rootNodeId: root.nodeId,
     nodes,
     leafQuestions: leafIr,
@@ -2358,7 +2374,7 @@ function pseudocodeLexicalTokensFromTraces(traces = []) {
   return tokens;
 }
 
-function pseudocodeLineSemantics(line, responseSlots = []) {
+function pseudocodeLineSemantics(line, responseSlots = [], sourcePdfSha256 = null) {
   const traces = Array.isArray(line?.sourceTrace) ? line.sourceTrace : [];
   const fixedTraceGroups = [[]];
   const lineSlots = responseSlots.filter(slot => line.slotIds?.includes(slot.slotId));
@@ -2390,6 +2406,21 @@ function pseudocodeLineSemantics(line, responseSlots = []) {
     fixedTraceGroups.at(-1).push(trace);
   }
   const fixedTokens = fixedTraceGroups.flatMap(pseudocodeLexicalTokensFromTraces);
+  if (line?.drawingOperator) {
+    const { drawingId, pageNumber, bbox, text } = line.drawingOperator;
+    const next = fixedTokens.findIndex(token => token.sourceBbox && token.sourceBbox.xMin >= bbox.xMax - 1);
+    fixedTokens.splice(next < 0 ? fixedTokens.length : next, 0, {
+      text,
+      role: "OPERATOR",
+      tokenKind: "OPERATOR",
+      sourceSpanId: null,
+      sourceSpanIds: [],
+      sourceBbox: bbox,
+      sourcePageNumber: pageNumber,
+      sourceGeometryVerified: true,
+      drawingSourceRef: { kind: "PDF_DRAWING", sourcePdfSha256, pageNumber, drawingId },
+    });
+  }
   const operatorTokens = fixedTokens.filter((token) => token.role === "OPERATOR");
   const identifierTokens = fixedTokens.filter((token) => token.role === "IDENTIFIER");
   const literalTokens = fixedTokens.filter((token) => token.role === "LITERAL");
@@ -4004,6 +4035,7 @@ function validateFormalPseudocodeTopology(ir) {
       status: "NOT_APPLICABLE",
     };
   }
+  const sourceBySpan = uniqueSourceGeometrySpans(ir);
   const nodeMap = new Map(nodes.map((node) => [node.nodeId, node]));
   const topologyTypes = new Set(["REPEAT_BLOCK", "IF_BLOCK", "CONDITION", "BLOCK_BODY", "BLOCK_TERMINATOR"]);
   const failures = [];
@@ -4043,17 +4075,20 @@ function validateFormalPseudocodeTopology(ir) {
     }
     const fixedLineContractFailures = [];
     for (const line of fixedLines) {
-      const fixedSpans = new Set((line.fixedTokens || []).map((token) => String(token.sourceSpanId)).filter(Boolean));
+      const fixedSpans = new Set((line.fixedTokens || []).filter(token => !token.drawingSourceRef)
+        .map(token => String(token.sourceSpanId)).filter(Boolean));
       const declaredFixedSpans = new Set((line.sourceSpanIds || []).map(String));
       const editableSpans = new Set((line.editableSourceSpanIds || []).map(String));
       const declaredEditableSpans = new Set((line.editableSlots || []).flatMap((slot) => slot.sourceSpanIds || []).map(String));
       const shared = [...fixedSpans].filter((span) => editableSpans.has(span));
       const missingFixedTokenSpan = [...fixedSpans].filter((span) => !declaredFixedSpans.has(span));
       const missingEditableSpan = [...declaredEditableSpans].filter((span) => !editableSpans.has(span));
+      const hasInvalidDrawingToken = (line.fixedTokens || []).some(token => token.drawingSourceRef
+        && !validDrawingOperatorEvidence(ir, line, token, sourceBySpan));
       const malformed = !Number.isInteger(Number(line.indentLevel)) || !Array.isArray(line.fixedTokens) || !Array.isArray(line.operators)
         || !Array.isArray(line.identifiers) || !Array.isArray(line.literals) || !Array.isArray(line.editableSlots)
         || line.sourceEvidencePartitionValid !== true || shared.length > 0 || missingFixedTokenSpan.length > 0 || missingEditableSpan.length > 0
-        || [...fixedSpans].some((span) => /\?|undefined|null|NaN/.test(span));
+        || [...fixedSpans].some((span) => /\?|undefined|null|NaN/.test(span)) || hasInvalidDrawingToken;
       if (malformed) fixedLineContractFailures.push({ nodeId: line.nodeId, reason: "FIXED_EDITABLE_SOURCE_PARTITION", shared, missingFixedTokenSpan, missingEditableSpan });
       if (!(line.derivedFromNodeIds || []).length) fixedLineContractFailures.push({ nodeId: line.nodeId, reason: "FIXED_LINE_DERIVED_FROM_MISSING" });
       for (const id of line.derivedFromNodeIds || []) if (!sourceOwnerIds.has(id)) fixedLineContractFailures.push({ nodeId: line.nodeId, reason: "FIXED_LINE_DERIVED_OWNER_INVALID", derivedFromNodeId: id });
@@ -4121,6 +4156,45 @@ function validateFormalPseudocodeTopology(ir) {
   }, failures);
 }
 
+function uniqueSourceGeometrySpans(ir) {
+  const entries = new Map();
+  for (const entry of ir?.sourceGeometryCatalog?.entries || []) {
+    entries.set(entry.sourceSpanId, entries.has(entry.sourceSpanId) ? null : entry);
+  }
+  return entries;
+}
+
+function validDrawingOperatorEvidence(ir, line, token, sourceBySpan) {
+  const reference = token.drawingSourceRef;
+  const catalog = ir?.sourceGeometryCatalog;
+  if (reference?.kind !== "PDF_DRAWING" || reference.sourcePdfSha256 !== catalog?.sourcePdfSha256
+    || (reference.sourcePdfSha256 != null && !/^[a-f0-9]{64}$/.test(reference.sourcePdfSha256))
+    || !Number.isInteger(reference.pageNumber) || reference.pageNumber !== token.sourcePageNumber
+    || token.text !== "←" || token.role !== "OPERATOR" || token.tokenKind !== "OPERATOR"
+    || token.sourceSpanId !== null || token.sourceSpanIds?.length !== 0) return false;
+  const matches = (catalog.drawingEntries || []).filter(entry => entry.pageNumber === reference.pageNumber
+    && entry.drawing?.drawingId === reference.drawingId && entry.sourcePdfSha256 === reference.sourcePdfSha256);
+  if (matches.length !== 1 || !leftAssignmentDrawing(matches[0].drawing)) return false;
+  const [xMin, yMin, xMax, yMax] = matches[0].drawing.rect;
+  if (stableJson(token.sourceBbox) !== stableJson({ xMin, yMin, xMax, yMax })) return false;
+  const y = (yMin + yMax) / 2;
+  const neighbors = [...new Set(line.allSourceEvidenceSpanIds || [])].map(id => sourceBySpan.get(id))
+    .filter(entry => entry?.sourceGeometryVerified === true && entry.sourcePageNumber === reference.pageNumber
+      && ["content", "answer_line"].includes(entry.sourceRegionType) && entry.sourceBbox
+      && y >= entry.sourceBbox.yMin + 1 && y <= entry.sourceBbox.yMax - 1)
+    .sort((a, b) => a.sourceBbox.xMin - b.sourceBbox.xMin);
+  if (neighbors.some(({ sourceBbox }) => sourceBbox.xMin < xMax - 1 && sourceBbox.xMax > xMin + 1)) return false;
+  const left = neighbors.filter(entry => entry.sourceBbox.xMax <= xMin + 1);
+  const right = neighbors.filter(entry => entry.sourceBbox.xMin >= xMax - 1);
+  if (!left.length || !right.length || xMin - left.at(-1).sourceBbox.xMax > 24 || right[0].sourceBbox.xMin - xMax > 24) return false;
+  const lhs = left.map(entry => entry.sourceRegionType === "answer_line" ? "_" : entry.sourceText).join(" ");
+  if (!/^(?:\d+\s+)?(?:FOR\s+)?[A-Za-z_]\w*(?:\s*(?:\.\s*[A-Za-z_]\w*|\[[^\]]+\]))*$/i.test(lhs)) return false;
+  const position = line.fixedTokens.indexOf(token);
+  return position >= 0
+    && line.fixedTokens.slice(0, position).every(entry => entry.sourceBbox?.xMax <= xMin + 1)
+    && line.fixedTokens.slice(position + 1).every(entry => entry.sourceBbox?.xMin >= xMax - 1);
+}
+
 function validateSourceBoundSemanticEvidence(ir) {
   const nodes = ir?.nodes || [];
   const asts = nodes.filter((node) => node.nodeType === "PSEUDOCODE_AST");
@@ -4129,10 +4203,9 @@ function validateSourceBoundSemanticEvidence(ir) {
   const sourceOwnerById = new Map(sourceOwners.map((node) => [node.nodeId, node]));
   const failures = [];
   const lexicalRecords = [];
-  const sourceBySpan = new Map();
-  for (const entry of ir?.sourceGeometryCatalog?.entries || []) {
-    sourceBySpan.set(entry.sourceSpanId, sourceBySpan.has(entry.sourceSpanId) ? null : entry);
-  }
+  const sourceBySpan = uniqueSourceGeometrySpans(ir);
+  const drawingClaims = fixedLines.flatMap(line => (line.fixedTokens || []).filter(token => token.drawingSourceRef)
+    .map(token => [token.drawingSourceRef.pageNumber, token.drawingSourceRef.drawingId].join(":")));
   for (const line of fixedLines) {
     const sourceText = String(line.text || "");
     const slots = (line.editableSlots || []).map(slot => ({
@@ -4159,7 +4232,12 @@ function validateSourceBoundSemanticEvidence(ir) {
       .map((token) => ({ text: token.text, role: token.role, literalType: token.literalType || null }));
     const actual = (line.fixedTokens || []).map((token) => ({ text: token.text, role: token.role || token.tokenKind || null, literalType: token.literalType || null }));
     const tokenMismatch = stableJson(expected) !== stableJson(actual);
-    const missingTokenEvidence = (line.fixedTokens || []).filter((token) => !(token.sourceSpanIds || [token.sourceSpanId]).filter(Boolean).length);
+    const missingTokenEvidence = (line.fixedTokens || []).filter((token) => {
+      if (!token.drawingSourceRef) return !(token.sourceSpanIds || [token.sourceSpanId]).filter(Boolean).length;
+      const key = [token.drawingSourceRef.pageNumber, token.drawingSourceRef.drawingId].join(":");
+      return drawingClaims.filter(claim => claim === key).length !== 1
+        || !validDrawingOperatorEvidence(ir, line, token, sourceBySpan);
+    });
     const tokenEvidenceOutsideLine = (line.fixedTokens || []).flatMap((token) => (token.sourceSpanIds || [token.sourceSpanId]).filter(Boolean)).filter((span) => !(line.allSourceEvidenceSpanIds || [...(line.sourceSpanIds || []), ...(line.editableSourceSpanIds || [])]).map(String).includes(String(span)));
     if (tokenMismatch) failures.push({ nodeId: line.nodeId, reason: "PSEUDOCODE_LEXICAL_SEMANTICS", expected, actual });
     if (missingTokenEvidence.length) failures.push({ nodeId: line.nodeId, reason: "PSEUDOCODE_TOKEN_SOURCE_EVIDENCE" });

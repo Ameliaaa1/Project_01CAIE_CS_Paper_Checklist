@@ -55,7 +55,7 @@
     "validate:docs": "node scripts/validate-documentation.js --mode full",
     "validate:docs:changed": "node scripts/validate-documentation.js --mode changed",
     "validate:paper-corpus": "node scripts/validate-paper-corpus.js",
-    "test:paper-corpus": "node --test tests/paper-corpus-validation.test.js",
+    "test:paper-corpus": "node --test tests/paper-corpus-validation.test.js tests/pdf-native-evidence.test.js tests/source-layout-regions.test.js",
     "test:source-layout": "node tests/source-layout-semantic-linearization.test.js"
   },
   "engines": {
