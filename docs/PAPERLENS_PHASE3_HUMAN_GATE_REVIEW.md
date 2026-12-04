@@ -95,13 +95,31 @@ env -i PATH="$PATH" /bin/sh -c '
 
 本次只读盘点发现本机 `.env.local`、当前进程均缺少 `DATABASE_URL`、`SESSION_SECRET`、`OPENAI_API_KEY`、`PUBLIC_BASE_URL`、支付禁用标志和 Neon 隔离分支参数。`.vercel/` 已有项目链接文件，待注入 Staging 配置并核验完整函数封装。现有环境文件不用于本次联调。真实远程 Staging 和 OpenAI 联网验证待取得隔离配置。
 
-| 检查 | 本轮实测 |
+| 检查 | Staging 准备轮实测 |
 | --- | --- |
 | `npm run verify:env -- --mode staging-rehearsal` | 按预期退出 1。部署资产通过，12 项必需项缺失，涵盖数据库 URL、Neon 分支参数、`NODE_ENV`、会话密钥、OpenAI 密钥和两项支付禁用设置。`PUBLIC_BASE_URL` 在回环演练中可留空。 |
 | `npm run verify:env -- --mode production-preflight` | 按预期退出 1。生产部署配置缺少数据库 URL、会话密钥、OpenAI 密钥、HTTPS origin 和两项支付禁用设置。检查未连接任何数据库。 |
 | `npm run verify:staging` | 预检按预期退出 1，后续步骤为空。远程隔离库和真实 OpenAI 待实际配置。 |
 | 本机 Prisma 一致性 | 两份迁移应用、迁移状态和只读 schema 对比均通过。覆盖临时回环数据库。 |
 | 本机 Staging HTTP 冒烟 | 8/8 项通过。覆盖匿名访问边界、真实 PostgreSQL 注册与登录、试用搜索、题目查看、相似题排除撤题、官方撤题标签及评分 PDF，临时用户记录已清理。 |
+
+## 2026-12-04 上线前复核
+
+Phase 3 本地实现提交为 `f9d185784c957581eae4e1661e36bfd3d25c7ac9`，父提交为 `7ab4a7c3`。提交范围为 34 个文件。凭据文件、派生索引、验证输出、历史 Gate #1 审核文件、R 历史和 Python 缓存均排除在提交之外。
+
+| 检查 | 当前结果 |
+| --- | --- |
+| `npm run verify:env -- --mode staging-rehearsal` | 退出 1。部署包通过。缺少 `DATABASE_URL`、`NODE_ENV`、`SESSION_SECRET`、`OPENAI_API_KEY`、`BILLING_PROVIDER_ENABLED`、`BILLING_ENVIRONMENT`、`DB_B0_R1_DATABASE_SCOPE`、`DB_B0_R1_EPHEMERAL_PROJECT_ID`、`DB_B0_R1_PARENT_BRANCH_ID`、`DB_B0_R1_EPHEMERAL_BRANCH_ID`、`DB_B0_R1_EPHEMERAL_BRANCH_NAME` 和 `DB_B0_R1_EPHEMERAL_ENDPOINT_ID`。 |
+| `npm run verify:staging` 和 `npm run verify:live-openai` | 在只读前置检查处停步。未启动真实 Staging 迁移、数据库调用或 OpenAI 请求。前述本机 PostgreSQL 和替身验证作为独立历史证据保留。 |
+| Preview `vercel build` | npm 本地缓存已有 CLI。当前工作区缺少可核验的 Preview 项目设置与环境，且没有 `.vercel/output/functions/api/index.func`。完整函数大小和包内路径待实测。 |
+
+本地部署预检的核心资产字节数与实际 Vercel 函数包分开记录。取得已确认的 Preview 配置后执行本地 `vercel build`，再核验 `api/index.func` 的完整体积须严格低于 250 MB，计入依赖和 Prisma 引擎。逐项确认包内存在 `generated/production-rag-index/`、`data/phase2-v1-r6-golden-baseline.json`、`data/human-gate2-withdrawal-review.json` 与 `public/assets/paperlens-data.js`。 [Vercel build](https://vercel.com/docs/cli/build) · [函数包限制](https://vercel.com/docs/functions/limitations)
+
+## Gate #3 获批后才执行
+
+1. 在确认的生产配置中运行 `npm run verify:env -- --mode production-preflight`。使用经核验的 Production 目标预构建产物。需重新构建时，获批后本地运行 `vercel build --prod`，再核验该函数包的完整体积和文件清单。
+2. 在核验生产库身份后运行 `npm run db:deploy`。确认迁移成功且状态同步。
+3. 发布已核验的产物，运行 `vercel deploy --prebuilt --prod`。随后检查生产域名的 `/api/health`，并核对搜索、题目查看、撤题和来源引用。 [Vercel 预构建部署说明](https://vercel.com/docs/cli/deploy#prebuilt)
 
 ## Human Gate #3 待批项
 
