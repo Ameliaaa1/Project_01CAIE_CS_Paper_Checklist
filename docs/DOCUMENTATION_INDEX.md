@@ -33,6 +33,10 @@ or content of any referenced file.
 | [Contribution guide](../CONTRIBUTING.md) | Branch, commit, pull request, review, and production-access boundaries | Proposed collaboration authority; effective when the collaboration-baseline PR merges |
 | [Contributor Onboarding](ONBOARDING.md) | Safe first-day setup and local contribution path | Proposed collaboration authority; effective when the collaboration-baseline PR merges |
 
+## PaperLens 实施审查
+
+- [Phase 3 Human Gate #3 审核清单](PAPERLENS_PHASE3_HUMAN_GATE_REVIEW.md)
+
 ## Architecture Documentation
 
 The repository does not currently contain a dedicated tracked architecture

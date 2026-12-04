@@ -46,6 +46,7 @@ the authority named here.
 | PR-06D merged-state package integrity and safety outcome | [PR-06D Post-Merge Read-Only Verification Report](repository-maintenance/pr-06d-post-merge/PR06D_POST_MERGE_READ_ONLY_VERIFICATION_REPORT.md) | Post-merge verification evidence authority; no Promotion execution authority |
 | PR-06E first Production Bootstrap execution and verification | [PR-06E First Production Bootstrap Execution Report](repository-maintenance/pr-06e/PR06E_FIRST_PRODUCTION_BOOTSTRAP_EXECUTION_REPORT.md) | First Current Production creation, exact output hashes, traceability, and post-promotion verification authority |
 | PR-06E merged Current Production closure | [PR-06E Post-Merge Current Production Closure Verification Report](repository-maintenance/pr-06e-post-merge/PR06E_POST_MERGE_CURRENT_PRODUCTION_CLOSURE_VERIFICATION_REPORT.md) | Merged-main Production integrity, traceability, and read-only closure verification authority; no new Promotion authority |
+| PaperLens Phase 3 本地验证和 Human Gate #3 待批事项 | [Phase 3 审核清单](PAPERLENS_PHASE3_HUMAN_GATE_REVIEW.md) | 实测证据与待批检查项 |
 
 ## Authority Rules
 

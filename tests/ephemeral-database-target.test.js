@@ -39,3 +39,30 @@ assert.throws(
   }),
   /EPHEMERAL_ONLY/
 );
+
+const local = {
+  NODE_ENV: "test",
+  PAPERLENS_DATABASE_REHEARSAL_SCOPE: "LOCAL_EPHEMERAL_ONLY",
+  PAPERLENS_DATABASE_REHEARSAL_RUN_ID: "a".repeat(24),
+  PAPERLENS_DATABASE_REHEARSAL_PORT: "54321",
+  DATABASE_URL: `postgresql://paperlens_rehearsal@127.0.0.1:54321/paperlens_phase3_${"a".repeat(24)}`
+};
+assert.equal(requireEphemeralDatabaseTarget(local).identity.provider, "LOCAL_POSTGRESQL");
+assert.equal(requireEphemeralDatabaseTarget(local).identity.productionEndpointUsed, false);
+assert.throws(() => requireEphemeralDatabaseTarget({ ...local, NODE_ENV: "production" }), /NODE_ENV=test/);
+assert.throws(() => requireEphemeralDatabaseTarget({
+  ...local, PAPERLENS_DATABASE_REHEARSAL_RUN_ID: "b".repeat(24)
+}), /must match the fresh loopback-only/);
+assert.throws(() => requireEphemeralDatabaseTarget({
+  ...local, PAPERLENS_DATABASE_REHEARSAL_PORT: "12345"
+}), /port must be ephemeral/);
+for (const databaseUrl of [
+  local.DATABASE_URL.replace("127.0.0.1", "postgres.example.invalid"),
+  local.DATABASE_URL.replace("54321", "54322"),
+  local.DATABASE_URL.replace(/paperlens_phase3_.*$/, "postgres"),
+  local.DATABASE_URL + "?host=postgres.example.invalid",
+  local.DATABASE_URL.replace("@", ":creds@")
+]) {
+  assert.throws(() => requireEphemeralDatabaseTarget({ ...local, DATABASE_URL: databaseUrl }),
+    /must match the fresh loopback-only/);
+}

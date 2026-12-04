@@ -4,6 +4,7 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
+!.env.staging.example
 .vercel/
 .tmp_papers/
 data/*.json
@@ -36,3 +37,5 @@ output/candidate-v2-archive/
 data/human-gate1-spotcheck-packet.md
 
 output/phase2-v1*/
+generated/production-rag-index/
+output/phase3-verification/

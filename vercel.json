@@ -8,7 +8,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": "{public/assets/paperlens-data.js,generated/production-question-index.json,public/textbook_syllabus/pastpaper/**/*.pdf}"
+      "includeFiles": "{public/assets/paperlens-data.js,generated/production-question-index.json,generated/production-rag-index/**,data/phase2-v1-r6-golden-baseline.json}"
     }
   },
   "rewrites": [

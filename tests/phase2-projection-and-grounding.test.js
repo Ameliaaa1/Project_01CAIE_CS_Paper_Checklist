@@ -250,3 +250,115 @@ test("offline display can omit a documented detached span while preserving verba
   line.displayExclusions[0].sourceText = "available";
   await assert.rejects(replayShortExcerpt(record, target, { rich: true }), /Unverified visual excerpt exclusion/);
 });
+
+function printedPromptFixture() {
+  const record = structuredClone(make());
+  record.content.subQuestionStructure[1].markScheme = {
+    status: "MAPPED",
+    entries: [{ id: "1(a)", sourcePages: [5], answerText: ["Carry is lost"], parts: [] }],
+  };
+  return record;
+}
+
+function groupedPromptRecord() {
+  const record = printedPromptFixture();
+  const [root, first] = record.content.subQuestionStructure;
+  first.questionId = questionId + "-B-I";
+  first.hierarchyPath = ["b", "i"];
+  first.printedReference = "(b)(i)";
+  first.prompt = "";
+  const second = {
+    ...structuredClone(first),
+    questionId: questionId + "-B-II",
+    hierarchyPath: ["b", "ii"],
+    printedReference: "(b)(ii)",
+    physicalPages: [3],
+  };
+  second.markScheme.entries[0].id = "1(b)(ii)";
+  record.content.subQuestionStructure.push(second);
+  root.prompt = "";
+  root.physicalPages = [2, 3];
+  record.sourceReferences.questionPaper.pages = [2, 3];
+  root.renderedFlow.question = [
+    { type: "groupHeading", page: 2, label: "(a)" },
+    { type: "text", page: 2, text: "A prior, unrelated instruction." },
+    { type: "groupHeading", page: 2, label: "(b)" },
+    { type: "text", page: 2, leafId: first.questionId, text: "Explain how each process works." },
+    { type: "heading", page: 2, leafId: first.questionId, label: "(i)" },
+    { type: "response", page: 2, leafId: first.questionId, label: "First process" },
+    { type: "heading", page: 3, leafId: second.questionId, label: "(ii)" },
+    { type: "response", page: 3, leafId: second.questionId, label: "Second process" },
+    { type: "groupHeading", page: 3, label: "(c)" },
+    { type: "text", page: 3, text: "A following, unrelated instruction." },
+    { type: "response", page: 3, leafId: second.questionId, label: "An out-of-scope label" },
+  ];
+  return record;
+}
+
+test("grouped empty leaves bind only the printed shared task and their own response label", async () => {
+  const record = groupedPromptRecord();
+  const [, first, second] = record.content.subQuestionStructure;
+
+  for (const [scope, label, pages] of [[first, "First process", [2]], [second, "Second process", [2, 3]]]) {
+    const sourceText = "Explain how each process works.\n" + label;
+    for (const task of ["grade", "explain"]) {
+      const result = await reviewQuestion(record, { task, leafId: scope.questionId, answer: "An answer" }, evidence => {
+        assert.equal(evidence.citations[0].text, sourceText);
+        assert.equal(evidence.citations[0].scopeId, scope.questionId);
+        assert.deepEqual(evidence.citations[0].pages, pages);
+        const official = evidence.citations.find(citation => citation.id.startsWith("MS:"));
+        assert.deepEqual(official.pages, [5]);
+        return { text: "Grounded feedback", score: 1, citations: [
+          { id: "QP", quote: label }, { id: official.id, quote: "Carry is lost" },
+        ] };
+      });
+      assert.equal(result.status, "VERIFIED_SOURCE_REFERENCES");
+    }
+  }
+  const complete = await reviewQuestion(record, { task: "explain", leafId: questionId }, evidence => {
+    assert.match(evidence.citations[0].text, /First process[\s\S]+Second process/);
+    assert.doesNotMatch(evidence.citations[0].text, /unrelated instruction/);
+    return { text: "Grounded feedback", citations: [{ id: "MS:1(b)(ii)", quote: "Carry is lost" }] };
+  });
+  assert.equal(complete.status, "VERIFIED_SOURCE_REFERENCES");
+});
+
+test("empty leaf prompt still abstains on absent or incorrectly bound printed evidence", async () => {
+  const cases = {
+    absentSharedText: flow => flow.splice(3, 1),
+    absentResponseLabel: flow => { flow[7].label = ""; },
+    foreignResponseLabel: flow => { flow[7].leafId = flow[5].leafId; },
+    foreignSharedText: flow => { flow[3].leafId = "outside-the-group"; },
+    wrongGroup: flow => { flow[2].label = "(d)"; },
+    wrongGroupPage: flow => { flow[2].page = 4; },
+    wrongSharedPage: flow => { flow[3].page = 4; },
+    wrongLabelPage: flow => { flow[7].page = 4; },
+    crossedHeading: flow => { flow[4].leafId = "outside-the-group"; },
+    ambiguousScopeHeading: flow => flow.splice(8, 0, { ...flow[6] }),
+  };
+  for (const [reason, mutate] of Object.entries(cases)) {
+    const record = groupedPromptRecord();
+    mutate(record.content.subQuestionStructure[0].renderedFlow.question);
+    const result = await reviewQuestion(record, {
+      task: "grade", leafId: record.content.subQuestionStructure[2].questionId, answer: "An answer",
+    }, () => assert.fail(`provider called for ${reason}`));
+    assert.deepEqual(result, { status: "INSUFFICIENT_QUESTION_SOURCE" }, reason);
+  }
+});
+
+test("leaf-owned printed text remains available when no group preface is needed", async () => {
+  const record = printedPromptFixture();
+  const [root, leaf] = record.content.subQuestionStructure;
+  leaf.prompt = "";
+  root.renderedFlow.question = [
+    { type: "heading", leafId, page: 2, label: "(a)" },
+    { type: "text", leafId, page: 2, text: prompt },
+    { type: "heading", leafId: questionId + "-B", page: 2, label: "(b)" },
+    { type: "text", leafId: questionId + "-B", page: 2, text: "Sibling question" },
+  ];
+  const result = await reviewQuestion(record, { task: "explain", leafId }, evidence => {
+    assert.equal(evidence.citations[0].text, prompt);
+    return { text: "Grounded feedback", citations: [{ id: "MS:1(a)", quote: "Carry is lost" }] };
+  });
+  assert.equal(result.status, "VERIFIED_SOURCE_REFERENCES");
+});

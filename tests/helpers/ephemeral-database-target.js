@@ -6,7 +6,37 @@ const EXPECTED_PROJECT_ID = "lucky-river-45336837";
 const PRODUCTION_BRANCH_ID = "br-silent-fog-avglbx9u";
 const PRODUCTION_ENDPOINT_ID = "ep-small-dew-avh8e0sc";
 
+function requireLocalEphemeralDatabaseTarget(environment) {
+  const runId = String(environment.PAPERLENS_DATABASE_REHEARSAL_RUN_ID || "");
+  const port = String(environment.PAPERLENS_DATABASE_REHEARSAL_PORT || "");
+
+  assert.equal(environment.NODE_ENV, "test", "Local database rehearsal requires NODE_ENV=test.");
+  assert.match(runId, /^[a-f0-9]{24}$/, "A fresh local rehearsal run ID is required.");
+  assert.match(port, /^\d{5}$/, "An explicit local rehearsal port is required.");
+  assert(Number(port) >= 49152 && Number(port) <= 65535, "The rehearsal port must be ephemeral.");
+
+  const databaseUrl = String(environment.DATABASE_URL || "");
+  const databaseName = `paperlens_phase3_${runId}`;
+  assert(databaseUrl === `postgresql://paperlens_rehearsal@127.0.0.1:${port}/${databaseName}`,
+    "DATABASE_URL must match the fresh loopback-only rehearsal database.");
+
+  return {
+    databaseUrl,
+    parsedDatabaseUrl: new URL(databaseUrl),
+    identity: {
+      provider: "LOCAL_POSTGRESQL",
+      databaseName,
+      databaseUrlScope: "LOCAL_EPHEMERAL_ONLY",
+      isolatedRehearsal: true,
+      productionEndpointUsed: false
+    }
+  };
+}
+
 function requireEphemeralDatabaseTarget(environment = process.env) {
+  if (environment.PAPERLENS_DATABASE_REHEARSAL_SCOPE === "LOCAL_EPHEMERAL_ONLY") {
+    return requireLocalEphemeralDatabaseTarget(environment);
+  }
   const databaseUrl = String(environment.DATABASE_URL || "");
   const projectId = String(environment.DB_B0_R1_EPHEMERAL_PROJECT_ID || "");
   const branchId = String(environment.DB_B0_R1_EPHEMERAL_BRANCH_ID || "");

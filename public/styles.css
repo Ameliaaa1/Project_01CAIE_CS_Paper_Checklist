@@ -3091,3 +3091,254 @@ footer {
     max-height: calc(100vh - 24px);
   }
 }
+
+.question-finder-search select,
+.archive-toolbar select {
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid #a2b9af;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.archive-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.archive-toolbar .board-label {
+  margin-inline-end: auto;
+}
+
+.screen-reader-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.practice-answer-fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.practice-answer-fields[hidden],
+.practice-notice[hidden] {
+  display: none;
+}
+
+.practice-question-pane,
+.practice-answer-pane,
+.practice-canonical {
+  min-width: 0;
+}
+
+.practice-canonical {
+  margin-top: 6px;
+  color: #34413c;
+}
+
+.practice-canonical p,
+.practice-canonical li,
+.practice-scheme-part p,
+.practice-feedback-note p,
+.practice-current-question p {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.practice-canonical p,
+.practice-scheme-part p {
+  margin: 0.6rem 0;
+}
+
+.practice-flow-heading {
+  margin: 1.2rem 0 0.6rem;
+  border-top: 1px solid #bfd0c8;
+  padding-top: 0.5rem;
+}
+
+.practice-flow-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.practice-centered {
+  text-align: center;
+}
+
+.practice-boxed-value {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px solid currentColor;
+}
+
+.practice-code {
+  overflow: auto;
+  max-width: 100%;
+  background: #fff;
+  border: 1px solid #bfd0c8;
+  border-radius: 6px;
+  padding: 8px 10px;
+  line-height: 1.55;
+}
+
+.practice-code-row {
+  display: flex;
+  min-height: 1.55em;
+  min-width: max-content;
+  font-weight: normal;
+}
+
+.practice-code-number {
+  min-width: 3.2ch;
+  color: #51685d;
+}
+
+.practice-code-slot {
+  display: inline-block;
+  min-width: 4ch;
+  text-align: center;
+  border-bottom: 1px dotted #587569;
+}
+
+.practice-arithmetic {
+  width: max-content;
+  min-width: 5em;
+  border-bottom: 1px solid currentColor;
+  text-align: right;
+  font-family: ui-monospace, monospace;
+}
+
+.practice-printed-blank {
+  display: inline-block;
+  flex: 0 1 6em;
+  width: min(100%, 22em);
+  min-height: 1.3em;
+  margin: 4px 0;
+  border-bottom: 1px dotted #587569;
+  vertical-align: baseline;
+}
+
+.practice-canonical figure,
+.practice-scheme-part figure {
+  margin: 0.6rem 0;
+}
+
+.practice-canonical figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: white;
+}
+
+.practice-drawing-answer {
+  min-height: 4rem;
+  border: 1px dashed #6e9484;
+  padding: 0.5rem;
+}
+
+.practice-table-scroll,
+.practice-table-group {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 0.65rem 0;
+}
+
+.practice-table-group {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.practice-table-group > .practice-table-scroll {
+  flex: none;
+}
+
+.practice-native-table {
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.practice-native-table td,
+.practice-native-table th {
+  min-width: 2rem;
+  padding: 5px 8px;
+  border: 1px solid #8ea99d;
+  white-space: pre-wrap;
+  text-align: left;
+}
+
+.practice-native-table .practice-cell-outside {
+  border: 0;
+}
+
+.practice-cell-crossed {
+  text-decoration: line-through;
+}
+
+.practice-cell-editable {
+  background: #f4f7f6;
+}
+
+.practice-notice,
+.question-withdrawn-badge {
+  padding: 7px 10px;
+  border: 1px solid #e8c8a0;
+  border-radius: 6px;
+  background: #fff5e7;
+  color: #674420;
+}
+
+.practice-notice p,
+.practice-official-citations blockquote {
+  margin: 0.35rem 0 0;
+}
+
+.practice-official-scheme,
+.practice-related {
+  padding: 9px 12px;
+  border: 1px solid #bfd0c8;
+  border-radius: 6px;
+}
+
+.practice-official-scheme summary,
+.practice-related summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.practice-scheme-part {
+  margin: 0.6rem 0;
+}
+
+.practice-scheme-part code {
+  background: #edf3f0;
+  border-radius: 3px;
+  padding: 0 0.15em;
+}
+
+.practice-scheme-part pre > code {
+  background: transparent;
+  padding: 0;
+}
+
+.practice-official-citations small {
+  display: block;
+  overflow-wrap: anywhere;
+}

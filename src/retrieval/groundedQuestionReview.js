@@ -48,6 +48,81 @@ function getRequiredVisualEvidence(entry, scope, reference) {
   }));
 }
 
+const hasPrintedText = text => typeof text === "string" && Boolean(text.trim());
+const boundFlowPage = (item, qpPages) => item.page === undefined || qpPages.includes(item.page);
+const normalizeLabel = label => label?.toLowerCase().replace(/\s+/g, "");
+const groupLabel = leaf => leaf.hierarchyPath?.slice(0, -1).map(part => `(${part})`).join("").toLowerCase();
+
+function sharedGroupPrompt(flow, headingIndex, scope, leaves, qpPages) {
+  const label = groupLabel(scope);
+  const groupIndex = flow.slice(0, headingIndex).findLastIndex(item => item.type === "groupHeading");
+  const group = flow[groupIndex];
+  if (!label || normalizeLabel(group?.label) !== label || !boundFlowPage(group, qpPages)) return [];
+
+  const groupMembers = new Set(leaves.filter(leaf => groupLabel(leaf) === label).map(leaf => leaf.questionId));
+  const prior = flow.slice(groupIndex + 1, headingIndex + 1);
+  const headings = prior.filter(item => item.type === "heading");
+  if (headings.some(item => !groupMembers.has(item.leafId) || !boundFlowPage(item, qpPages))) return [];
+
+  // Group text is printed before the first subordinate heading. The projection
+  // can store it against the first child even though it applies to the group.
+  const preface = prior.slice(0, prior.indexOf(headings[0])).filter(item =>
+    item.type === "text" && hasPrintedText(item.text) && item.scope !== "leaf" &&
+    (!item.leafId || item.leafId === headings[0].leafId));
+  return preface.every(item => boundFlowPage(item, qpPages)) ? preface : [];
+}
+
+function promptFromFlow(root, scope, leaves, qpPages) {
+  const flow = root.renderedFlow?.question;
+  if (!Array.isArray(flow)) return null;
+  const isScopeHeading = item => item.type === "heading" && item.leafId === scope.questionId;
+  const headingIndex = flow.findIndex(isScopeHeading);
+  if (headingIndex < 0 || headingIndex !== flow.findLastIndex(isScopeHeading) ||
+      !boundFlowPage(flow[headingIndex], qpPages)) return null;
+
+  const subsequent = flow.slice(headingIndex + 1);
+  const nextHeading = subsequent.findIndex(item => item.type === "heading" || item.type === "groupHeading");
+  const local = subsequent.slice(0, nextHeading < 0 ? subsequent.length : nextHeading)
+    .filter(item => item.leafId === scope.questionId).flatMap(item => {
+      if (item.type !== "inlineResponse") return [item];
+      if (!boundFlowPage(item, qpPages)) return [];
+      return (item.parts || []).filter(part => part.leafId === scope.questionId);
+    });
+  const ownText = local.filter(item => item.type === "text" && item.scope !== "sharedContext" && hasPrintedText(item.text));
+  const labels = local.filter(item => item.type === "response" && hasPrintedText(item.label));
+  if (![...ownText, ...labels].every(item => boundFlowPage(item, qpPages))) return null;
+
+  const shared = sharedGroupPrompt(flow, headingIndex, scope, leaves, qpPages);
+  // A printed response label identifies the subject of an otherwise shared task.
+  // It cannot supply a task by itself or be borrowed from another leaf.
+  if (!ownText.length && !(shared.length && labels.length)) return null;
+
+  const included = new Set([...ownText, ...labels]);
+  const promptItems = [...shared, ...local.filter(item => included.has(item))];
+  return {
+    text: promptItems.map(item => item.type === "response" ? item.label : item.text).join("\n"),
+    pages: [...new Set([...scope.physicalPages, ...promptItems.flatMap(item => item.page === undefined ? [] : [item.page])])]
+      .sort((left, right) => left - right),
+  };
+}
+
+function resolveQuestionPrompt(root, scope, leaves, qpPages) {
+  const leafPrompt = leaf => hasPrintedText(leaf.prompt)
+    ? { text: leaf.prompt, pages: leaf.physicalPages }
+    : promptFromFlow(root, leaf, leaves, qpPages);
+  if (scope !== root) return leafPrompt(scope);
+  const parts = leaves.map(leaf => ({ leaf, prompt: leafPrompt(leaf) })).filter(item => item.prompt);
+  const lines = [
+    ...(hasPrintedText(root.prompt) ? [root.prompt] : []),
+    ...parts.map(({ leaf, prompt }) => `${leaf.printedReference} ${prompt.text}`),
+  ];
+  return {
+    text: lines.join("\n"),
+    pages: [...new Set([...root.physicalPages, ...parts.flatMap(({ prompt }) => prompt.pages || [])])]
+      .sort((left, right) => left - right),
+  };
+}
+
 function resolveEvidence(record, leafId, task) {
   const [root, ...leaves] = record.content.subQuestionStructure;
   const scope = leafId ? leaves.find(leaf => leaf.questionId === leafId) ?? (root.questionId === leafId && root) : root;
@@ -64,18 +139,20 @@ function resolveEvidence(record, leafId, task) {
   if (selected.some(item => item.contextDependency && !item.contextSources?.length)) {
     return { status: "UNBOUND_CONTEXT_DEPENDENCY" };
   }
-  const prompt = [scope.prompt,
-    ...(scope === root ? leaves.map(leaf => `${leaf.printedReference} ${leaf.prompt}`) : [])].filter(Boolean).join("\n");
   const qp = record.sourceReferences.questionPaper;
-  if (!prompt || !scope.physicalPages?.length || scope.physicalPages.some(page => !qp.pages.includes(page))) {
+  if (!scope.physicalPages?.length || scope.physicalPages.some(page => !qp.pages.includes(page))) {
+    return { status: "INSUFFICIENT_QUESTION_SOURCE" };
+  }
+  const prompt = resolveQuestionPrompt(root, scope, leaves, qp.pages);
+  if (!prompt?.text || prompt.pages.some(page => !qp.pages.includes(page))) {
     return { status: "INSUFFICIENT_QUESTION_SOURCE" };
   }
   const ms = record.sourceReferences.markScheme;
   let visualGradingRequired = false;
   const visualEvidence = [];
   const citations = new Map([["QP", {
-    id: "QP", paperId: qp.paperId, fileHash: qp.fileHash, url: qp.url, pages: scope.physicalPages,
-    scopeId: scope.questionId, text: prompt,
+    id: "QP", paperId: qp.paperId, fileHash: qp.fileHash, url: qp.url, pages: prompt.pages,
+    scopeId: scope.questionId, text: prompt.text,
   }]]);
   if (scope !== root && scope.context && scope.context === root.prompt && root.parentTextPages?.length &&
       root.parentTextPages.every(page => qp.pages.includes(page))) {

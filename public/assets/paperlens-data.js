@@ -980,6 +980,145 @@
           }
         ]
       }
+    ],
+    // Cambridge 9618 (2026), syllabus overview and details of the assessment,
+    // pp. 10 and 40. Paper 3 assesses sections 13–20. Paper 4 applies 19–20
+    // in practical programming, excluding low-level and declarative programming.
+    paper3: [
+      {
+        chapter: "13",
+        title: "Data representation",
+        sections: [
+          { code: "9618-13.1", title: "User-defined data types", items: [
+            "Types: distinguish and use enumerated values, pointers, sets, records and classes.",
+            "Design: choose a type that models the data and operations in the question."
+          ] },
+          { code: "9618-13.2", title: "File organisation and access", items: [
+            "File organisation: compare serial, sequential and random organisation for a workload.",
+            "File access: choose sequential or direct access and explain the role of a record key and hashing."
+          ] },
+          { code: "9618-13.3", title: "Floating-point representation", items: [
+            "Representation: evaluate, convert and normalise signed mantissas and exponents.",
+            "Precision: explain how the bit allocation affects range, precision and rounding."
+          ] }
+        ]
+      },
+      {
+        chapter: "14",
+        title: "Communication and internet technologies",
+        sections: [
+          { code: "9618-14.1", title: "Protocols", items: [
+            "Protocols: explain layers and how transport and internet protocols work together.",
+            "Networks: explain the roles of clients, servers and peers in a given scenario."
+          ] },
+          { code: "9618-14.2", title: "Circuit and packet switching", items: [
+            "Switching: compare reserved routes with independently routed packets and justify a choice."
+          ] }
+        ]
+      },
+      {
+        chapter: "15",
+        title: "Hardware and virtual machines",
+        sections: [
+          { code: "9618-15.1", title: "Processors, parallel processing and virtual machines", items: [
+            "Processors: compare RISC and CISC and explain the effect of pipelining.",
+            "Execution: explain parallel processing and what a virtual machine provides."
+          ] },
+          { code: "9618-15.2", title: "Boolean algebra and logic circuits", items: [
+            "Logic: simplify a Boolean expression and relate it to its circuit, truth table or Karnaugh map.",
+            "Circuits: trace the outputs of adders and flip-flops from their inputs."
+          ] }
+        ]
+      },
+      {
+        chapter: "16",
+        title: "System software",
+        sections: [
+          { code: "9618-16.1", title: "Operating systems", items: [
+            "Processes: explain scheduling, interrupts and how the operating system shares resources.",
+            "Memory: distinguish paging, segmentation and virtual memory."
+          ] },
+          { code: "9618-16.2", title: "Translation software", items: [
+            "Translation: trace analysis, code generation and optimisation.",
+            "Grammar: read and write syntax diagrams, BNF and reverse Polish notation where required."
+          ] }
+        ]
+      },
+      {
+        chapter: "17",
+        title: "Security",
+        sections: [
+          { code: "9618-17.1", title: "Encryption and digital certificates", items: [
+            "Trust: explain how encryption, signatures and certificates protect or verify a message.",
+            "Protocols: distinguish confidentiality, authentication and integrity in secure communication."
+          ] }
+        ]
+      },
+      {
+        chapter: "18",
+        title: "Artificial intelligence",
+        sections: [
+          { code: "9618-18.1", title: "Artificial intelligence", items: [
+            "Graphs: represent a problem as a graph and trace route-finding algorithms.",
+            "Machine learning: distinguish supervised, unsupervised and reinforcement approaches."
+          ] }
+        ]
+      },
+      {
+        chapter: "19",
+        title: "Computational thinking and problem-solving",
+        sections: [
+          { code: "9618-19.1", title: "Algorithms", items: [
+            "Algorithms: trace and compare searches and sorts, and explain how input affects performance.",
+            "Data structures: reason about stack, queue, linked list, binary tree and graph operations."
+          ] },
+          { code: "9618-19.2", title: "Recursion", items: [
+            "Recursion: identify the base and recursive cases and trace the order of calls and returns."
+          ] }
+        ]
+      },
+      {
+        chapter: "20",
+        title: "Further programming",
+        sections: [
+          { code: "9618-20.1", title: "Programming paradigms", items: [
+            "Paradigms: read and reason about procedural, low-level, object-oriented and declarative approaches.",
+            "Objects: trace constructors, encapsulation, inheritance and polymorphism."
+          ] },
+          { code: "9618-20.2", title: "File processing and exception handling", items: [
+            "Files: trace record processing and explain how exception handling protects a file operation."
+          ] }
+        ]
+      }
+    ],
+    paper4: [
+      {
+        chapter: "19",
+        title: "Practical problem-solving",
+        sections: [
+          { code: "9618-19.1", title: "Implementing algorithms", items: [
+            "Search and sort: implement algorithms and test empty, single-item and boundary cases.",
+            "Data structures: implement insertion, deletion and traversal with the correct pointer or index updates."
+          ] },
+          { code: "9618-19.2", title: "Implementing recursion", items: [
+            "Recursion: write and test the base case and each recursive step in the chosen language."
+          ] }
+        ]
+      },
+      {
+        chapter: "20",
+        title: "Practical programming",
+        sections: [
+          { code: "9618-20.1", title: "Procedural and object-oriented programming", items: [
+            "Program structure: implement subroutines, classes, constructors and methods in the chosen language.",
+            "Testing: run the given test cases and capture the requested code and output as evidence."
+          ] },
+          { code: "9618-20.2", title: "File processing and exception handling", items: [
+            "Files: read, write and convert file data while handling missing files and invalid input.",
+            "Evidence: verify the normal and error outcomes with the test data required by the question."
+          ] }
+        ]
+      }
     ]
   };
 

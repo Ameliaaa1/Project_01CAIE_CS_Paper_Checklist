@@ -1,0 +1,121 @@
+# PaperLens Phase 3 · Human Gate #3 审核清单
+
+Status: `READY_FOR_HUMAN_REVIEW`
+
+Owner: Repository maintainers
+
+Created at: `2026-12-04T01:05:33Z`
+
+Authoritative scope: Phase 3 本地实施和验证记录，供生产数据库部署审批。
+
+Related documents:
+
+- [主实施计划](STREAMLINED_EXECUTION_PLAN.md)
+- [Phase 2 签批和输入范围](PAPERLENS_PHASE2_IMPLEMENTATION_PLAN.md)
+- [R6 冻结基线](../data/phase2-v1-r6-golden-baseline.json)
+- [R6 人工复查结果](../data/human-gate2-r6-review-results.json)
+
+## 实施结果
+
+Phase 2 已在 `codex/paperlens-phase1` 以 `7ab4a7c3` 独立提交。Phase 3 的实现和测试位于同一本地分支，待 Human Gate #3 审批。覆盖范围是 0478 和 9618。
+
+- [生产 RAG 生成命令](../scripts/build-production-rag-index.js) 核对 R5、R6、人工签批和两份旧索引的 SHA-256。当前产物位于 `generated/production-rag-index/`，含 1,690 道题、5,180 个评估范围和 262 幅原卷图。1 道撤题作为保留记录，可按题号查看官方说明。
+- 本地产物使用 BM25 与持久化稀疏向量。外部嵌入用可选的可信模块接入，已用替身检验落盘和本地回退。复跑命中相同产物。历史评估以相同撤题搜索策略回放时，60 条查询在三种算法的 180 组排名和 1,785 个分数完全一致。
+- [后端](../server.js) 按 R6 的官方小问、分值、评分条目和来源页码约束 AI 生成。图形评分需要回看原评分表，撤题直接返回官方声明。已存的试用记录可使用旧版题号打开同一规范题目。相似题和默认练习排除撤题。
+- [前端](../public/index.html) 支持 9618 A2 Paper 3 理论和 Paper 4 程序设计、按卷筛选、题干结构、原卷图、评分表及出处。评分表中的原图提供精确 PDF 页码和原图链接。
+- [PostgreSQL 端到端测试](../tests/phase3-postgres-runtime.test.js) 在脱敏的临时回环实例上验证既有两份迁移。首次部署成功，第二次执行无待应用迁移，`prisma migrate status` 确认已同步。并发测试验证 6 次登录最终仅有 3 个活跃会话，4 次并发试用搜索中仅 2 次消耗额度，另验证已授权访问、登出和软删除行为。
+
+生产派生索引清单 SHA-256
+
+```text
+e8a401e9b9f2b15cb2a9584a34abd842c32b6a7a093fbdd8cc8b524a0b059002
+```
+
+Phase 1 R5、Phase 2 R6、两份旧生产索引及人工记录均通过字节级复核。
+
+在 5,180 个范围中，4,967 个有足够的纯文本评分证据，212 个需回看评分原图，1 个已撤题，`INSUFFICIENT_QUESTION_SOURCE` 为 0。原有两项空小问题干通过通用渲染流规则恢复来源绑定。两题均使用试卷第 8 页的共用题干，分别保留 `Sequential files` 和 `Random files` 的小问标签。评分表分别位于第 8 页和第 9 页，各 2 分。冻结题干和索引文件字节未变。
+
+## 实测命令
+
+| 命令 | 实测结果 |
+| --- | --- |
+| `npm test` | 退出码 0，30 组 npm 测试任务通过，Phase 3 组为 36/36，新增环境预检、联调编排和 Staging HTTP 的 16 项离线断言通过。 |
+| `npm run validate:docs` | 退出码 0，0 项阻断。 |
+| `npm run validate:docs:changed -- --base HEAD` | 退出码 0，0 项阻断。 |
+| `npm run test:database-rehearsal` | 退出码 0，3 个套件通过。实际 PostgreSQL HTTP 并发测试为 1/1，本轮已在临时回环 PostgreSQL 复跑。 |
+| `npm run build:production-rag-index` | 退出码 0，保留 266 个文件的 SHA-256，144 个目录为 `0755`，266 个文件为 `0644`。 |
+| `npm run verify:deploy-bundle` | 退出码 0，46,576,113 字节核心资产校验通过。 |
+| `npm run build` | 退出码 0，部署预检、Prisma 生成和旧索引只读校验通过。 |
+| `npm run verify:live-openai` | 无密钥时按预期退出 1。隔离的离线替身和正式 PDF 引用核验通过，真实联网尚待执行。 |
+
+## Vercel 预构建检查
+
+`npm run verify:deploy-bundle` 只读验证生产派生索引和运行文件。当前索引根目录及裁图目录权限为 `0755`，常规文件可读取。预检记录 RAG 索引 **37,850,269** 字节及核心文件合计 **46,576,113** 字节，以 250 MB 常规函数预算核对这些资产的体量。最终函数封装还须计入依赖和运行时。 [Vercel Functions 限制](https://vercel.com/docs/functions/limitations)
+
+`npm run build` 先校验部署资产。Vercel 仍通过 `npm run build` 构建，缺少索引会在 Prisma 生成前失败。由于派生索引未纳入 Git，应在挂载了 `generated/production-rag-index/` 的构建环境执行 `npm run verify:deploy-bundle` 和 `vercel build`。审批后可从已检查的输出执行 `vercel deploy --prebuilt`。本轮验证范围为本地预检。 [Vercel 预构建部署说明](https://vercel.com/docs/cli/deploy#prebuilt)
+
+## 手动抽测真实 OpenAI
+
+在已构建生产索引的隔离环境中，以进程环境注入 `OPENAI_API_KEY`，再执行 `npm run verify:live-openai`。命令覆盖普通文字、原生表格和伪代码三类真题，各走一次讲解和批改 API，并校验官方条目、原文和物理页码。撤题与图文拒答在真实模型调用前验证。需要核验可选的向量供应商时，再设置 `RAG_EMBEDDING_PROVIDER_MODULE`。缺少 API Key 时命令退出非 0。本轮离线替身完成 6 次已核验的模型调用，3 条拒答路径均为 0 次模型调用。引文只允许从与引用 ID 对应的 `citations[].text` 连续复制，保留空格和换行。缺密钥路径已实测，联网仍待有授权密钥时执行。
+
+## PostgreSQL 演练前提
+
+本轮使用本机临时 PostgreSQL 实例演练。复跑时在随机回环端口启动 PostgreSQL，为 `paperlens_rehearsal` 准备一次性数据库，并设置 `NODE_ENV=test`、`BILLING_PROVIDER_ENABLED=false`、`PAPERLENS_DATABASE_REHEARSAL_SCOPE=LOCAL_EPHEMERAL_ONLY`、24 位十六进制的 `PAPERLENS_DATABASE_REHEARSAL_RUN_ID` 和 `PAPERLENS_DATABASE_REHEARSAL_PORT`。仅将 `DATABASE_URL` 指向经 [临时目标校验器](../tests/helpers/ephemeral-database-target.js) 检查的回环地址，确认测试迁移就绪后执行 `npm run test:database-rehearsal`。
+
+无本地 PostgreSQL 时，可使用已迁移的隔离 Neon Staging 或 CI 分支。从测试密钥存储注入 `DATABASE_URL` 及 `DB_B0_R1_EPHEMERAL_PROJECT_ID`、`DB_B0_R1_EPHEMERAL_BRANCH_ID`、`DB_B0_R1_EPHEMERAL_BRANCH_NAME`、`DB_B0_R1_EPHEMERAL_ENDPOINT_ID`、`DB_B0_R1_PARENT_BRANCH_ID`，运行下列命令。
+
+```sh
+(
+  unset PAPERLENS_DATABASE_REHEARSAL_SCOPE PUBLIC_BASE_URL VERCEL_ENV VERCEL_TARGET_ENV
+  unset OPENAI_API_KEY RAG_EMBEDDING_PROVIDER_MODULE KV_REST_API_URL KV_REST_API_TOKEN
+  unset UPSTASH_REDIS_REST_URL UPSTASH_REDIS_REST_TOKEN
+  export NODE_ENV=test BILLING_PROVIDER_ENABLED=false DB_B0_R1_DATABASE_SCOPE=EPHEMERAL_ONLY
+  node -e 'require("./tests/helpers/ephemeral-database-target").requireEphemeralDatabaseTarget()' &&
+    npm run test:database-rehearsal
+)
+```
+
+## Staging 配置自检和联调
+
+[Staging 环境模板](../.env.staging.example) 分别列出 Neon 隔离分支与实际运行所需的变量。将模板复制到仓库外的私有文件，再通过隔离子进程注入真实测试值。下面的命令只在配置预检通过后才会执行联调。以可信的 shell 赋值格式维护该文件，并对含特殊字符的值加引号。
+
+```sh
+env -i PATH="$PATH" /bin/sh -c '
+  set -a
+  . "$1"
+  set +a
+  npm run verify:env -- --mode staging-rehearsal &&
+    npm run verify:staging
+' sh /private/path/paperlens-staging.env
+```
+
+`verify:env` 只读检查当前进程配置和部署资产。`--mode staging-rehearsal` 验证隔离 Neon 或临时回环数据库。Neon 迁移使用同一隔离分支的直接连接端点。生产 endpoint 和生产分支无法通过 Staging 核验。`npm run verify:env -- --mode production-preflight` 可单独核验即将用于生产的进程配置，数据库检查仅解析目标与格式，不连接数据库。
+
+`verify:staging` 先执行同一 Staging 配置检查，再依序应用隔离库迁移并检查迁移状态和 schema、执行数据库演练和实际 OpenAI 抽测，最后用临时用户跑通本机 HTTP 流程并清理测试记录。
+
+本次只读盘点发现本机 `.env.local`、当前进程均缺少 `DATABASE_URL`、`SESSION_SECRET`、`OPENAI_API_KEY`、`PUBLIC_BASE_URL`、支付禁用标志和 Neon 隔离分支参数。`.vercel/` 已有项目链接文件，待注入 Staging 配置并核验完整函数封装。现有环境文件不用于本次联调。真实远程 Staging 和 OpenAI 联网验证待取得隔离配置。
+
+| 检查 | 本轮实测 |
+| --- | --- |
+| `npm run verify:env -- --mode staging-rehearsal` | 按预期退出 1。部署资产通过，12 项必需项缺失，涵盖数据库 URL、Neon 分支参数、`NODE_ENV`、会话密钥、OpenAI 密钥和两项支付禁用设置。`PUBLIC_BASE_URL` 在回环演练中可留空。 |
+| `npm run verify:env -- --mode production-preflight` | 按预期退出 1。生产部署配置缺少数据库 URL、会话密钥、OpenAI 密钥、HTTPS origin 和两项支付禁用设置。检查未连接任何数据库。 |
+| `npm run verify:staging` | 预检按预期退出 1，后续步骤为空。远程隔离库和真实 OpenAI 待实际配置。 |
+| 本机 Prisma 一致性 | 两份迁移应用、迁移状态和只读 schema 对比均通过。覆盖临时回环数据库。 |
+| 本机 Staging HTTP 冒烟 | 8/8 项通过。覆盖匿名访问边界、真实 PostgreSQL 注册与登录、试用搜索、题目查看、相似题排除撤题、官方撤题标签及评分 PDF，临时用户记录已清理。 |
+
+## Human Gate #3 待批项
+
+- [ ] 在含完整派生索引的构建环境复跑部署预检，核对 Vercel 实际函数输出及原卷静态路径。
+- [ ] 先为隔离测试库注入独立配置，运行 `npm run verify:staging`。生产 `DATABASE_URL` 仅用于独立的只读生产配置核验，待审批后再用于经确认的部署目标。
+- [ ] 核验 `SESSION_SECRET` 可用于部署且至少 32 字符。轮换须考虑现有会话。
+- [ ] 核验服务端的 `OPENAI_API_KEY`，用已授权的凭据运行手动 Grounded 抽测。
+- [ ] 将 `PUBLIC_BASE_URL` 设为目标站点的 HTTPS origin，核对 Cookie 和跨站请求拦截。若选择外部向量服务，构建端与运行端须使用同一供应商模型。
+- [ ] Human Gate #3 批准后，才可向已确认的生产库执行 `npm run db:deploy`。当前门状态为待批。
+
+## 变更清单
+
+- 索引生成与检索：[build-production-rag-index.js](../scripts/build-production-rag-index.js)、[部署包预检](../scripts/verify-production-deployment-bundle.js)、[productionRagIndex.js](../src/retrieval/productionRagIndex.js)、[hybridRetriever.js](../src/retrieval/hybridRetriever.js)
+- 后端与发布配置：[server.js](../server.js)、[groundedQuestionProvider.js](../src/server/groundedQuestionProvider.js)、[来源核验](../src/retrieval/groundedQuestionReview.js)、[手动 OpenAI 抽测](../scripts/verify-live-openai-grounding.js)、[vercel.json](../vercel.json)、[.env.example](../.env.example)、[.gitignore](../.gitignore)、[package.json](../package.json)
+- Staging：[环境模板](../.env.staging.example)、[只读配置预检](../scripts/verify-phase3-env.js)、[受控编排](../scripts/run-phase3-staging-verification.js)、[HTTP 冒烟](../scripts/verify-phase3-staging-http.js)
+- 前端：[index.html](../public/index.html)、[app.js](../public/app.js)、[styles.css](../public/styles.css)、[paperlens-data.js](../public/assets/paperlens-data.js)
+- 回归：[生产索引](../tests/phase3-production-rag-index.test.js)、[逐字引文](../tests/phase3-live-openai-grounding.test.js)、[小问来源](../tests/phase2-projection-and-grounding.test.js)、[HTTP 与来源核验](../tests/phase3-grounded-server.test.js)、[前端](../tests/phase3-question-viewer-ui.test.js)、[真实 PostgreSQL](../tests/phase3-postgres-runtime.test.js)、[临时目标校验](../tests/ephemeral-database-target.test.js)、[临时目标校验助手](../tests/helpers/ephemeral-database-target.js)

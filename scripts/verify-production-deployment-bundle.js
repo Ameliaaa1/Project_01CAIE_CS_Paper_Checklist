@@ -1,0 +1,162 @@
+"use strict";
+
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { parseArgs } = require("node:util");
+const { sha256File } = require("./phase2-corpus");
+const {
+  ASSET_PATH, BASELINE_RELATIVE_PATH, REQUIRED_INDEX_FILES, SHA256, WITHDRAWN, loadProductionRagIndex,
+} = require("../src/retrieval/productionRagIndex");
+
+const ROOT = path.resolve(__dirname, "..");
+const INDEX_DIRECTORY = "generated/production-rag-index";
+const MANIFEST = `${INDEX_DIRECTORY}/manifest.json`;
+const WITHDRAWAL_LEDGER = "data/human-gate2-withdrawal-review.json";
+const RUNTIME_FILES = [
+  "generated/production-question-index.json",
+  "public/assets/question-index.json",
+  "public/assets/paperlens-data.js",
+  BASELINE_RELATIVE_PATH,
+  WITHDRAWAL_LEDGER,
+];
+const CORE_ASSET_LIMIT_BYTES = 250_000_000;
+const PREBUILT_INSTRUCTIONS = "Run the preflight and then vercel build in a workspace containing the verified generated/production-rag-index directory. Publish that prebuilt output with vercel deploy --prebuilt only after approval. A Git-only checkout lacks the gitignored index.";
+
+function deploymentFileChecks(root) {
+  const checkedDirectories = new Set();
+  const indexPath = path.join(root, INDEX_DIRECTORY);
+  async function checkDirectory(directory) {
+    if (directory === root || checkedDirectories.has(directory)) return;
+    await checkDirectory(path.dirname(directory));
+    const stat = await fs.lstat(directory);
+    const derivedIndexPath = directory === indexPath || directory.startsWith(`${indexPath}${path.sep}`);
+    if (!stat.isDirectory() || (derivedIndexPath ? (stat.mode & 0o7777) !== 0o755 : (stat.mode & 0o111) !== 0o111)) {
+      throw new Error(`Deployment directory is not traversable as a regular directory: ${path.relative(root, directory)}`);
+    }
+    checkedDirectories.add(directory);
+  }
+
+  async function checkFile(relative, expected) {
+    const file = path.join(root, relative);
+    await checkDirectory(path.dirname(file));
+    const stat = await fs.lstat(file);
+    if (!stat.isFile() || (stat.mode & 0o444) !== 0o444) {
+      throw new Error(`Deployment file is not readable as a regular file: ${relative}`);
+    }
+    const sha256 = await sha256File(file);
+    if (expected && (sha256 !== expected.sha256 || (expected.bytes !== undefined && stat.size !== expected.bytes))) {
+      throw new Error(`Deployment artifact differs from its recorded SHA-256 or size: ${relative}`);
+    }
+    return { sha256, bytes: stat.size };
+  }
+
+  async function listIndexFiles(directory = indexPath) {
+    await checkDirectory(directory);
+    const files = [];
+    for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+      const file = path.join(directory, entry.name);
+      if (entry.isDirectory()) files.push(...await listIndexFiles(file));
+      else if (entry.isFile()) files.push(path.relative(indexPath, file).split(path.sep).join("/"));
+      else throw new Error(`Index contains an unsupported deployment path: ${path.relative(root, file)}`);
+    }
+    return files;
+  }
+
+  return { checkFile, listIndexFiles };
+}
+
+function verifyFigureBindings(index) {
+  const assets = new Set();
+  for (const { questionId } of index.listQuestions({}, { includeWithdrawn: true })) {
+    const rootScope = index.getQuestion(questionId).record.content.subQuestionStructure[0];
+    for (const node of rootScope.semanticNodes || []) {
+      if (!node.visualAsset) continue;
+      const expected = index.manifest.files[node.visualAsset];
+      if (!ASSET_PATH.test(node.visualAsset) || !node.visualAssetSourceIdentityVerified ||
+          expected?.sha256 !== node.assetSha256) {
+        throw new Error(`Deployment crop is missing its approved R5 binding: ${node.visualAsset}`);
+      }
+      assets.add(node.visualAsset);
+    }
+  }
+  if (assets.size !== index.manifest.summary.questionVisualAssets ||
+      Object.keys(index.manifest.files).some(file => ASSET_PATH.test(file) && !assets.has(file))) {
+    throw new Error("Deployment crop inventory differs from the approved question assets");
+  }
+}
+
+async function verifyProductionDeploymentBundle({ root = ROOT } = {}) {
+  root = await fs.realpath(root);
+  const { checkFile, listIndexFiles } = deploymentFileChecks(root);
+  const runtimeFiles = {};
+  const manifestBytes = await checkFile(MANIFEST);
+  const baselinePath = path.join(root, BASELINE_RELATIVE_PATH);
+  runtimeFiles[BASELINE_RELATIVE_PATH] = await checkFile(BASELINE_RELATIVE_PATH);
+  const baseline = JSON.parse(await fs.readFile(baselinePath));
+  for (const file of RUNTIME_FILES.filter(file => file !== BASELINE_RELATIVE_PATH)) {
+    const expected = file === WITHDRAWAL_LEDGER ? baseline.evidenceSha256?.[file] : baseline.productionIndexSha256?.[file];
+    if (file !== "public/assets/paperlens-data.js" && !SHA256.test(expected)) {
+      throw new Error(`Approved baseline lacks deployment binding: ${file}`);
+    }
+    runtimeFiles[file] = await checkFile(file, expected ? { sha256: expected } : null);
+  }
+
+  const manifest = JSON.parse(await fs.readFile(path.join(root, MANIFEST)));
+  const allowed = manifest.embeddingProvider ? [...REQUIRED_INDEX_FILES, "vectors.provider.json"] : REQUIRED_INDEX_FILES;
+  const boundFiles = Object.entries(manifest.files || {});
+  for (const [file, binding] of boundFiles) {
+    if ((!allowed.includes(file) && !ASSET_PATH.test(file)) ||
+        !SHA256.test(binding?.sha256) || !Number.isSafeInteger(binding.bytes) || binding.bytes < 1) {
+      throw new Error(`Invalid deployment manifest binding: ${file}`);
+    }
+  }
+  const actualFiles = await listIndexFiles();
+  if (actualFiles.length !== boundFiles.length + 1 ||
+      actualFiles.some(file => file !== "manifest.json" && !Object.hasOwn(manifest.files, file))) {
+    throw new Error("Deployment index directory contains missing or unbound files");
+  }
+
+  let indexBytes = manifestBytes.bytes;
+  for (const [file, binding] of boundFiles) {
+    indexBytes += (await checkFile(`${INDEX_DIRECTORY}/${file}`, binding)).bytes;
+  }
+
+  const directory = path.join(root, INDEX_DIRECTORY);
+  const index = await loadProductionRagIndex({ directory, baselinePath });
+  verifyFigureBindings(index);
+  const review = JSON.parse(await fs.readFile(path.join(root, WITHDRAWAL_LEDGER)));
+  const withdrawn = index.getQuestion(review.questionId);
+  if (review.assessmentStatus !== WITHDRAWN || withdrawn?.assessmentStatus !== WITHDRAWN ||
+      withdrawn.officialNotice !== review.sourceEvidence?.markScheme?.officialNotice) {
+    throw new Error("Bound withdrawal ledger differs from the deployment index");
+  }
+
+  const coreAssetBytes = Object.values(runtimeFiles).reduce((sum, file) => sum + file.bytes, indexBytes);
+  if (coreAssetBytes > CORE_ASSET_LIMIT_BYTES) {
+    throw new Error(`Core deployment assets exceed the standard Node.js function limit: ${coreAssetBytes} bytes`);
+  }
+  return {
+    status: "PASS_PRODUCTION_DEPLOYMENT_BUNDLE_PREFLIGHT",
+    index: {
+      ...index.manifest.summary,
+      path: INDEX_DIRECTORY, sha256: manifestBytes.sha256, fileCount: actualFiles.length, bytes: indexBytes,
+    },
+    runtimeFiles,
+    coreAssetBytes,
+    standardFunctionLimitBytes: CORE_ASSET_LIMIT_BYTES,
+    sizeScope: "Core assets before function tracing. Verify the complete prebuilt function size separately.",
+    next: PREBUILT_INSTRUCTIONS,
+  };
+}
+
+if (require.main === module) {
+  (async () => {
+    const { values } = parseArgs({ options: { repo: { type: "string" } } });
+    console.log(JSON.stringify(await verifyProductionDeploymentBundle({ root: values.repo || ROOT }), null, 2));
+  })().catch(error => {
+    console.error(`Deployment bundle preflight failed: ${error.message}\n${PREBUILT_INSTRUCTIONS}`);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { verifyProductionDeploymentBundle };

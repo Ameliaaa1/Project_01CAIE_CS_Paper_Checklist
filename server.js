@@ -8,6 +8,10 @@ const userStore = require("./src/server/users");
 const sessionStore = require("./src/server/sessions");
 const purchaseStore = require("./src/server/purchases");
 const questionSearchStore = require("./src/server/questionSearches");
+const { loadProductionRagIndex, loadEmbeddingProvider } = require("./src/retrieval/productionRagIndex");
+const { resolveEvidence, reviewQuestion, VISUAL_REQUIRED } = require("./src/retrieval/groundedQuestionReview");
+const { requestGroundedOpenAI } = require("./src/server/groundedQuestionProvider");
+const { questionId: withdrawnQuestionId } = require("./data/human-gate2-withdrawal-review.json");
 const {
   getQuestionFinderAccessState
 } = require("./src/server/questionFinderAccess");
@@ -41,7 +45,11 @@ const sessionCookieName = "paperlens_session";
 const sessionMaxAgeSeconds = 60 * 60 * 24 * 7;
 const runtimeEnvironment = resolveRuntimeEnvironment(process.env);
 const isProduction = requiresProductionConfiguration(runtimeEnvironment);
+const publicOrigin = resolvePublicOrigin(process.env.PUBLIC_BASE_URL);
 const openaiApiKey = process.env.OPENAI_API_KEY || "";
+const ragIndexDirectory = path.resolve(process.env.PAPERLENS_RAG_INDEX_DIR || path.join(rootDir, "generated/production-rag-index"));
+const ragBaselinePath = path.join(rootDir, "data/phase2-v1-r6-golden-baseline.json");
+let ragIndexPromise;
 const openaiGradingModel = process.env.OPENAI_GRADING_MODEL || "gpt-4.1-mini";
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || "127.0.0.1";
@@ -118,22 +126,51 @@ async function handleRequest(req, res) {
     }
 
     if (url.pathname === "/api/question-preview" && req.method === "GET") {
-      const question = questionById(url.searchParams.get("id") || "");
+      const user = await requireAuthenticatedUser(req);
+      const questionId = url.searchParams.get("id") || "";
+      const canonical = await canonicalQuestion(questionId);
+      const question = canonical ? catalogueQuestion(canonical.record) : questionById(questionId);
       if (!question) throwHttpError("Question not found.", 404);
+      if (!canonical?.withdrawn) await assertQuestionPreviewAccess(question.id, user);
       const type = url.searchParams.get("type") === "ms" ? "ms" : "qp";
-      await assertQuestionPreviewAccess(question.id, await requireAuthenticatedUser(req));
-      const sourceUrl = originalSourceUrl(question, type);
+      const sourceUrl = originalSourceUrl(canonical ? {
+        ...question, sourceReferences: scopedSourceReferences(canonical.record, canonical.scopeId)
+      } : question, type);
       if (!sourceUrl) throwHttpError("Original source reference is unavailable.", 404);
       res.writeHead(302, { Location: sourceUrl, "Cache-Control": "private, max-age=300" });
       res.end();
       return;
     }
 
-    if (url.pathname === "/api/grade-answer" && req.method === "POST") {
-      const body = await readJsonBody(req);
+    if (url.pathname === "/api/question-viewer" && req.method === "POST") {
       const user = await requireAuthenticatedUser(req);
       assertTrustedOrigin(req);
-      sendJson(res, await gradeQuestionAnswer(body, user));
+      const body = await readJsonBody(req);
+      sendJson(res, { question: await viewCanonicalQuestion(String(body.questionId || ""), user) });
+      return;
+    }
+
+    if (url.pathname === "/api/question-figure" && req.method === "GET") {
+      const user = await requireAuthenticatedUser(req);
+      await sendQuestionFigure(res, url.searchParams, user);
+      return;
+    }
+
+    if (url.pathname === "/api/similar-questions" && req.method === "POST") {
+      const user = await requireAuthenticatedUser(req);
+      assertTrustedOrigin(req);
+      const body = await readJsonBody(req);
+      sendJson(res, { matches: await similarCanonicalQuestions(String(body.questionId || ""), user) });
+      return;
+    }
+
+    if (["/api/grade-answer", "/api/explain-question"].includes(url.pathname) && req.method === "POST") {
+      const user = await requireAuthenticatedUser(req);
+      assertTrustedOrigin(req);
+      const body = await readJsonBody(req);
+      const task = url.pathname === "/api/grade-answer" ? "grade" : "explain";
+      const result = await reviewCanonicalQuestion(body, user, task);
+      sendJson(res, result, result.status === "UNVERIFIED_CITATION" || result.status === "INVALID_SCORE" ? 502 : 200);
       return;
     }
 
@@ -216,7 +253,7 @@ async function handleRequest(req, res) {
     serveStatic(url.pathname, res);
   } catch (error) {
     if (error.retryAfter) res.setHeader("Retry-After", String(error.retryAfter));
-    sendJson(res, { error: error.status ? error.message : "Server error", detail: error.message }, error.status || 500);
+    sendJson(res, { error: error.status ? error.message : "Server error" }, error.status || 500);
   }
 }
 
@@ -266,6 +303,7 @@ function assertProductionConfiguration() {
   const missing = [];
   if (!process.env.DATABASE_URL) missing.push("DATABASE_URL");
   if (!process.env.SESSION_SECRET) missing.push("SESSION_SECRET");
+  if (process.env.PUBLIC_BASE_URL && !publicOrigin?.startsWith("https://")) missing.push("PUBLIC_BASE_URL with an HTTPS origin");
 
   if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.length < 32) {
     missing.push("SESSION_SECRET with at least 32 characters");
@@ -490,9 +528,19 @@ async function searchQuestionFinder(body = {}, user = null) {
   const query = String(body.query || "").trim();
   const syllabusIds = normaliseSyllabusIds(body.syllabusIds);
   if (!query) throwHttpError("Enter a knowledge point.", 400);
+  if (query.length > 500) throwHttpError("Keep the search query under 500 characters.", 400);
   if (!syllabusIds.length) throwHttpError("Select at least one syllabus.", 400);
 
-  const matches = findQuestionMatches(query, syllabusIds).slice(0, 120);
+  const paperNumbers = normalisePaperNumbers(body.paperNumbers);
+  const exact = /^[0-9]{4}-[A-Z][0-9]{2}-QP-[0-9]{2}-Q[0-9]+(?:-[A-Z0-9]+)*$/.test(canonicalQuestionIdentifier(query));
+  const rag = await ragIndex();
+  const matches = rag
+    ? await findCanonicalMatches(rag, query, syllabusIds, paperNumbers, exact)
+    : findQuestionMatches(query, syllabusIds, paperNumbers).slice(0, 120);
+
+  if (matches.length === 1 && matches[0].assessmentStatus === "WITHDRAWN_BY_SCHEME") {
+    return { matches, trialConsumed: false, searchId: null, access: await questionFinderAccess(user) };
+  }
 
   if (!user) {
     return {
@@ -506,7 +554,7 @@ async function searchQuestionFinder(body = {}, user = null) {
   const dbUser = await userStore.findUserById(user.id);
   if (!dbUser) throwHttpError("Log in to use your two free Question Finder searches.", 401);
 
-  const key = questionFinderSearchKey(query, syllabusIds);
+  const key = questionFinderSearchKey(exact ? canonicalQuestionIdentifier(query) : query, syllabusIds, paperNumbers);
   if (!matches.length) {
     return {
       matches: [],
@@ -540,11 +588,11 @@ async function assertQuestionPdfAccess(body = {}, user) {
   });
   if (access.hasPaidEntitlement) return;
 
-  const requestedIds = Array.isArray(body.questionIds) ? body.questionIds.map(String) : [];
+  const requestedIds = Array.isArray(body.questionIds) ? body.questionIds.map(canonicalQuestionIdentifier) : [];
   const allowedIds = new Set(
     (await questionFinderSearches(user))
       .filter((search) => search.source === questionSearchStore.TRIAL_SEARCH_SOURCE)
-      .flatMap((search) => search.questionIds || [])
+      .flatMap((search) => search.questionIds || []).map(canonicalQuestionIdentifier)
   );
   if (!requestedIds.length || requestedIds.some((id) => !allowedIds.has(id))) {
     throwHttpError("These questions are not part of one of your free searches.", 403);
@@ -559,178 +607,210 @@ async function assertQuestionPreviewAccess(questionId, user) {
   const allowedIds = new Set(
     (await questionFinderSearches(user))
       .filter((search) => search.source === questionSearchStore.TRIAL_SEARCH_SOURCE)
-      .flatMap((search) => search.questionIds || [])
+      .flatMap((search) => search.questionIds || []).map(canonicalQuestionIdentifier)
   );
-  if (!allowedIds.has(questionId)) throwHttpError("This question is not part of one of your free searches.", 403);
+  if (!allowedIds.has(canonicalQuestionIdentifier(questionId))) throwHttpError("This question is not part of one of your free searches.", 403);
+}
+
+function canonicalQuestionIdentifier(value) {
+  const id = String(value).trim().toUpperCase();
+  const legacy = id.match(/^(0478|9618)-(?:19|20)([0-9]{2})-(FM|MJ|ON)-([0-9]{2})-(Q[0-9]+(?:-[A-Z0-9]+)*)$/);
+  if (!legacy) return id;
+  const [, syllabus, year, session, component, question] = legacy;
+  const season = { FM: "M", MJ: "S", ON: "W" }[session];
+  return [syllabus, season + year, "QP", component, question].join("-");
 }
 
 function questionById(id) {
-  return questionSearchIndex().find((question) => question.id === id) || null;
+  const canonical = canonicalQuestionIdentifier(id);
+  return questionSearchIndex().find(question => canonicalQuestionIdentifier(question.id) === canonical) || null;
 }
 
-async function gradeQuestionAnswer(body = {}, user) {
-  if (!openaiApiKey) throwHttpError("AI grading is not configured. Set OPENAI_API_KEY on the server.", 503);
+async function ragIndex() {
+  if (!process.env.PAPERLENS_RAG_INDEX_DIR && !isProduction && !fs.existsSync(ragIndexDirectory)) return null;
+  if (!ragIndexPromise) {
+    ragIndexPromise = Promise.resolve().then(() => loadProductionRagIndex({
+      directory: ragIndexDirectory,
+      baselinePath: ragBaselinePath,
+      embeddingProvider: loadEmbeddingProvider(process.env.RAG_EMBEDDING_PROVIDER_MODULE, rootDir)
+    })).catch(() => {
+      ragIndexPromise = undefined;
+      throwHttpError("The verified question index is temporarily unavailable.", 503);
+    });
+  }
+  return ragIndexPromise;
+}
 
-  const question = questionById(String(body.questionId || ""));
-  const userAnswer = String(body.userAnswer || "").trim();
-  if (!question) throwHttpError("Question not found.", 404);
-  if (!userAnswer) throwHttpError("Enter your answer before checking it.", 400);
-  if (userAnswer.length > 5000) throwHttpError("Answer is too long. Keep it under 5000 characters.", 400);
+async function canonicalQuestion(id, required = false) {
+  const index = await ragIndex();
+  if (required && !index) throwHttpError("The verified question index is temporarily unavailable.", 503);
+  const match = await index?.getQuestion(canonicalQuestionIdentifier(id));
+  if (required && !match) throwHttpError("Question not found.", 404);
+  return match ?? null;
+}
 
+function paperCatalogueLabel({ syllabusCode, component, session, year }) {
+  const season = { FM: "F/M", MJ: "M/J", ON: "O/N" }[session];
+  return [syllabusCode, component, season, String(year).slice(-2)].join("/");
+}
+
+function catalogueQuestion(record) {
+  const { questionId, syllabusId, syllabusCode, year, session, component, questionReference } = record.identity;
+  const paper = paperCatalogueLabel({ syllabusCode, component, session, year });
+  const scope = record.content.subQuestionStructure[0];
+  const withdrawn = record.content.subQuestionStructure
+    .flatMap(item => item.markScheme?.entries || []).filter(entry => entry.assessmentStatus === "WITHDRAWN_BY_SCHEME");
+  return {
+    id: questionId, syllabusId, syllabus: syllabusCode, year, component,
+    paperNumber: Number(component[0]), source: `${paper} Q${questionReference}`, paper,
+    ref: `Q${questionReference}`,
+    question: scope.prompt || record.content.questionText.slice(0, 380),
+    knowledge: record.metadata.topic || "Computer Science",
+    sourceReferences: record.sourceReferences,
+    assessmentStatus: withdrawn.length ? "WITHDRAWN_BY_SCHEME" : "ASSESSABLE",
+    ...(withdrawn.length ? { officialNotice: withdrawn.flatMap(entry => entry.answerText).join("\n") } : {})
+  };
+}
+
+function summaryMatch(summary, score) {
+  const { identity, questionText, sourceReferences, assessmentStatus, officialNotice } = summary;
+  const { questionId, syllabusId, syllabusCode, component, questionReference, session, year } = identity;
+  const paper = paperCatalogueLabel({ syllabusCode, component, session, year });
+  return {
+    id: questionId, syllabusId, paperNumber: Number(component[0]), paper, ref: `Q${questionReference}`,
+    source: `${paper} Q${questionReference}`, question: questionText || "", score,
+    knowledge: "Computer Science",
+    sourceReferences, assessmentStatus, officialNotice
+  };
+}
+
+async function findCanonicalMatches(index, query, syllabusIds, paperNumbers, exact) {
+  if (!paperNumbers.length) return [];
+  if (exact) {
+    const result = await index.getQuestion(canonicalQuestionIdentifier(query));
+    if (!result) return [];
+    const match = catalogueQuestion(result.record);
+    return syllabusIds.includes(match.syllabusId) && paperNumbers.includes(match.paperNumber)
+      ? [{ ...match, selectedScopeId: result.scopeId }]
+      : [];
+  }
+  return (await index.search(query, { filters: { syllabusIds, paperNumbers }, limit: 100 }))
+    .map(({ summary, score }) => summaryMatch(summary, score));
+}
+
+function scopedSourceReferences(record, scopeId) {
+  const references = record.sourceReferences;
+  if (!scopeId || scopeId === record.identity.questionId) return references;
+  const scope = record.content.subQuestionStructure.find(item => item.questionId === scopeId);
+  const restricted = (reference, scopePages) => {
+    const pages = reference.pages.filter(page => scopePages.includes(page));
+    return pages.length ? { ...reference, pages, pageStart: pages[0], pageEnd: pages.at(-1) } : null;
+  };
+  return {
+    questionPaper: restricted(references.questionPaper, scope.physicalPages),
+    markScheme: restricted(references.markScheme, (scope.markScheme?.entries || []).flatMap(entry => entry.sourcePages))
+  };
+}
+
+const figureURL = (questionId, nodeId) =>
+  `/api/question-figure?${new URLSearchParams({ questionId, nodeId })}`;
+
+async function viewCanonicalQuestion(questionId, user) {
+  const { record, scopeId, withdrawn } = await canonicalQuestion(questionId, true);
+  const question = catalogueQuestion(record);
+  if (!withdrawn) await assertQuestionPreviewAccess(question.id, user);
+  const [root, ...leaves] = record.content.subQuestionStructure;
+  const structures = root.semanticNodes.map(node => node.visualAsset && node.assetSha256
+    ? { ...node, visualAssetUrl: figureURL(question.id, node.nodeId) }
+    : node);
+  return {
+    ...question,
+    selectedScopeId: scopeId,
+    renderingContract: { renderedFlow: root.renderedFlow, structures },
+    assessmentScopes: (leaves.length ? leaves : [root]).map(({ semanticNodes, renderedFlow, ...scope }) => {
+      const evidence = resolveEvidence(record, scope.questionId, "grade");
+      return {
+        ...scope,
+        gradingStatus: evidence.status,
+        ...(evidence.status === VISUAL_REQUIRED && { visualEvidence: evidence.visualEvidence })
+      };
+    })
+  };
+}
+
+async function sendQuestionFigure(res, parameters, user) {
+  const questionId = String(parameters.get("questionId") || "");
+  const nodeId = String(parameters.get("nodeId") || "");
+  const { record, withdrawn } = await canonicalQuestion(questionId, true);
+  if (!withdrawn) await assertQuestionPreviewAccess(record.identity.questionId, user);
+  const asset = await (await ragIndex()).getQuestionAsset({ questionId: record.identity.questionId, nodeId });
+  if (!asset) throwHttpError("Question image not found.", 404);
+  res.writeHead(200, {
+    "Content-Type": asset.contentType,
+    "Cache-Control": "private, max-age=300",
+    "X-Content-Type-Options": "nosniff"
+  });
+  res.end(asset.bytes);
+}
+
+async function similarCanonicalQuestions(questionId, user) {
+  const { record, withdrawn } = await canonicalQuestion(questionId, true);
+  if (withdrawn) return [];
+  await assertQuestionPreviewAccess(record.identity.questionId, user);
+  return (await (await ragIndex()).search(record.content.questionText, {
+    filters: { syllabusIds: [record.identity.syllabusId] },
+    excludeQuestionId: record.identity.questionId,
+    limit: 8
+  })).map(({ summary, score }) => summaryMatch(summary, score));
+}
+
+async function reviewCanonicalQuestion(body, user, task) {
+  const questionId = String(body.questionId || "");
+  const { record, scopeId: originalScope, withdrawn } = await canonicalQuestion(questionId, true);
+  const question = catalogueQuestion(record);
+  if (withdrawn) {
+    return {
+      ok: false, status: "WITHDRAWN_BY_SCHEME", questionId: question.id, scopeId: originalScope,
+      officialNotice: question.officialNotice, sourceReferences: question.sourceReferences
+    };
+  }
   await assertQuestionPreviewAccess(question.id, user);
-
-  const part = normalisePracticePart(body.part);
-  const maxScore = estimateQuestionMaxScore(question);
-  const grading = await gradeWithOpenAI(question, userAnswer, maxScore, part);
+  const leafId = canonicalQuestionIdentifier(body.scopeId || originalScope || question.id);
+  const scope = { questionId: question.id, scopeId: leafId };
+  if (originalScope && originalScope !== question.id && leafId !== originalScope) {
+    return { ok: false, status: "UNKNOWN_SCOPE", ...scope };
+  }
+  const evidence = resolveEvidence(record, leafId, task);
+  if (evidence.status === VISUAL_REQUIRED) {
+    return { ok: false, questionId: question.id, sourceReferences: question.sourceReferences, ...evidence };
+  }
+  if (evidence.status !== "BOUND") return { ok: false, ...scope, ...evidence };
+  const answer = body.userAnswer;
+  if (task === "grade" && (typeof answer !== "string" || !answer.trim() || answer.length > 5000)) {
+    return { ok: false, status: "INVALID_ANSWER", ...scope };
+  }
+  if (!openaiApiKey) throwHttpError("Grounded AI is not configured on the server.", 503);
+  let providerResult;
+  const result = await reviewQuestion(record, { task, leafId, answer }, async bound => {
+    providerResult = await requestGroundedOpenAI({ record, evidence: bound, apiKey: openaiApiKey, model: openaiGradingModel });
+    return providerResult;
+  });
+  if (result.status !== "VERIFIED_SOURCE_REFERENCES") return { ok: false, ...scope, ...result };
   return {
-    ok: true,
-    questionId: question.id,
-    source: question.source,
-    knowledge: question.knowledge,
-    sectionTitle: question.sectionTitle,
-    grading
-  };
-}
-
-function normalisePracticePart(part) {
-  if (!part || typeof part !== "object") return null;
-  return {
-    label: String(part.label || "").slice(0, 40),
-    prompt: canonicalDisplayText(part.prompt || "").slice(0, 1200),
-    markScheme: String(part.markScheme || "").slice(0, 2000)
-  };
-}
-
-function estimateQuestionMaxScore(question) {
-  const answer = String(question.answer || "").replace(/^MS:\s*/i, "");
-  const points = answer
-    .split(/;|\n|(?:\.\s+)/)
-    .map((point) => point.trim())
-    .filter((point) => point.length >= 8);
-  return Math.min(8, Math.max(1, points.length || 1));
-}
-
-async function gradeWithOpenAI(question, userAnswer, maxScore, part = null) {
-  const response = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${openaiApiKey}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      model: openaiGradingModel,
-      input: [
-        {
-          role: "system",
-          content:
-            "You are a strict but helpful CAIE IGCSE Computer Science examiner. Mark only against the supplied mark scheme. Award credit for equivalent wording, identify vague or incorrect statements, and keep feedback concise."
-        },
-        {
-          role: "user",
-          content: JSON.stringify({
-            task: "Grade the student's answer against the mark scheme.",
-            source: question.source,
-            syllabusSection: question.sectionTitle,
-            topic: question.knowledge,
-            question: part?.prompt || question.question,
-            subQuestion: part?.label || "",
-            markScheme: part?.markScheme || question.answer,
-            estimatedMaxScore: maxScore,
-            studentAnswer: userAnswer
-          })
-        }
-      ],
-      text: {
-        format: {
-          type: "json_schema",
-          name: "paperlens_answer_grading",
-          strict: true,
-          schema: gradingSchema()
-        }
+    ok: true, questionId: question.id, source: question.source, ...result,
+    ...(task === "grade" && {
+      grading: {
+        score: result.score,
+        maxScore: result.maxScore,
+        awardedPoints: normaliseStringList(providerResult.awardedPoints),
+        missedPoints: normaliseStringList(providerResult.missedPoints),
+        issues: Array.isArray(providerResult.issues)
+          ? providerResult.issues.filter(issue => typeof issue?.type === "string" && typeof issue.comment === "string")
+          : [],
+        feedback: result.text,
+        improvedAnswer: typeof providerResult.improvedAnswer === "string" ? providerResult.improvedAnswer.trim() : ""
       }
     })
-  });
-
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throwHttpError(payload.error?.message || "AI grading request failed.", 502);
-  }
-
-  const text = responseOutputText(payload);
-  if (!text) throwHttpError("AI grading returned an empty response.", 502);
-
-  try {
-    return normaliseGrading(JSON.parse(text), maxScore);
-  } catch {
-    throwHttpError("AI grading returned an invalid response.", 502);
-  }
-}
-
-function gradingSchema() {
-  return {
-    type: "object",
-    additionalProperties: false,
-    required: ["score", "maxScore", "awardedPoints", "missedPoints", "issues", "feedback", "improvedAnswer"],
-    properties: {
-      score: { type: "number", minimum: 0 },
-      maxScore: { type: "number", minimum: 1 },
-      awardedPoints: {
-        type: "array",
-        items: { type: "string" }
-      },
-      missedPoints: {
-        type: "array",
-        items: { type: "string" }
-      },
-      issues: {
-        type: "array",
-        items: {
-          type: "object",
-          additionalProperties: false,
-          required: ["type", "comment"],
-          properties: {
-            type: {
-              type: "string",
-              enum: ["too vague", "missing keyword", "wrong concept", "not enough detail", "repeated point", "off task"]
-            },
-            comment: { type: "string" }
-          }
-        }
-      },
-      feedback: { type: "string" },
-      improvedAnswer: { type: "string" }
-    }
-  };
-}
-
-function responseOutputText(payload) {
-  if (typeof payload.output_text === "string") return payload.output_text;
-  for (const item of payload.output || []) {
-    for (const content of item.content || []) {
-      if (content.type === "output_text" && typeof content.text === "string") return content.text;
-    }
-  }
-  return "";
-}
-
-function normaliseGrading(grading, fallbackMaxScore) {
-  const maxScore = clampNumber(grading.maxScore, 1, 20, fallbackMaxScore);
-  return {
-    score: clampNumber(grading.score, 0, maxScore, 0),
-    maxScore,
-    awardedPoints: normaliseStringList(grading.awardedPoints),
-    missedPoints: normaliseStringList(grading.missedPoints),
-    issues: Array.isArray(grading.issues)
-      ? grading.issues
-          .map((issue) => ({
-            type: String(issue?.type || "not enough detail"),
-            comment: String(issue?.comment || "").trim()
-          }))
-          .filter((issue) => issue.comment)
-          .slice(0, 6)
-      : [],
-    feedback: String(grading.feedback || "").trim(),
-    improvedAnswer: String(grading.improvedAnswer || "").trim()
   };
 }
 
@@ -738,12 +818,6 @@ function normaliseStringList(value) {
   return Array.isArray(value)
     ? value.map((item) => String(item || "").trim()).filter(Boolean).slice(0, 8)
     : [];
-}
-
-function clampNumber(value, min, max, fallback) {
-  const number = Number(value);
-  if (!Number.isFinite(number)) return fallback;
-  return Math.min(max, Math.max(min, number));
 }
 
 async function questionFinderSearches(user) {
@@ -774,18 +848,28 @@ function normaliseSyllabusIds(value) {
   return [...new Set(values.map(String).filter((id) => supported.has(id)))];
 }
 
-function questionFinderSearchKey(query, syllabusIds) {
-  return crypto.createHash("sha256").update(`${normaliseSearchText(query)}|${[...syllabusIds].sort().join(",")}`).digest("hex");
+function normalisePaperNumbers(value) {
+  if (value === undefined) return [1, 2, 3, 4];
+  if (!Array.isArray(value) || value.some(number => ![1, 2, 3, 4].includes(number))) {
+    throwHttpError("Select valid Paper numbers.", 400);
+  }
+  return [...new Set(value)].sort();
 }
 
-function findQuestionMatches(query, syllabusIds = Object.keys(syllabusPaperConfigs)) {
+function questionFinderSearchKey(query, syllabusIds, paperNumbers) {
+  const original = `${normaliseSearchText(query)}|${[...syllabusIds].sort().join(",")}`;
+  const suffix = paperNumbers.length === 4 ? "" : `|${paperNumbers.join(",")}`;
+  return crypto.createHash("sha256").update(original + suffix).digest("hex");
+}
+
+function findQuestionMatches(query, syllabusIds, paperNumbers) {
   const normalisedQuery = normaliseSearchText(query);
   const queryTokens = searchTokens(query);
   if (!normalisedQuery || !queryTokens.length) return [];
 
   const allowedSyllabuses = new Set(normaliseSyllabusIds(syllabusIds));
   return groupQuestionMatches(questionSearchIndex()
-    .filter((entry) => allowedSyllabuses.has(entry.syllabusId))
+    .filter((entry) => canonicalQuestionIdentifier(entry.id) !== withdrawnQuestionId && allowedSyllabuses.has(entry.syllabusId) && paperNumbers.includes(entry.paperNumber))
     .map((entry) => {
       const exactPhrase = entry.searchText.includes(normalisedQuery);
       const tokenScore = queryTokens.reduce((total, token) => {
@@ -812,6 +896,7 @@ function questionSearchIndex() {
     const chapterTitle = chapter ? `${chapter.chapter}. ${chapter.title}` : "";
     const tags = extractSearchTerms(`${hit.knowledge} ${questionText} ${hit.answer} ${sectionTitle} ${chapterTitle}`);
     const source = hit.ref ? `${hit.paper} ${hit.ref}` : hit.paper;
+    const component = hit.component || paperParts(hit.paper)?.component || String(hit.canonicalQuestionId || "").split("-")[3];
     const searchBody = [hit.knowledge, questionText, hit.answer, sectionTitle, chapterTitle, tags.join(" ")].join(" ");
 
     return {
@@ -819,6 +904,7 @@ function questionSearchIndex() {
       question: questionText,
       syllabusId: hit.syllabusId || paperParts(hit.paper)?.syllabusId || "caie-igcse-0478",
       id: questionId(hit, index),
+      paperNumber: Number(String(component || "")[0]),
       index,
       source,
       sectionTitle,
@@ -884,8 +970,13 @@ function uniqueValues(values) {
 async function buildQuestionPdf(body = {}) {
   const requestedIds = Array.isArray(body.questionIds) ? body.questionIds.map(String) : [];
   const includeMarkScheme = body.includeMarkScheme !== false;
-  const index = new Map(questionSearchIndex().map((question) => [question.id, question]));
-  const questions = requestedIds.map((id) => index.get(id)).filter(Boolean);
+  const rag = await ragIndex();
+  const questions = rag
+    ? (await Promise.all(requestedIds.map(id => rag.getQuestion(canonicalQuestionIdentifier(id))))).filter(result => result && !result.withdrawn)
+      .map(({ record }) => ({
+        ...catalogueQuestion(record), question: record.content.questionText, answer: record.content.markSchemeText
+      }))
+    : requestedIds.filter(id => canonicalQuestionIdentifier(id) !== withdrawnQuestionId).map(questionById).filter(Boolean);
   if (!questions.length) throwHttpError("Select at least one indexed question.", 400);
 
   const title = `${String(body.query || "Custom").trim() || "Custom"} practice set`;
@@ -1246,12 +1337,29 @@ function rateLimitConfig(pathname) {
   if (pathname.startsWith("/api/auth/")) return { name: "auth", limit: 30, windowMs: 60_000 };
   if (pathname.startsWith("/api/billing/")) return { name: "billing", limit: 60, windowMs: 60_000 };
   if (pathname === "/api/question-search") return { name: "question-search", limit: 30, windowMs: 60_000 };
-  if (pathname === "/api/grade-answer") return { name: "grade-answer", limit: 12, windowMs: 60_000 };
+  if (["/api/grade-answer", "/api/explain-question"].includes(pathname)) {
+    return { name: "grounded-ai-review", limit: 12, windowMs: 60_000 };
+  }
+  if (["/api/question-viewer", "/api/similar-questions"].includes(pathname)) {
+    return { name: "question-viewer", limit: 60, windowMs: 60_000 };
+  }
   return null;
 }
 
 function clientAddress(req) {
   return String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+}
+
+function resolvePublicOrigin(value) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password ||
+        url.pathname !== "/" || url.search || url.hash) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
 }
 
 function assertTrustedOrigin(req) {
@@ -1265,7 +1373,7 @@ function assertTrustedOrigin(req) {
     throwHttpError("Invalid Origin header.", 403);
   }
 
-  if (originUrl.origin !== requestOrigin(req)) {
+  if (originUrl.origin !== (publicOrigin || requestOrigin(req))) {
     throwHttpError("Request origin is not allowed.", 403);
   }
 }

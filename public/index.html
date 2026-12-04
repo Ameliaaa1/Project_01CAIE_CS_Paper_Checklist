@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Manrope:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css?v=practice-modes-22" />
+    <link rel="stylesheet" href="/styles.css?v=grounded-viewer-1" />
   </head>
   <body>
     <header class="topbar">
@@ -143,11 +143,19 @@
                 <input class="question-syllabus-input" type="checkbox" value="caie-as-a-level-9618" checked />
                 <span>
                   <strong>Cambridge International AS & A Level Computer Science</strong>
-                  <small>9618 · Paper 1 and Paper 2</small>
+                  <small>9618 · Papers 1–4</small>
                 </span>
               </label>
             </fieldset>
-            <label for="questionFinderInput">Knowledge point</label>
+            <label for="questionFinderPaper">Paper</label>
+            <select id="questionFinderPaper">
+              <option value="">All papers</option>
+              <option value="1">Paper 1</option>
+              <option value="2">Paper 2</option>
+              <option value="3">Paper 3 · 9618</option>
+              <option value="4">Paper 4 · 9618</option>
+            </select>
+            <label for="questionFinderInput">Knowledge point or question ID</label>
             <div class="question-search-row">
               <input
                 id="questionFinderInput"
@@ -232,16 +240,23 @@
       <section class="igcse-hub" id="as-a-level-9618">
         <div class="section-head">
           <p class="eyebrow">AS & A Level 9618</p>
-          <h2>AS paper framework.</h2>
-          <p>
-            Paper 1 and Paper 2 follow the same checklist pattern as 0478, with AS-level theory fundamentals and
-            problem-solving content separated into focused boards.
-          </p>
+          <h2>AS &amp; A Level Computer Science</h2>
+          <p>Review AS theory and programming in Papers 1 and 2, and A Level theory and practical programming in Papers 3 and 4.</p>
         </div>
 
         <div class="syllabus-shell">
           <section class="empty-board past-paper-board full-past-paper-board archive-after-finder" id="9618-past-paper-archive">
-            <span class="board-label">Past paper archive</span>
+            <div class="archive-toolbar">
+              <span class="board-label">Past paper archive</span>
+              <label for="pastPaper9618Filter">Filter by paper</label>
+              <select id="pastPaper9618Filter">
+                <option value="">Papers 1–4</option>
+                <option value="1">Paper 1</option>
+                <option value="2">Paper 2</option>
+                <option value="3">Paper 3</option>
+                <option value="4">Paper 4</option>
+              </select>
+            </div>
             <div class="past-paper-catalog combined-past-paper-catalog" id="pastPaperArchive9618"></div>
           </section>
 
@@ -273,6 +288,38 @@
               <section class="empty-board checklist-board" id="9618-paper-2-checklist">
                 <span class="board-label">Checklist</span>
                 <div class="syllabus-checklist" id="paper9618Paper2Checklist"></div>
+              </section>
+            </div>
+          </article>
+
+          <article class="paper-group" id="9618-paper-3">
+            <div class="paper-heading">
+              <span class="zone-icon">P3</span>
+              <div>
+                <p class="eyebrow">Paper 3</p>
+                <h3>Advanced Theory</h3>
+              </div>
+            </div>
+            <div class="paper-sections">
+              <section class="empty-board checklist-board" id="9618-paper-3-checklist">
+                <span class="board-label">Checklist</span>
+                <div class="syllabus-checklist" id="paper9618Paper3Checklist"></div>
+              </section>
+            </div>
+          </article>
+
+          <article class="paper-group" id="9618-paper-4">
+            <div class="paper-heading">
+              <span class="zone-icon">P4</span>
+              <div>
+                <p class="eyebrow">Paper 4</p>
+                <h3>Practical</h3>
+              </div>
+            </div>
+            <div class="paper-sections">
+              <section class="empty-board checklist-board" id="9618-paper-4-checklist">
+                <span class="board-label">Checklist</span>
+                <div class="syllabus-checklist" id="paper9618Paper4Checklist"></div>
               </section>
             </div>
           </article>
@@ -310,32 +357,46 @@
             <div class="practice-meta" id="practiceMeta"></div>
             <div class="practice-part-list" id="practicePartList" aria-label="Question parts"></div>
             <button class="practice-preview-link" id="practicePreviewButton" type="button">Open original question</button>
+            <div class="practice-canonical" id="practiceCanonicalContent"></div>
           </div>
           <form class="practice-answer-pane" id="practiceForm">
-            <div class="practice-mode-tabs" aria-label="Answer mode">
-              <button type="button" class="is-active" data-practice-mode="free">Free answer</button>
-              <button type="button" data-practice-mode="template">Keyword blanks</button>
-              <button type="button" data-practice-mode="outline">Answer frame</button>
-            </div>
             <div class="practice-current-question">
-              <span id="practiceQuestionLabel">Question 1</span>
+              <span id="practiceQuestionLabel"></span>
               <p id="practiceQuestionText"></p>
             </div>
-            <label for="practiceAnswer">Your answer</label>
-            <div class="practice-template" id="practiceTemplate" hidden></div>
-            <div class="keyword-input-grid" id="keywordInputGrid" hidden></div>
-            <textarea id="practiceAnswer" rows="8" placeholder="Write your exam-style answer here..."></textarea>
-            <div class="practice-actions">
-              <button class="practice-submit" id="practiceSubmitButton" type="submit">Check answer</button>
-              <span class="practice-status" id="practiceStatus" aria-live="polite"></span>
-            </div>
+            <div id="practiceAssessmentNotice" class="practice-notice" role="status" hidden></div>
+            <details class="practice-official-scheme" id="practiceOfficialScheme" hidden>
+              <summary>Official mark scheme</summary>
+              <div id="practiceSchemeContent"></div>
+            </details>
+            <fieldset class="practice-answer-fields" id="practiceAnswerFields">
+              <legend class="screen-reader-only">Answer and explanation</legend>
+              <div class="practice-mode-tabs" aria-label="Answer mode">
+                <button type="button" class="is-active" data-practice-mode="free">Free answer</button>
+                <button type="button" data-practice-mode="template">Keyword blanks</button>
+                <button type="button" data-practice-mode="outline">Answer frame</button>
+              </div>
+              <label for="practiceAnswer">Your answer</label>
+              <div class="practice-template" id="practiceTemplate" hidden></div>
+              <div class="keyword-input-grid" id="keywordInputGrid" hidden></div>
+              <textarea id="practiceAnswer" rows="8" placeholder="Write your exam-style answer here..."></textarea>
+              <div class="practice-actions">
+                <button class="practice-submit" id="practiceSubmitButton" type="submit">Check answer</button>
+                <button class="practice-preview-link" id="practiceExplainButton" type="button">Explain with sources</button>
+              </div>
+            </fieldset>
+            <p class="practice-status" id="practiceStatus" aria-live="polite"></p>
+            <details class="practice-related" id="practiceRelated" hidden>
+              <summary>Find similar questions</summary>
+              <div id="practiceRelatedContent"></div>
+            </details>
             <div class="practice-feedback" id="practiceFeedback" hidden></div>
           </form>
         </div>
       </div>
     </div>
 
-    <script src="/assets/paperlens-data.js?v=practice-modes-22"></script>
-    <script src="/app.js?v=practice-modes-22"></script>
+    <script src="/assets/paperlens-data.js?v=grounded-viewer-1"></script>
+    <script src="/app.js?v=grounded-viewer-1"></script>
   </body>
 </html>

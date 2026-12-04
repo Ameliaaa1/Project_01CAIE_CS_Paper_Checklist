@@ -57,6 +57,20 @@ const syllabusDisplayGroups = [
         paperId: "9618-paper-2",
         checklistId: "9618-paper-2-checklist",
         checklistContainerId: "paper9618Paper2Checklist"
+      },
+      {
+        paperKey: "paper3",
+        title: "Paper 3: Advanced Theory",
+        paperId: "9618-paper-3",
+        checklistId: "9618-paper-3-checklist",
+        checklistContainerId: "paper9618Paper3Checklist"
+      },
+      {
+        paperKey: "paper4",
+        title: "Paper 4: Practical",
+        paperId: "9618-paper-4",
+        checklistId: "9618-paper-4-checklist",
+        checklistContainerId: "paper9618Paper4Checklist"
       }
     ]
   }
@@ -78,6 +92,9 @@ const syllabusPaperConfigs = {
   }
 };
 const previewRecentPaperSessions = 1;
+const advancedSyllabusId = "caie-as-a-level-9618";
+const withdrawnStatus = "WITHDRAWN_BY_SCHEME";
+const visualSchemeStatus = "VISUAL_MARK_SCHEME_REQUIRED";
 
 const state = {
   docs: [],
@@ -96,6 +113,9 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 let browserPastPaperQuestionBank = [];
+let questionFinderRequest = 0;
+let practiceRequest = 0;
+let practiceReviewRequest = 0;
 
 $("targetScore")?.addEventListener("input", (event) => {
   $("targetLabel").textContent = `${event.target.value}%`;
@@ -127,18 +147,23 @@ $("questionFinderSearch")?.addEventListener("submit", async (event) => {
 $("questionFinderInput")?.addEventListener("input", (event) => {
   if (!event.target.value.trim()) renderQuestionFinderResults("");
 });
-document.querySelectorAll(".question-syllabus-input").forEach((input) => {
+[...document.querySelectorAll(".question-syllabus-input"), $("questionFinderPaper")].filter(Boolean).forEach((input) => {
   input.addEventListener("change", () => {
+    questionFinderRequest++;
     state.questionMatches = [];
     const results = $("questionFinderResults");
-    if (results) results.innerHTML = `<p class="question-empty-state">Enter a knowledge point to search the selected syllabus.</p>`;
+    if (results) results.innerHTML = '<p class="question-empty-state">Search the selected papers.</p>';
+    if ($("questionFinderStatus")) $("questionFinderStatus").textContent = "Search the selected papers.";
     renderQuestionFinderSuggestions();
   });
 });
+$("pastPaper9618Filter")?.addEventListener("change", () => renderPastPaperArchive("pastPaperArchive9618", advancedSyllabusId));
 $("questionImageCloseButton")?.addEventListener("click", closeQuestionImageModal);
 $("paperCloseButton")?.addEventListener("click", closePaperModal);
 $("practiceCloseButton")?.addEventListener("click", closePracticeModal);
 $("practiceForm")?.addEventListener("submit", submitPracticeAnswer);
+$("practiceExplainButton")?.addEventListener("click", () => requestPracticeReview("explain"));
+$("practiceRelated")?.addEventListener("toggle", loadSimilarQuestions);
 $("practicePreviewButton")?.addEventListener("click", openActivePracticePreview);
 $("practicePartList")?.addEventListener("click", handlePracticePartClick);
 document.querySelectorAll("[data-practice-mode]").forEach((button) => {
@@ -245,13 +270,13 @@ function renderSyllabusChecklists() {
   syllabusDisplayGroups.forEach((group) => {
     const papers = syllabusPapers(group.syllabusId);
     group.papers.forEach((paper) => {
-      renderSyllabusChecklist(paper.checklistContainerId, papers[paper.paperKey], group.syllabusId);
+      renderSyllabusChecklist(paper.checklistContainerId, papers[paper.paperKey], group.syllabusId, paper.paperKey);
     });
   });
   applyAccessState();
 }
 
-function renderSyllabusChecklist(containerId, chapters, syllabusId = defaultSyllabusId) {
+function renderSyllabusChecklist(containerId, chapters = [], syllabusId = defaultSyllabusId, paperKey = "") {
   const container = $(containerId);
   if (!container) return;
 
@@ -260,33 +285,33 @@ function renderSyllabusChecklist(containerId, chapters, syllabusId = defaultSyll
       const chapterStats = probabilityForChapter(chapter);
       const locked = isLockedChapter(chapter);
       return `
-      <article class="syllabus-chapter ${locked ? "is-locked" : ""}" id="${chapterId(chapter.chapter, syllabusId)}" data-access-locked="${locked}">
+      <article class="syllabus-chapter ${locked ? "is-locked" : ""}" id="${chapterId(chapter.chapter, syllabusId, paperKey)}" data-access-locked="${locked}">
         <h3>
           <span>${chapter.chapter}. ${chapter.title}</span>
           ${probabilityBadge(chapterStats)}
         </h3>
-        ${chapterSectionList(chapter, syllabusId)}
+        ${chapterSectionList(chapter, syllabusId, paperKey)}
       </article>
     `;
     })
     .join("");
 }
 
-function chapterSectionList(chapter, syllabusId = defaultSyllabusId) {
+function chapterSectionList(chapter, syllabusId = defaultSyllabusId, paperKey = "") {
   return `
     <div class="syllabus-section-list">
       ${chapter.sections
         .map((section) => {
           const sectionStats = probabilityForSection(section);
           return `
-          <section class="syllabus-section" id="${sectionId(section.code, syllabusId)}">
+          <section class="syllabus-section" id="${sectionId(section.code, syllabusId, paperKey)}">
             <h4>
               <span>${sectionDisplayTitle(section)}</span>
               ${probabilityBadge(sectionStats)}
             </h4>
             ${sectionChecklist(section)}
             ${sectionVisual(section)}
-            ${sectionExamQuestions(section, syllabusId)}
+            ${sectionExamQuestions(section, syllabusId, paperKey)}
           </section>
         `;
         })
@@ -469,12 +494,16 @@ function idPrefixForSyllabus(syllabusId) {
   return syllabusId === defaultSyllabusId ? "" : `${slugPart(syllabusId)}-`;
 }
 
-function chapterId(chapter, syllabusId = defaultSyllabusId) {
-  return `${idPrefixForSyllabus(syllabusId)}chapter-${slugPart(chapter)}`;
+function checklistIdPrefix(syllabusId, paperKey) {
+  return `${idPrefixForSyllabus(syllabusId)}${paperKey === "paper4" ? "paper-4-" : ""}`;
 }
 
-function sectionId(code, syllabusId = defaultSyllabusId) {
-  return `${idPrefixForSyllabus(syllabusId)}section-${slugPart(code)}`;
+function chapterId(chapter, syllabusId = defaultSyllabusId, paperKey = "") {
+  return `${checklistIdPrefix(syllabusId, paperKey)}chapter-${slugPart(chapter)}`;
+}
+
+function sectionId(code, syllabusId = defaultSyllabusId, paperKey = "") {
+  return `${checklistIdPrefix(syllabusId, paperKey)}section-${slugPart(code)}`;
 }
 
 function sectionChecklist(section) {
@@ -492,9 +521,11 @@ function paperDownloadTargetForSection(section) {
   return syllabusDisplayGroups.find((group) => group.syllabusId === syllabusId)?.pastPaperArchiveId || "past-paper-archive";
 }
 
-function sectionExamQuestions(section, syllabusId = defaultSyllabusId) {
+function sectionExamQuestions(section, syllabusId = defaultSyllabusId, paperKey = "") {
   const hits = questionSearchIndex()
-    .filter((hit) => (hit.syllabusId || defaultSyllabusId) === syllabusId && hit.section === section.code)
+    .filter((hit) => (hit.syllabusId || defaultSyllabusId) === syllabusId && hit.section === section.code
+      && (!paperKey || paperParts(hit.paper)?.component[0] === paperKey.slice(-1))
+      && hit.assessmentStatus !== withdrawnStatus)
     .map((hit) => ({ ...hit, question: exactQuestionTextForHit(hit) }));
   const groups = hits.map((hit) => ({
     title: hit.knowledge,
@@ -515,7 +546,7 @@ function sectionExamQuestions(section, syllabusId = defaultSyllabusId) {
             <article class="exam-pattern">
               <div class="exam-pattern-head">
                 <span class="pattern-meta">
-                  <a class="knowledge-tag" href="#${sectionId(section.code, syllabusId)}">${escapeHtml(pattern.knowledge)}</a>
+                  <a class="knowledge-tag" href="#${sectionId(section.code, syllabusId, paperKey)}">${escapeHtml(pattern.knowledge)}</a>
                   ${pattern.sources
                     .map((source) => paperSourceTag(source, section))
                     .join("")}
@@ -888,10 +919,7 @@ function paperPdfUrl(session, type, component) {
 function paperPdfUrlForQuestion(question, type = "qp") {
   const key = type === "ms" ? "markScheme" : "questionPaper";
   const reference = question?.sourceReferences?.[key];
-  const url = String(reference?.url || "").trim();
-  if (!url) return "";
-  const page = Number(reference.pageStart || reference.pages?.[0]);
-  return Number.isInteger(page) && page > 0 ? `${url}#page=${page}` : url;
+  return safeOfficialPdfUrl(reference);
 }
 
 function localPastPaperFolder(session) {
@@ -957,7 +985,8 @@ async function loadBrowserQuestionIndex() {
     browserPastPaperQuestionBank = data.entries;
     renderSyllabusChecklists();
     renderQuestionFinderSuggestions();
-    if ($("questionFinderInput")?.value.trim()) renderQuestionFinderResults($("questionFinderInput").value);
+    // The index is consumed by legacy archive and checklist views. Finder
+    // requests use the server's current assessment status and quota policy.
   } catch (error) {
     console.error("Production question index could not be loaded.", error);
     const status = $("questionFinderStatus");
@@ -1064,20 +1093,20 @@ function sidebarPaperGroup(group) {
     <div class="nav-branch checklist-nav-branch">
       <button class="nav-link level-2 nav-toggle" type="button" data-href="#${group.checklistId}">Checklist</button>
       <div class="checklist-nav-children">
-        ${group.chapters.map((chapter) => sidebarChapterBranch(chapter, group.syllabusId)).join("")}
+        ${group.chapters.map((chapter) => sidebarChapterBranch(chapter, group.syllabusId, group.paperKey)).join("")}
       </div>
     </div>
   `;
 }
 
-function sidebarChapterBranch(chapter, syllabusId = defaultSyllabusId) {
+function sidebarChapterBranch(chapter, syllabusId = defaultSyllabusId, paperKey = "") {
   return `
     <div class="nav-branch">
-      <button class="nav-link level-3 nav-toggle" type="button" data-href="#${chapterId(chapter.chapter, syllabusId)}">
+      <button class="nav-link level-3 nav-toggle" type="button" data-href="#${chapterId(chapter.chapter, syllabusId, paperKey)}">
         ${chapter.chapter}. ${chapter.title}
       </button>
       ${chapter.sections
-        .map((section) => `<a class="nav-link level-4" href="#${sectionId(section.code, syllabusId)}">${sectionDisplayTitle(section)}</a>`)
+        .map((section) => `<a class="nav-link level-4" href="#${sectionId(section.code, syllabusId, paperKey)}">${sectionDisplayTitle(section)}</a>`)
         .join("")}
     </div>
   `;
@@ -1103,7 +1132,7 @@ function knowledgeSearchIndex() {
         chapter.sections.flatMap((section) => {
           const paperTitle = group.papers.find((item) => item.paperKey === paper)?.title || paper;
           const context = `${group.title} · ${paperTitle} · Chapter ${chapter.chapter}: ${chapter.title}`;
-          const sectionTarget = sectionId(section.code, group.syllabusId);
+          const sectionTarget = sectionId(section.code, group.syllabusId, paper);
           const sectionEntry = {
             title: sectionDisplayTitle(section),
             context,
@@ -1271,21 +1300,48 @@ function questionSearchIndex() {
   });
 }
 
+function exactQuestionFinderId(value) {
+  const id = value.toUpperCase();
+  if (/^(?:0478|9618)-[MSW]\d{2}-QP-[1-4][1-3]-Q[1-9]\d*(?:-[A-Z0-9]+)*$/.test(id)) return id;
+  const historical = id.match(/^(0478|9618)-20(\d{2})-(FM|MJ|ON)-([1-4][1-3])-(Q[1-9]\d*(?:-[A-Z0-9]+)*)$/);
+  if (!historical) return "";
+  const [, syllabus, year, season, component, question] = historical;
+  const session = { FM: "M", MJ: "S", ON: "W" }[season];
+  return `${syllabus}-${session}${year}-QP-${component}-${question}`;
+}
+
+async function findExactQuestion(questionId) {
+  try {
+    const { question } = await questionApi("/api/question-viewer", { questionId });
+    if (!question) return { matches: [] };
+    return { matches: [{ ...question, viewerQuestionId: questionId }] };
+  } catch (error) {
+    // An exact lookup can establish a trial result through the normal search
+    // route. Anonymous users can see the summary and log in to open it.
+    if (![401, 403].includes(error.status)) throw error;
+    const [syllabus, , , component] = questionId.split("-");
+    const syllabusId = syllabus === "9618" ? advancedSyllabusId : defaultSyllabusId;
+    const payload = await findQuestionMatchesFromApi(questionId, [syllabusId], [Number(component[0])]);
+    return { ...payload, matches: (payload.matches || []).map(match => ({ ...match, viewerQuestionId: questionId })) };
+  }
+}
+
 async function renderQuestionFinderResults(query) {
   const resultsContainer = $("questionFinderResults");
   const status = $("questionFinderStatus");
   if (!resultsContainer || !status) return [];
-
+  const request = ++questionFinderRequest;
   const trimmed = query.trim();
   if (!trimmed) {
     state.questionMatches = [];
     status.textContent = "Search a topic to find exam questions.";
-    resultsContainer.innerHTML = `<p class="question-empty-state">Try: SQL, data storage, trace table, lossless compression.</p>`;
+    resultsContainer.innerHTML = '<p class="question-empty-state">Try: SQL, data storage, trace table, lossless compression.</p>';
     return [];
   }
 
+  const exact = exactQuestionFinderId(trimmed);
   const syllabusIds = selectedQuestionSyllabusIds();
-  if (!syllabusIds.length) {
+  if (!exact && !syllabusIds.length) {
     status.textContent = "Select at least one syllabus.";
     return [];
   }
@@ -1294,21 +1350,24 @@ async function renderQuestionFinderResults(query) {
 
   let payload;
   try {
-    payload = await findQuestionMatchesFromApi(trimmed, syllabusIds);
-  } catch (error) {
-    if (!error.status) {
-      payload = {
-        matches: findQuestionMatches(trimmed, syllabusIds),
-        access: state.questionAccess || { loggedIn: false, purchased: false, canSearch: true }
-      };
+    if (exact) {
+      payload = await findExactQuestion(exact);
     } else {
-    status.textContent = error.message || "Could not search the question bank.";
-    await loadQuestionFinderAccess();
-    return [];
+      const paperNumber = Number($("questionFinderPaper")?.value);
+      payload = await findQuestionMatchesFromApi(trimmed, syllabusIds, paperNumber ? [paperNumber] : undefined);
     }
+  } catch (error) {
+    if (request === questionFinderRequest) {
+      state.questionMatches = [];
+      resultsContainer.innerHTML = "";
+      status.textContent = error.status ? error.message : "The question service is unavailable. Try again shortly.";
+      if (error.status) await loadQuestionFinderAccess();
+    }
+    return [];
   }
 
-  const matches = sortQuestionMatches(payload.matches || []);
+  if (request !== questionFinderRequest) return [];
+  const matches = sortQuestionMatches((payload.matches || []).filter((match) => exact || match.assessmentStatus !== withdrawnStatus));
   if (payload.access) renderQuestionFinderAccess(payload.access);
   state.questionMatches = matches;
   const exactCount = matches.filter((match) => match.isExact).length;
@@ -1318,7 +1377,7 @@ async function renderQuestionFinderResults(query) {
 
   resultsContainer.innerHTML = matches.length
     ? matches.map(questionResultMarkup).join("")
-    : `<p class="question-empty-state">No matches yet. Try a wider term, such as storage, programming, networks, or logic.</p>`;
+    : '<p class="question-empty-state">No matches yet. Try a wider term or another paper.</p>';
 
   return matches;
 }
@@ -1363,23 +1422,25 @@ function markQuestionCompleted(questionId) {
   }
 }
 
-async function findQuestionMatchesFromApi(query, syllabusIds) {
+async function questionApi(path, body) {
   if (!window.location.protocol.startsWith("http")) throw new Error("Question Finder requires the PaperLens server.");
-  const response = await fetch("/api/question-search", {
+  const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      query,
-      syllabusIds
-    })
+    body: JSON.stringify(body)
   });
   const payload = await response.json();
   if (!response.ok) {
-    const error = new Error(payload.error || "Question search failed.");
+    const error = new Error(payload.error || payload.message || "Could not complete the question request.");
     error.status = response.status;
+    error.payload = payload;
     throw error;
   }
   return payload;
+}
+
+async function findQuestionMatchesFromApi(query, syllabusIds, paperNumbers) {
+  return questionApi("/api/question-search", { query, syllabusIds, paperNumbers });
 }
 
 function selectedQuestionSyllabusIds() {
@@ -1536,77 +1597,6 @@ function renderQuestionFinderAccess(access) {
   });
 }
 
-function findQuestionMatches(query, syllabusIds = Object.keys(syllabusPaperConfigs)) {
-  const normalisedQuery = normaliseSearchText(query);
-  const queryTokens = searchTokens(query);
-  if (!normalisedQuery || !queryTokens.length) return [];
-
-  const allowedSyllabuses = new Set(syllabusIds);
-  return groupQuestionMatches(questionSearchIndex()
-    .filter((entry) => allowedSyllabuses.has(entry.syllabusId))
-    .map((entry) => {
-      const exactPhrase = entry.searchText.includes(normalisedQuery);
-      const tokenScore = queryTokens.reduce((total, token) => {
-        if (entry.tokens.includes(token)) return total + 22;
-        if (entry.tokens.some((entryToken) => entryToken.includes(token) || token.includes(entryToken))) return total + 13;
-        const closest = Math.max(...entry.tokens.map((entryToken) => similarityScore(token, entryToken)), 0);
-        return total + closest * 11;
-      }, 0);
-      const titleText = normaliseSearchText(`${entry.knowledge} ${entry.sectionTitle} ${entry.chapterTitle}`);
-      const titleBoost = titleText.includes(normalisedQuery) ? 34 : 0;
-      const score = (exactPhrase ? 84 : 0) + titleBoost + tokenScore / queryTokens.length;
-      return { ...entry, score: Math.round(score), isExact: exactPhrase || titleBoost > 0 };
-    })
-    .filter((entry) => entry.score >= 20)
-    .sort((a, b) => b.score - a.score || b.paper.localeCompare(a.paper)))
-    .slice(0, 30);
-}
-
-function groupQuestionMatches(matches) {
-  const groups = new Map();
-
-  for (const match of matches) {
-    const key = questionGroupKey(match);
-    const group = groups.get(key) || [];
-    group.push(match);
-    groups.set(key, group);
-  }
-
-  return [...groups.values()]
-    .map((group) => mergeQuestionGroup(group))
-    .sort((a, b) => b.score - a.score || b.paper.localeCompare(a.paper));
-}
-
-function questionGroupKey(question) {
-  const questionNumber = String(question.ref || "").match(/Q\s*(\d+)/i)?.[1];
-  return questionNumber ? `${question.paper}:Q${questionNumber}` : `${question.paper}:${question.ref || question.id}`;
-}
-
-function mergeQuestionGroup(group) {
-  const sorted = [...group].sort((a, b) => b.score - a.score || a.index - b.index);
-  const primary = sorted[0];
-  const sectionTitles = uniqueValues(sorted.map((item) => item.sectionTitle));
-  const chapterTitles = uniqueValues(sorted.map((item) => item.chapterTitle));
-  const knowledgeLabels = uniqueValues(sorted.map((item) => item.knowledge));
-  const questionTexts = uniqueValues(sorted.map((item) => item.question));
-  const answerTexts = uniqueValues(sorted.map((item) => String(item.answer || "").replace(/^MS:\s*/i, "").trim()).filter(Boolean));
-
-  return {
-    ...primary,
-    groupedIds: sorted.map((item) => item.id),
-    groupSize: sorted.length,
-    knowledge: knowledgeLabels.length > 1 ? `${knowledgeLabels.slice(0, 2).join(" + ")}${knowledgeLabels.length > 2 ? ` + ${knowledgeLabels.length - 2} more` : ""}` : primary.knowledge,
-    question: questionTexts.join(" "),
-    answer: answerTexts.length ? `MS: ${answerTexts.join("; ")}` : primary.answer,
-    sectionTitle: sectionTitles.length > 1 ? `${sectionTitles.slice(0, 2).join(" + ")}${sectionTitles.length > 2 ? ` + ${sectionTitles.length - 2} more` : ""}` : primary.sectionTitle,
-    chapterTitle: chapterTitles.length > 1 ? `${chapterTitles.slice(0, 2).join(" + ")}${chapterTitles.length > 2 ? ` + ${chapterTitles.length - 2} more` : ""}` : primary.chapterTitle,
-    score: Math.max(...sorted.map((item) => item.score || 0)),
-    isExact: sorted.some((item) => item.isExact),
-    searchText: sorted.map((item) => item.searchText).join(" "),
-    tokens: uniqueValues(sorted.flatMap((item) => item.tokens || []))
-  };
-}
-
 function uniqueValues(values) {
   return [...new Set(values.map((value) => String(value || "").trim()).filter(Boolean))];
 }
@@ -1634,84 +1624,400 @@ function questionCardSummary(match) {
   return `${trimmed || text.slice(0, 187).trim()}...`;
 }
 
+function safeOfficialPdfUrl(reference, page) {
+  const url = String(reference?.url || "").split("#", 1)[0];
+  if (!/^\/textbook_syllabus\/pastpaper\/[^?#\\]+\.pdf$/i.test(url)) return "";
+  try {
+    if (decodeURIComponent(url).split(/[\\/]/).includes("..")) return "";
+  } catch {
+    return "";
+  }
+  const number = Number(page || reference?.pageStart || reference?.pages?.[0]);
+  return Number.isInteger(number) && number > 0 ? `${url}#page=${number}` : url;
+}
+
+function officialPageLinks(reference, pages, label) {
+  const validPages = [...new Set((pages || []).map(Number).filter(page => Number.isInteger(page) && page > 0))];
+  if (!validPages.length) {
+    const url = safeOfficialPdfUrl(reference);
+    return url ? `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>` : "";
+  }
+  return validPages.map(page => {
+    const url = safeOfficialPdfUrl(reference, page);
+    const caption = `${label} · PDF p. ${page}`;
+    return url ? `<a href="${escapeHtml(url)}">${escapeHtml(caption)}</a>` : escapeHtml(caption);
+  }).join(" · ");
+}
+
+function questionRichText(text, runs) {
+  if (!Array.isArray(runs) || runs.map(run => run.text).join("") !== String(text ?? "")) return escapeHtml(text ?? "");
+  return runs.map(run => {
+    let html = escapeHtml(run.text);
+    if (run.bold) html = `<strong>${html}</strong>`;
+    if (run.italic) html = `<em>${html}</em>`;
+    if (run.underline) html = `<u>${html}</u>`;
+    return html;
+  }).join("");
+}
+
+function layoutCellStyle(cell) {
+  const align = cell.textAlign || cell.align;
+  const fill = cell.fill;
+  const rules = [
+    ["left", "center", "right"].includes(align) && `text-align:${align}`,
+    ["top", "middle", "bottom"].includes(cell.verticalAlign) && `vertical-align:${cell.verticalAlign}`,
+    Array.isArray(fill) && fill.length === 3 && fill.every(x => Number.isFinite(x) && x >= 0 && x <= 1)
+      && `background-color:rgb(${fill.map(x => Math.round(x * 255)).join(",")})`
+  ].filter(Boolean);
+  return rules.length ? ` style="${rules.join(";")}"` : "";
+}
+
+function nativeTableMarkup(rows, cellBody) {
+  if (!Array.isArray(rows) || !rows.length) return "";
+  return `<div class="practice-table-scroll"><table class="practice-native-table"><tbody>${rows.map(row => {
+    const cells = Array.isArray(row) ? row : row.cells || [];
+    return `<tr>${cells.map(cell => {
+      const role = cell.role;
+      const rowHeader = role === "ROW_LABEL" || cell.rowHeader;
+      const columnHeader = role === "COLUMN_HEADER" || (row.isHeader ?? row.rowIndex === 0) || cell.isHeader;
+      const tag = rowHeader || columnHeader ? "th" : "td";
+      const integerSpan = value => Number.isInteger(value) && value > 0 ? value : 1;
+      const classes = [
+        (cell.borderless || ["ROW_LABEL", "ROW_SCORE", "COLUMN_HEADER"].includes(role)) && "practice-cell-outside",
+        cell.crossed && "practice-cell-crossed",
+        cell.editable && "practice-cell-editable"
+      ].filter(Boolean).join(" ");
+      const scope = rowHeader ? ' scope="row"' : columnHeader ? ' scope="col"' : "";
+      return `<${tag}${scope} class="${classes}" rowspan="${integerSpan(cell.rowSpan)}" colspan="${integerSpan(cell.colSpan)}"${layoutCellStyle(cell)}>${cellBody(cell)}</${tag}>`;
+    }).join("")}</tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+
+function practiceCodeMarkup(lines, text = "") {
+  if (!lines?.length) return text ? `<pre class="practice-code"><code>${escapeHtml(text)}</code></pre>` : "";
+  return `<pre class="practice-code"><code>${lines.map(line => {
+    const source = String(line.text ?? "");
+    const printLabel = /^\d+$/.test(String(line.printedLineNumber ?? ""))
+      ? source.match(/^\s*((?:\d|O)\d)\s+(.*)$/) : null;
+    const hasIndent = Number.isFinite(line.indentPdfPoints) || Number.isInteger(line.indentLevel);
+    const indentation = Number.isInteger(line.indentLevel)
+      ? `${Math.min(40, Math.max(0, line.indentLevel) * 2)}ch`
+      : `${Math.min(144, Math.max(0, Number(line.indentPdfPoints) || 0))}pt`;
+    const body = printLabel ? printLabel[2] : hasIndent ? source.trimStart() : source;
+    const slots = new Set((line.slotIds || []).map(id => id.replace(/^PSEUDOCODE_SLOT_(\d+)$/, "[BLANK_$1]")));
+    const parts = body.split(/(\[BLANK_\d+\])/);
+    const html = parts.map(part => slots.has(part) && parts.filter(value => value === part).length === 1
+      ? '<span class="practice-code-slot" aria-label="Answer blank">…</span>' : escapeHtml(part)).join("");
+    return `<span class="practice-code-row">${printLabel ? `<span class="practice-code-number">${escapeHtml(printLabel[1])}</span>` : ""}<span style="padding-inline-start:${indentation}">${html}</span></span>`;
+  }).join("")}</code></pre>`;
+}
+
+function canonicalQuestionMarkup(question) {
+  const root = question.assessmentScopes?.find(scope => scope.kind === "QUESTION");
+  const flow = question.renderingContract?.renderedFlow || root?.renderedFlow;
+  if (!flow?.question?.length) return "";
+  const scopes = question.assessmentScopes || [];
+  const nodes = new Map([
+    ...scopes.flatMap(scope => scope.semanticNodes || []),
+    ...(question.renderingContract?.structures || [])
+  ].map(node => [node.nodeId, node]));
+  const qp = question.sourceReferences?.questionPaper;
+  const render = (item, inline = false) => {
+    const node = nodes.get(item.nodeId);
+    const page = item.page || node?.sourcePageNumber || node?.sourcePageNumbers?.[0];
+    const figureUrl = node?.visualAssetUrl;
+    const qpLink = officialPageLinks(qp, page ? [page] : [], "Question paper");
+    const figure = /^\/api\/question-figure\?[^#]+$/.test(figureUrl || "")
+      ? `<img src="${escapeHtml(figureUrl)}" alt="Original question figure${page ? ` on PDF page ${escapeHtml(page)}` : ""}" loading="lazy">` : "";
+    const label = escapeHtml(item.label ?? "");
+    switch (item.type) {
+      case "heading":
+        return `<h3 class="practice-flow-heading" data-practice-flow-part="${escapeHtml(item.leafId || "")}">${label}${Number.isFinite(item.marks) ? ` <small>[${item.marks}]</small>` : ""}</h3>`;
+      case "groupHeading":
+        return `<h3 class="practice-flow-heading">${label}</h3>`;
+      case "text": {
+        const tag = inline ? "span" : "p";
+        const align = item.textAlign === "center" ? ' class="practice-centered"' : "";
+        const indent = Number.isFinite(item.indentRatio) && item.indentRatio > 0
+          ? ` style="padding-inline-start:${Math.min(50, item.indentRatio * 100)}%"` : "";
+        const content = item.boxedValue
+          ? `${escapeHtml(item.boxedValue.label)} <span class="practice-boxed-value">${escapeHtml(item.boxedValue.value)}</span>`
+          : questionRichText(item.text, item.runs);
+        return `<${tag}${align}${indent}>${content}</${tag}>`;
+      }
+      case "scalarGroup":
+      case "inlineResponse":
+        return `<div class="practice-flow-inline">${(item.parts || []).map(part => render(part, true)).join("")}</div>`;
+      case "list":
+        return `<ul>${(item.items || []).map(row => `<li>${questionRichText(row.text, row.runs)}</li>`).join("")}</ul>`;
+      case "code":
+        return practiceCodeMarkup(item.lines, item.text);
+      case "codeEditor":
+        return practiceCodeMarkup(node?.orderedLines, node?.text);
+      case "table":
+        return nativeTableMarkup(node?.rows, cell => questionRichText(cell.text, cell.runs));
+      case "figure":
+        return `<figure>${figure}<figcaption>${qpLink}</figcaption></figure>`;
+      case "arithmetic":
+        return node ? `<div class="practice-arithmetic"><div>${escapeHtml(node.operandA ?? node.leftOperand ?? "")}</div><div>${escapeHtml(node.operator ?? "")} ${escapeHtml(node.operandB ?? node.rightOperand ?? "")}</div></div>` : "";
+      case "response": {
+        if (item.responseType === "visual_response_area") {
+          return `<figure class="practice-drawing-answer">${figure}<figcaption>Drawing area${qpLink ? ` · ${qpLink}` : ""}</figcaption></figure>`;
+        }
+        return `<span class="practice-printed-blank" aria-label="Printed answer space">${label}</span>`;
+      }
+      default:
+        return "";
+    }
+  };
+  const show = items => {
+    const blocks = [];
+    for (const item of items || []) {
+      const working = item.purpose === "working_space";
+      const previous = blocks.at(-1);
+      if (working && previous?.working) previous.html += render(item);
+      else blocks.push({ working, html: render(item) });
+    }
+    return blocks.map(block => block.working
+      ? `<details><summary>Working space</summary>${block.html}</details>` : block.html).join("");
+  };
+  const preRelease = flow.preRelease?.length
+    ? `<details><summary>Original pre-release material</summary>${show(flow.preRelease)}</details>` : "";
+  return preRelease + show(flow.question);
+}
+
+function markSchemeLine(line) {
+  const text = String(line.text ?? "");
+  const excluded = new Set((line.displayExclusions || []).map(item => item.spanIndex));
+  let html = "";
+  let cursor = 0;
+  for (const span of line.sourceSpans || []) {
+    const spanText = String(span.text ?? "").trimEnd();
+    if (!spanText) continue;
+    const start = text.indexOf(spanText, cursor);
+    if (start < 0) continue;
+    html += escapeHtml(text.slice(cursor, start));
+    cursor = start + spanText.length;
+    if (excluded.has(span.spanIndex)) continue;
+    const ranges = span.underlineRanges || [];
+    let marked = "";
+    let pos = 0;
+    for (const range of ranges) {
+      const from = Math.max(pos, range.charStart - span.charStart);
+      const to = Math.min(spanText.length, range.charEnd - span.charStart);
+      if (!(to > from)) continue;
+      marked += escapeHtml(spanText.slice(pos, from)) + `<u>${escapeHtml(spanText.slice(from, to))}</u>`;
+      pos = to;
+    }
+    marked += escapeHtml(spanText.slice(pos));
+    if (/\p{L}|\p{N}/u.test(spanText)) {
+      if (span.flags & 8 || /courier|consolas|mono/i.test(span.font || "")) marked = `<code>${marked}</code>`;
+      if (span.flags & 16) marked = `<strong>${marked}</strong>`;
+    }
+    if (span.flags & 2) marked = `<em>${marked}</em>`;
+    if (span.underline) marked = `<u>${marked}</u>`;
+    html += marked;
+  }
+  return html + escapeHtml(text.slice(cursor));
+}
+
+function sourceBoxContains(outer, inner) {
+  return Array.isArray(outer) && Array.isArray(inner) && outer.length === 4 && inner.length === 4
+    && inner[0] >= outer[0] && inner[1] >= outer[1] && inner[2] <= outer[2] && inner[3] <= outer[3];
+}
+
+function markSchemeSoftWrap(previous, current, paragraph, answer) {
+  if (![previous.bbox, current.bbox, paragraph, answer].every(box => Array.isArray(box) && box.length === 4)) return false;
+  const left = previous.text.trim();
+  const right = current.text.trim();
+  const newItem = /^(?:[•●▪◦]|(?:\(?[a-z0-9]+[.)]|(?:MP|R)\d+\b)\s+)/i;
+  if (!left || !right || newItem.test(left) || newItem.test(right) || /[.!?:;]["'”’)\]]*$/.test(left)
+      || previous.displayExclusions?.length || current.displayExclusions?.length) return false;
+  const [x0, y0, x1, y1] = previous.bbox;
+  const [nextX0, nextY0, nextX1] = current.bbox;
+  const gap = nextY0 - y1;
+  if (gap < -2.5 || gap >= 8 || Math.abs(x0 - nextX0) > 4 || nextY0 <= y0) return false;
+  const word = right.split(/\s/, 1)[0];
+  const firstSpan = current.sourceSpans?.find(span => span.text.trim());
+  const sampleWidth = firstSpan ? firstSpan.bbox[2] - firstSpan.bbox[0] : nextX1 - nextX0;
+  const sampleLength = firstSpan?.text.length || right.length;
+  const wordWidth = sampleWidth * word.length / sampleLength;
+  const rightEdge = Math.min(paragraph[2], answer[2]);
+  return x1 - x0 >= Math.max(110, .75 * (answer[2] - answer[0]), .80 * (rightEdge - x0))
+    && x1 + 2 + wordWidth >= rightEdge
+    && (/^[\p{Ll}),\]]/u.test(right) || left.split("(").length > left.split(")").length
+      || /\b(?:or|and|of|in|to|with|for|the|by|such as)$/.test(left));
+}
+
+function markSchemeParagraph(lines, paragraph, answer) {
+  const groups = [];
+  for (const line of lines) {
+    const previous = groups.at(-1);
+    if (previous && markSchemeSoftWrap(previous.at(-1), line, paragraph, answer)) previous.push(line);
+    else groups.push([line]);
+  }
+  return groups.map(group => `<p>${group.map(line => markSchemeLine(line).trim()).join(" ")}</p>`).join("");
+}
+
+function markSchemeBlocksMarkup(part, source) {
+  const blocks = part.blocks || [];
+  const figures = blocks.filter(block => block.type === "FIGURE");
+  const insideFigure = line => line.sourceSpans?.length && figures.filter(figure =>
+    sourceBoxContains(figure.bbox, line.bbox) && line.sourceSpans.every(span => sourceBoxContains(figure.bbox, span.bbox))).length === 1;
+  const nativeLines = lines => (lines || []).map(markSchemeLine).join("<br>");
+  const markup = blocks.map(block => {
+    switch (block.type) {
+      case "TABLE":
+        return nativeTableMarkup(block.rows, cell => cell.role === "ROW_LABEL" && cell.logicalText
+          ? escapeHtml(cell.logicalText) : cell.lines?.length ? nativeLines(cell.lines) : escapeHtml(cell.text ?? ""));
+      case "PSEUDOCODE":
+        return practiceCodeMarkup(block.lines);
+      case "LIST": {
+        const items = [];
+        for (const line of block.lines || []) {
+          const text = markSchemeLine(line);
+          if (!line.startsItem && items.length) items[items.length - 1] += `<br>${text}`;
+          else items.push(text);
+        }
+        return `<ul>${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
+      }
+      case "PARAGRAPH": {
+        return markSchemeParagraph((block.lines || []).filter(line => !insideFigure(line)), block.bbox, part.answerBbox);
+      }
+      case "FIGURE": {
+        const image = /^\/api\/question-figure\?[^#]+$/.test(block.visualAssetUrl || "")
+          ? `<img src="${escapeHtml(block.visualAssetUrl)}" alt="Original scoring figure on PDF page ${escapeHtml(part.page)}" loading="lazy">` : "";
+        return `<figure>${image}<figcaption>${officialPageLinks(source, [part.page], "Official scoring figure")}</figcaption></figure>`;
+      }
+      default:
+        return "";
+    }
+  });
+  const groups = [];
+  for (const [index, html] of markup.entries()) {
+    const key = blocks[index].horizontalGroup;
+    const previous = groups.at(-1);
+    if (key && previous?.key === key) previous.items.push(html);
+    else groups.push({ key, items: [html] });
+  }
+  return groups.map(group => group.items.length > 1
+    ? `<div class="practice-table-group">${group.items.join("")}</div>` : group.items[0]).join("");
+}
+
+function officialSchemeMarkup(part, question) {
+  const entries = part?.markSchemeEntries || [];
+  const source = question.sourceReferences?.markScheme;
+  return entries.map(entry => {
+    const marks = Number.isInteger(entry.marks) ? ` · ${entry.marks} mark${entry.marks === 1 ? "" : "s"}` : "";
+    const header = `<strong>${escapeHtml(entry.printedReference || part.label)}${marks}</strong>`;
+    const blocks = (entry.parts || []).filter(record => !record.guidance).map(record =>
+      `<div class="practice-scheme-part">${officialPageLinks(source, [record.page], "Mark scheme")}${markSchemeBlocksMarkup(record, source)}</div>`
+    ).join("");
+    return `<section>${header}${blocks || `<p>${officialPageLinks(source, entry.sourcePages, "Mark scheme")}</p><p>${escapeHtml((entry.answerText || []).join("\n"))}</p>`}</section>`;
+  }).join("");
+}
+
+function practiceCitationsMarkup(citations) {
+  if (!Array.isArray(citations) || !citations.length) return "";
+  return `<section class="practice-official-citations"><h3>Official sources</h3><ul>${citations.map(item => {
+    const isMs = String(item.id || item.paperId).startsWith("MS:") || String(item.paperId).endsWith("-MS");
+    const prefix = isMs ? "Mark scheme" : "Question paper";
+    const pages = item.pages || (item.page ? [item.page] : []);
+    const details = [item.scopeId, item.entryId || (isMs ? item.id : "")].filter(Boolean).map(escapeHtml).join(" · ");
+    return `<li>${officialPageLinks(item, pages, prefix)}${details ? `<small>${details}</small>` : ""}${item.quote ? `<blockquote>${escapeHtml(item.quote)}</blockquote>` : ""}</li>`;
+  }).join("")}</ul></section>`;
+}
+
 function questionResultMarkup(match) {
   const questionPdfUrl = paperPdfUrlForQuestion(match, "qp");
-  const answerPdfUrl = paperPdfUrlForQuestion(match, "ms");
-  const questionAlt = `Original past-paper question ${match.source}`;
-  const answerAlt = `Original mark scheme answer ${match.source}`;
-  const completed = isQuestionCompleted(match.id);
+  const withdrawn = match.assessmentStatus === withdrawnStatus;
+  const completed = !withdrawn && isQuestionCompleted(match.id);
   const title = questionCardTitle(match);
   const summary = questionCardSummary(match);
   return `
-    <article class="question-result-card ${completed ? "is-completed" : ""}" data-question-card="${match.id}">
+    <article class="question-result-card ${completed ? "is-completed" : ""}" data-question-card="${escapeHtml(match.id)}">
       <div class="question-card-head">
         <div class="question-card-title">
           <div class="question-title-line">
             <strong>${highlightSearchTerm(escapeHtml(title), $("questionFinderInput")?.value || "")}</strong>
-            ${completed ? `<span class="question-complete-badge">Done</span>` : ""}
+            ${completed ? '<span class="question-complete-badge">Done</span>' : ""}
+            ${withdrawn ? '<span class="question-withdrawn-badge">官方已撤题/不计分</span>' : ""}
           </div>
-          <p class="question-card-prompt">${escapeHtml(summary)}</p>
+          <p class="question-card-prompt">${escapeHtml(withdrawn ? match.officialNotice || "Withdrawn by the official mark scheme." : summary)}</p>
           <div class="question-meta-row">
-            <span>${escapeHtml(match.source)}</span>
-            <span>Syllabus: ${escapeHtml(match.sectionTitle)}</span>
-            ${match.groupSize > 1 ? `<span>${match.groupSize} related hits grouped</span>` : ""}
+            <span>${escapeHtml(match.source || match.id)}</span>
+            ${match.paperNumber ? `<span>Paper ${escapeHtml(match.paperNumber)}</span>` : ""}
+            ${match.sectionTitle && match.sectionTitle !== "unknown" ? `<span>${escapeHtml(match.sectionTitle)}</span>` : ""}
           </div>
         </div>
-        <button class="question-practice-button" type="button" data-question-practice-id="${escapeHtml(match.id)}">${completed ? "Review" : "Answer"}</button>
+        <button class="question-practice-button" type="button" data-question-practice-id="${escapeHtml(match.viewerQuestionId || match.id)}">${withdrawn ? "View official notice" : completed ? "Review" : "Open question"}</button>
       </div>
-      ${questionPdfUrl ? `<button class="question-preview-button" type="button" aria-label="Open ${escapeHtml(questionAlt)}" data-question-preview-pdf-url="${escapeHtml(questionPdfUrl)}"><span>Open original question paper</span></button>` : ""}
-      <details class="question-answer-preview">
-        <summary>View mark scheme answer</summary>
-        ${
-          String(match.answer || "").trim()
-            ? patternAnswerMarkup(match.answer)
-            : `<p class="pattern-answer is-empty">No extracted answer yet. Open the mark scheme PDF to check the official answer.</p>`
-        }
-        ${answerPdfUrl ? `<button class="question-preview-button" type="button" aria-label="Open ${escapeHtml(answerAlt)}" data-question-preview-pdf-url="${escapeHtml(answerPdfUrl)}"><span>Open original mark scheme</span></button>` : ""}
-      </details>
+      ${questionPdfUrl ? `<button class="question-preview-button" type="button" data-question-preview-pdf-url="${escapeHtml(questionPdfUrl)}"><span>Open original question paper</span></button>` : ""}
     </article>
   `;
 }
 
-function handleQuestionPracticeClick(event) {
+async function handleQuestionPracticeClick(event) {
   const button = event.target.closest("[data-question-practice-id]");
   if (!button) return;
-  const question = state.questionMatches.find((match) => match.id === button.dataset.questionPracticeId) || questionSearchIndex().find((match) => match.id === button.dataset.questionPracticeId);
-  if (!question) return;
-  openPracticeModal(question);
+  const questionId = button.dataset.questionPracticeId;
+  const request = ++practiceRequest;
+  const modal = $("practiceModal");
+  if (!modal) return;
+  modal.hidden = false;
+  state.activePracticeQuestion = null;
+  state.activePracticeParts = [];
+  $("practiceSource").textContent = questionId;
+  $("practiceTitle").textContent = "Question viewer";
+  $("practiceMeta").innerHTML = "";
+  $("practicePartList").innerHTML = "";
+  $("practiceCanonicalContent").innerHTML = "";
+  $("practicePreviewButton").hidden = true;
+  $("practiceQuestionLabel").textContent = "";
+  $("practiceQuestionText").textContent = "";
+  for (const id of ["practiceFeedback", "practiceAssessmentNotice", "practiceOfficialScheme", "practiceRelated", "practiceAnswerFields"]) {
+    $(id).hidden = true;
+  }
+  $("practiceAnswerFields").disabled = true;
+  document.body.classList.add("practice-modal-open");
+  $("practiceCloseButton")?.focus();
+  setPracticeStatus("Loading the question…");
+  try {
+    const cached = state.questionMatches.find(match =>
+      (match.viewerQuestionId || match.id) === questionId && Array.isArray(match.assessmentScopes));
+    const question = cached || (await questionApi("/api/question-viewer", { questionId })).question;
+    if (!question) throw new Error("The question could not be loaded.");
+    if (request === practiceRequest) openPracticeModal(question);
+  } catch (error) {
+    if (request === practiceRequest) setPracticeStatus(error.message || "The question could not be loaded.", true);
+  }
 }
 
 function openPracticeModal(question) {
   state.activePracticeQuestion = question;
   state.activePracticeParts = practicePartsForQuestion(question);
-  state.activePracticePartIndex = 0;
+  state.activePracticePartIndex = Math.max(0, state.activePracticeParts.findIndex(part => part.scopeId === question.selectedScopeId));
   state.activePracticeMode = "free";
-  const modal = $("practiceModal");
-  if (!modal) return;
-
-  $("practiceSource").textContent = question.source || "Question practice";
-  $("practiceTitle").textContent = question.knowledge || "Answer this question";
+  $("practiceSource").textContent = question.source || question.id;
+  $("practiceTitle").textContent = "Question viewer";
   $("practiceMeta").innerHTML = `
-    <span>${escapeHtml(question.sectionTitle || question.section || "Syllabus")}</span>
-    <span>${escapeHtml(question.paperLabel || question.paper || "Past paper")}</span>
+    <span>${escapeHtml(question.syllabusId === advancedSyllabusId ? "AS & A Level 9618" : "IGCSE 0478")}</span>
+    ${question.paperNumber ? `<span>Paper ${escapeHtml(question.paperNumber)}</span>` : ""}
   `;
+  $("practiceCanonicalContent").innerHTML = canonicalQuestionMarkup(question);
+  $("practicePreviewButton").hidden = !paperPdfUrlForQuestion(question);
+  const related = $("practiceRelated");
+  related.open = false;
+  related.hidden = question.assessmentStatus === withdrawnStatus;
+  $("practiceRelatedContent").innerHTML = "";
   renderPracticePartTabs();
   renderActivePracticePart();
-  setPracticeMode("free");
-  const feedback = $("practiceFeedback");
-  if (feedback) {
-    feedback.hidden = true;
-    feedback.innerHTML = "";
-  }
-  setPracticeStatus("");
-  modal.hidden = false;
-  document.body.classList.add("practice-modal-open");
-  answer?.focus();
 }
 
 function closePracticeModal() {
   const modal = $("practiceModal");
   if (!modal || modal.hidden) return;
+  practiceRequest++;
   modal.hidden = true;
   state.activePracticeQuestion = null;
   state.activePracticeParts = [];
@@ -1720,38 +2026,116 @@ function closePracticeModal() {
 }
 
 function practicePartsForQuestion(question) {
-  if (Array.isArray(question.parts) && question.parts.length) {
-    return question.parts
-      .map((part, index) => ({
-        label: part.label || `Question ${index + 1}`,
-        originalLabel: part.originalLabel || "",
-        prompt: cleanQuestionText(part.prompt || ""),
-        markScheme: part.markScheme || ""
-      }))
-      .filter((part) => part.prompt.length > 4)
-      .slice(0, 12);
+  const scopes = (question.assessmentScopes || []).filter(scope => scope.questionId && scope.kind);
+  const leaves = scopes.filter(scope => scope.kind === "LEAF");
+  return (leaves.length ? leaves : scopes).map(scope => ({
+    scopeId: scope.questionId,
+    label: scope.printedReference || scope.questionId,
+    prompt: scope.prompt || "",
+    marks: scope.marks,
+    pages: scope.physicalPages || [],
+    gradingStatus: scope.gradingStatus,
+    visualEvidence: scope.visualEvidence || [],
+    assessmentStatus: scope.markScheme?.assessmentStatus,
+    markSchemeEntries: scope.markScheme?.entries || [],
+    markScheme: (scope.markScheme?.entries || []).flatMap(entry => entry.answerText || []).join("\n")
+  }));
+}
+
+function renderPracticePartTabs() {
+  const list = $("practicePartList");
+  if (!list) return;
+  list.innerHTML = state.activePracticeParts.map((part, index) => {
+    const selected = index === state.activePracticePartIndex;
+    return `<button class="${selected ? "is-active" : ""}" type="button" aria-pressed="${selected}" data-practice-part="${index}">${escapeHtml(part.label)}</button>`;
+  }).join("");
+}
+
+function handlePracticePartClick(event) {
+  const button = event.target.closest("[data-practice-part]");
+  if (!button) return;
+  state.activePracticePartIndex = Number(button.dataset.practicePart) || 0;
+  renderPracticePartTabs();
+  renderActivePracticePart();
+  const id = activePracticePart()?.scopeId;
+  [...document.querySelectorAll("[data-practice-flow-part]")].find(heading => heading.dataset.practiceFlowPart === id)
+    ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function activePracticePart() {
+  return state.activePracticeParts[state.activePracticePartIndex] || null;
+}
+
+function practicePolicyStatus(question, part) {
+  if (question?.assessmentStatus === withdrawnStatus || part?.assessmentStatus === withdrawnStatus) return withdrawnStatus;
+  return part?.gradingStatus || "";
+}
+
+function practicePolicyMarkup(status, question, evidence = []) {
+  const source = question.sourceReferences?.markScheme;
+  if (status === withdrawnStatus) {
+    return `<strong>官方已撤题/不计分</strong><p>${escapeHtml(question.officialNotice || "The official mark scheme removed this question.")}</p><p>${officialPageLinks(source, source?.pages, "Official withdrawal notice")}</p>`;
   }
+  if (status === visualSchemeStatus) {
+    const figures = (evidence || []).map(figure => officialPageLinks(
+      { url: figure.url || source?.url }, [figure.page], "Original scoring figure"
+    )).filter(Boolean);
+    const links = figures.length ? [...new Set(figures)].join(" · ")
+      : officialPageLinks(source, source?.pages, "Mark scheme");
+    return `<strong>需对照原评分表图形查看</strong><p>Consult the original figures for scoring. Text-only grading is unavailable for this part.</p><p>${links}</p>`;
+  }
+  return "";
+}
 
-  const cleaned = cleanQuestionText(question.question || "");
-  const markers = [...cleaned.matchAll(/\([a-z]\)(?:\s*\([ivx]+\))?|\([ivx]+\)/gi)]
-    .map((match) => ({
-      label: match[0].trim(),
-      index: match.index || 0,
-      end: (match.index || 0) + match[0].length
-    }))
-    .filter((marker, index, list) => index === 0 || marker.index - list[index - 1].index > 8);
+function renderActivePracticePart() {
+  practiceReviewRequest++;
+  const question = state.activePracticeQuestion;
+  if (!question) return;
+  const part = activePracticePart();
+  $("practiceQuestionLabel").textContent = part
+    ? `${part.label}${Number.isInteger(part.marks) ? ` · ${part.marks} mark${part.marks === 1 ? "" : "s"}` : ""}` : "Question";
+  const prompt = $("practiceQuestionText");
+  prompt.hidden = Boolean($("practiceCanonicalContent").innerHTML);
+  prompt.textContent = prompt.hidden ? "" : part?.prompt || question.question || "";
+  const feedback = $("practiceFeedback");
+  feedback.hidden = true;
+  feedback.innerHTML = "";
+  const scheme = $("practiceOfficialScheme");
+  const schemeHtml = officialSchemeMarkup(part, question);
+  $("practiceSchemeContent").innerHTML = schemeHtml;
+  scheme.open = false;
+  scheme.hidden = !schemeHtml;
+  const status = practicePolicyStatus(question, part);
+  const notice = $("practiceAssessmentNotice");
+  notice.innerHTML = practicePolicyMarkup(status, question, part?.visualEvidence);
+  notice.hidden = !notice.innerHTML;
+  const fields = $("practiceAnswerFields");
+  fields.hidden = !part || status === withdrawnStatus || status === visualSchemeStatus;
+  fields.disabled = fields.hidden;
+  $("practiceSubmitButton").disabled = fields.hidden;
+  $("practiceSubmitButton").textContent = "Check answer";
+  $("practiceExplainButton").disabled = fields.hidden;
+  setPracticeStatus(!part && notice.hidden ? "The assessment scope is unavailable." : "");
+  if (!fields.hidden) setPracticeMode(state.activePracticeMode);
+}
 
-  const partMatches = markers
-    .map((marker, index) => ({
-      label: `Question ${index + 1}`,
-      originalLabel: marker.label,
-      prompt: cleanQuestionText(cleaned.slice(marker.end, markers[index + 1]?.index || cleaned.length))
-    }))
-    .filter((part) => part.prompt.length > 12);
-
-  if (partMatches.length > 1) return partMatches.slice(0, 12);
-
-  return [{ label: "Question 1", originalLabel: "", prompt: cleaned || question.knowledge || "Answer this question." }];
+async function loadSimilarQuestions() {
+  const panel = $("practiceRelated");
+  const content = $("practiceRelatedContent");
+  const question = state.activePracticeQuestion;
+  if (!panel?.open || !content || content.innerHTML || !question || question.assessmentStatus === withdrawnStatus) return;
+  const request = practiceRequest;
+  content.textContent = "Finding related questions…";
+  try {
+    const payload = await questionApi("/api/similar-questions", { questionId: question.id });
+    if (request !== practiceRequest) return;
+    const matches = (payload.matches || []).filter(match => match.assessmentStatus !== withdrawnStatus && match.id !== question.id);
+    content.innerHTML = matches.length
+      ? `<ul>${matches.map(match => `<li><button class="practice-preview-link" type="button" data-question-practice-id="${escapeHtml(match.id)}">${escapeHtml(match.source || match.id)}</button></li>`).join("")}</ul>`
+      : "<p>No related questions found.</p>";
+  } catch (error) {
+    if (request === practiceRequest) content.textContent = error.message || "Related questions could not be loaded.";
+  }
 }
 
 function cleanQuestionText(value) {
@@ -1767,46 +2151,6 @@ function cleanQuestionText(value) {
     .trim();
 }
 
-function renderPracticePartTabs() {
-  const list = $("practicePartList");
-  if (!list) return;
-  list.innerHTML = state.activePracticeParts
-    .map((part, index) => `
-      <button class="${index === state.activePracticePartIndex ? "is-active" : ""}" type="button" data-practice-part="${index}">
-        ${escapeHtml(part.label)}
-      </button>
-    `)
-    .join("");
-}
-
-function handlePracticePartClick(event) {
-  const button = event.target.closest("[data-practice-part]");
-  if (!button) return;
-  state.activePracticePartIndex = Number(button.dataset.practicePart) || 0;
-  renderPracticePartTabs();
-  renderActivePracticePart();
-  setPracticeMode(state.activePracticeMode);
-}
-
-function activePracticePart() {
-  return state.activePracticeParts[state.activePracticePartIndex] || state.activePracticeParts[0] || null;
-}
-
-function renderActivePracticePart() {
-  const part = activePracticePart();
-  const text = part?.prompt || state.activePracticeQuestion?.question || "";
-  $("practiceQuestionLabel").textContent = part?.label || "Question 1";
-  $("practiceQuestionText").textContent = text;
-  const answer = $("practiceAnswer");
-  if (answer) answer.value = "";
-  const feedback = $("practiceFeedback");
-  if (feedback) {
-    feedback.hidden = true;
-    feedback.innerHTML = "";
-  }
-  setPracticeStatus("");
-}
-
 function setPracticeMode(mode) {
   state.activePracticeMode = ["free", "template", "outline"].includes(mode) ? mode : "free";
   document.querySelectorAll("[data-practice-mode]").forEach((button) => {
@@ -1817,7 +2161,7 @@ function setPracticeMode(mode) {
   const answer = $("practiceAnswer");
   const template = $("practiceTemplate");
   const keywordGrid = $("keywordInputGrid");
-  if (!answer || !template || !keywordGrid) return;
+  if (!answer || !template || !keywordGrid || $("practiceAnswerFields")?.disabled) return;
 
   answer.value = "";
   template.hidden = true;
@@ -1907,7 +2251,7 @@ function answerFrameMarkup(question) {
 
 function openActivePracticePreview() {
   if (!state.activePracticeQuestion) return;
-  const url = paperPdfUrlForQuestion(state.activePracticeQuestion, "qp");
+  const url = safeOfficialPdfUrl(state.activePracticeQuestion.sourceReferences?.questionPaper, activePracticePart()?.pages?.[0]);
   if (url) {
     openPaperModal(url);
     return;
@@ -1936,50 +2280,72 @@ function closePaperModal() {
 
 async function submitPracticeAnswer(event) {
   event.preventDefault();
-  const question = state.activePracticeQuestion;
-  if (!question) return;
+  await requestPracticeReview("grade");
+}
 
-  const answer = practiceAnswerValue();
-  if (!answer) {
+async function requestPracticeReview(task) {
+  const question = state.activePracticeQuestion;
+  const part = activePracticePart();
+  if (!question || !part?.scopeId) return;
+  const status = practicePolicyStatus(question, part);
+  if (status === withdrawnStatus || status === visualSchemeStatus) return;
+  const userAnswer = practiceAnswerValue();
+  if (task === "grade" && !userAnswer) {
     setPracticeStatus("Write an answer first.", true);
     return;
   }
-
-  if (state.activePracticeMode === "template") {
-    renderKeywordFeedback(answer);
-    markQuestionCompleted(question.id);
+  if (task === "grade" && state.activePracticeMode === "template" && part.gradingStatus === "BOUND") {
+    renderKeywordFeedback(userAnswer);
     return;
   }
 
+  const request = practiceRequest;
   const button = $("practiceSubmitButton");
-  if (button) {
-    button.disabled = true;
-    button.textContent = "Checking...";
-  }
-  setPracticeStatus("Checking against the mark scheme...");
+  const explain = $("practiceExplainButton");
+  if (button.disabled || explain.disabled) return;
+  button.disabled = true;
+  explain.disabled = true;
+  setPracticeStatus(task === "grade" ? "Checking against the official mark scheme…" : "Preparing an explanation with sources…");
+
+  const review = ++practiceReviewRequest;
+  const stillActive = () => request === practiceRequest && review === practiceReviewRequest && part === activePracticePart();
+  const showPolicy = payload => {
+    if (!stillActive() || ![withdrawnStatus, visualSchemeStatus].includes(payload?.status)) return false;
+    part.gradingStatus = payload.status;
+    part.visualEvidence = payload.visualEvidence || [];
+    if (payload.status === withdrawnStatus) {
+      part.assessmentStatus = withdrawnStatus;
+      question.assessmentStatus = withdrawnStatus;
+      question.officialNotice = payload.officialNotice || question.officialNotice;
+      $("practiceRelated").hidden = true;
+    }
+    renderActivePracticePart();
+    return true;
+  };
 
   try {
-    const response = await fetch("/api/grade-answer", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        questionId: question.id,
-        userAnswer: answer,
-        mode: state.activePracticeMode,
-        part: activePracticePart()
-      })
-    });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "Could not check the answer.");
-    renderPracticeFeedback(payload.grading);
-    markQuestionCompleted(question.id);
-    setPracticeStatus("Checked.");
+    const route = task === "grade" ? "/api/grade-answer" : "/api/explain-question";
+    const payload = await questionApi(route, { questionId: question.id, scopeId: part.scopeId, userAnswer });
+    if (!stillActive() || showPolicy(payload)) return;
+    if (payload.status !== "VERIFIED_SOURCE_REFERENCES" || (payload.scopeId && payload.scopeId !== part.scopeId)) {
+      throw new Error(payload.error || payload.message || "An official source could not be verified for this part.");
+    }
+    if (task === "grade") {
+      renderPracticeFeedback(payload.grading || payload, payload.citations);
+      markQuestionCompleted(question.id);
+    } else {
+      const feedback = $("practiceFeedback");
+      feedback.hidden = false;
+      feedback.innerHTML = `<div class="practice-feedback-note"><strong>Explanation</strong><p>${escapeHtml(payload.text || "")}</p></div>${practiceCitationsMarkup(payload.citations)}`;
+    }
+    setPracticeStatus("");
   } catch (error) {
-    setPracticeStatus(error.message || "Could not check the answer.", true);
+    if (stillActive() && !showPolicy(error.payload)) setPracticeStatus(error.message || "Could not review this answer.", true);
   } finally {
-    if (button) {
-      button.disabled = false;
-      button.textContent = "Check answer";
+    if (stillActive()) {
+      const disabled = $("practiceAnswerFields").disabled;
+      button.disabled = disabled;
+      explain.disabled = disabled;
     }
   }
 }
@@ -2033,7 +2399,7 @@ function setPracticeStatus(message, isError = false) {
   status.classList.toggle("is-error", isError);
 }
 
-function renderPracticeFeedback(grading) {
+function renderPracticeFeedback(grading, citations) {
   const feedback = $("practiceFeedback");
   if (!feedback) return;
   feedback.hidden = false;
@@ -2047,12 +2413,10 @@ function renderPracticeFeedback(grading) {
     ${practiceIssuesMarkup(grading.issues)}
     <div class="practice-feedback-note">
       <strong>Feedback</strong>
-      <p>${escapeHtml(grading.feedback || "No extra feedback.")}</p>
+      <p>${escapeHtml(grading.feedback || grading.text || "No extra feedback.")}</p>
     </div>
-    <div class="practice-feedback-note">
-      <strong>Improved answer</strong>
-      <p>${escapeHtml(grading.improvedAnswer || "No improved answer returned.")}</p>
-    </div>
+    ${grading.improvedAnswer ? `<div class="practice-feedback-note"><strong>Improved answer</strong><p>${escapeHtml(grading.improvedAnswer)}</p></div>` : ""}
+    ${practiceCitationsMarkup(citations)}
   `;
 }
 
@@ -2767,7 +3131,8 @@ function renderPastPaperArchive(containerId, syllabusId = defaultSyllabusId) {
   const container = $(containerId);
   if (!container) return;
 
-  container.innerHTML = pastPaperCatalogMarkup("", syllabusId);
+  const paperPrefix = syllabusId === advancedSyllabusId ? $("pastPaper9618Filter")?.value || "" : "";
+  container.innerHTML = pastPaperCatalogMarkup(paperPrefix, syllabusId);
 }
 
 function renderPastPaperCatalog(containerId, paperPrefix, syllabusId = defaultSyllabusId) {
