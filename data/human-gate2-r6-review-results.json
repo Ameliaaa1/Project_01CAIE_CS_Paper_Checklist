@@ -1,0 +1,743 @@
+{
+  "artifactId": "PAPERLENS_PHASE2_HUMAN_GATE2_R6_REVIEW_RESULTS",
+  "status": "HUMAN_REVIEW_PASS",
+  "reviewedOn": "2026-12-03",
+  "reviewEvidence": {
+    "source": "USER_MESSAGE",
+    "verbatim": "全部通过",
+    "scope": "R6_OFFLINE_REVIEW_PACKET"
+  },
+  "bindings": {
+    "reviewPacket": {
+      "path": "output/phase2-v1-r6/human-gate2-review.json",
+      "sha256": "faa8806a46e3721430a5a1299e08a1daf6ba1026187d87dee884620f3438d87b"
+    },
+    "reviewGallery": {
+      "path": "output/phase2-v1-r6/private-glyph-and-excerpt-review-r6.html",
+      "sha256": "22c8877b09fbf51967ca3846809f6eed4744ad7245bd1467f6b972124952d9fa"
+    },
+    "reviewCases": {
+      "path": "output/phase2-v1-r6/private-glyph-and-excerpt-review-r6.json",
+      "sha256": "4866e0d72088b3d3eef5c9fbceaa73d5f630ec249922c1dbcc786108f8aaaa45"
+    },
+    "independentComparison": {
+      "path": "output/phase2-v1-r6/retrieval-comparison.json",
+      "sha256": "a07bea62f93e47dce460569d40429fd05bb212d75c8c9c33a292559cb2cad85d"
+    },
+    "remediationAddendum": {
+      "path": "data/human-gate2-r6-remediation-addendum.json",
+      "sha256": "e7e27b614fa9cfa4c474d293d61d00951f7cd9a3c94a3ea0d9a705060a151399"
+    }
+  },
+  "summary": {
+    "total": 74,
+    "pass": 74,
+    "fail": 0,
+    "pending": 0,
+    "glyphAndLayoutPass": 33,
+    "scoringExcerptPass": 41
+  },
+  "records": [
+    {
+      "sequence": 1,
+      "questionId": "0478-M20-QP-12-Q4",
+      "nativeEntryId": "0478_m_20_12:10:MS_GRID:1:74.280",
+      "sourcePages": [
+        10
+      ],
+      "sourcePdfSha256": "e47d1ec17d98e5a3b4a01977df5d92b68b877b79c6bffd563a3e739299b126cd",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 2,
+      "questionId": "0478-M20-QP-22-Q5-B-I",
+      "nativeEntryId": "0478_m_20_22:9:MS_GRID:1:74.280",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "1a66a30accd0913a5ef5937facb6e0e88e2ebb439187fefac0f2e5f007037984",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 3,
+      "questionId": "0478-M20-QP-22-Q5-B-II",
+      "nativeEntryId": "0478_m_20_22:9:MS_GRID:1:323.220",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "1a66a30accd0913a5ef5937facb6e0e88e2ebb439187fefac0f2e5f007037984",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 4,
+      "questionId": "0478-S20-QP-21-Q6-C",
+      "nativeEntryId": "0478_s_20_21:10:MS_GRID:1:203.760",
+      "sourcePages": [
+        10
+      ],
+      "sourcePdfSha256": "5ecacb6f5d5e986810b4882c6db05eab2af1b1b6220ef12c7f0153aa3974d496",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 5,
+      "questionId": "0478-S20-QP-22-Q6-B",
+      "nativeEntryId": "0478_s_20_22:8:MS_GRID:2:265.800",
+      "sourcePages": [
+        8
+      ],
+      "sourcePdfSha256": "f784be55d5057e93f5c848e361674cc1bedb83cb6a3fc0c57592c1162651c365",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 6,
+      "questionId": "0478-S20-QP-23-Q7-B",
+      "nativeEntryId": "0478_s_20_23:11:MS_GRID:1:74.280",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "7813299ecc5cb41cc3bcb8e064f9f0813afd4b0dab465135c8f831d5c5491b2a",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 7,
+      "questionId": "0478-W20-QP-21-Q5-C",
+      "nativeEntryId": "0478_w_20_21:6:MS_GRID:1:87.060",
+      "sourcePages": [
+        6
+      ],
+      "sourcePdfSha256": "2df2b54cbc058924d63f15c6cd18f2bf64b7c528c1bd721cb5f5492bf00c6b3b",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 8,
+      "questionId": "0478-W20-QP-22-Q7-C",
+      "nativeEntryId": "0478_w_20_22:9:MS_GRID:1:177.654",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "938aaaacb10d507a7580e70c696f7d854b7b2f197abfee97ac05a32bff26a010",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 9,
+      "questionId": "0478-W20-QP-23-Q1-B-I",
+      "nativeEntryId": "0478_w_20_23:4:MS_GRID:1:87.060",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "8b2bd25cc743095bb7cb60cd094d502821dcf4b621c3067e8a0618653e315eca",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 10,
+      "questionId": "0478-W20-QP-23-Q5-C",
+      "nativeEntryId": "0478_w_20_23:7:MS_GRID:1:199.200",
+      "sourcePages": [
+        7
+      ],
+      "sourcePdfSha256": "8b2bd25cc743095bb7cb60cd094d502821dcf4b621c3067e8a0618653e315eca",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 11,
+      "questionId": "0478-M21-QP-22-Q5-B",
+      "nativeEntryId": "0478_m_21_22:8:MS_GRID:1:149.460",
+      "sourcePages": [
+        8
+      ],
+      "sourcePdfSha256": "67b49a8e97a25d0919e3033bebe1b2736e5c5de31b92e19acac02ecc867ee671",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 12,
+      "questionId": "0478-S21-QP-21-Q6-C",
+      "nativeEntryId": "0478_s_21_21:11:MS_GRID:2:223.860",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "5dc258067f51466014245237d2feb4e6fd6629ccb3f7c6ca51d3f0e3f7a39514",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 13,
+      "questionId": "0478-S21-QP-22-Q6",
+      "nativeEntryId": "0478_s_21_22:13:MS_GRID:1:74.280",
+      "sourcePages": [
+        13
+      ],
+      "sourcePdfSha256": "909f3b576abec657bb2059167ae14d37c85f9f7eef61ba62845f419a3cc5764e",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 14,
+      "questionId": "0478-S21-QP-23-Q6-B",
+      "nativeEntryId": "0478_s_21_23:17:MS_GRID:1:74.280",
+      "sourcePages": [
+        17
+      ],
+      "sourcePdfSha256": "ae39bb08bbc7edeef6e2e5693123ac812ecb55b17b20692c251f60650ab3b85c",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 15,
+      "questionId": "0478-W21-QP-21-Q5-B",
+      "nativeEntryId": "0478_w_21_21:11:MS_GRID:1:136.680",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "94573376db33bd07aaefccda4a5c1953de1e12b19c43474567cbfbd772a57a01",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 16,
+      "questionId": "0478-W21-QP-22-Q6-B",
+      "nativeEntryId": "0478_w_21_22:13:MS_GRID:1:123.180",
+      "sourcePages": [
+        13
+      ],
+      "sourcePdfSha256": "252ecb313e0ef5f6e6340840744c36f057e49c49e16c11ea0f69579471f38fad",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 17,
+      "questionId": "0478-W21-QP-23-Q5-B",
+      "nativeEntryId": "0478_w_21_23:9:MS_GRID:1:74.280",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "56a2b0cc0f72ebb1dd68a8731dc778db59c226d1b29ac5154fa9a77fbcfd3753",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 18,
+      "questionId": "0478-M22-QP-22-Q5",
+      "nativeEntryId": "0478_m_22_22:11:MS_GRID:2:244.980",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "c4ebe431c5402449051bdbd14bdc34f724ace37433b90026c8bb5e3c44d1b11e",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 19,
+      "questionId": "0478-S22-QP-21-Q6-C",
+      "nativeEntryId": "0478_s_22_21:13:MS_GRID:2:215.880",
+      "sourcePages": [
+        13
+      ],
+      "sourcePdfSha256": "d8c6ac6230a927b3aeeddddcb03f237f2cc76afa90cf3bcb8f26b07580e44950",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 20,
+      "questionId": "0478-S22-QP-22-Q5-A",
+      "nativeEntryId": "0478_s_22_22:12:MS_GRID:1:74.280",
+      "sourcePages": [
+        12
+      ],
+      "sourcePdfSha256": "1958863d11e3f3efba0410a22e28a92f73d7ac30b299cf00b65b39aa2a6a6168",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 21,
+      "questionId": "0478-S22-QP-23-Q6-B",
+      "nativeEntryId": "0478_s_22_23:13:MS_GRID:1:98.760",
+      "sourcePages": [
+        13
+      ],
+      "sourcePdfSha256": "b66959b34f6c2f768cf7f3ae50bb44d4243079098a2d9363f22b209e1c185c55",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 22,
+      "questionId": "0478-W22-QP-21-Q5-B",
+      "nativeEntryId": "0478_w_22_21:9:MS_GRID:1:138.200",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "8fcb7f8f15656ebd289149a6ba0ac6ed663a4e9a100cf02f8e616cd3870b8af7",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 23,
+      "questionId": "0478-W22-QP-22-Q7-C",
+      "nativeEntryId": "0478_w_22_22:15:MS_GRID:1:301.660",
+      "sourcePages": [
+        15
+      ],
+      "sourcePdfSha256": "53c05c9dee5aeae900c64b76d8dbe61b3b5dcf70e83beea07ca7da4222cd4de3",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 24,
+      "questionId": "0478-W22-QP-23-Q5-B",
+      "nativeEntryId": "0478_w_22_23:10:MS_GRID:1:138.200",
+      "sourcePages": [
+        10
+      ],
+      "sourcePdfSha256": "06be243dacfe8495d85d4159aa3714ac88cc1eed5d0e71aecb37c41599b878c6",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 25,
+      "questionId": "9618-W21-QP-31-Q9-B",
+      "nativeEntryId": "9618_w_21_31:9:MS_GRID:1:87.060",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "cab6e6db8f5fec29ce32ac5acd648098aad320702a758bcb68308ce303323f22",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 26,
+      "questionId": "9618-W21-QP-32-Q9-B",
+      "nativeEntryId": "9618_w_21_32:9:MS_GRID:1:87.060",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "9693adc317c301d898d7d894fd45586bf5f92d18b630bc77221fbe34de6c0fb5",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 27,
+      "questionId": "9618-W22-QP-12-Q7-C",
+      "nativeEntryId": "9618_w_22_12:9:MS_GRID:1:160.400",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "72fed820c9b8a2ad31ce693de743e0418c16ac51fa8699b77368e231e482e793",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 28,
+      "questionId": "9618-S23-QP-32-Q10-B",
+      "nativeEntryId": "9618_s_23_32:11:MS_GRID:1:87.060",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "eabdec62db02ff77a9425ac1b5e82f1a9e77a0ced3fe1cd6f32e83177528cf01",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 29,
+      "questionId": "9618-S24-QP-22-Q1-A",
+      "nativeEntryId": "9618_s_24_22:4:MS_GRID:1:87.060",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "901cb6ebf4cafc157e39b55f5e764081d9d30384b0ae8f9d3ea5f795cf475d9d",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 30,
+      "questionId": "9618-S24-QP-31-Q1-B",
+      "nativeEntryId": "9618_s_24_31:4:MS_GRID:1:149.340",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "4304178aca0c290eb8f4adc1d9d447c385c243bb76db338e0bd76a22616b9c4f",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 31,
+      "questionId": "9618-S24-QP-33-Q1-B",
+      "nativeEntryId": "9618_s_24_33:4:MS_GRID:1:149.340",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "36e89f9a9f0ec6d0210b41766a8e62f13aca6387f7129abc673054e056e9f2be",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 32,
+      "questionId": "9618-W24-QP-23-Q1-A",
+      "nativeEntryId": "9618_w_24_23:4:MS_GRID:1:87.060",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "40a5ba8794ae5c0816f60488deea097623fb2fe6cc989310e828aee8795bcbe8",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 33,
+      "questionId": "9618-W25-QP-22-Q1-A",
+      "nativeEntryId": "9618_w_25_22:5:MS_GRID:1:86.870",
+      "sourcePages": [
+        5
+      ],
+      "sourcePdfSha256": "1fef4ad8713f2424f09545464f1b31af5ee2ee1d9d38435f7487eea2d4278532",
+      "category": "PRIVATE_GLYPH_AND_LAYOUT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 1,
+      "queryId": "RAGQ-008",
+      "scopeId": "0478-W19-QP-12-Q11-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 2,
+      "queryId": "RAGQ-016",
+      "scopeId": "0478-M23-QP-22-Q11",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 3,
+      "queryId": "RAGQ-018",
+      "scopeId": "0478-S20-QP-21-Q5-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 4,
+      "queryId": "RAGQ-020",
+      "scopeId": "0478-S24-QP-22-Q7-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 5,
+      "queryId": "RAGQ-021",
+      "scopeId": "0478-S20-QP-22-Q1-B",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 6,
+      "queryId": "RAGQ-022",
+      "scopeId": "9618-W23-QP-12-Q8-C-II",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 7,
+      "queryId": "RAGQ-023",
+      "scopeId": "9618-W22-QP-12-Q5-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 8,
+      "queryId": "RAGQ-024",
+      "scopeId": "9618-S21-QP-11-Q1-A-II",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 9,
+      "queryId": "RAGQ-025",
+      "scopeId": "9618-W25-QP-13-Q2-B",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 10,
+      "queryId": "RAGQ-026",
+      "scopeId": "9618-S24-QP-13-Q5-D",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 11,
+      "queryId": "RAGQ-027",
+      "scopeId": "9618-S24-QP-11-Q2-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 12,
+      "queryId": "RAGQ-028",
+      "scopeId": "9618-S21-QP-11-Q4-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 13,
+      "queryId": "RAGQ-029",
+      "scopeId": "9618-W21-QP-12-Q6-C-I",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 14,
+      "queryId": "RAGQ-030",
+      "scopeId": "9618-W21-QP-11-Q3-B",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 15,
+      "queryId": "RAGQ-031",
+      "scopeId": "9618-S24-QP-11-Q5-B",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 16,
+      "queryId": "RAGQ-032",
+      "scopeId": "9618-S21-QP-21-Q5",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 17,
+      "queryId": "RAGQ-034",
+      "scopeId": "9618-W22-QP-21-Q3",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 18,
+      "queryId": "RAGQ-035",
+      "scopeId": "9618-W25-QP-23-Q6-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 19,
+      "queryId": "RAGQ-036",
+      "scopeId": "9618-S24-QP-21-Q5-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 20,
+      "queryId": "RAGQ-037",
+      "scopeId": "9618-S24-QP-21-Q4",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 21,
+      "queryId": "RAGQ-038",
+      "scopeId": "9618-W21-QP-21-Q4-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 22,
+      "queryId": "RAGQ-039",
+      "scopeId": "9618-S21-QP-21-Q7-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 23,
+      "queryId": "RAGQ-042",
+      "scopeId": "9618-S21-QP-31-Q1-C",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 24,
+      "queryId": "RAGQ-043",
+      "scopeId": "9618-S22-QP-32-Q4-B",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 25,
+      "queryId": "RAGQ-044",
+      "scopeId": "9618-S25-QP-33-Q6-B",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 26,
+      "queryId": "RAGQ-045",
+      "scopeId": "9618-S25-QP-31-Q10-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 27,
+      "queryId": "RAGQ-046",
+      "scopeId": "9618-W25-QP-31-Q5-B",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 28,
+      "queryId": "RAGQ-047",
+      "scopeId": "9618-S22-QP-31-Q2-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 29,
+      "queryId": "RAGQ-048",
+      "scopeId": "9618-S21-QP-31-Q3-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 30,
+      "queryId": "RAGQ-049",
+      "scopeId": "9618-W22-QP-31-Q7-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 31,
+      "queryId": "RAGQ-050",
+      "scopeId": "9618-W22-QP-31-Q2",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 32,
+      "queryId": "RAGQ-051",
+      "scopeId": "9618-W21-QP-41-Q2-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 33,
+      "queryId": "RAGQ-052",
+      "scopeId": "9618-S21-QP-41-Q1-D-I",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 34,
+      "queryId": "RAGQ-053",
+      "scopeId": "9618-W21-QP-41-Q1-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 35,
+      "queryId": "RAGQ-054",
+      "scopeId": "9618-W24-QP-42-Q3-B",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 36,
+      "queryId": "RAGQ-055",
+      "scopeId": "9618-S24-QP-41-Q1-E-I",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 37,
+      "queryId": "RAGQ-056",
+      "scopeId": "9618-S23-QP-42-Q2-C",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 38,
+      "queryId": "RAGQ-057",
+      "scopeId": "9618-W22-QP-42-Q1-E",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 39,
+      "queryId": "RAGQ-058",
+      "scopeId": "9618-W22-QP-41-Q3-C",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 40,
+      "queryId": "RAGQ-059",
+      "scopeId": "9618-S21-QP-41-Q1-B",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    },
+    {
+      "sequence": 41,
+      "queryId": "RAGQ-060",
+      "scopeId": "9618-S22-QP-42-Q2-A",
+      "category": "SCORING_EXCERPT",
+      "verdict": "PASS"
+    }
+  ],
+  "remediationChecks": [
+    {
+      "issue": "PSEUDOCODE_CONTINUITY",
+      "queryId": "RAGQ-032",
+      "scopeId": "9618-S21-QP-21-Q5",
+      "nativeEntryId": "9618_s_21_21:11:MS_GRID:1:87.060",
+      "page": 11,
+      "verdict": "PASS"
+    },
+    {
+      "issue": "SOURCE_UNDERLINE_AND_INLINE_CODE",
+      "queryId": "RAGQ-016",
+      "scopeId": "0478-M23-QP-22-Q11",
+      "nativeEntryId": "0478_m_23_22:12:MS_GRID:1:74.300",
+      "page": 12,
+      "verdict": "PASS"
+    },
+    {
+      "issue": "PROSE_SOFT_LINE_WRAP",
+      "queryId": "RAGQ-016",
+      "scopeId": "0478-M23-QP-22-Q11",
+      "nativeEntryId": "0478_m_23_22:12:MS_GRID:1:74.300",
+      "page": 12,
+      "verdict": "PASS"
+    }
+  ],
+  "confirmedPriorPendingCases": [
+    {
+      "queryId": "RAGQ-048",
+      "scopeId": "9618-S21-QP-31-Q3-A",
+      "verdict": "PASS",
+      "gradingStatus": "VISUAL_MARK_SCHEME_REQUIRED"
+    }
+  ],
+  "humanReviewComplete": true,
+  "humanGate2Approved": true,
+  "productionVectorIndexAuthorized": true,
+  "phase3Started": false,
+  "approvalEvidence": {
+    "source": "USER_MESSAGE",
+    "verbatim": "批准",
+    "approvedDate": "2026-12-03",
+    "approvedAtUtc": "2026-12-04T00:39:45Z",
+    "timeZone": "America/Los_Angeles",
+    "reviewer": "Amelia Cai",
+    "decision": "APPROVED"
+  },
+  "protectedIndexSha256": {
+    "generated/production-question-index.json": "a95f5c5f5ff6b0bd5d54eadca275873c58947dca1705d75aeaf307d2eb130632",
+    "public/assets/question-index.json": "cf6193c7872d81c3b061fd6f30eb5f27070c7ecbd202eb4926f79026103e91ab"
+  }
+}

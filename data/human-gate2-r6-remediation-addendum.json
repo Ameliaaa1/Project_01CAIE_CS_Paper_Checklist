@@ -1,0 +1,63 @@
+{
+  "artifactId": "PAPERLENS_PHASE2_R6_REMEDIATION_ADDENDUM",
+  "status": "PENDING_R6_HUMAN_REVIEW",
+  "humanGate2Approved": false,
+  "bindings": {
+    "r5GlyphReviewLedger": {
+      "path": "data/human-gate2-r5-private-glyph-review-progress.json",
+      "sha256": "c4571291619411f771d4289805ec4217babf3d2beaf7657774382519917e057d"
+    },
+    "r5ExcerptReviewLedger": {
+      "path": "data/human-gate2-r5-excerpt-review-progress-r2.json",
+      "sha256": "5cd4d309753fe5672fd956b0cd122a221e202dc1114547ac4565c96602a6ae3d"
+    },
+    "r5Packet": {
+      "path": "output/phase2-v1-r5/human-gate2-review.json",
+      "sha256": "c884e46de22a18b5ba4c7481da6ed36827e5f27bc7d8e76a58968a61889fb290"
+    },
+    "r5DisplayPacket": {
+      "path": "output/phase2-v1-r5-display-r1/human-gate2-review.json",
+      "sha256": "45b594bb93130473dcf167f129eaafd61d494d9a988f7467f1f389405c51d0ea"
+    },
+    "r5FigureTextCorrection": {
+      "path": "output/phase2-v1-r5-display-r1/ragq-048-display-correction.json",
+      "sha256": "96de06cc0f385c6b45012da2cbd4bc74c17596d296c36fe83e88883fba5cdbe1"
+    }
+  },
+  "r5HumanVerdictsPreserved": true,
+  "r5PendingCaseRetained": {
+    "queryId": "RAGQ-048",
+    "scopeId": "9618-S21-QP-31-Q3-A",
+    "status": "PENDING_CORRECTED_CASE_REVIEW"
+  },
+  "records": [
+    {
+      "issue": "PSEUDOCODE_CONTINUITY",
+      "queryId": "RAGQ-032",
+      "scopeId": "9618-S21-QP-21-Q5",
+      "nativeEntryId": "9618_s_21_21:11:MS_GRID:1:87.060",
+      "page": 11,
+      "status": "PENDING_R6_HUMAN_REVIEW",
+      "expected": "将同一段冒泡排序中的混合字体赋值行留在原代码块内，整块统一计算缩进。"
+    },
+    {
+      "issue": "SOURCE_UNDERLINE_AND_INLINE_CODE",
+      "queryId": "RAGQ-016",
+      "scopeId": "0478-M23-QP-22-Q11",
+      "nativeEntryId": "0478_m_23_22:12:MS_GRID:1:74.300",
+      "page": 12,
+      "status": "PENDING_R6_HUMAN_REVIEW",
+      "expected": "保留 TeamName、TeamPoints、LeagueSize、MatchNo 的原卷下划线，正文行内代码样式清晰，逗号按常规标点显示。"
+    },
+    {
+      "issue": "PROSE_SOFT_LINE_WRAP",
+      "queryId": "RAGQ-016",
+      "scopeId": "0478-M23-QP-22-Q11",
+      "nativeEntryId": "0478_m_23_22:12:MS_GRID:1:74.300",
+      "page": 12,
+      "status": "PENDING_R6_HUMAN_REVIEW",
+      "expected": "展示时合并 (Python, VB.NET or Java) 的原卷软折行，保留独立句子和原生物理行。"
+    }
+  ],
+  "specificationSha256": "2c12bec23bf6da7b434d4740b92425ec8e715637d4075e170236891d3e7cb1d8"
+}

@@ -1,0 +1,627 @@
+{
+  "artifactId": "PAPERLENS_HUMAN_GATE_2_R4_PRIVATE_GLYPH_REVIEW_PROGRESS",
+  "bindings": {
+    "reviewPacket": {
+      "path": "output/phase2-v1-r4/human-gate2-review.json",
+      "sha256": "70ca6338471522fe6c66025ee7c825539151bb9758752fd8711ff62dbd3e8814"
+    },
+    "reviewEvidence": {
+      "path": "output/phase2-v1-r4/private-glyph-and-excerpt-review-r4.json",
+      "sha256": "f616a673a23697fd962b839a649675a1485234c8293f62ca0c2973b7dad0990a"
+    },
+    "priorReview": {
+      "path": "data/human-gate2-private-glyph-review-progress.json",
+      "sha256": "0fdf3b555267dc07281b844d7a116db10dd837ba5c0821e46d44abed1753f220"
+    }
+  },
+  "totalRecordCount": 33,
+  "reviewedRecordCount": 33,
+  "passedRecordCount": 25,
+  "failedRecordCount": 8,
+  "pendingRecordCount": 0,
+  "nextSequence": null,
+  "records": [
+    {
+      "sequence": 1,
+      "questionId": "0478-M20-QP-12-Q4",
+      "printedReference": "4",
+      "nativeEntryId": "0478_m_20_12:10:MS_GRID:1:74.280",
+      "sourcePages": [
+        10
+      ],
+      "sourcePdfSha256": "e47d1ec17d98e5a3b4a01977df5d92b68b877b79c6bffd563a3e739299b126cd",
+      "marks": 5,
+      "verdict": "PASS",
+      "reviewerFeedback": "通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 2,
+      "questionId": "0478-M20-QP-22-Q5-B-I",
+      "printedReference": "5(b)(i)",
+      "nativeEntryId": "0478_m_20_22:9:MS_GRID:1:74.280",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "1a66a30accd0913a5ef5937facb6e0e88e2ebb439187fefac0f2e5f007037984",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 3,
+      "questionId": "0478-M20-QP-22-Q5-B-II",
+      "printedReference": "5(b)(ii)",
+      "nativeEntryId": "0478_m_20_22:9:MS_GRID:1:323.220",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "1a66a30accd0913a5ef5937facb6e0e88e2ebb439187fefac0f2e5f007037984",
+      "marks": 2,
+      "verdict": "FAIL",
+      "failureReason": "ROW_SCORE_ANNOTATIONS_DISPLACED_BELOW_TABLE",
+      "reviewerFeedback": "第 3 条版式不通过。WOOD 的勾、筛选条件和总分都正确，但两个 (1) 应分别放在 Show 和 Criteria 行右侧，不能放到表下。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 4,
+      "questionId": "0478-S20-QP-21-Q6-C",
+      "printedReference": "6(c)",
+      "nativeEntryId": "0478_s_20_21:10:MS_GRID:1:203.760",
+      "sourcePages": [
+        10
+      ],
+      "sourcePdfSha256": "5ecacb6f5d5e986810b4882c6db05eab2af1b1b6220ef12c7f0153aa3974d496",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 5,
+      "questionId": "0478-S20-QP-22-Q6-B",
+      "printedReference": "6(b)",
+      "nativeEntryId": "0478_s_20_22:8:MS_GRID:2:265.800",
+      "sourcePages": [
+        8
+      ],
+      "sourcePdfSha256": "f784be55d5057e93f5c848e361674cc1bedb83cb6a3fc0c57592c1162651c365",
+      "marks": 4,
+      "verdict": "FAIL",
+      "failureReason": "EXTERNAL_ROW_LABELS_RENDERED_AS_BORDERED_TABLE_COLUMN",
+      "reviewerFeedback": "不通过，field table那一列不应该在table里占一列，而是在table外面左侧，or下面还有一行空白的格子",
+      "expectedLayout": {
+        "rowLabels": "OUTSIDE_GRID_TO_LEFT",
+        "blankGridRowsAfterOr": 1
+      },
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 6,
+      "questionId": "0478-S20-QP-23-Q7-B",
+      "printedReference": "7(b)",
+      "nativeEntryId": "0478_s_20_23:11:MS_GRID:1:74.280",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "7813299ecc5cb41cc3bcb8e064f9f0813afd4b0dab465135c8f831d5c5491b2a",
+      "marks": 3,
+      "verdict": "FAIL",
+      "failureReason": "EXTERNAL_ROW_LABELS_RENDERED_AS_BORDERED_TABLE_COLUMN",
+      "reviewerFeedback": "第 6 条版式不通过。勾选、筛选条件和分值都正确，但行标签应该在表格左边框外，不能占一列。原卷到 or: 行就结束了，不需要加空白行。",
+      "expectedLayout": {
+        "rowLabels": "OUTSIDE_GRID_TO_LEFT",
+        "blankGridRowsAfterOr": 0
+      },
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 7,
+      "questionId": "0478-W20-QP-21-Q5-C",
+      "printedReference": "5(c)",
+      "nativeEntryId": "0478_w_20_21:6:MS_GRID:1:87.060",
+      "sourcePages": [
+        6
+      ],
+      "sourcePdfSha256": "2df2b54cbc058924d63f15c6cd18f2bf64b7c528c1bd721cb5f5492bf00c6b3b",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "7.8都通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 8,
+      "questionId": "0478-W20-QP-22-Q7-C",
+      "printedReference": "7(c)",
+      "nativeEntryId": "0478_w_20_22:9:MS_GRID:1:177.654",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "938aaaacb10d507a7580e70c696f7d854b7b2f197abfee97ac05a32bff26a010",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "7.8都通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 9,
+      "questionId": "0478-W20-QP-23-Q1-B-I",
+      "printedReference": "1(b)(i)",
+      "nativeEntryId": "0478_w_20_23:4:MS_GRID:1:87.060",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "8b2bd25cc743095bb7cb60cd094d502821dcf4b621c3067e8a0618653e315eca",
+      "marks": 5,
+      "verdict": "FAIL",
+      "failureReason": "CODE_FONT_NOT_VISIBLE_IN_CANDIDATE_REVIEW",
+      "reviewerFeedback": "9条代码没有用code的字体格式",
+      "expectedLayout": {
+        "exampleAnswerFont": "MONOSPACED_CODE",
+        "codeBlockBackground": "SUBTLE_GRAY",
+        "codeBlockLeftBorder": true,
+        "preserveSourceIndentation": true
+      },
+      "reviewedOn": "2026-12-03",
+      "r5ReviewNote": "R4 HTML 已有 native-block pseudocode 及等宽字体声明。加强浅灰底和左侧边框，让代码区与正文清晰可辨。"
+    },
+    {
+      "sequence": 10,
+      "questionId": "0478-W20-QP-23-Q5-C",
+      "printedReference": "5(c)",
+      "nativeEntryId": "0478_w_20_23:7:MS_GRID:1:199.200",
+      "sourcePages": [
+        7
+      ],
+      "sourcePdfSha256": "8b2bd25cc743095bb7cb60cd094d502821dcf4b621c3067e8a0618653e315eca",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "10，11，12都通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 11,
+      "questionId": "0478-M21-QP-22-Q5-B",
+      "printedReference": "5(b)",
+      "nativeEntryId": "0478_m_21_22:8:MS_GRID:1:149.460",
+      "sourcePages": [
+        8
+      ],
+      "sourcePdfSha256": "67b49a8e97a25d0919e3033bebe1b2736e5c5de31b92e19acac02ecc867ee671",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "10，11，12都通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 12,
+      "questionId": "0478-S21-QP-21-Q6-C",
+      "printedReference": "6(c)",
+      "nativeEntryId": "0478_s_21_21:11:MS_GRID:2:223.860",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "5dc258067f51466014245237d2feb4e6fd6629ccb3f7c6ca51d3f0e3f7a39514",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "10，11，12都通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 13,
+      "questionId": "0478-S21-QP-22-Q6",
+      "printedReference": "6",
+      "nativeEntryId": "0478_s_21_22:13:MS_GRID:1:74.280",
+      "sourcePages": [
+        13
+      ],
+      "sourcePdfSha256": "909f3b576abec657bb2059167ae14d37c85f9f7eef61ba62845f419a3cc5764e",
+      "marks": 5,
+      "verdict": "PASS",
+      "reviewerFeedback": "13-24全部通过",
+      "reviewedOn": "2026-12-03",
+      "remediationStatus": "PENDING_R5_REVIEW",
+      "remediationReason": "EXTERNAL_QBE_ROW_LABELS_LOST_FROM_GRID_ASSOCIATION",
+      "expectedLayout": {
+        "rowLabels": "OUTSIDE_GRID_TO_LEFT",
+        "associateEachLabelWithItsNativeGridRow": true,
+        "bothAlternatives": true
+      }
+    },
+    {
+      "sequence": 14,
+      "questionId": "0478-S21-QP-23-Q6-B",
+      "printedReference": "6(b)",
+      "nativeEntryId": "0478_s_21_23:17:MS_GRID:1:74.280",
+      "sourcePages": [
+        17
+      ],
+      "sourcePdfSha256": "ae39bb08bbc7edeef6e2e5693123ac812ecb55b17b20692c251f60650ab3b85c",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "13-24全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 15,
+      "questionId": "0478-W21-QP-21-Q5-B",
+      "printedReference": "5(b)",
+      "nativeEntryId": "0478_w_21_21:11:MS_GRID:1:136.680",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "94573376db33bd07aaefccda4a5c1953de1e12b19c43474567cbfbd772a57a01",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "13-24全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 16,
+      "questionId": "0478-W21-QP-22-Q6-B",
+      "printedReference": "6(b)",
+      "nativeEntryId": "0478_w_21_22:13:MS_GRID:1:123.180",
+      "sourcePages": [
+        13
+      ],
+      "sourcePdfSha256": "252ecb313e0ef5f6e6340840744c36f057e49c49e16c11ea0f69579471f38fad",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "13-24全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 17,
+      "questionId": "0478-W21-QP-23-Q5-B",
+      "printedReference": "5(b)",
+      "nativeEntryId": "0478_w_21_23:9:MS_GRID:1:74.280",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "56a2b0cc0f72ebb1dd68a8731dc778db59c226d1b29ac5154fa9a77fbcfd3753",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "13-24全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 18,
+      "questionId": "0478-M22-QP-22-Q5",
+      "printedReference": "5",
+      "nativeEntryId": "0478_m_22_22:11:MS_GRID:2:244.980",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "c4ebe431c5402449051bdbd14bdc34f724ace37433b90026c8bb5e3c44d1b11e",
+      "marks": 6,
+      "verdict": "PASS",
+      "reviewerFeedback": "13-24全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 19,
+      "questionId": "0478-S22-QP-21-Q6-C",
+      "printedReference": "6(c)",
+      "nativeEntryId": "0478_s_22_21:13:MS_GRID:2:215.880",
+      "sourcePages": [
+        13
+      ],
+      "sourcePdfSha256": "d8c6ac6230a927b3aeeddddcb03f237f2cc76afa90cf3bcb8f26b07580e44950",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "13-24全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 20,
+      "questionId": "0478-S22-QP-22-Q5-A",
+      "printedReference": "5(a)",
+      "nativeEntryId": "0478_s_22_22:12:MS_GRID:1:74.280",
+      "sourcePages": [
+        12
+      ],
+      "sourcePdfSha256": "1958863d11e3f3efba0410a22e28a92f73d7ac30b299cf00b65b39aa2a6a6168",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "13-24全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 21,
+      "questionId": "0478-S22-QP-23-Q6-B",
+      "printedReference": "6(b)",
+      "nativeEntryId": "0478_s_22_23:13:MS_GRID:1:98.760",
+      "sourcePages": [
+        13
+      ],
+      "sourcePdfSha256": "b66959b34f6c2f768cf7f3ae50bb44d4243079098a2d9363f22b209e1c185c55",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "13-24全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 22,
+      "questionId": "0478-W22-QP-21-Q5-B",
+      "printedReference": "5(b)",
+      "nativeEntryId": "0478_w_22_21:9:MS_GRID:1:138.200",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "8fcb7f8f15656ebd289149a6ba0ac6ed663a4e9a100cf02f8e616cd3870b8af7",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "13-24全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 23,
+      "questionId": "0478-W22-QP-22-Q7-C",
+      "printedReference": "7(c)",
+      "nativeEntryId": "0478_w_22_22:15:MS_GRID:1:301.660",
+      "sourcePages": [
+        15
+      ],
+      "sourcePdfSha256": "53c05c9dee5aeae900c64b76d8dbe61b3b5dcf70e83beea07ca7da4222cd4de3",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "13-24全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 24,
+      "questionId": "0478-W22-QP-23-Q5-B",
+      "printedReference": "5(b)",
+      "nativeEntryId": "0478_w_22_23:10:MS_GRID:1:138.200",
+      "sourcePages": [
+        10
+      ],
+      "sourcePdfSha256": "06be243dacfe8495d85d4159aa3714ac88cc1eed5d0e71aecb37c41599b878c6",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "13-24全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 25,
+      "questionId": "9618-W21-QP-31-Q9-B",
+      "printedReference": "9(b)",
+      "nativeEntryId": "9618_w_21_31:9:MS_GRID:1:87.060",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "cab6e6db8f5fec29ce32ac5acd648098aad320702a758bcb68308ce303323f22",
+      "marks": 5,
+      "verdict": "FAIL",
+      "failureReason": "TABLE_SHADING_MISSING_AND_STYLE_NOT_RENDERED",
+      "reviewerFeedback": "符号 ⇨、表格数字、路径文本和分值全部正确（R3 箭头问题已通过）；但表头及第 1、2 行（题目预填 Home、A）缺少灰色背景阴影（需底层补采），且第 1、2 行斜体、正文加粗、单元格居中未在审核页面展示。",
+      "componentVerdicts": {
+        "arrows": "PASS",
+        "tableNumbers": "PASS",
+        "pathText": "PASS",
+        "marks": "PASS",
+        "tableShading": "FAIL",
+        "renderedTypographyAndAlignment": "FAIL"
+      },
+      "expectedLayout": {
+        "rowIndexBase": 0,
+        "grayShadedRows": [
+          0,
+          1,
+          2
+        ],
+        "prefilledItalicRows": [
+          1,
+          2
+        ],
+        "prefilledNodes": [
+          "Home",
+          "A"
+        ],
+        "bodyBold": "PRESERVE_SOURCE",
+        "cellAlignment": "PRESERVE_SOURCE_CENTERING",
+        "captureTableShadingFromSource": true
+      },
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 26,
+      "questionId": "9618-W21-QP-32-Q9-B",
+      "printedReference": "9(b)",
+      "nativeEntryId": "9618_w_21_32:9:MS_GRID:1:87.060",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "9693adc317c301d898d7d894fd45586bf5f92d18b630bc77221fbe34de6c0fb5",
+      "marks": 5,
+      "verdict": "FAIL",
+      "failureReason": "TABLE_SHADING_MISSING_AND_STYLE_NOT_RENDERED",
+      "reviewerFeedback": "第 26 条也记为 FAIL，和第 25 条一样。箭头、路径、成本和分值都正确，但表头及 Home、A 两行缺少灰底，斜体、加粗和居中也没还原。",
+      "componentVerdicts": {
+        "arrows": "PASS",
+        "tableNumbers": "PASS",
+        "pathText": "PASS",
+        "marks": "PASS",
+        "tableShading": "FAIL",
+        "renderedTypographyAndAlignment": "FAIL"
+      },
+      "expectedLayout": {
+        "rowIndexBase": 0,
+        "grayShadedRows": [
+          0,
+          1,
+          2
+        ],
+        "prefilledItalicRows": [
+          1,
+          2
+        ],
+        "prefilledNodes": [
+          "Home",
+          "A"
+        ],
+        "bodyBold": "PRESERVE_SOURCE",
+        "cellAlignment": "PRESERVE_SOURCE_CENTERING",
+        "captureTableShadingFromSource": true
+      },
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 27,
+      "questionId": "9618-W22-QP-12-Q7-C",
+      "printedReference": "7(c)",
+      "nativeEntryId": "9618_w_22_12:9:MS_GRID:1:160.400",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "72fed820c9b8a2ad31ce693de743e0418c16ac51fa8699b77368e231e482e793",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "27-29全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 28,
+      "questionId": "9618-S23-QP-32-Q10-B",
+      "printedReference": "10(b)",
+      "nativeEntryId": "9618_s_23_32:11:MS_GRID:1:87.060",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "eabdec62db02ff77a9425ac1b5e82f1a9e77a0ced3fe1cd6f32e83177528cf01",
+      "marks": 5,
+      "verdict": "PASS",
+      "reviewerFeedback": "27-29全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 29,
+      "questionId": "9618-S24-QP-22-Q1-A",
+      "printedReference": "1(a)",
+      "nativeEntryId": "9618_s_24_22:4:MS_GRID:1:87.060",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "901cb6ebf4cafc157e39b55f5e764081d9d30384b0ae8f9d3ea5f795cf475d9d",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "27-29全部通过",
+      "reviewedOn": "2026-12-03",
+      "r5ReviewNote": "保留表内预印伪代码的等宽字体、换行和缩进，包含来自独立符号字体的字符。"
+    },
+    {
+      "sequence": 30,
+      "questionId": "9618-S24-QP-31-Q1-B",
+      "printedReference": "1(b)",
+      "nativeEntryId": "9618_s_24_31:4:MS_GRID:1:149.340",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "4304178aca0c290eb8f4adc1d9d447c385c243bb76db338e0bd76a22616b9c4f",
+      "marks": 3,
+      "verdict": "FAIL",
+      "failureReason": "SIDE_BY_SIDE_BIT_GRIDS_RENDERED_AS_STACKED",
+      "reviewerFeedback": "30的一横串表格应该分开并排而不是上下连在一起",
+      "expectedLayout": {
+        "bitGrids": "SEPARATE_SIDE_BY_SIDE",
+        "visibleGapBetweenGrids": true,
+        "grids": [
+          {
+            "role": "MANTISSA",
+            "position": "LEFT",
+            "cellCount": 10
+          },
+          {
+            "role": "EXPONENT",
+            "position": "RIGHT",
+            "cellCount": 6
+          }
+        ]
+      },
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 31,
+      "questionId": "9618-S24-QP-33-Q1-B",
+      "printedReference": "1(b)",
+      "nativeEntryId": "9618_s_24_33:4:MS_GRID:1:149.340",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "36e89f9a9f0ec6d0210b41766a8e62f13aca6387f7129abc673054e056e9f2be",
+      "marks": 3,
+      "verdict": "FAIL",
+      "reviewerFeedback": "与第 30 条相同：尾数和指数位格应各自成框，在同一水平线上并排。",
+      "reviewedOn": "2026-12-03",
+      "failureReason": "SIDE_BY_SIDE_BIT_GRIDS_RENDERED_AS_STACKED",
+      "expectedLayout": {
+        "bitGrids": "SEPARATE_SIDE_BY_SIDE",
+        "visibleGapBetweenGrids": true,
+        "grids": [
+          {
+            "role": "MANTISSA",
+            "position": "LEFT",
+            "cellCount": 10
+          },
+          {
+            "role": "EXPONENT",
+            "position": "RIGHT",
+            "cellCount": 6
+          }
+        ]
+      },
+      "sameLayoutIssueAsSequence": 30,
+      "originalReviewerFeedback": "31和一样的问题 32和33通过"
+    },
+    {
+      "sequence": 32,
+      "questionId": "9618-W24-QP-23-Q1-A",
+      "printedReference": "1(a)",
+      "nativeEntryId": "9618_w_24_23:4:MS_GRID:1:87.060",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "40a5ba8794ae5c0816f60488deea097623fb2fe6cc989310e828aee8795bcbe8",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "第 32 条通过。",
+      "reviewedOn": "2026-12-03",
+      "r5ReviewNote": "保留表内预印伪代码的等宽字体、换行和缩进，包含来自独立符号字体的字符。",
+      "originalReviewerFeedback": "31和一样的问题 32和33通过"
+    },
+    {
+      "sequence": 33,
+      "questionId": "9618-W25-QP-22-Q1-A",
+      "printedReference": "1(a)",
+      "nativeEntryId": "9618_w_25_22:5:MS_GRID:1:86.870",
+      "sourcePages": [
+        5
+      ],
+      "sourcePdfSha256": "1fef4ad8713f2424f09545464f1b31af5ee2ee1d9d38435f7487eea2d4278532",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "第 33 条通过。",
+      "reviewedOn": "2026-12-03",
+      "r5ReviewNote": "保留表内预印伪代码的等宽字体、换行和缩进，包含来自独立符号字体的字符。",
+      "originalReviewerFeedback": "31和一样的问题 32和33通过"
+    }
+  ],
+  "humanGate2Approved": false,
+  "r5RemediationAddendum": {
+    "status": "PENDING_R5_REVIEW",
+    "historicalLedger": {
+      "path": "output/phase2-v1-r5/r4-glyph-review-before-remediation.json",
+      "sha256": "658aed21bc1e6bd82c6e9f8302349b372a49eebbad5070b290f5953a2d61a4e7"
+    },
+    "clarifiedSequences": [
+      9,
+      13,
+      29,
+      31,
+      32,
+      33
+    ],
+    "originalHumanVerdictsPreserved": true
+  }
+}

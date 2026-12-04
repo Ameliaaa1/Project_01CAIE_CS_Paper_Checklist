@@ -1,0 +1,1008 @@
+{
+  "artifactId": "PAPERLENS_HUMAN_GATE_2_R4_EXCERPT_REVIEW_PROGRESS",
+  "bindings": {
+    "reviewPacket": {
+      "path": "output/phase2-v1-r4/human-gate2-review.json",
+      "sha256": "70ca6338471522fe6c66025ee7c825539151bb9758752fd8711ff62dbd3e8814"
+    },
+    "reviewEvidence": {
+      "path": "output/phase2-v1-r4/private-glyph-and-excerpt-review-r4.json",
+      "sha256": "f616a673a23697fd962b839a649675a1485234c8293f62ca0c2973b7dad0990a"
+    },
+    "grounding": {
+      "path": "output/phase2-v1-r4/grounded-review.json",
+      "sha256": "625c2cdf5c209e5485527d9e854f3237670b838787f7308ad44bcc857b3445f8"
+    },
+    "priorQueryReview": {
+      "path": "data/human-gate2-review-progress.json",
+      "sha256": "24aef9e37c219ccb1693b66a42c7538c91351463227831c8003852946481aca4"
+    }
+  },
+  "totalRecordCount": 41,
+  "reviewedRecordCount": 41,
+  "passedRecordCount": 36,
+  "failedRecordCount": 5,
+  "pendingRecordCount": 0,
+  "nextSequence": null,
+  "records": [
+    {
+      "sequence": 1,
+      "queryId": "RAGQ-008",
+      "questionId": "0478-W19-QP-12-Q11",
+      "scopeId": "0478-W19-QP-12-Q11-A",
+      "marks": 3,
+      "citations": [
+        {
+          "id": "MS:0478_w_19_12:15:MS_GRID:1:87.060",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-igcse-0478/2019-Oct-Nov/0478_w19_ms_12.pdf",
+          "sourcePages": [
+            15
+          ],
+          "sourcePdfSha256": "6d2769283b18d0025d1074c7d8cb14e966dc1bc6457557eb4d97d227b5e07d25",
+          "excerptSha256": "4bdafc836334146a17242f35b7c78468d6a7096bfd5260fe0a7c9338b5313c70"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "第 1 条通过。RAM、ROM、SSD 的得分点都完整，各 1 分，共 3 分，都属于 Q11(a)，没有混入 Q11(b)。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 2,
+      "queryId": "RAGQ-016",
+      "questionId": "0478-M23-QP-22-Q11",
+      "scopeId": "0478-M23-QP-22-Q11",
+      "marks": 15,
+      "citations": [
+        {
+          "id": "MS:0478_m_23_22:12:MS_GRID:1:74.300",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-igcse-0478/2023-March/0478_m23_ms_22.pdf",
+          "sourcePages": [
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "sourcePdfSha256": "a0bb1979dd3ab28c644bce8c2c85b04b9ca337c504f2f05a6a1f1aea7a450779",
+          "excerptSha256": "37c0e48e52337aeddb66b0e183f51cf98df3355d6716690b61e690f2dbd0209d"
+        }
+      ],
+      "verdict": "FAIL",
+      "failureReasons": [
+        "EXTRANEOUS_TO_IN_EXCERPT",
+        "RUBRIC_TABLES_FLATTENED_LOSING_BAND_ASSOCIATION"
+      ],
+      "componentVerdicts": {
+        "technicalRequirements": "PASS",
+        "exampleContinuation": "PASS",
+        "markScopeAndTotals": "PASS",
+        "verbatimExcerpt": "FAIL",
+        "rubricPresentation": "FAIL"
+      },
+      "expectedCorrection": {
+        "removeExtraneousTextAfterHeading": "Marks are available for:",
+        "preserveRubricTables": [
+          {
+            "sourcePage": 15,
+            "assessmentObjective": "AO2",
+            "bands": [
+              "0",
+              "1–3",
+              "4–6",
+              "7–9"
+            ],
+            "maximumMarks": 9
+          },
+          {
+            "sourcePage": 16,
+            "assessmentObjective": "AO3",
+            "bands": [
+              "0",
+              "1–2",
+              "3–4",
+              "5–6"
+            ],
+            "maximumMarks": 6
+          }
+        ]
+      },
+      "reviewerFeedback": "第 2 条不通过。R1–R3、示例续页和分值都正确，AO2 9 分、AO3 6 分都属于 Q11。但摘录多了一个 `to`，两张评分表被平铺成文字，看不清哪些描述属于哪个分档。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 3,
+      "queryId": "RAGQ-018",
+      "questionId": "0478-S20-QP-21-Q5",
+      "scopeId": "0478-S20-QP-21-Q5-A",
+      "marks": 4,
+      "citations": [
+        {
+          "id": "MS:0478_s_20_21:9:MS_GRID:1:74.280",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-igcse-0478/2020-May-June /0478_s20_ms_21.pdf",
+          "sourcePages": [
+            9
+          ],
+          "sourcePdfSha256": "5ecacb6f5d5e986810b4882c6db05eab2af1b1b6220ef12c7f0153aa3974d496",
+          "excerptSha256": "91d7fff8633232b0074e25f16ea45230c019a3ff9c5e2101a9805aaf22808a6d"
+        }
+      ],
+      "verdict": "FAIL",
+      "failureReasons": [
+        "TRACE_TABLE_FLATTENED_AS_VERTICAL_TEXT"
+      ],
+      "componentVerdicts": {
+        "traceTablePresentation": "FAIL"
+      },
+      "expectedCorrection": {
+        "renderAs": "TABLE",
+        "columns": [
+          "Value",
+          "Calc1",
+          "Calc2",
+          "OUTPUT"
+        ],
+        "preserveSourceRowOrder": true,
+        "preserveEmptyCells": true
+      },
+      "reviewerFeedback": "不通过 没有表格的形式，只是把所有内容竖着列出来了",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 4,
+      "queryId": "RAGQ-020",
+      "questionId": "0478-S24-QP-22-Q7",
+      "scopeId": "0478-S24-QP-22-Q7-A",
+      "marks": 3,
+      "citations": [
+        {
+          "id": "MS:0478_s_24_22:7:MS_GRID:2:413.100",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-igcse-0478/2024-May-June/0478_s24_ms_22.pdf",
+          "sourcePages": [
+            7
+          ],
+          "sourcePdfSha256": "6234b9abd434cffec0eea824ad679f58d91893ee99e2d66d37aba80459228669",
+          "excerptSha256": "b7ef5b8eb7895e159f8a6ed0c6ad6258fd00640bfbe020ce580f98ee0de290c7"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 5,
+      "queryId": "RAGQ-021",
+      "questionId": "0478-S20-QP-22-Q1",
+      "scopeId": "0478-S20-QP-22-Q1-B",
+      "marks": 4,
+      "citations": [
+        {
+          "id": "MS:0478_s_20_22:4:MS_GRID:1:265.140",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-igcse-0478/2020-May-June /0478_s20_ms_22.pdf",
+          "sourcePages": [
+            4
+          ],
+          "sourcePdfSha256": "f784be55d5057e93f5c848e361674cc1bedb83cb6a3fc0c57592c1162651c365",
+          "excerptSha256": "68807db2455b3257ad8b35e0fc87127ac2e525a23bcc89193a3001a21562f1e2"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "RAGQ-030 之前的待审条目都通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 6,
+      "queryId": "RAGQ-022",
+      "questionId": "9618-W23-QP-12-Q8",
+      "scopeId": "9618-W23-QP-12-Q8-C-II",
+      "marks": 3,
+      "citations": [
+        {
+          "id": "MS:9618_w_23_12:10:MS_GRID:1:150.980",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2023 Oct Nov/9618_w23_ms_12.pdf",
+          "sourcePages": [
+            10
+          ],
+          "sourcePdfSha256": "dbbe4dacd4a75ba1bf70440870c449e2c35cbc25c8708a429ed67cf6ee89cc78",
+          "excerptSha256": "02ee0cb646a1633d57118bab056b32dcd29ee6341371481641609e3ffa44288d"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "RAGQ-030 之前的待审条目都通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 7,
+      "queryId": "RAGQ-023",
+      "questionId": "9618-W22-QP-12-Q5",
+      "scopeId": "9618-W22-QP-12-Q5-A",
+      "marks": 3,
+      "citations": [
+        {
+          "id": "MS:9618_w_22_12:5:MS_GRID:2:379.220",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 Oct Nov/9618_w22_ms_12.pdf",
+          "sourcePages": [
+            5
+          ],
+          "sourcePdfSha256": "72fed820c9b8a2ad31ce693de743e0418c16ac51fa8699b77368e231e482e793",
+          "excerptSha256": "6cc9eff14e105fd3def0a15f6c6497f45f2ca7d1396409d4580c557769fc49bd"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "RAGQ-030 之前的待审条目都通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 8,
+      "queryId": "RAGQ-024",
+      "questionId": "9618-S21-QP-11-Q1",
+      "scopeId": "9618-S21-QP-11-Q1-A-II",
+      "marks": 3,
+      "citations": [
+        {
+          "id": "MS:9618_s_21_11:3:MS_GRID:1:202.260",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 May June/9618_s21_ms_11.pdf",
+          "sourcePages": [
+            3
+          ],
+          "sourcePdfSha256": "e0c2cd4128ec9e2491d8ef2befe7674281dd934cb366f72cbcc6ee026fef6733",
+          "excerptSha256": "cf094356e7f1d90f947dce646bae72b3ff6d3cfc1234dfdeaa68024d709e18e1"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "RAGQ-030 之前的待审条目都通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 9,
+      "queryId": "RAGQ-025",
+      "questionId": "9618-W25-QP-13-Q2",
+      "scopeId": "9618-W25-QP-13-Q2-B",
+      "marks": 1,
+      "citations": [
+        {
+          "id": "MS:9618_w_25_13:5:MS_GRID:1:383.950",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2025 Oct Nov/9618_w25_ms_13.pdf",
+          "sourcePages": [
+            5
+          ],
+          "sourcePdfSha256": "d4bf99da2ca289430a18709d483892df85646dc5a90d5fb6697eb6d13c10481b",
+          "excerptSha256": "c171645586cab9ea49637390cf756e2de98c05fdebcb980d12444b5b7f0a1bfd"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "RAGQ-030 之前的待审条目都通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 10,
+      "queryId": "RAGQ-026",
+      "questionId": "9618-S24-QP-13-Q5",
+      "scopeId": "9618-S24-QP-13-Q5-D",
+      "marks": 1,
+      "citations": [
+        {
+          "id": "MS:9618_s_24_13:7:MS_GRID:1:204.480",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2024 May June/9618_s24_ms_13.pdf",
+          "sourcePages": [
+            7
+          ],
+          "sourcePdfSha256": "8d9b06f8ba8f9fba12b8cd725e39c5bda93fe14c1ba6c89912de801671762179",
+          "excerptSha256": "fa4b0fb049d82a6fbae8f9ffc38fe9c642c16c6762a6200d9abc31c7fe1ee5b7"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "RAGQ-030 之前的待审条目都通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 11,
+      "queryId": "RAGQ-027",
+      "questionId": "9618-S24-QP-11-Q2",
+      "scopeId": "9618-S24-QP-11-Q2-A",
+      "marks": 2,
+      "citations": [
+        {
+          "id": "MS:9618_s_24_11:3:MS_GRID:1:252.660",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2024 May June/9618_s24_ms_11.pdf",
+          "sourcePages": [
+            3
+          ],
+          "sourcePdfSha256": "b53a8ca0d83d790364125ad0b74cef676204133d540c9c89f38404dd4d1fca69",
+          "excerptSha256": "03e5b1503f2221edb78aeb7aff26d5cbcf03e1103cf8bd3e41cd3b11842576ad"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "RAGQ-030 之前的待审条目都通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 12,
+      "queryId": "RAGQ-028",
+      "questionId": "9618-S21-QP-11-Q4",
+      "scopeId": "9618-S21-QP-11-Q4-A",
+      "marks": 2,
+      "citations": [
+        {
+          "id": "MS:9618_s_21_11:6:MS_GRID:3:224.520",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 May June/9618_s21_ms_11.pdf",
+          "sourcePages": [
+            6
+          ],
+          "sourcePdfSha256": "e0c2cd4128ec9e2491d8ef2befe7674281dd934cb366f72cbcc6ee026fef6733",
+          "excerptSha256": "e4f5d3eede7ba027e5feb55d96e1b7b6a7fab8316ff16372874a691a8c789fa6"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "RAGQ-030 之前的待审条目都通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 13,
+      "queryId": "RAGQ-029",
+      "questionId": "9618-W21-QP-12-Q6",
+      "scopeId": "9618-W21-QP-12-Q6-C-I",
+      "marks": 4,
+      "citations": [
+        {
+          "id": "MS:9618_w_21_12:7:MS_GRID:1:436.260",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_ms_12.pdf",
+          "sourcePages": [
+            7
+          ],
+          "sourcePdfSha256": "887e29a6dbf04654924c320b429ddf52c8bd9e8c31b24d8dc1e787c5bf0d2566",
+          "excerptSha256": "fde92424375de20c8e422325638348eb2f9fa127d1e2192513ff9a50d33bb282"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "RAGQ-030 之前的待审条目都通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 14,
+      "queryId": "RAGQ-030",
+      "questionId": "9618-W21-QP-11-Q3",
+      "scopeId": "9618-W21-QP-11-Q3-B",
+      "marks": 2,
+      "citations": [
+        {
+          "id": "MS:9618_w_21_11:5:MS_GRID:1:87.060",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_ms_11.pdf",
+          "sourcePages": [
+            5
+          ],
+          "sourcePdfSha256": "6bba06b264a7ea85b3d9fc51dac1fae443bcb98017d1e7c5098aa7f1a2a6eab8",
+          "excerptSha256": "f92cd94dd9e87dc5f7034e55128413127368eecaa1823e3587b6bb290ea6013d"
+        }
+      ],
+      "verdict": "FAIL",
+      "reviewerFeedback": "RAGQ-030 9618-W21-QP-11-Q3-B 不通过，没有表格。",
+      "reviewedOn": "2026-12-03",
+      "failureReasons": [
+        "SOURCE_TABLE_MISSING_FROM_EXCERPT_DISPLAY"
+      ],
+      "componentVerdicts": {
+        "tablePresentation": "FAIL"
+      },
+      "expectedCorrection": {
+        "renderSourceTables": true,
+        "tablePages": [
+          5
+        ],
+        "preserveCellAndRowGroupAssignments": true
+      }
+    },
+    {
+      "sequence": 15,
+      "queryId": "RAGQ-031",
+      "questionId": "9618-S24-QP-11-Q5",
+      "scopeId": "9618-S24-QP-11-Q5-B",
+      "marks": 5,
+      "citations": [
+        {
+          "id": "MS:9618_s_24_11:6:MS_GRID:1:190.320",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2024 May June/9618_s24_ms_11.pdf",
+          "sourcePages": [
+            6
+          ],
+          "sourcePdfSha256": "b53a8ca0d83d790364125ad0b74cef676204133d540c9c89f38404dd4d1fca69",
+          "excerptSha256": "2bc2deef9d680b23a7c96b8a13df61c7ee8a6b48704b3be05f2be57f6636cf63"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S24-QP-21-Q5-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 16,
+      "queryId": "RAGQ-032",
+      "questionId": "9618-S21-QP-21-Q5",
+      "scopeId": "9618-S21-QP-21-Q5",
+      "marks": 8,
+      "citations": [
+        {
+          "id": "MS:9618_s_21_21:11:MS_GRID:1:87.060",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 May June/9618_s21_ms_21.pdf",
+          "sourcePages": [
+            11
+          ],
+          "sourcePdfSha256": "20eafcac995fc5513988c5dc282e530135a3b5b021bdd14c6d2066b825ff019b",
+          "excerptSha256": "856cf9aba42330dc5919b6fda4873a949ad17ccd31a6fd6bedbb77da5a659882"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S24-QP-21-Q5-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 17,
+      "queryId": "RAGQ-034",
+      "questionId": "9618-W22-QP-21-Q3",
+      "scopeId": "9618-W22-QP-21-Q3",
+      "marks": 5,
+      "citations": [
+        {
+          "id": "MS:9618_w_22_21:4:MS_GRID:2:536.800",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 Oct Nov/9618_w22_ms_21.pdf",
+          "sourcePages": [
+            4
+          ],
+          "sourcePdfSha256": "01b81fca08971be3f037469849f9f6524d451f73353e587c997f1854dc4e77ad",
+          "excerptSha256": "2e2e4a6a97ab82a156120b6655f8ce05272d853ad9f82c36c5b41fcff1a5a790"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S24-QP-21-Q5-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 18,
+      "queryId": "RAGQ-035",
+      "questionId": "9618-W25-QP-23-Q6",
+      "scopeId": "9618-W25-QP-23-Q6-A",
+      "marks": 2,
+      "citations": [
+        {
+          "id": "MS:9618_w_25_23:11:MS_GRID:2:679.450",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2025 Oct Nov/9618_w25_ms_23.pdf",
+          "sourcePages": [
+            11
+          ],
+          "sourcePdfSha256": "9e6101af01a65bfcd78cb1d999b3abddee3c0f17114d599808f5c630fd84a346",
+          "excerptSha256": "0dc6487067058dab4b374a322f136657c3fa6d731961859222fcdb7d39e92af7"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S24-QP-21-Q5-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 19,
+      "queryId": "RAGQ-036",
+      "questionId": "9618-S24-QP-21-Q5",
+      "scopeId": "9618-S24-QP-21-Q5-A",
+      "marks": 6,
+      "citations": [
+        {
+          "id": "MS:9618_s_24_21:8:MS_GRID:1:87.060",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2024 May June/9618_s24_ms_21.pdf",
+          "sourcePages": [
+            8
+          ],
+          "sourcePdfSha256": "372460c1d37896d8902ebe57fe083c65443f7782e214e366a6e554eadb6c9fd1",
+          "excerptSha256": "0916a96b031e6b6efa2d511a82ce6312529d0cc4e9d27b40869053f1e2da24fc"
+        }
+      ],
+      "verdict": "FAIL",
+      "reviewerFeedback": "原卷答案与 6 个评分区全部在光栅图片内，纯文本仅一句 One mark per zone.，无法支持纯文本 AI 批改；且因图片右侧溢出框线 0.84 pt 导致底层 FIGURE / figureRefs 丢失，需补回原卷图片绑定，并设置非纯文本自动批改拦截或看图展示策略。",
+      "reviewedOn": "2026-12-03",
+      "failureReasons": [
+        "VISUAL_FIGURE_MISSING_AND_GUARD_REQUIRED"
+      ],
+      "componentVerdicts": {
+        "scopePageMarksAndExtractableText": "PASS",
+        "figureBinding": "FAIL",
+        "safeNonTextGradingHandling": "FAIL"
+      },
+      "expectedCorrection": {
+        "sourcePage": 8,
+        "zoneCount": 6,
+        "attachSourceRasterFigure": true,
+        "requireVisualEvidenceForGrade": true,
+        "textOnlyAutomaticGrading": "BLOCK",
+        "allowSourceImageDisplay": true
+      },
+      "reviewerObservedGeometry": {
+        "rightBorderOverflowPdfPoints": 0.84
+      }
+    },
+    {
+      "sequence": 20,
+      "queryId": "RAGQ-037",
+      "questionId": "9618-S24-QP-21-Q4",
+      "scopeId": "9618-S24-QP-21-Q4",
+      "marks": 6,
+      "citations": [
+        {
+          "id": "MS:9618_s_24_21:7:MS_GRID:1:87.060",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2024 May June/9618_s24_ms_21.pdf",
+          "sourcePages": [
+            7
+          ],
+          "sourcePdfSha256": "372460c1d37896d8902ebe57fe083c65443f7782e214e366a6e554eadb6c9fd1",
+          "excerptSha256": "e49a6865d5038a5d9eddd70a38c83fc69cb3e007cf48a9d65d40b8dc75e93ff1"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S21-QP-31-Q3-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 21,
+      "queryId": "RAGQ-038",
+      "questionId": "9618-W21-QP-21-Q4",
+      "scopeId": "9618-W21-QP-21-Q4-A",
+      "marks": 4,
+      "citations": [
+        {
+          "id": "MS:9618_w_21_21:7:MS_GRID:1:87.060",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_ms_21.pdf",
+          "sourcePages": [
+            7
+          ],
+          "sourcePdfSha256": "318d94b1c65e42fa54673ff1323f8e88365f76b76b27cc704f030506397ab074",
+          "excerptSha256": "150fe08e5b03ec989840f29d5c74707192659f2c3e64a8903d4f65477d91bb4b"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S21-QP-31-Q3-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 22,
+      "queryId": "RAGQ-039",
+      "questionId": "9618-S21-QP-21-Q7",
+      "scopeId": "9618-S21-QP-21-Q7-A",
+      "marks": 7,
+      "citations": [
+        {
+          "id": "MS:9618_s_21_21:13:MS_GRID:1:87.060",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 May June/9618_s21_ms_21.pdf",
+          "sourcePages": [
+            13
+          ],
+          "sourcePdfSha256": "20eafcac995fc5513988c5dc282e530135a3b5b021bdd14c6d2066b825ff019b",
+          "excerptSha256": "88092c27bc14cf0b0e85ee35c4bef856a6c2a5a16296c064072f759a68baefca"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S21-QP-31-Q3-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 23,
+      "queryId": "RAGQ-042",
+      "questionId": "9618-S21-QP-31-Q1",
+      "scopeId": "9618-S21-QP-31-Q1-C",
+      "marks": 3,
+      "citations": [
+        {
+          "id": "MS:9618_s_21_31:3:MS_GRID:1:468.420",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 May June/9618_s21_ms_31.pdf",
+          "sourcePages": [
+            3
+          ],
+          "sourcePdfSha256": "f57eefd05c458fb8f85885f1ac88e9ec41c366e0795e9b2406bcee18d787cd13",
+          "excerptSha256": "6825764e66165e620d32071c1b583e9d2fe5c062ad36d8c8513cdd7a4700c746"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S21-QP-31-Q3-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 24,
+      "queryId": "RAGQ-043",
+      "questionId": "9618-S22-QP-32-Q4",
+      "scopeId": "9618-S22-QP-32-Q4-B",
+      "marks": 5,
+      "citations": [
+        {
+          "id": "MS:9618_s_22_32:5:MS_GRID:2:358.200",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 May June/9618_s22_ms_32.pdf",
+          "sourcePages": [
+            5
+          ],
+          "sourcePdfSha256": "c325c124d69248567c0539d71691997b0d7e92c152c2bcbe69e561c0e96a241e",
+          "excerptSha256": "d2acb09526203431d22f2bf355bf1c7ce2545225a900fa88cf8a78d67dd06743"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S21-QP-31-Q3-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 25,
+      "queryId": "RAGQ-044",
+      "questionId": "9618-S25-QP-33-Q6",
+      "scopeId": "9618-S25-QP-33-Q6-B",
+      "marks": 4,
+      "citations": [
+        {
+          "id": "MS:9618_s_25_33:11:MS_GRID:1:74.300",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2025 May June/9618_s25_ms_33.pdf",
+          "sourcePages": [
+            11
+          ],
+          "sourcePdfSha256": "782567026e38be6b10f2e44a60e49526f4e8e2ea434efc5c1d27e9ce7055627c",
+          "excerptSha256": "9796533f2db49333c8a2cf0fadd385bf1ab70754ec7b7db34333181ffc4e6166"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S21-QP-31-Q3-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 26,
+      "queryId": "RAGQ-045",
+      "questionId": "9618-S25-QP-31-Q10",
+      "scopeId": "9618-S25-QP-31-Q10-A",
+      "marks": 2,
+      "citations": [
+        {
+          "id": "MS:9618_s_25_31:13:MS_GRID:2:253.250",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2025 May June/9618_s25_ms_31.pdf",
+          "sourcePages": [
+            13
+          ],
+          "sourcePdfSha256": "b86fb4fdeb6929b44df5aa180e829fc43d13f05a70722207c881516bb3990354",
+          "excerptSha256": "872c3ced008a52f6558c3061fb6f8d8482a67bcff05c6ba945f7bb007a1a5fb4"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S21-QP-31-Q3-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 27,
+      "queryId": "RAGQ-046",
+      "questionId": "9618-W25-QP-31-Q5",
+      "scopeId": "9618-W25-QP-31-Q5-B",
+      "marks": 3,
+      "citations": [
+        {
+          "id": "MS:9618_w_25_31:10:MS_GRID:1:74.900",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2025 Oct Nov/9618_w25_ms_31.pdf",
+          "sourcePages": [
+            10
+          ],
+          "sourcePdfSha256": "2421677e71be7a1a0a1be7ded4cb988f2eeb6687973a8d3b25705e9cefe1c655",
+          "excerptSha256": "1edaab0283282c96b5b8f0ba8cb54375513e16772a6cdc236c5da6aa3df7560e"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S21-QP-31-Q3-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 28,
+      "queryId": "RAGQ-047",
+      "questionId": "9618-S22-QP-31-Q2",
+      "scopeId": "9618-S22-QP-31-Q2-A",
+      "marks": 2,
+      "citations": [
+        {
+          "id": "MS:9618_s_22_31:4:MS_GRID:2:302.820",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 May June/9618_s22_ms_31.pdf",
+          "sourcePages": [
+            4
+          ],
+          "sourcePdfSha256": "9875a26527ec8bce0208b96d70995b35cfd0dd8b96cb25d3059d7c7fd0222e6a",
+          "excerptSha256": "1e2a292847c2eb151e75c2221f18d90811d24371298275ec9a450c6bed873d19"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "9618-S21-QP-31-Q3-A 之前的待审条目全部通过。",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 29,
+      "queryId": "RAGQ-048",
+      "questionId": "9618-S21-QP-31-Q3",
+      "scopeId": "9618-S21-QP-31-Q3-A",
+      "marks": 5,
+      "citations": [
+        {
+          "id": "MS:9618_s_21_31:5:MS_GRID:1:87.060",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 May June/9618_s21_ms_31.pdf",
+          "sourcePages": [
+            5
+          ],
+          "sourcePdfSha256": "f57eefd05c458fb8f85885f1ac88e9ec41c366e0795e9b2406bcee18d787cd13",
+          "excerptSha256": "be28a4302ff649920ef9ddeda39b33c68657cc39763e5b878b414c4a19105c1d"
+        }
+      ],
+      "verdict": "FAIL",
+      "reviewerFeedback": "原卷 5 组连线答案全部在位图内（底层已抓到 FIGURE 引用），但摘录里只有规则和补丁框的孤立半句话，图标文字与配对关系完全没展示出来。",
+      "reviewedOn": "2026-12-03",
+      "failureReasons": [
+        "BOUND_FIGURE_AND_MATCH_RELATIONSHIPS_MISSING_FROM_EXCERPT_DISPLAY"
+      ],
+      "componentVerdicts": {
+        "sourceFigureBinding": "PASS",
+        "figureDisplay": "FAIL",
+        "labelAndMatchRelationshipCoverage": "FAIL"
+      },
+      "expectedCorrection": {
+        "renderBoundSourceFigure": true,
+        "preserveFigureLabels": true,
+        "showAllFiveMatchRelationships": true,
+        "dropIsolatedPatchTextFromExcerpt": true
+      }
+    },
+    {
+      "sequence": 30,
+      "queryId": "RAGQ-049",
+      "questionId": "9618-W22-QP-31-Q7",
+      "scopeId": "9618-W22-QP-31-Q7-A",
+      "marks": 2,
+      "citations": [
+        {
+          "id": "MS:9618_w_22_31:9:MS_GRID:1:74.280",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 Oct Nov/9618_w22_ms_31.pdf",
+          "sourcePages": [
+            9
+          ],
+          "sourcePdfSha256": "f869c8bbb2392850546a93ea54c698b052382045c7413c7e74988ef6c47f354d",
+          "excerptSha256": "eb5a04ad039c8f973d07d9dca90f63b490cbf074db9a6581df1aa4005ddcf8ab"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "剩下的全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 31,
+      "queryId": "RAGQ-050",
+      "questionId": "9618-W22-QP-31-Q2",
+      "scopeId": "9618-W22-QP-31-Q2",
+      "marks": 5,
+      "citations": [
+        {
+          "id": "MS:9618_w_22_31:5:MS_GRID:1:74.280",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 Oct Nov/9618_w22_ms_31.pdf",
+          "sourcePages": [
+            5
+          ],
+          "sourcePdfSha256": "f869c8bbb2392850546a93ea54c698b052382045c7413c7e74988ef6c47f354d",
+          "excerptSha256": "3ffe054d2ba959fff5e17c13a2ed53955661629f75b2304202b889b5491b72d0"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "剩下的全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 32,
+      "queryId": "RAGQ-051",
+      "questionId": "9618-W21-QP-41-Q2",
+      "scopeId": "9618-W21-QP-41-Q2-A",
+      "marks": 5,
+      "citations": [
+        {
+          "id": "MS:9618_w_21_41:8:MS_GRID:2:338.100",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_ms_41.pdf",
+          "sourcePages": [
+            8,
+            9
+          ],
+          "sourcePdfSha256": "f95f8e857df8a51e9fffe6f9011ac74ce446eb243084580db30b8deff0ea37ec",
+          "excerptSha256": "27113364c401316ecc07fcdf12f8feff0a66c07a3368d42eb5cebcda1071860f"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "剩下的全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 33,
+      "queryId": "RAGQ-052",
+      "questionId": "9618-S21-QP-41-Q1",
+      "scopeId": "9618-S21-QP-41-Q1-D-I",
+      "marks": 7,
+      "citations": [
+        {
+          "id": "MS:9618_s_21_41:8:MS_GRID:1:174.660",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 May June/9618_s21_ms_41.pdf",
+          "sourcePages": [
+            8,
+            9,
+            10
+          ],
+          "sourcePdfSha256": "a17356cf7b84c3bc0eef9cd2f87873f7a35d16704be7ec4802a5d8a501fe2c1e",
+          "excerptSha256": "9704f0d03ae31ef19329a1f54c7282b28de4f5c1723473dbe0863dea30b9d45a"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "剩下的全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 34,
+      "queryId": "RAGQ-053",
+      "questionId": "9618-W21-QP-41-Q1",
+      "scopeId": "9618-W21-QP-41-Q1-A",
+      "marks": 3,
+      "citations": [
+        {
+          "id": "MS:9618_w_21_41:3:MS_GRID:1:87.060",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_ms_41.pdf",
+          "sourcePages": [
+            3
+          ],
+          "sourcePdfSha256": "f95f8e857df8a51e9fffe6f9011ac74ce446eb243084580db30b8deff0ea37ec",
+          "excerptSha256": "c80ec75a377239d8f9bcabdcb8ace00e4d973f5eaaf62066e1ed7ee83ff760e1"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "剩下的全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 35,
+      "queryId": "RAGQ-054",
+      "questionId": "9618-W24-QP-42-Q3",
+      "scopeId": "9618-W24-QP-42-Q3-B",
+      "marks": 5,
+      "citations": [
+        {
+          "id": "MS:9618_w_24_42:31:MS_GRID:1:388.780",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2024 Oct Nov/9618_w24_ms_42.pdf",
+          "sourcePages": [
+            31,
+            32,
+            33,
+            34
+          ],
+          "sourcePdfSha256": "f0048b6d46754e49d4ad24b7820b6e9372b581b96c98066a6858ab814316d425",
+          "excerptSha256": "fbf7905a3a82e486e53996b19a506c880c51d9d5ae2d0d07c9c0ea7f168262e7"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "剩下的全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 36,
+      "queryId": "RAGQ-055",
+      "questionId": "9618-S24-QP-41-Q1",
+      "scopeId": "9618-S24-QP-41-Q1-E-I",
+      "marks": 6,
+      "citations": [
+        {
+          "id": "MS:9618_s_24_41:10:MS_GRID:1:74.280",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2024 May June/9618_s24_ms_41.pdf",
+          "sourcePages": [
+            10,
+            11
+          ],
+          "sourcePdfSha256": "5bbcb30c30d13ab20970a4ae4f8e7f0bcf79faa6fc00f8f770530b6aa4c0ce26",
+          "excerptSha256": "60748fec555427b1b1a834dadd46f807befea486574e5770b893ac10c5018f7b"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "剩下的全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 37,
+      "queryId": "RAGQ-056",
+      "questionId": "9618-S23-QP-42-Q2",
+      "scopeId": "9618-S23-QP-42-Q2-C",
+      "marks": 6,
+      "citations": [
+        {
+          "id": "MS:9618_s_23_42:14:MS_GRID:1:74.280",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2023 May June/9618_s23_ms_42.pdf",
+          "sourcePages": [
+            14,
+            15
+          ],
+          "sourcePdfSha256": "f398e772f129c91e740db9f03f321536248e86b73e147c3da1d6cb79bf1a211d",
+          "excerptSha256": "75cdf171f7cb5ef387c3238ea58be55d2413d4ad3151dc108363fe9df6c8b4ac"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "剩下的全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 38,
+      "queryId": "RAGQ-057",
+      "questionId": "9618-W22-QP-42-Q1",
+      "scopeId": "9618-W22-QP-42-Q1-E",
+      "marks": 5,
+      "citations": [
+        {
+          "id": "MS:9618_w_22_42:7:MS_GRID:1:88.920",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 Oct Nov/9618_w22_ms_42.pdf",
+          "sourcePages": [
+            7,
+            8
+          ],
+          "sourcePdfSha256": "bcb575f9f9cf16cbcbd4b1f21cfbea1845e4df7cb404f7710695ecebbd77ea4e",
+          "excerptSha256": "2ec20aa947b835bf9826eac235f6e53a83e85c5d82ba37f48fddcaec3e0e5327"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "剩下的全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 39,
+      "queryId": "RAGQ-058",
+      "questionId": "9618-W22-QP-41-Q3",
+      "scopeId": "9618-W22-QP-41-Q3-C",
+      "marks": 5,
+      "citations": [
+        {
+          "id": "MS:9618_w_22_41:19:MS_GRID:1:87.060",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 Oct Nov/9618_w22_ms_41.pdf",
+          "sourcePages": [
+            19,
+            20
+          ],
+          "sourcePdfSha256": "e6744b0f8fddc70675759a88541928d22ea90464c813c7b035164da3889da147",
+          "excerptSha256": "4f641d3a787ea32ab4e1f18bd9fbc6b31641d700698ccf09bc320ca07d381b19"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "剩下的全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 40,
+      "queryId": "RAGQ-059",
+      "questionId": "9618-S21-QP-41-Q1",
+      "scopeId": "9618-S21-QP-41-Q1-B",
+      "marks": 4,
+      "citations": [
+        {
+          "id": "MS:9618_s_21_41:5:MS_GRID:1:74.280",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 May June/9618_s21_ms_41.pdf",
+          "sourcePages": [
+            5,
+            6
+          ],
+          "sourcePdfSha256": "a17356cf7b84c3bc0eef9cd2f87873f7a35d16704be7ec4802a5d8a501fe2c1e",
+          "excerptSha256": "d68645bfeed8e3d9e14d0262f55de60f72974cd4345c04268e0d0c601a8b3837"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "剩下的全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 41,
+      "queryId": "RAGQ-060",
+      "questionId": "9618-S22-QP-42-Q2",
+      "scopeId": "9618-S22-QP-42-Q2-A",
+      "marks": 4,
+      "citations": [
+        {
+          "id": "MS:9618_s_22_42:13:MS_GRID:1:74.280",
+          "sourcePath": "public/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 May June/9618_s22_ms_42.pdf",
+          "sourcePages": [
+            13,
+            14
+          ],
+          "sourcePdfSha256": "01849b7c07a31e084c3c6865f48b9645d3fe2e308caa4513019028171804f2da",
+          "excerptSha256": "b4ddd92b9bddf2f2e5da63c2aaa48b3ef5c69cdc40748749a51242f8f3a64915"
+        }
+      ],
+      "verdict": "PASS",
+      "reviewerFeedback": "剩下的全部通过",
+      "reviewedOn": "2026-12-03"
+    }
+  ],
+  "humanGate2Approved": false
+}

@@ -1,0 +1,98 @@
+{
+  "artifactId": "PAPERLENS_HUMAN_GATE_2_OFFICIAL_MS_TYPO_REVIEW_PROGRESS",
+  "reviewPacket": {
+    "path": "output/phase2-v1-r3/human-gate2-review.json",
+    "sha256": "0c36572bc6681d216ace8ee36b5560904667cdd047e3be1926026a0ad59cf820"
+  },
+  "alignment": {
+    "path": "output/phase2-v1-r3/mark-scheme-alignment.jsonl",
+    "sha256": "6b043becd7695723fb2302dd083e459032dc94ede1b991f911afb1269b32c9e0"
+  },
+  "officialMsTypoExceptions": {
+    "path": "data/phase2-official-ms-typo-exceptions.json",
+    "sha256": "23d069a872fd3063574f50e14cbb35228006039c9f5ac28c4e517c0d5a7e1c1a"
+  },
+  "reviewedCount": 2,
+  "confirmedCount": 2,
+  "pendingQuestionIds": [],
+  "records": [
+    {
+      "questionId": "0478-W25-QP-23-Q8-A-I",
+      "msPdfSha256": "ae6fef72969f69ce5fcf2ecc32213fe57736f227df3461ce4df5e22f0da2d1b4",
+      "nativeEntryId": "0478_w_25_23:14:MS_GRID:2:450.600",
+      "printedReference": "8(a)(i)",
+      "marks": 1,
+      "verifiedEvidence": {
+        "description": "The first of two MS rows both printed 8(a)(i) gives EquipmentID for one mark. QP 8(a)(i) asks for the primary-key field. The other printed row gives the reason for choosing the field.",
+        "questionPaper": {
+          "path": "public/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_23.pdf",
+          "pages": [
+            10
+          ],
+          "pdfSha256": "f8b8f08300cff1451891740bb7f136c0d7c9b1628980b5864a6d2f0679ac3425",
+          "printedReference": "8(a)(i)"
+        },
+        "markScheme": {
+          "path": "public/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_ms_23.pdf",
+          "pages": [
+            14
+          ],
+          "pdfSha256": "ae6fef72969f69ce5fcf2ecc32213fe57736f227df3461ce4df5e22f0da2d1b4",
+          "printedReference": "8(a)(i)"
+        },
+        "basis": "SOURCE_COMPARISON_PENDING_OWNER_SIGN_OFF"
+      },
+      "humanReviewStatus": "HUMAN_CONFIRMED",
+      "verdict": "PASS",
+      "reviewerFeedback": "1通过 2`Unique field`、\\`No repeating data`答到其中任意一点都可以得1分 3.ai和aii都是1分",
+      "confirmedAnswerText": [
+        "EquipmentID"
+      ],
+      "confirmedScopeReference": "8(a)(i)",
+      "confirmedSourcePages": [
+        14
+      ]
+    },
+    {
+      "questionId": "0478-W25-QP-23-Q8-A-II",
+      "msPdfSha256": "ae6fef72969f69ce5fcf2ecc32213fe57736f227df3461ce4df5e22f0da2d1b4",
+      "nativeEntryId": "0478_w_25_23:14:MS_GRID:2:474.620",
+      "printedReference": "8(a)(i)",
+      "marks": 1,
+      "verifiedEvidence": {
+        "description": "The second of two MS rows both printed 8(a)(i) gives unique field or no repeating data, maximum one mark. QP 8(a)(ii) asks for the reason for choosing the field. The first printed row gives EquipmentID.",
+        "questionPaper": {
+          "path": "public/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_23.pdf",
+          "pages": [
+            10
+          ],
+          "pdfSha256": "f8b8f08300cff1451891740bb7f136c0d7c9b1628980b5864a6d2f0679ac3425",
+          "printedReference": "8(a)(ii)"
+        },
+        "markScheme": {
+          "path": "public/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_ms_23.pdf",
+          "pages": [
+            14
+          ],
+          "pdfSha256": "ae6fef72969f69ce5fcf2ecc32213fe57736f227df3461ce4df5e22f0da2d1b4",
+          "printedReference": "8(a)(i)"
+        },
+        "basis": "SOURCE_COMPARISON_PENDING_OWNER_SIGN_OFF"
+      },
+      "humanReviewStatus": "HUMAN_CONFIRMED",
+      "verdict": "PASS",
+      "reviewerFeedback": "A-II 通过。评分表第 14 页第二个 8(a)(i) 对应试卷第 10 页的 Q8(a)(ii)，Unique field 和 No repeating data 任答一点得 1 分，最多 1 分。",
+      "confirmedAnswerText": [
+        "One mark per point, max 1",
+        "• Unique field",
+        "• No repeating data"
+      ],
+      "confirmedScopeReference": "8(a)(ii)",
+      "confirmedSourcePages": [
+        14
+      ]
+    }
+  ],
+  "pendingReviewNotes": [],
+  "humanGate2Approved": false
+}

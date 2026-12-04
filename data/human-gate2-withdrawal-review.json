@@ -1,0 +1,64 @@
+{
+  "artifactId": "PAPERLENS_HUMAN_GATE_2_WITHDRAWAL_REVIEW",
+  "verdict": "PASS",
+  "humanReviewStatus": "HUMAN_CONFIRMED",
+  "questionId": "0478-S23-QP-22-Q5",
+  "assessmentStatus": "WITHDRAWN_BY_SCHEME",
+  "sourceEvidence": {
+    "questionPaper": {
+      "path": "public/textbook_syllabus/pastpaper/caie-igcse-0478/2023-May-June/0478_s23_qp_22.pdf",
+      "pages": [
+        4
+      ],
+      "pdfSha256": "7093001982117f57790650cecaf8380789a8bc485fcbb8050ac028068e2c8d43",
+      "printedMarks": 5
+    },
+    "markScheme": {
+      "path": "public/textbook_syllabus/pastpaper/caie-igcse-0478/2023-May-June/0478_s23_ms_22.pdf",
+      "pages": [
+        5
+      ],
+      "pdfSha256": "d5c0ceed0cd0e1ffe6b3d13c2814cd629871b8056b472036e7c2246519bcb32c",
+      "nativeEntryId": "0478_s_23_22:5:MS_GRID:2:393.660",
+      "marks": null,
+      "officialNotice": "Due to an issue with Question 5, the question has been removed from the question paper."
+    }
+  },
+  "bindings": {
+    "reviewPacket": {
+      "path": "output/phase2-v1-r3/human-gate2-review.json",
+      "sha256": "0c36572bc6681d216ace8ee36b5560904667cdd047e3be1926026a0ad59cf820"
+    },
+    "alignment": {
+      "path": "output/phase2-v1-r3/mark-scheme-alignment.jsonl",
+      "sha256": "6b043becd7695723fb2302dd083e459032dc94ede1b991f911afb1269b32c9e0"
+    },
+    "offlineGrounding": {
+      "path": "output/phase2-v1-r3/grounded-review.json",
+      "sha256": "a208c40f1ef1d46dce813b1056119faa726af98119f5131226b68b1bc0235117"
+    },
+    "retrievalManifest": {
+      "path": "output/phase2-v1-r3/retrieval-dataset-manifest.json",
+      "sha256": "21f51c9705cf29bcef10d9648580669f6fd74cd64a2d8a15d522d986267ff831"
+    }
+  },
+  "reviewerFeedback": "0478-S23-QP-22-Q5 撤题核对通过：不要从数据库物理删除，保留记录并锁定为 WITHDRAWN_BY_SCHEME（禁止 AI 判分与讲解生成，保留官方撤题说明；待 Phase 3 前端接入时展示为“官方已撤题/不计分”且默认从刷题和相似题检索推荐中排除）。",
+  "retentionPolicy": {
+    "preserveDatabaseRecord": true,
+    "physicalDeletionAllowed": false,
+    "preserveOfficialWithdrawalNotice": true
+  },
+  "aiPolicy": {
+    "gradingAllowed": false,
+    "explanationGenerationAllowed": false,
+    "verifiedOfflineProviderCalls": 0
+  },
+  "phase3AcceptanceRequirements": {
+    "plan": "docs/STREAMLINED_EXECUTION_PLAN.md",
+    "displayLabel": "官方已撤题/不计分",
+    "excludeFromPracticeByDefault": true,
+    "excludeFromSimilarQuestionRecommendationsByDefault": true,
+    "implementationStatus": "DEFERRED_TO_PHASE_3"
+  },
+  "humanGate2Approved": false
+}

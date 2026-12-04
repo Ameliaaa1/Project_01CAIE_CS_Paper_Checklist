@@ -1,0 +1,381 @@
+{
+  "artifactId": "PAPERLENS_HUMAN_GATE_2_MS_RECOVERY_REVIEW_PROGRESS",
+  "reviewPacket": {
+    "path": "output/phase2-v1-r2/human-gate2-review.json",
+    "sha256": "2df7dc2de172ac02c52b896dc68dde0c56f0ae488f4d8425bf32d08d819809af"
+  },
+  "alignment": {
+    "path": "output/phase2-v1-r2/mark-scheme-alignment.jsonl",
+    "sha256": "5e47e4b2a0a83e0684d8f4683b1637a0e52744be1446558d8328843d242a8702"
+  },
+  "totalRecoveryCount": 14,
+  "reviewedRecoveryCount": 14,
+  "passedRecoveryCount": 14,
+  "records": [
+    {
+      "sequence": 1,
+      "legacyEntryId": "0478-S20-QP-13-MS-ENTRY-9",
+      "nativeEntryId": "0478_s_20_13:6:MS_GRID:1:192.480",
+      "printedReference": "5(b)",
+      "questionId": "0478-S20-QP-13-Q5-B-I",
+      "sourcePages": [
+        6
+      ],
+      "sourcePath": "caie-igcse-0478/2020-May-June /0478_s20_ms_13.pdf",
+      "sourcePdfSha256": "fb1426e6b4a450e685426ab0db47d0b20f7e984b9d64e52440a10d44b736c166",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "第 1 条通过。评分表原标号 5(b) 保留正确，三条评分要点完整，3 分都属于试卷的 Q5(b)(i)。",
+      "questionPaperPrintedReference": "5(b)(i)",
+      "currentReviewStatus": "PASS",
+      "printedReferenceMatch": false,
+      "referenceMismatchDisposition": "HUMAN_CONFIRMED_OFFICIAL_MS_TYPO",
+      "reviewHistory": [
+        {
+          "verdict": "PASS",
+          "reviewerFeedback": "第 1 条通过。评分表原标号 5(b) 保留正确，三条评分要点完整，3 分都属于试卷的 Q5(b)(i)。"
+        },
+        {
+          "currentReviewStatus": "RECHECK_REQUIRED",
+          "recheckReason": "The prior human verdict is retained. The printed Mark Scheme reference 5(b) differs from the full question-paper reference 5(b)(i) under the subsequently clarified rule."
+        },
+        {
+          "verdict": "PASS",
+          "basis": "EXPLICIT_CORPUS_OWNER_SOURCE_EXCEPTION_CONFIRMATION"
+        }
+      ],
+      "supersedingAdjudication": "The corpus owner confirmed this official printed-reference exception. The original MS 5(b) identifies the QP 5(b)(i) RAM, ROM and HDD criteria on the same PDF page and preserves all three marks.",
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 2,
+      "legacyEntryId": "0478-S20-QP-13-MS-ENTRY-10",
+      "nativeEntryId": "0478_s_20_13:6:MS_GRID:1:244.440",
+      "printedReference": "5(c)",
+      "questionId": "0478-S20-QP-13-Q5-B-II",
+      "questionPaperPrintedReference": "5(b)(ii)",
+      "sourcePages": [
+        6
+      ],
+      "sourcePath": "caie-igcse-0478/2020-May-June /0478_s20_ms_13.pdf",
+      "sourcePdfSha256": "fb1426e6b4a450e685426ab0db47d0b20f7e984b9d64e52440a10d44b736c166",
+      "marks": 4,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "不对，题号应该是完全对应的，这两个是两个不同的题",
+      "printedReferenceMatch": false,
+      "referenceMismatchDisposition": "HUMAN_CONFIRMED_OFFICIAL_MS_TYPO",
+      "reviewHistory": [
+        {
+          "verdict": "FAIL",
+          "currentReviewStatus": "FAIL",
+          "reviewerFeedback": "不对，题号应该是完全对应的，这两个是两个不同的题",
+          "failureReason": "PRINTED_QUESTION_REFERENCE_MISMATCH"
+        },
+        {
+          "verdict": "PASS",
+          "basis": "EXPLICIT_CORPUS_OWNER_SOURCE_EXCEPTION_CONFIRMATION"
+        }
+      ],
+      "supersedingAdjudication": "The corpus owner confirmed this official printed-reference exception after the earlier mismatch verdict. The original MS 5(c) identifies the QP 5(b)(ii) CPU components rubric on the same PDF page and preserves all four marks.",
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 3,
+      "legacyEntryId": "0478-S22-QP-11-MS-ENTRY-22",
+      "nativeEntryId": "0478_s_22_11:10:MS_GRID:1:74.280",
+      "printedReference": "9(a)",
+      "questionId": "0478-S22-QP-11-Q9",
+      "questionPaperPrintedReference": "9",
+      "sourcePages": [
+        10
+      ],
+      "sourcePath": "caie-igcse-0478/2022-May-June/0478_s22_ms_11.pdf",
+      "sourcePdfSha256": "79d807bdd02b794a85cbfa57aa42886451bddf61e8ab731a684320636d4664c6",
+      "marks": 5,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "通过",
+      "printedReferenceMatch": false,
+      "referenceMismatchDisposition": "HUMAN_ACCEPTED_FOR_THIS_RECORD",
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 4,
+      "legacyEntryId": "0478-S23-QP-21-MS-ENTRY-21",
+      "nativeEntryId": "0478_s_23_21:14:MS_GRID:1:74.280",
+      "printedReference": "11",
+      "questionId": "0478-S23-QP-21-Q11",
+      "questionPaperPrintedReference": "11",
+      "sourcePages": [
+        17,
+        18
+      ],
+      "sourcePath": "caie-igcse-0478/2023-May-June/0478_s23_ms_21.pdf",
+      "sourcePdfSha256": "4ed07440a1356adc1ff91e00099a3cded42b763245f60533e66a361c65a3bea2",
+      "marks": 15,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "通过",
+      "printedReferenceMatch": true,
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 5,
+      "legacyEntryId": "0478-W23-QP-21-MS-ENTRY-24",
+      "nativeEntryId": "0478_w_23_21:10:MS_GRID:1:74.300",
+      "printedReference": "10",
+      "questionId": "0478-W23-QP-21-Q10",
+      "questionPaperPrintedReference": "10",
+      "sourcePages": [
+        12,
+        13
+      ],
+      "sourcePath": "caie-igcse-0478/2023-Oct-Nov/0478_w23_ms_21.pdf",
+      "sourcePdfSha256": "38fb779bcd7ba113a5f553fcf5822fc21daca802b9589e3af02278c642c01b54",
+      "marks": 15,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "第 5 条通过。两张表的归属、分档和分值都正确，原评分表确实写的是可用座位，试卷写的是已订座位。",
+      "printedReferenceMatch": true,
+      "confirmedSourceWordingDifference": {
+        "markSchemePage": 10,
+        "markSchemeExcerpt": "Find number of seats available for each performance and output",
+        "questionPaperPage": 12,
+        "questionPaperExcerpt": "counts and outputs the number of seats already booked for the evening"
+      },
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 6,
+      "legacyEntryId": "0478-W23-QP-22-MS-ENTRY-21",
+      "nativeEntryId": "0478_w_23_22:10:MS_GRID:1:87.020",
+      "printedReference": "11",
+      "questionId": "0478-W23-QP-22-Q11",
+      "questionPaperPrintedReference": "11",
+      "sourcePages": [
+        13,
+        14
+      ],
+      "sourcePath": "caie-igcse-0478/2023-Oct-Nov/0478_w23_ms_22.pdf",
+      "sourcePdfSha256": "74e4397e4fdad9f335471e0f466d5c72c173b3df728ac3515929f309869045cc",
+      "marks": 15,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "第 6 条通过。两张评分表都属于 0478/22 Q11，分档和 0 分栏的跨行都正确，AO2 最多 9 分、AO3 最多 6 分，共 15 分。",
+      "printedReferenceMatch": true,
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 7,
+      "legacyEntryId": "0478-W23-QP-23-MS-ENTRY-24",
+      "nativeEntryId": "0478_w_23_23:12:MS_GRID:1:74.300",
+      "printedReference": "10",
+      "questionId": "0478-W23-QP-23-Q10",
+      "questionPaperPrintedReference": "10",
+      "sourcePages": [
+        15,
+        16
+      ],
+      "sourcePath": "caie-igcse-0478/2023-Oct-Nov/0478_w23_ms_23.pdf",
+      "sourcePdfSha256": "afb1c7e53202c4fb4008a211680c89dd7b12accf9213121bea4f4febd3cb867d",
+      "marks": 15,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "第 7 条通过。两张表都属于 0478/23 Q10，分档、0 分栏跨行和 15 分都正确。原评分示例确实写的是 `IF MinDay > MinWeek`，也只对平均值用了 `ROUND`。",
+      "printedReferenceMatch": true,
+      "confirmedSourceExample": {
+        "markSchemePage": 14,
+        "printedComparison": "IF MinDay > MinWeek",
+        "roundAppliedTo": "AVERAGES_ONLY"
+      },
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 8,
+      "legacyEntryId": "0478-M25-QP-22-MS-ENTRY-22",
+      "nativeEntryId": "0478_m_25_22:17:MS_GRID:1:74.900",
+      "printedReference": "10",
+      "questionId": "0478-M25-QP-22-Q10",
+      "questionPaperPrintedReference": "10",
+      "sourcePages": [
+        20,
+        21
+      ],
+      "sourcePath": "caie-igcse-0478/2025-March/0478_m25_ms_22.pdf",
+      "sourcePdfSha256": "341d5559711a32077994171f8192343dde4932797fa3a76b1033d109969925c6",
+      "marks": 15,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "第 8 条通过。两张表都属于 0478/22 Q10，分档、0 分栏跨行和 15 分都正确。AO3 的 3–4 分档确实是“尝试完成大部分要求”，第 17 页写的是 NewID，第 18 页示例用的是 Code。",
+      "printedReferenceMatch": true,
+      "confirmedSourceDetails": {
+        "ao3MarkSchemePage": 21,
+        "ao3Band": "3–4",
+        "ao3Criterion": "The solution attempts to meet most of the requirements.",
+        "requirementPage": 17,
+        "requirementVariable": "NewID",
+        "examplePage": 18,
+        "exampleVariable": "Code"
+      },
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 9,
+      "legacyEntryId": "0478-S25-QP-23-MS-ENTRY-20",
+      "nativeEntryId": "0478_s_25_23:18:MS_GRID:1:74.900",
+      "printedReference": "8",
+      "questionId": "0478-S25-QP-23-Q8",
+      "questionPaperPrintedReference": "8",
+      "sourcePages": [
+        22
+      ],
+      "sourcePath": "caie-igcse-0478/2025-May-June/0478_s25_ms_23.pdf",
+      "sourcePdfSha256": "2602dad4b1dcb16707ac94aead535b88c4b0cfb03b96385cdc63a1cbd52a8260",
+      "marks": 15,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "第 9 条通过。第 22 页 AO2 和第 23 页 AO3 都属于 0478/23 Q8，分档和 0 分栏跨行都正确。两张表各出现一次，AO2 最多 9 分、AO3 最多 6 分，共 15 分。",
+      "printedReferenceMatch": true,
+      "confirmedRubricPages": [
+        22,
+        23
+      ],
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 10,
+      "legacyEntryId": "0478-W25-QP-22-MS-ENTRY-20",
+      "nativeEntryId": "0478_w_25_22:17:MS_GRID:1:74.900",
+      "printedReference": "8",
+      "questionId": "0478-W25-QP-22-Q8",
+      "questionPaperPrintedReference": "8",
+      "sourcePages": [
+        20
+      ],
+      "sourcePath": "caie-igcse-0478/2025-Oct-Nov/0478_w25_ms_22.pdf",
+      "sourcePdfSha256": "83ab978ec70e7ccba0e4599d1e0229af519420c069af716840382353ec8242a9",
+      "marks": 15,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "第 10 条通过。第 20 页 AO2 和第 21 页 AO3 都属于 0478/22 Q8，分档、0 分栏跨行和总分 15 分都正确。试卷要求按频次降序，升序只是参考示例，评分示例的 `<` 和 `ROUND(..., 4)` 也都正确。",
+      "printedReferenceMatch": true,
+      "confirmedRubricPages": [
+        20,
+        21
+      ],
+      "confirmedSourceDetails": {
+        "questionPaperPage": 12,
+        "requiredFrequencyOrder": "DESCENDING",
+        "questionPaperExampleOrder": "ASCENDING",
+        "markSchemeComparisonPage": 18,
+        "markSchemeComparisonOperator": "<",
+        "markSchemeOutputPage": 19,
+        "chanceDecimalPlaces": 4
+      },
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 11,
+      "legacyEntryId": "0478-W25-QP-23-MS-ENTRY-21",
+      "nativeEntryId": "0478_w_25_23:16:MS_GRID:1:74.900",
+      "printedReference": "9 (b)(ii)",
+      "questionId": "0478-W25-QP-23-Q9-B-II",
+      "questionPaperPrintedReference": "9(b)(ii)",
+      "sourcePages": [
+        16
+      ],
+      "sourcePath": "caie-igcse-0478/2025-Oct-Nov/0478_w25_ms_23.pdf",
+      "sourcePdfSha256": "ae6fef72969f69ce5fcf2ecc32213fe57736f227df3461ce4df5e22f0da2d1b4",
+      "marks": 2,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "第 11 条通过。评分表的 9 (b)(ii) 对应试卷的 Q9(b)(ii)，两条评分要点和 `CALL StoreData(\"Suella\")` 都正确，各 1 分，共 2 分。",
+      "printedReferenceMatch": true,
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 12,
+      "legacyEntryId": "9618-S25-QP-23-MS-ENTRY-6",
+      "nativeEntryId": "9618_s_25_23:7:MS_GRID:3:330.050",
+      "printedReference": "2(a)(i)",
+      "questionId": "9618-S25-QP-23-Q2-A-I",
+      "questionPaperPrintedReference": "2(a)(i)",
+      "sourcePages": [
+        7
+      ],
+      "sourcePath": "caie-as-a-level-9618/2025 May June/9618_s25_ms_23.pdf",
+      "sourcePdfSha256": "13b90d3db85a32157de8c2c7af9dd35f4ee92157b8bd129566d895330f7de419",
+      "marks": 2,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "第 12 条通过。评分表的 2(a)(i) 对应试卷的 Q2(a)(i)，第一行是地址 400，第二行是 6 次 PUSH，各 1 分，共 2 分。Q2(a)(ii) 的 3 分独立。",
+      "printedReferenceMatch": true,
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 13,
+      "legacyEntryId": "9618-S25-QP-23-MS-ENTRY-12",
+      "nativeEntryId": "9618_s_25_23:9:MS_GRID:2:530.830",
+      "printedReference": "4(a)",
+      "questionId": "9618-S25-QP-23-Q4-A",
+      "questionPaperPrintedReference": "4(a)",
+      "sourcePages": [
+        9
+      ],
+      "sourcePath": "caie-as-a-level-9618/2025 May June/9618_s25_ms_23.pdf",
+      "sourcePdfSha256": "13b90d3db85a32157de8c2c7af9dd35f4ee92157b8bd129566d895330f7de419",
+      "marks": 5,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "第 13 条通过。评分表的 4(a) 对应试卷的 Q4(a)，六个评分点都完整。销量大于 500 时输出周数，重复 52 次或直到文件末尾，最多 5 分。",
+      "printedReferenceMatch": true,
+      "effectiveVerdict": "PASS"
+    },
+    {
+      "sequence": 14,
+      "legacyEntryId": "0478-W19-QP-22-MS-ENTRY-5",
+      "nativeEntryId": "0478_w_19_22:4:MS_GRID:1:433.440",
+      "printedReference": "1 (d)",
+      "questionId": "0478-W19-QP-22-Q1-D",
+      "questionPaperPrintedReference": "1(d)",
+      "sourcePages": [
+        4
+      ],
+      "sourcePath": "caie-igcse-0478/2019-Oct-Nov/0478_w19_ms_22.pdf",
+      "sourcePdfSha256": "43f7fc034f93e7740421e8ca3a9691155b2457d8a79e406bd663cc2eaab7423b",
+      "marks": 4,
+      "verdict": "PASS",
+      "currentReviewStatus": "PASS",
+      "reviewerFeedback": "第 14 条通过。评分表的 1 (d) 对应试卷的 Q1(d)，六项说明完整，任选四项，最多 4 分。没有代码支持任何一项解释时，最高 3 分。",
+      "printedReferenceMatch": true,
+      "confirmedScoringRule": {
+        "availableExplanationCount": 6,
+        "acceptedExplanationCount": 4,
+        "marks": 4,
+        "marksCapWithoutCodeSupportingAnExplanation": 3
+      },
+      "effectiveVerdict": "PASS"
+    }
+  ],
+  "questionReferenceRule": "Require the full question-paper reference to match the printed Mark Scheme reference after whitespace normalization, unless the corpus owner has confirmed the exact official-source exception for this question ID, MS PDF SHA-256, native entry ID, printed reference and mark value. Similar wording or equal marks alone cannot establish a match. Pending sign-offs do not constitute human approval.",
+  "failedRecoveryCount": 0,
+  "recheckRequiredCount": 0,
+  "supersedingAdjudication": {
+    "basis": "EXPLICIT_CORPUS_OWNER_SOURCE_EXCEPTION_CONFIRMATION",
+    "previousLedgerSha256": "0135cf00f5b3e8d164fdf1f1205f879525e8dd49c8c228c69344f10727be1dde",
+    "previousQuestionReferenceRule": "The full question-paper question and subpart reference must match the printed Mark Scheme reference. Similar wording or equal marks alone cannot establish a match.",
+    "updatedRecoverySequences": [
+      1,
+      2
+    ],
+    "unchangedIndividualAcceptanceSequence": 3,
+    "reviewedR3Scope": "The effective results cover only the 14 existing recovery rows on their R2 evidence. Any R3 use requires identity, source pages and marks to match the reviewed R2 records. The R3 packet as a whole and the two W25 Q8(a) rows have not been signed off by the corpus owner."
+  },
+  "officialMsTypoExceptions": {
+    "path": "data/phase2-official-ms-typo-exceptions.json",
+    "sha256": "23d069a872fd3063574f50e14cbb35228006039c9f5ac28c4e517c0d5a7e1c1a",
+    "humanConfirmedCount": 3,
+    "pendingHumanSignOffCount": 2
+  }
+}

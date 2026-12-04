@@ -8,6 +8,19 @@ npm-debug.log*
 .tmp_papers/
 data/*.json
 !data/*.example.json
+!data/phase2-retrieval-benchmark.json
+!data/phase2-official-ms-typo-exceptions.json
+!data/phase2-v1-r6-golden-baseline.json
+!data/human-gate2-r6-review-results.json
+!data/human-gate2-r6-remediation-addendum.json
+!data/human-gate2-r5-private-glyph-review-progress.json
+!data/human-gate2-r5-excerpt-review-progress-r2.json
+!data/human-gate2-r4-private-glyph-review-progress.json
+!data/human-gate2-r4-excerpt-review-progress.json
+!data/human-gate2-review-progress.json
+!data/human-gate2-ms-recovery-review-progress.json
+!data/human-gate2-official-ms-typo-review-progress.json
+!data/human-gate2-withdrawal-review.json
 textbook_syllabus/*
 public/textbook_syllabus/*
 !public/textbook_syllabus/pastpaper/
@@ -21,3 +34,5 @@ output/candidate-v2-r4/
 output/candidate-v2-r5/
 output/candidate-v2-archive/
 data/human-gate1-spotcheck-packet.md
+
+output/phase2-v1*/

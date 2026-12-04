@@ -1,0 +1,502 @@
+{
+  "artifactId": "PAPERLENS_HUMAN_GATE_2_R5_PRIVATE_GLYPH_REVIEW_PROGRESS",
+  "status": "COMPLETE",
+  "bindings": {
+    "reviewPacket": {
+      "path": "output/phase2-v1-r5-display-r1/human-gate2-review.json",
+      "sha256": "45b594bb93130473dcf167f129eaafd61d494d9a988f7467f1f389405c51d0ea"
+    },
+    "reviewEvidence": {
+      "path": "output/phase2-v1-r5-display-r1/private-glyph-and-excerpt-review-r5.json",
+      "sha256": "8fb18bc68ce5525b6af91c1903b27d3046293e80585a2a98dfbd94a553f1edcf"
+    }
+  },
+  "bulkDecisionBasis": {
+    "reviewerFeedback": "其他全部通过",
+    "reviewedOn": "2026-12-03",
+    "acceptedScope": "ALL_UNCHANGED_R5_CARDS_EXCEPT_RAGQ_048",
+    "correctedReviewPacket": {
+      "path": "output/phase2-v1-r5-display-r1/human-gate2-review.json",
+      "sha256": "45b594bb93130473dcf167f129eaafd61d494d9a988f7467f1f389405c51d0ea"
+    },
+    "correctedReviewEvidence": {
+      "path": "output/phase2-v1-r5-display-r1/private-glyph-and-excerpt-review-r5.json",
+      "sha256": "8fb18bc68ce5525b6af91c1903b27d3046293e80585a2a98dfbd94a553f1edcf"
+    },
+    "unchangedCardsVerification": {
+      "path": "output/phase2-v1-r5-display-r1/ragq-048-display-correction.json",
+      "sha256": "96de06cc0f385c6b45012da2cbd4bc74c17596d296c36fe83e88883fba5cdbe1"
+    }
+  },
+  "totalRecordCount": 33,
+  "reviewedRecordCount": 33,
+  "passedRecordCount": 33,
+  "failedRecordCount": 0,
+  "pendingRecordCount": 0,
+  "nextSequence": null,
+  "records": [
+    {
+      "sequence": 1,
+      "questionId": "0478-M20-QP-12-Q4",
+      "nativeEntryId": "0478_m_20_12:10:MS_GRID:1:74.280",
+      "printedReference": "4",
+      "sourcePages": [
+        10
+      ],
+      "sourcePdfSha256": "e47d1ec17d98e5a3b4a01977df5d92b68b877b79c6bffd563a3e739299b126cd",
+      "marks": 5,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 2,
+      "questionId": "0478-M20-QP-22-Q5-B-I",
+      "nativeEntryId": "0478_m_20_22:9:MS_GRID:1:74.280",
+      "printedReference": "5(b)(i)",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "1a66a30accd0913a5ef5937facb6e0e88e2ebb439187fefac0f2e5f007037984",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 3,
+      "questionId": "0478-M20-QP-22-Q5-B-II",
+      "nativeEntryId": "0478_m_20_22:9:MS_GRID:1:323.220",
+      "printedReference": "5(b)(ii)",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "1a66a30accd0913a5ef5937facb6e0e88e2ebb439187fefac0f2e5f007037984",
+      "marks": 2,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 4,
+      "questionId": "0478-S20-QP-21-Q6-C",
+      "nativeEntryId": "0478_s_20_21:10:MS_GRID:1:203.760",
+      "printedReference": "6(c)",
+      "sourcePages": [
+        10
+      ],
+      "sourcePdfSha256": "5ecacb6f5d5e986810b4882c6db05eab2af1b1b6220ef12c7f0153aa3974d496",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 5,
+      "questionId": "0478-S20-QP-22-Q6-B",
+      "nativeEntryId": "0478_s_20_22:8:MS_GRID:2:265.800",
+      "printedReference": "6(b)",
+      "sourcePages": [
+        8
+      ],
+      "sourcePdfSha256": "f784be55d5057e93f5c848e361674cc1bedb83cb6a3fc0c57592c1162651c365",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 6,
+      "questionId": "0478-S20-QP-23-Q7-B",
+      "nativeEntryId": "0478_s_20_23:11:MS_GRID:1:74.280",
+      "printedReference": "7(b)",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "7813299ecc5cb41cc3bcb8e064f9f0813afd4b0dab465135c8f831d5c5491b2a",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 7,
+      "questionId": "0478-W20-QP-21-Q5-C",
+      "nativeEntryId": "0478_w_20_21:6:MS_GRID:1:87.060",
+      "printedReference": "5(c)",
+      "sourcePages": [
+        6
+      ],
+      "sourcePdfSha256": "2df2b54cbc058924d63f15c6cd18f2bf64b7c528c1bd721cb5f5492bf00c6b3b",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 8,
+      "questionId": "0478-W20-QP-22-Q7-C",
+      "nativeEntryId": "0478_w_20_22:9:MS_GRID:1:177.654",
+      "printedReference": "7(c)",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "938aaaacb10d507a7580e70c696f7d854b7b2f197abfee97ac05a32bff26a010",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 9,
+      "questionId": "0478-W20-QP-23-Q1-B-I",
+      "nativeEntryId": "0478_w_20_23:4:MS_GRID:1:87.060",
+      "printedReference": "1(b)(i)",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "8b2bd25cc743095bb7cb60cd094d502821dcf4b621c3067e8a0618653e315eca",
+      "marks": 5,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 10,
+      "questionId": "0478-W20-QP-23-Q5-C",
+      "nativeEntryId": "0478_w_20_23:7:MS_GRID:1:199.200",
+      "printedReference": "5(c)",
+      "sourcePages": [
+        7
+      ],
+      "sourcePdfSha256": "8b2bd25cc743095bb7cb60cd094d502821dcf4b621c3067e8a0618653e315eca",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 11,
+      "questionId": "0478-M21-QP-22-Q5-B",
+      "nativeEntryId": "0478_m_21_22:8:MS_GRID:1:149.460",
+      "printedReference": "5(b)",
+      "sourcePages": [
+        8
+      ],
+      "sourcePdfSha256": "67b49a8e97a25d0919e3033bebe1b2736e5c5de31b92e19acac02ecc867ee671",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 12,
+      "questionId": "0478-S21-QP-21-Q6-C",
+      "nativeEntryId": "0478_s_21_21:11:MS_GRID:2:223.860",
+      "printedReference": "6(c)",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "5dc258067f51466014245237d2feb4e6fd6629ccb3f7c6ca51d3f0e3f7a39514",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 13,
+      "questionId": "0478-S21-QP-22-Q6",
+      "nativeEntryId": "0478_s_21_22:13:MS_GRID:1:74.280",
+      "printedReference": "6",
+      "sourcePages": [
+        13
+      ],
+      "sourcePdfSha256": "909f3b576abec657bb2059167ae14d37c85f9f7eef61ba62845f419a3cc5764e",
+      "marks": 5,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 14,
+      "questionId": "0478-S21-QP-23-Q6-B",
+      "nativeEntryId": "0478_s_21_23:17:MS_GRID:1:74.280",
+      "printedReference": "6(b)",
+      "sourcePages": [
+        17
+      ],
+      "sourcePdfSha256": "ae39bb08bbc7edeef6e2e5693123ac812ecb55b17b20692c251f60650ab3b85c",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 15,
+      "questionId": "0478-W21-QP-21-Q5-B",
+      "nativeEntryId": "0478_w_21_21:11:MS_GRID:1:136.680",
+      "printedReference": "5(b)",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "94573376db33bd07aaefccda4a5c1953de1e12b19c43474567cbfbd772a57a01",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 16,
+      "questionId": "0478-W21-QP-22-Q6-B",
+      "nativeEntryId": "0478_w_21_22:13:MS_GRID:1:123.180",
+      "printedReference": "6(b)",
+      "sourcePages": [
+        13
+      ],
+      "sourcePdfSha256": "252ecb313e0ef5f6e6340840744c36f057e49c49e16c11ea0f69579471f38fad",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 17,
+      "questionId": "0478-W21-QP-23-Q5-B",
+      "nativeEntryId": "0478_w_21_23:9:MS_GRID:1:74.280",
+      "printedReference": "5(b)",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "56a2b0cc0f72ebb1dd68a8731dc778db59c226d1b29ac5154fa9a77fbcfd3753",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 18,
+      "questionId": "0478-M22-QP-22-Q5",
+      "nativeEntryId": "0478_m_22_22:11:MS_GRID:2:244.980",
+      "printedReference": "5",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "c4ebe431c5402449051bdbd14bdc34f724ace37433b90026c8bb5e3c44d1b11e",
+      "marks": 6,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 19,
+      "questionId": "0478-S22-QP-21-Q6-C",
+      "nativeEntryId": "0478_s_22_21:13:MS_GRID:2:215.880",
+      "printedReference": "6(c)",
+      "sourcePages": [
+        13
+      ],
+      "sourcePdfSha256": "d8c6ac6230a927b3aeeddddcb03f237f2cc76afa90cf3bcb8f26b07580e44950",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 20,
+      "questionId": "0478-S22-QP-22-Q5-A",
+      "nativeEntryId": "0478_s_22_22:12:MS_GRID:1:74.280",
+      "printedReference": "5(a)",
+      "sourcePages": [
+        12
+      ],
+      "sourcePdfSha256": "1958863d11e3f3efba0410a22e28a92f73d7ac30b299cf00b65b39aa2a6a6168",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 21,
+      "questionId": "0478-S22-QP-23-Q6-B",
+      "nativeEntryId": "0478_s_22_23:13:MS_GRID:1:98.760",
+      "printedReference": "6(b)",
+      "sourcePages": [
+        13
+      ],
+      "sourcePdfSha256": "b66959b34f6c2f768cf7f3ae50bb44d4243079098a2d9363f22b209e1c185c55",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 22,
+      "questionId": "0478-W22-QP-21-Q5-B",
+      "nativeEntryId": "0478_w_22_21:9:MS_GRID:1:138.200",
+      "printedReference": "5(b)",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "8fcb7f8f15656ebd289149a6ba0ac6ed663a4e9a100cf02f8e616cd3870b8af7",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 23,
+      "questionId": "0478-W22-QP-22-Q7-C",
+      "nativeEntryId": "0478_w_22_22:15:MS_GRID:1:301.660",
+      "printedReference": "7(c)",
+      "sourcePages": [
+        15
+      ],
+      "sourcePdfSha256": "53c05c9dee5aeae900c64b76d8dbe61b3b5dcf70e83beea07ca7da4222cd4de3",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 24,
+      "questionId": "0478-W22-QP-23-Q5-B",
+      "nativeEntryId": "0478_w_22_23:10:MS_GRID:1:138.200",
+      "printedReference": "5(b)",
+      "sourcePages": [
+        10
+      ],
+      "sourcePdfSha256": "06be243dacfe8495d85d4159aa3714ac88cc1eed5d0e71aecb37c41599b878c6",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 25,
+      "questionId": "9618-W21-QP-31-Q9-B",
+      "nativeEntryId": "9618_w_21_31:9:MS_GRID:1:87.060",
+      "printedReference": "9(b)",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "cab6e6db8f5fec29ce32ac5acd648098aad320702a758bcb68308ce303323f22",
+      "marks": 5,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 26,
+      "questionId": "9618-W21-QP-32-Q9-B",
+      "nativeEntryId": "9618_w_21_32:9:MS_GRID:1:87.060",
+      "printedReference": "9(b)",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "9693adc317c301d898d7d894fd45586bf5f92d18b630bc77221fbe34de6c0fb5",
+      "marks": 5,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 27,
+      "questionId": "9618-W22-QP-12-Q7-C",
+      "nativeEntryId": "9618_w_22_12:9:MS_GRID:1:160.400",
+      "printedReference": "7(c)",
+      "sourcePages": [
+        9
+      ],
+      "sourcePdfSha256": "72fed820c9b8a2ad31ce693de743e0418c16ac51fa8699b77368e231e482e793",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 28,
+      "questionId": "9618-S23-QP-32-Q10-B",
+      "nativeEntryId": "9618_s_23_32:11:MS_GRID:1:87.060",
+      "printedReference": "10(b)",
+      "sourcePages": [
+        11
+      ],
+      "sourcePdfSha256": "eabdec62db02ff77a9425ac1b5e82f1a9e77a0ced3fe1cd6f32e83177528cf01",
+      "marks": 5,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 29,
+      "questionId": "9618-S24-QP-22-Q1-A",
+      "nativeEntryId": "9618_s_24_22:4:MS_GRID:1:87.060",
+      "printedReference": "1(a)",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "901cb6ebf4cafc157e39b55f5e764081d9d30384b0ae8f9d3ea5f795cf475d9d",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 30,
+      "questionId": "9618-S24-QP-31-Q1-B",
+      "nativeEntryId": "9618_s_24_31:4:MS_GRID:1:149.340",
+      "printedReference": "1(b)",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "4304178aca0c290eb8f4adc1d9d447c385c243bb76db338e0bd76a22616b9c4f",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 31,
+      "questionId": "9618-S24-QP-33-Q1-B",
+      "nativeEntryId": "9618_s_24_33:4:MS_GRID:1:149.340",
+      "printedReference": "1(b)",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "36e89f9a9f0ec6d0210b41766a8e62f13aca6387f7129abc673054e056e9f2be",
+      "marks": 3,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 32,
+      "questionId": "9618-W24-QP-23-Q1-A",
+      "nativeEntryId": "9618_w_24_23:4:MS_GRID:1:87.060",
+      "printedReference": "1(a)",
+      "sourcePages": [
+        4
+      ],
+      "sourcePdfSha256": "40a5ba8794ae5c0816f60488deea097623fb2fe6cc989310e828aee8795bcbe8",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    },
+    {
+      "sequence": 33,
+      "questionId": "9618-W25-QP-22-Q1-A",
+      "nativeEntryId": "9618_w_25_22:5:MS_GRID:1:86.870",
+      "printedReference": "1(a)",
+      "sourcePages": [
+        5
+      ],
+      "sourcePdfSha256": "1fef4ad8713f2424f09545464f1b31af5ee2ee1d9d38435f7487eea2d4278532",
+      "marks": 4,
+      "verdict": "PASS",
+      "reviewerFeedback": "其他全部通过",
+      "reviewedOn": "2026-12-03"
+    }
+  ],
+  "humanGate2Approved": false
+}

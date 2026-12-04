@@ -1,0 +1,75 @@
+{
+  "artifactId": "PAPERLENS_PHASE2_V1_R6_GOLDEN_BASELINE",
+  "status": "APPROVED",
+  "humanGate": {
+    "gate": "Human Gate #2",
+    "decision": "APPROVED",
+    "humanReview": "HUMAN_REVIEW_PASS",
+    "reviewed": {
+      "total": 74,
+      "pass": 74,
+      "fail": 0,
+      "pending": 0,
+      "glyphAndLayoutPass": 33,
+      "scoringExcerptPass": 41
+    },
+    "reviewedOn": "2026-12-03",
+    "approvedDate": "2026-12-03",
+    "approvedAtUtc": "2026-12-04T00:39:45Z",
+    "reviewer": "Amelia Cai",
+    "approvalEvidence": "批准",
+    "scope": "Mark Scheme reconciliation, 60-query offline retrieval evaluation, grounded review, and 74-item R6 offline visual/excerpt audit"
+  },
+  "upstreamPhase1Baseline": {
+    "path": "data/phase1-r5-golden-baseline.json",
+    "sha256": "0f476dff8197c954ec2a051a4e58e9f5f02f0b118f8fb45960f50254a9394de7",
+    "candidateQuestionIndexSha256": "f6ee7326d61b6dcdd54af79661f625dcff05e8d38e1acd15886f05350ee10115",
+    "candidateQuestionStoreSha256": "6acd2b4291004ff984d9fb93f913c2c2075f1a559c7105924796ab6c05c332a3"
+  },
+  "phase2Directory": "output/phase2-v1-r6",
+  "phase2TreeSha256": "408bac922e84516188ab396f25e5451725d58cfc9907cb88ff18af7b962b135a",
+  "treeSerialization": "For each UTF-8-byte-sorted relative path: lowercase SHA-256, two ASCII spaces, path, LF. Hash the resulting UTF-8 bytes.",
+  "phase2Files": {
+    "grounded-review.json": "6f3533ab37bd367a410dcf4c5831938cbebdafc87dda111d56b037e969038358",
+    "human-gate2-review.json": "faa8806a46e3721430a5a1299e08a1daf6ba1026187d87dee884620f3438d87b",
+    "human-gate2-review.md": "07abce53b12665ae8610a30c2172c38b4670e12962ce7aa626b2375d858d39e3",
+    "mark-scheme-alignment.jsonl": "78fb9ca14d9792074d4ee4ea7d41bed585d1ad90c68df86ec39c6f0092025e4a",
+    "mark-scheme-audit.json": "b22a8656ff34dacc040a02e4b6b31a0dbedc19d11382301fdceb22727e2d06ae",
+    "mark-scheme-native-r5.jsonl": "cf1331f4ff0a09a324d93dae1444b3874de6e7d779f0d71aa11db77c4ba57602",
+    "ms-character-conservation-r5.json": "155c0efe80cdbb8fc929d502e225a274d5309e0219533cd92a6e797f32ac5759",
+    "private-glyph-and-excerpt-review-r6.html": "22c8877b09fbf51967ca3846809f6eed4744ad7245bd1467f6b972124952d9fa",
+    "private-glyph-and-excerpt-review-r6.json": "4866e0d72088b3d3eef5c9fbceaa73d5f630ec249922c1dbcc786108f8aaaa45",
+    "pseudocode-continuity-evidence.json": "1bcc3fbce564655a7e7fa5207cf4208df6c7ea91cd25dc3cfea666a0e9819da4",
+    "replay/classify_residuals.py": "f590239f997f39369fad3d0a0b610a438b832edd52da3347a397175126f4dffb",
+    "replay/compare_phase2_r6.py": "7444fdcd08b5af6ce48a064a482a14834296e1629783dc748418dcf0fa4dcc64",
+    "replay/frozen_r5_artifacts.json": "a53870626d06377681a6f9e17f26450f94b55fe6666103097ed5e672b65828e7",
+    "replay/reviewed_courier_sandwiches.json": "e881e3b7035736e67ad7ce20dfab956da98b090be9b218fb1652ceee2eb19a38",
+    "replay/sandwich_census.py": "ca1cacdcc41c1b6254691338e02dea7be171a279173916df63e5a94f43e0304c",
+    "retrieval-comparison.json": "a07bea62f93e47dce460569d40429fd05bb212d75c8c9c33a292559cb2cad85d",
+    "retrieval-dataset-manifest.json": "35ec945c12756f5d3da6d20edd25f2f9dc372b8a6a9eb5a8e0d4641934d4bc09",
+    "retrieval-evaluation.json": "315ff6181b1b6152ad0c7df1d26e82b3a8cd6a4371d7e0b9910200e6302ac81b",
+    "retrieval-records.jsonl": "1ca8e543521bf34278c7093778a288622d2b5f927a298ce39af9a9b365e98133",
+    "short-excerpt-visual-evidence.pdf": "e046509a0b2372e6acb7958d19356d0af81597c497e718fb324affc923f7d65b"
+  },
+  "evidenceSha256": {
+    "data/human-gate2-r6-review-results.json": "e32bb7396fc353dd18f11b6d296d0ecc088bf1dc1e6ecbeb26d68d3934b9abc8",
+    "data/human-gate2-r6-remediation-addendum.json": "e7e27b614fa9cfa4c474d293d61d00951f7cd9a3c94a3ea0d9a705060a151399",
+    "data/human-gate2-r5-private-glyph-review-progress.json": "c4571291619411f771d4289805ec4217babf3d2beaf7657774382519917e057d",
+    "data/human-gate2-r5-excerpt-review-progress-r2.json": "5cd4d309753fe5672fd956b0cd122a221e202dc1114547ac4565c96602a6ae3d",
+    "data/human-gate2-r4-private-glyph-review-progress.json": "e61565ecc8d3ce04300eb9c613346fb7bd00de8b74dc029978e59f584e21bbf8",
+    "data/human-gate2-r4-excerpt-review-progress.json": "af175ab2ed21812be8f6f3cc9a5cd7c4b229b7c5a4dd884388f8e519eb2245a8",
+    "data/human-gate2-review-progress.json": "24aef9e37c219ccb1693b66a42c7538c91351463227831c8003852946481aca4",
+    "data/human-gate2-ms-recovery-review-progress.json": "28e5f5240628cac92fd46c376d2622cdaf6c895c088472d5a207836ff1770378",
+    "data/human-gate2-official-ms-typo-review-progress.json": "5669fa49ee24c14c6c56d865ccbda3e8e15f26b85bbc2890644ac86b51b120e1",
+    "data/human-gate2-withdrawal-review.json": "f13e57bbb6c691c701437ced5c65ed5f18bdd7028bdd6f21034a6222677b269b",
+    "data/phase2-official-ms-typo-exceptions.json": "3870d761c4e70fc5bedf5950dd35aeb70db76a3cfd98f1b26f1b0392672f1718",
+    "data/phase2-retrieval-benchmark.json": "0a492fb015e9cd2dc1d1eab704ec2f83ee529a7e7ea31606a913f72d5e4c50d7"
+  },
+  "productionIndexSha256": {
+    "generated/production-question-index.json": "a95f5c5f5ff6b0bd5d54eadca275873c58947dca1705d75aeaf307d2eb130632",
+    "public/assets/question-index.json": "cf6193c7872d81c3b061fd6f30eb5f27070c7ecbd202eb4926f79026103e91ab"
+  },
+  "productionVectorIndexAuthorized": true,
+  "productionVectorIndexBuilt": false,
+  "phase3Started": false
+}

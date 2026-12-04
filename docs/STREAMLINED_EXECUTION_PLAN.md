@@ -84,6 +84,11 @@ Related documents:
 3. Configure `DATABASE_URL`, `SESSION_SECRET`, `OPENAI_API_KEY`, and
    `PUBLIC_BASE_URL`, then verify `/api/health`, auth sessions, quota gating, and
    AI grading end to end.
+4. Apply the official withdrawal policy to `0478-S23-QP-22-Q5`. Keep the
+   database record and official notice with assessment status
+   `WITHDRAWN_BY_SCHEME`. Block AI grading and explanation generation. In the
+   Question Viewer show “官方已撤题/不计分”. Exclude withdrawn questions from
+   practice sets and similar-question recommendations by default.
 
 ## Phase 4 — Closed Beta, Domestic Production, and Commercial Launch
 

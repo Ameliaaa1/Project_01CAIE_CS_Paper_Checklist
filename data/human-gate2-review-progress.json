@@ -1,0 +1,2002 @@
+{
+  "artifactId": "PAPERLENS_HUMAN_GATE_2_REVIEW_PROGRESS",
+  "sourceSha256": {
+    "data/phase2-retrieval-benchmark.json": "57ac6dc08e905a9a74c25b71f8739eac7c5a16b8fab8cf18e99fc4294c500817",
+    "output/phase2-v1/retrieval-evaluation.json": "c7e839ede21bc35caf580b33497c6242ab058ab8f828c5d168dcdc1c36f395ca",
+    "output/phase2-v1/grounded-review.json": "27b71980fe50a655bbe670b3d6466efea77011fc809ae8fcd281a54c363512e4"
+  },
+  "reviewedQueryCount": 60,
+  "totalQueryCount": 60,
+  "records": [
+    {
+      "queryId": "RAGQ-001",
+      "userStatement": "1.直接相关2.直接相关，漏检3.通过",
+      "checks": [
+        {
+          "questionId": "0478-M22-QP-12-Q1",
+          "leafId": "0478-M22-QP-12-Q1-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-S23-QP-13-Q1",
+          "leafId": "0478-S23-QP-13-Q1-B",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-S23-QP-12-Q2",
+          "leafId": "0478-S23-QP-12-Q2-A",
+          "hybridRank": 2,
+          "citationVerdict": "PASS"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-002",
+      "userStatement": "1. 直接相关 2. 直接相关 3. 通过。继续第 03 题。",
+      "checks": [
+        {
+          "questionId": "0478-W20-QP-13-Q13",
+          "checkedSubparts": [
+            "(a)",
+            "(b)"
+          ],
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-S20-QP-12-Q10",
+          "leafId": "0478-S20-QP-12-Q10-A",
+          "hybridRank": 4,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-S21-QP-11-Q4",
+          "leafId": "0478-S21-QP-11-Q4",
+          "hybridRank": 2,
+          "citationVerdict": "PASS"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-003",
+      "userStatement": "1. 部分相关，只有最后一空考主键。2. 两道都直接相关，都漏检。3. 通过。继续第 04 题。",
+      "checks": [
+        {
+          "questionId": "0478-W24-QP-23-Q4",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只有最后一空考主键。"
+        },
+        {
+          "questionId": "0478-S23-QP-21-Q10",
+          "leafId": "0478-S23-QP-21-Q10-A",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-S23-QP-23-Q10",
+          "leafId": "0478-S23-QP-23-Q10-B",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-S23-QP-21-Q10",
+          "leafId": "0478-S23-QP-21-Q10-A",
+          "hybridRank": null,
+          "citationVerdict": "PASS",
+          "evidenceSelection": "BENCHMARK_TARGET_AFTER_RETRIEVAL_MISS"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-004",
+      "userStatement": "1. 直接相关。2. 直接相关。3. 通过，4 分，每种翻译器最多 2 分。继续第 05 题。",
+      "checks": [
+        {
+          "questionId": "0478-W21-QP-12-Q6",
+          "checkedSubparts": [
+            "(a)",
+            "(b)"
+          ],
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-S20-QP-12-Q2",
+          "leafId": "0478-S20-QP-12-Q2-A",
+          "hybridRank": 3,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-S22-QP-11-Q6",
+          "leafId": "0478-S22-QP-11-Q6-A-II",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "reviewNote": "4 分，每种翻译器最多 2 分。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-005",
+      "userStatement": "1. 直接相关。2. 部分相关，只考分组交换的使用场景和它与电路交换的区别。3. 通过，Q6(b) 每个正确要点 1 分，最多 3 分。继续第 06 题。",
+      "checks": [
+        {
+          "questionId": "9618-W21-QP-32-Q6",
+          "leafId": "9618-W21-QP-32-Q6-B",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-S23-QP-32-Q7",
+          "checkedSubparts": [
+            "(a)",
+            "(b)"
+          ],
+          "hybridRank": 3,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只考分组交换的使用场景和它与电路交换的区别。"
+        },
+        {
+          "questionId": "9618-W21-QP-31-Q6",
+          "leafId": "9618-W21-QP-31-Q6-B",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "reviewNote": "Q6(b) 每个正确要点 1 分，最多 3 分。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-006",
+      "userStatement": "1. 直接相关。2. 部分相关，要求画完整电路，未进前十。3. 通过，每条正确连线 1 分，共 4 分。继续第 07 题。",
+      "checks": [
+        {
+          "questionId": "0478-S24-QP-22-Q2",
+          "leafId": "0478-S24-QP-22-Q2",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-S23-QP-21-Q9",
+          "leafId": "0478-S23-QP-21-Q9-A",
+          "hybridRank": null,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "top10Retrieval": "NOT_RETURNED",
+          "reviewNote": "要求画完整电路，未进前十。"
+        },
+        {
+          "questionId": "0478-S23-QP-22-Q2",
+          "leafId": "0478-S23-QP-22-Q2",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "reviewNote": "每条正确连线 1 分，共 4 分。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-007",
+      "userStatement": "1. 直接相关。2. 两道都直接相关，都漏检。3. 通过，Q5 的 Five from 和重复词或模式的评分要点都正确，共 5 分。继续第 08 题。",
+      "checks": [
+        {
+          "questionId": "0478-S21-QP-11-Q7",
+          "checkedSubparts": [
+            "(a)(i)",
+            "(a)(ii)",
+            "(a)(iii)",
+            "(a)(iv)"
+          ],
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-M19-QP-12-Q4",
+          "leafId": "0478-M19-QP-12-Q4-C",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-M20-QP-12-Q3",
+          "leafId": "0478-M20-QP-12-Q3-D",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-S19-QP-11-Q5",
+          "leafId": "0478-S19-QP-11-Q5",
+          "hybridRank": 6,
+          "citationVerdict": "PASS",
+          "reviewNote": "Q5 的 Five from 和重复词或模式的评分要点都正确，共 5 分。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-008",
+      "userStatement": "1. 部分相关，分别考 RAM 和 ROM 的特征，没有直接比较。2. 不相关，主要考 CPU 取指、解码和执行。3. 通过，RAM、ROM、SSD 各 1 分，共 3 分，但只引用 RAM 标题太短。继续第 09 题。",
+      "checks": [
+        {
+          "questionId": "0478-S24-QP-13-Q5",
+          "checkedSubparts": [
+            "(a)",
+            "(b)"
+          ],
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "分别考 RAM 和 ROM 的特征，没有直接比较。"
+        },
+        {
+          "questionId": "0478-S19-QP-12-Q3",
+          "leafId": "0478-S19-QP-12-Q3",
+          "hybridRank": 5,
+          "relevanceVerdict": "NOT_RELEVANT",
+          "reviewNote": "主要考 CPU 取指、解码和执行。"
+        },
+        {
+          "questionId": "0478-W19-QP-12-Q11",
+          "leafId": "0478-W19-QP-12-Q11-A",
+          "hybridRank": 2,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "RAM、ROM、SSD 各 1 分，共 3 分，但只引用 RAM 标题太短。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-009",
+      "userStatement": "1.直接相关2.`两道都漏检`3.5分都属于这一小问，`Any five from:`后面六个点都是这题的答案，选五个答就正确",
+      "checks": [
+        {
+          "questionId": "0478-S24-QP-12-Q6",
+          "leafId": "0478-S24-QP-12-Q6",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-W20-QP-12-Q2",
+          "leafId": "0478-W20-QP-12-Q2-B",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-M19-QP-12-Q4",
+          "leafId": "0478-M19-QP-12-Q4-D-I",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-W20-QP-12-Q2",
+          "leafId": "0478-W20-QP-12-Q2-B",
+          "hybridRank": null,
+          "citationVerdict": "PASS",
+          "evidenceSelection": "BENCHMARK_TARGET_AFTER_RETRIEVAL_MISS",
+          "reviewNote": "Q2(b) 共 5 分，Any five from: 后的六个评分要点均属于本小问，任选五个正确要点可得满分。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-010",
+      "userStatement": "1. 部分相关，题目主要考 ASCII，只问了另一种字符集。2. 不相关，character 指游戏角色。3. 通过，Character set 和 1 分都属于 Q2(d)(i)。继续第 11 题。",
+      "checks": [
+        {
+          "questionId": "0478-W24-QP-11-Q3",
+          "leafId": "0478-W24-QP-11-Q3-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "题目主要考 ASCII，只问了另一种字符集。"
+        },
+        {
+          "questionId": "0478-S24-QP-13-Q3",
+          "hybridRank": 3,
+          "relevanceVerdict": "NOT_RELEVANT",
+          "reviewNote": "character 指游戏角色。"
+        },
+        {
+          "questionId": "0478-W24-QP-13-Q2",
+          "leafId": "0478-W24-QP-13-Q2-D-I",
+          "hybridRank": 2,
+          "citationVerdict": "PASS",
+          "reviewNote": "Character set 和 1 分都属于 Q2(d)(i)。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-011",
+      "userStatement": "1. 直接相关，由制造商分配的是 MAC address，由网络分配的是 IP address。2. 两道都直接相关，都漏检。3. 通过，Four from 和 4 分都属于 Q1(b)。继续第 12 题。",
+      "checks": [
+        {
+          "questionId": "0478-S23-QP-13-Q3",
+          "leafId": "0478-S23-QP-13-Q3",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "按题面线索，由制造商分配的是 MAC address，由网络分配的是 IP address。"
+        },
+        {
+          "questionId": "0478-S19-QP-11-Q1",
+          "leafId": "0478-S19-QP-11-Q1-B",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-S20-QP-11-Q1",
+          "leafId": "0478-S20-QP-11-Q1-C-I",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-S19-QP-11-Q1",
+          "leafId": "0478-S19-QP-11-Q1-B",
+          "hybridRank": null,
+          "citationVerdict": "PASS",
+          "evidenceSelection": "BENCHMARK_TARGET_AFTER_RETRIEVAL_MISS",
+          "reviewNote": "Four from 和 4 分都属于 Q1(b)。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-012",
+      "userStatement": "1.直接相关 2.部分相关 3.通过",
+      "checks": [
+        {
+          "questionId": "0478-S25-QP-11-Q6",
+          "leafId": "0478-S25-QP-11-Q6-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-M24-QP-12-Q7",
+          "leafId": "0478-M24-QP-12-Q7-A-II",
+          "hybridRank": 2,
+          "relevanceVerdict": "PARTIALLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-S24-QP-11-Q7",
+          "leafId": "0478-S24-QP-11-Q7",
+          "hybridRank": 3,
+          "citationVerdict": "PASS"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-013",
+      "userStatement": "1. 部分相关，有用传感器监测条件，但主要考画报警逻辑电路。2. 直接相关，漏检。3. 通过，每个逻辑门及其输入都正确得 1 分，共 5 分。继续第 14 题。",
+      "checks": [
+        {
+          "questionId": "0478-W19-QP-11-Q7",
+          "leafId": "0478-W19-QP-11-Q7-C",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "有用传感器监测条件，但主要考画报警逻辑电路。"
+        },
+        {
+          "questionId": "0478-S19-QP-12-Q7",
+          "leafId": "0478-S19-QP-12-Q7-A",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-W19-QP-11-Q7",
+          "leafId": "0478-W19-QP-11-Q7-C",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "reviewNote": "每个逻辑门及其输入都正确得 1 分，共 5 分。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-014",
+      "userStatement": "1. 直接相关。2. 直接相关。3. 通过，四个空各 1 分，共 4 分，都属于 Q10(c)。继续第 15 题。",
+      "checks": [
+        {
+          "questionId": "0478-S24-QP-21-Q9",
+          "leafId": "0478-S24-QP-21-Q9-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-S23-QP-21-Q10",
+          "leafId": "0478-S23-QP-21-Q10-C",
+          "hybridRank": 10,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-S23-QP-21-Q10",
+          "leafId": "0478-S23-QP-21-Q10-C",
+          "hybridRank": 10,
+          "citationVerdict": "PASS",
+          "reviewNote": "四个空各 1 分，共 4 分，都属于 Q10(c)。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-015",
+      "userStatement": "1. 直接相关。2. 不相关，主要考数组查找，冒泡排序只是一个选项。3. 通过，比较相邻值和必要时交换都属于 Q3(b)，每点 1 分，最多 4 分。继续第 16 题。",
+      "checks": [
+        {
+          "questionId": "0478-M24-QP-22-Q3",
+          "leafId": "0478-M24-QP-22-Q3-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-M25-QP-22-Q1",
+          "leafId": "0478-M25-QP-22-Q1",
+          "hybridRank": 2,
+          "relevanceVerdict": "NOT_RELEVANT",
+          "reviewNote": "主要考数组查找，冒泡排序只是一个选项。"
+        },
+        {
+          "questionId": "0478-M24-QP-22-Q3",
+          "leafId": "0478-M24-QP-22-Q3-B",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "reviewNote": "比较相邻值和必要时交换都属于 Q3(b)，每点 1 分，最多 4 分。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-016",
+      "userStatement": "1. 不相关，考的是数据库表的行和列，不是二维数组。2. A、B、C 都直接相关，都漏检。3. 引用通过，AO2 最多 9 分、AO3 最多 6 分，共 15 分，都属于 Q11。但摘录不够，只引用了阅卷提示，没有具体评分要求。继续第 17 题。",
+      "checks": [
+        {
+          "questionId": "0478-W24-QP-23-Q4",
+          "leafId": "0478-W24-QP-23-Q4",
+          "hybridRank": 1,
+          "relevanceVerdict": "NOT_RELEVANT",
+          "reviewNote": "考的是数据库表的行和列，不是二维数组。"
+        },
+        {
+          "questionId": "0478-M23-QP-22-Q11",
+          "leafId": "0478-M23-QP-22-Q11",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-S23-QP-21-Q11",
+          "leafId": "0478-S23-QP-21-Q11",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-S23-QP-23-Q11",
+          "leafId": "0478-S23-QP-23-Q11",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-M23-QP-22-Q11",
+          "leafId": "0478-M23-QP-22-Q11",
+          "hybridRank": null,
+          "citationVerdict": "PASS",
+          "evidenceSelection": "BENCHMARK_TARGET_AFTER_RETRIEVAL_MISS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "AO2 最多 9 分、AO3 最多 6 分，共 15 分，都属于 Q11。但摘录只引用了阅卷提示，没有具体评分要求。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-017",
+      "userStatement": "1. 直接相关。2. 直接相关。3. 通过，测试数据类型、匹配的示例和预期结果各 1 分，三组最多 9 分，都属于 Q7。继续第 18 题。",
+      "checks": [
+        {
+          "questionId": "0478-S24-QP-23-Q6",
+          "leafId": "0478-S24-QP-23-Q6-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-W24-QP-23-Q7",
+          "leafId": "0478-W24-QP-23-Q7",
+          "hybridRank": 3,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-W24-QP-23-Q7",
+          "leafId": "0478-W24-QP-23-Q7",
+          "hybridRank": 3,
+          "citationVerdict": "PASS",
+          "reviewNote": "测试数据类型、匹配的示例和预期结果各 1 分，三组最多 9 分，都属于 Q7。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-018",
+      "userStatement": "1. 直接相关。2. A、B 都直接相关，都漏检。3. 引用通过，Q5(a) 每列正确得 1 分，最多 4 分。但摘录不够，只引用了表头 `Value`，没有给出评分规则。继续第 19 题。",
+      "checks": [
+        {
+          "questionId": "0478-S21-QP-21-Q5",
+          "leafId": "0478-S21-QP-21-Q5-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-M19-QP-22-Q3",
+          "leafId": "0478-M19-QP-22-Q3",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-S19-QP-22-Q3",
+          "leafId": "0478-S19-QP-22-Q3",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-S20-QP-21-Q5",
+          "leafId": "0478-S20-QP-21-Q5-A",
+          "hybridRank": 7,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "Q5(a) 每列正确得 1 分，最多 4 分。摘录只引用了表头 Value，没有给出评分规则。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-019",
+      "userStatement": "1.不相关 2.3题均为直接相关 3.通过",
+      "checks": [
+        {
+          "questionId": "0478-M23-QP-22-Q2",
+          "leafId": "0478-M23-QP-22-Q2-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "NOT_RELEVANT"
+        },
+        {
+          "questionId": "0478-M25-QP-22-Q2",
+          "leafId": "0478-M25-QP-22-Q2",
+          "hybridRank": 4,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "0478-M25-QP-22-Q2",
+          "leafId": "0478-M25-QP-22-Q2",
+          "hybridRank": 4,
+          "citationVerdict": "PASS"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-020",
+      "userStatement": "1. 部分相关，代码是找最大值和最小值，但主要考辨认语句类型和改错。2. 直接相关，漏检。3. 引用通过，三行答案和 3 分都属于 Q7(a)，但摘录不够，只引用了赋值语句的行号。继续第 21 题。",
+      "checks": [
+        {
+          "questionId": "0478-S24-QP-22-Q7",
+          "leafId": "0478-S24-QP-22-Q7",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "代码是找最大值和最小值，但主要考辨认语句类型和改错。"
+        },
+        {
+          "questionId": "0478-W23-QP-23-Q10",
+          "leafId": "0478-W23-QP-23-Q10",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-S24-QP-22-Q7",
+          "leafId": "0478-S24-QP-22-Q7-A",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "三行答案和 3 分都属于 Q7(a)，但摘录只引用了赋值语句的行号。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-021",
+      "userStatement": "1. 部分相关，只要求把输入要求和验证检查配对。2. A 直接相关，漏检。B 部分相关，主要考改错。C 部分相关，主要考选择测试数据并说明理由。3. 引用通过，检查名称和理由各 1 分，两种共 4 分，都属于 Q1(b)。摘录不够，没有给出评分规则。继续第 22 题。",
+      "checks": [
+        {
+          "questionId": "0478-S25-QP-21-Q2",
+          "leafId": "0478-S25-QP-21-Q2-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只要求把输入要求和验证检查配对。"
+        },
+        {
+          "questionId": "0478-S20-QP-22-Q1",
+          "leafId": "0478-S20-QP-22-Q1-B",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "0478-S20-QP-23-Q3",
+          "leafId": "0478-S20-QP-23-Q3",
+          "hybridRank": null,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "主要考改错。"
+        },
+        {
+          "questionId": "0478-W20-QP-22-Q3",
+          "leafId": "0478-W20-QP-22-Q3",
+          "hybridRank": null,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "主要考选择测试数据并说明理由。"
+        },
+        {
+          "questionId": "0478-S20-QP-22-Q1",
+          "leafId": "0478-S20-QP-22-Q1-B",
+          "hybridRank": null,
+          "citationVerdict": "PASS",
+          "evidenceSelection": "BENCHMARK_TARGET_AFTER_RETRIEVAL_MISS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "检查名称和理由各 1 分，两种共 4 分，都属于 Q1(b)。摘录没有给出评分规则。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-022",
+      "userStatement": "1. 部分相关，只要求勾选 MAR 等部件使用的总线，没有描述地址总线的作用。2. 直接相关。3. 引用通过，三个部件各 1 分，共 3 分，都属于 Q8(c)(ii)。摘录不够，只给了分值，没说明地址总线传送的是待写入数据在 RAM 中的地址。继续第 23 题。",
+      "checks": [
+        {
+          "questionId": "9618-W22-QP-11-Q5",
+          "leafId": "9618-W22-QP-11-Q5-B-II",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只要求勾选 MAR 等部件使用的总线，没有描述地址总线的作用。"
+        },
+        {
+          "questionId": "9618-W23-QP-12-Q8",
+          "leafId": "9618-W23-QP-12-Q8-C-II",
+          "hybridRank": 3,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-W23-QP-12-Q8",
+          "leafId": "9618-W23-QP-12-Q8-C-II",
+          "hybridRank": 3,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "三个部件各 1 分，共 3 分，都属于 Q8(c)(ii)。摘录只给了分值，没说明地址总线传送的是待写入数据在 RAM 中的地址。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-023",
+      "userStatement": "1. 部分相关，只要求描述三种范式，没有要求把数据库改到 3NF。2. 直接相关。3. 引用通过，两种解法都属于 Q5(a)，每个评分点 1 分，最多 3 分。摘录不够，只给了分值，没有说明怎样调整表结构。继续第 24 题。",
+      "checks": [
+        {
+          "questionId": "9618-S22-QP-13-Q6",
+          "leafId": "9618-S22-QP-13-Q6-C",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只要求描述三种范式，没有要求把数据库改到 3NF。"
+        },
+        {
+          "questionId": "9618-W22-QP-12-Q5",
+          "leafId": "9618-W22-QP-12-Q5-A",
+          "hybridRank": 3,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-W22-QP-12-Q5",
+          "leafId": "9618-W22-QP-12-Q5-A",
+          "hybridRank": 3,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "两种解法都属于 Q5(a)，每个评分点 1 分，最多 3 分。摘录只给了分值，没有说明怎样调整表结构。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-024",
+      "userStatement": "1. 直接相关。2. A、B 都直接相关，B 漏检。3. 引用通过，两步计算各 1 分，答案 0.50 MiB 得 1 分，共 3 分，都属于 Q1(a)(ii)。摘录不够，只给了给分规则，没有具体计算过程和答案。继续第 25 题。",
+      "checks": [
+        {
+          "questionId": "9618-W23-QP-13-Q2",
+          "leafId": "9618-W23-QP-13-Q2-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-S21-QP-11-Q1",
+          "leafId": "9618-S21-QP-11-Q1-A-II",
+          "hybridRank": 10,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-S21-QP-13-Q1",
+          "leafId": "9618-S21-QP-13-Q1-A-II",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-S21-QP-11-Q1",
+          "leafId": "9618-S21-QP-11-Q1-A-II",
+          "hybridRank": 10,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "两步计算各 1 分，答案 0.50 MiB 得 1 分，共 3 分，都属于 Q1(a)(ii)。摘录只给了给分规则，没有具体计算过程和答案。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-025",
+      "userStatement": "1. 直接相关。2. A 部分相关，主要考移位。B 部分相关，是把补码转回十进制，转换方向相反。3. 引用通过，1111 1001 0100 和 1 分都属于 Q2(b)。摘录不够，只写了 1 分，没有给出答案。继续第 26 题。",
+      "checks": [
+        {
+          "questionId": "9618-W25-QP-13-Q2",
+          "leafId": "9618-W25-QP-13-Q2-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-S25-QP-13-Q7",
+          "leafId": "9618-S25-QP-13-Q7-A",
+          "hybridRank": 2,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "主要考移位。"
+        },
+        {
+          "questionId": "9618-W25-QP-11-Q1",
+          "leafId": "9618-W25-QP-11-Q1-A-III",
+          "hybridRank": 3,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "是把补码转回十进制，转换方向相反。"
+        },
+        {
+          "questionId": "9618-W25-QP-13-Q2",
+          "leafId": "9618-W25-QP-13-Q2-B",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "1111 1001 0100 和 1 分都属于 Q2(b)。摘录只写了 1 分，没有给出答案。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-026",
+      "userStatement": "1. 部分相关，只问静态私有 IP 地址的含义。2. A、B 都直接相关，A 考公有和私有 IP 地址的用途，B 考子网中 IP 地址的结构。3. 引用通过，地址不变和仅在局域网内使用两点合起来得 1 分，都属于 Q5(d)。摘录不够，只写了 1 分，没有给出得分条件。继续第 27 题。",
+      "checks": [
+        {
+          "questionId": "9618-S24-QP-13-Q5",
+          "leafId": "9618-S24-QP-13-Q5-D",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只问静态私有 IP 地址的含义。"
+        },
+        {
+          "questionId": "9618-W24-QP-13-Q9",
+          "leafId": "9618-W24-QP-13-Q9-D-I",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "考公有和私有 IP 地址的用途。"
+        },
+        {
+          "questionId": "9618-S23-QP-13-Q2",
+          "leafId": "9618-S23-QP-13-Q2-E",
+          "hybridRank": 5,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "考子网中 IP 地址的结构。"
+        },
+        {
+          "questionId": "9618-S24-QP-13-Q5",
+          "leafId": "9618-S24-QP-13-Q5-D",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "地址不变和仅在局域网内使用两点合起来得 1 分，都属于 Q5(d)。摘录只写了 1 分，没有给出得分条件。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-027",
+      "userStatement": "1. 直接相关，要求指出视频门铃作为嵌入式系统的两个特征。2. 不相关，考的是局域网和网络连接。3. 引用通过，四条要点都属于 Q2(a)，每点 1 分，最多 2 分。摘录不够，只写了分值，没有说明哪些特征能得分。继续第 28 题。",
+      "checks": [
+        {
+          "questionId": "9618-S24-QP-11-Q2",
+          "leafId": "9618-S24-QP-11-Q2-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求指出视频门铃作为嵌入式系统的两个特征。"
+        },
+        {
+          "questionId": "9618-S23-QP-12-Q1",
+          "leafId": "9618-S23-QP-12-Q1",
+          "hybridRank": 2,
+          "relevanceVerdict": "NOT_RELEVANT",
+          "reviewNote": "考的是局域网和网络连接。"
+        },
+        {
+          "questionId": "9618-S24-QP-11-Q2",
+          "leafId": "9618-S24-QP-11-Q2-A",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "四条要点都属于 Q2(a)，每点 1 分，最多 2 分。摘录只写了分值，没有说明哪些特征能得分。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-028",
+      "userStatement": "1. 直接相关，考对等网络的主要特征。2. A、B 都直接相关，分别考银行应用和瘦客户端场景中客户端与服务器的角色。3. 引用通过，四条要点都属于 Q4(a)，每点 1 分，最多 2 分。摘录不够，只写了给分规则，没有列出具体得分点。继续第 29 题。",
+      "checks": [
+        {
+          "questionId": "9618-S21-QP-11-Q4",
+          "leafId": "9618-S21-QP-11-Q4-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "考对等网络的主要特征。"
+        },
+        {
+          "questionId": "9618-S24-QP-11-Q5",
+          "leafId": "9618-S24-QP-11-Q5-A",
+          "hybridRank": 5,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "考银行应用场景中客户端与服务器的角色。"
+        },
+        {
+          "questionId": "9618-S23-QP-13-Q2",
+          "leafId": "9618-S23-QP-13-Q2-C",
+          "hybridRank": 7,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "考瘦客户端场景中客户端与服务器的角色。"
+        },
+        {
+          "questionId": "9618-S21-QP-11-Q4",
+          "leafId": "9618-S21-QP-11-Q4-A",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "四条要点都属于 Q4(a)，每点 1 分，最多 2 分。摘录只写了给分规则，没有列出具体得分点。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-029",
+      "userStatement": "1. 直接相关，要求用 SQL 查询每位玩家完成的事件数。2. A、B 都直接相关，都漏检。3. 引用通过，完整 SQL 和每空 1 分、共 4 分都属于 Q6(c)(i)。摘录不够，只给了给分规则，没有说明四个空分别填什么。继续第 30 题。",
+      "checks": [
+        {
+          "questionId": "9618-S24-QP-11-Q6",
+          "leafId": "9618-S24-QP-11-Q6-C-II",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求用 SQL 查询每位玩家完成的事件数。"
+        },
+        {
+          "questionId": "9618-W21-QP-12-Q6",
+          "leafId": "9618-W21-QP-12-Q6-C-I",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-W21-QP-11-Q5",
+          "leafId": "9618-W21-QP-11-Q5-C-I",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-W21-QP-12-Q6",
+          "leafId": "9618-W21-QP-12-Q6-C-I",
+          "hybridRank": null,
+          "citationVerdict": "PASS",
+          "evidenceSelection": "BENCHMARK_TARGET_AFTER_RETRIEVAL_MISS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "完整 SQL 和每空 1 分、共 4 分都属于 Q6(c)(i)。摘录只给了给分规则，没有说明四个空分别填什么。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-030",
+      "userStatement": "1. 直接相关，要根据电路连线填写真值表。2. A、B 都部分相关，A 只考两个独立逻辑门，B 是根据表达式填表。3. 引用通过，真值表和每组四行全对得 1 分、共 2 分都属于 Q3(b)。摘录不够，没显示四行怎么分组，也没给出 X 列的答案。继续第 31 题。",
+      "checks": [
+        {
+          "questionId": "9618-W21-QP-11-Q3",
+          "leafId": "9618-W21-QP-11-Q3-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要根据电路连线填写真值表。"
+        },
+        {
+          "questionId": "9618-W21-QP-12-Q2",
+          "leafId": "9618-W21-QP-12-Q2-A",
+          "hybridRank": 4,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只考两个独立逻辑门。"
+        },
+        {
+          "questionId": "9618-S21-QP-12-Q3",
+          "leafId": "9618-S21-QP-12-Q3-B",
+          "hybridRank": 7,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "根据表达式填表。"
+        },
+        {
+          "questionId": "9618-W21-QP-11-Q3",
+          "leafId": "9618-W21-QP-11-Q3-B",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "真值表和每组四行全对得 1 分、共 2 分都属于 Q3(b)。摘录没显示四行怎么分组，也没给出 X 列的答案。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-031",
+      "userStatement": "1. (i) 部分相关，只要求补偶校验位。(ii) 直接相关，要求找出传输中被改变的位。2. 直接相关，考传输中的奇偶校验和块校验。3. 引用通过，五个答案都属于 Q5(b)，每空 1 分，共 5 分。摘录不够，只给了给分规则，没有列出答案。继续第 32 题。",
+      "checks": [
+        {
+          "questionId": "9618-W25-QP-12-Q6",
+          "leafId": "9618-W25-QP-12-Q6-C-I",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只要求补偶校验位。"
+        },
+        {
+          "questionId": "9618-W25-QP-12-Q6",
+          "leafId": "9618-W25-QP-12-Q6-C-II",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求找出传输中被改变的位。"
+        },
+        {
+          "questionId": "9618-S24-QP-11-Q5",
+          "leafId": "9618-S24-QP-11-Q5-B",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "考传输中的奇偶校验和块校验。"
+        },
+        {
+          "questionId": "9618-S24-QP-11-Q5",
+          "leafId": "9618-S24-QP-11-Q5-B",
+          "hybridRank": 2,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "五个答案都属于 Q5(b)，每空 1 分，共 5 分。摘录只给了给分规则，没有列出答案。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-032",
+      "userStatement": "1. 直接相关，要求用伪代码写高效冒泡排序。2. A、B 都直接相关。3. 引用通过，示例代码和八个评分点都属于 Q5，共 8 分。摘录不够，只引用了 `PROCEDURE Sort()`，没有给出具体得分点。继续第 33 题。",
+      "checks": [
+        {
+          "questionId": "9618-S21-QP-21-Q5",
+          "leafId": "9618-S21-QP-21-Q5",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求用伪代码写高效冒泡排序。"
+        },
+        {
+          "questionId": "9618-S25-QP-21-Q6",
+          "leafId": "9618-S25-QP-21-Q6-B",
+          "hybridRank": 3,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-W22-QP-22-Q7",
+          "leafId": "9618-W22-QP-22-Q7-B",
+          "hybridRank": 5,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-S21-QP-21-Q5",
+          "leafId": "9618-S21-QP-21-Q5",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "示例代码和八个评分点都属于 Q5，共 8 分。摘录只引用了 PROCEDURE Sort()，没有给出具体得分点。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-033",
+      "userStatement": "1.直接相关 2.全部直接相关 3.one mark for each后面的5个point都是答案内容，分数正确",
+      "checks": [
+        {
+          "questionId": "9618-W22-QP-22-Q3",
+          "leafId": "9618-W22-QP-22-Q3-C",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-S22-QP-21-Q4",
+          "leafId": "9618-S22-QP-21-Q4-B",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-S23-QP-23-Q3",
+          "leafId": "9618-S23-QP-23-Q3-A-II",
+          "hybridRank": 3,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-W22-QP-22-Q3",
+          "leafId": "9618-W22-QP-22-Q3-C",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "reviewNote": "One mark for each 后面的五个得分点都是 Q3(c) 的答案内容，分数正确。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-034",
+      "userStatement": "1. 直接相关，要求遍历数组找出最大值。2. A、B 都部分相关，A 只比较三个独立输入值，B 遍历数组但比较的是两组总和。3. 引用通过，七个步骤都属于 Q3，每点 1 分，最多 5 分。摘录不够，只给了给分规则，没有列出具体得分步骤。继续第 35 题。",
+      "checks": [
+        {
+          "questionId": "9618-W22-QP-21-Q3",
+          "leafId": "9618-W22-QP-21-Q3",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求遍历数组找出最大值。"
+        },
+        {
+          "questionId": "9618-S24-QP-22-Q2",
+          "leafId": "9618-S24-QP-22-Q2-A",
+          "hybridRank": 2,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只比较三个独立输入值。"
+        },
+        {
+          "questionId": "9618-S24-QP-21-Q4",
+          "leafId": "9618-S24-QP-21-Q4",
+          "hybridRank": null,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "遍历数组但比较的是两组总和。"
+        },
+        {
+          "questionId": "9618-W22-QP-21-Q3",
+          "leafId": "9618-W22-QP-21-Q3",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "七个步骤都属于 Q3，每点 1 分，最多 5 分。摘录只给了给分规则，没有列出具体得分步骤。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-035",
+      "userStatement": "1. (a) 部分相关，考的是测试计划。(b) 部分相关，要求验证已有的校验位。2. 直接相关，要求生成校验位并追加到原数末尾。3. 引用通过，覆盖所有可能的校验位和核对预期结果各 1 分，共 2 分，都属于 Q6(a)。摘录不够，没有列出具体得分点。继续第 36 题。",
+      "checks": [
+        {
+          "questionId": "9618-W25-QP-23-Q6",
+          "leafId": "9618-W25-QP-23-Q6-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "考的是测试计划。"
+        },
+        {
+          "questionId": "9618-W25-QP-23-Q6",
+          "leafId": "9618-W25-QP-23-Q6-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "要求验证已有的校验位。"
+        },
+        {
+          "questionId": "9618-W25-QP-21-Q6",
+          "leafId": "9618-W25-QP-21-Q6-B",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求生成校验位并追加到原数末尾。"
+        },
+        {
+          "questionId": "9618-W25-QP-23-Q6",
+          "leafId": "9618-W25-QP-23-Q6-A",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "覆盖所有可能的校验位和核对预期结果各 1 分，共 2 分，都属于 Q6(a)。摘录没有列出具体得分点。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-036",
+      "userStatement": "1. 部分相关，只要求辨认 CASE 属于选择结构，没有跟踪分支执行。2. 直接相关，要逐轮跟踪 CASE 分支并填写追踪表。3. 引用通过，六个评分区都属于 Q5(a)，每区 1 分，共 6 分。摘录不够，没有显示每个区包含哪些格，也没有给出答案。继续第 37 题。",
+      "checks": [
+        {
+          "questionId": "9618-S25-QP-21-Q1",
+          "leafId": "9618-S25-QP-21-Q1-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只要求辨认 CASE 属于选择结构，没有跟踪分支执行。"
+        },
+        {
+          "questionId": "9618-S24-QP-21-Q5",
+          "leafId": "9618-S24-QP-21-Q5-A",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要逐轮跟踪 CASE 分支并填写追踪表。"
+        },
+        {
+          "questionId": "9618-S24-QP-21-Q5",
+          "leafId": "9618-S24-QP-21-Q5-A",
+          "hybridRank": 2,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "六个评分区都属于 Q5(a)，每区 1 分，共 6 分。摘录没有显示每个区包含哪些格，也没有给出答案。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-037",
+      "userStatement": "1. 部分相关，代码用了 Data[Index]，但只要求找出错误。2. 直接相关，要写伪代码按奇偶下标访问并累加数组元素。3. 引用通过，示例代码和六条评分标准都属于 Q4，共 6 分。示例不完整，缺了比较两组总和并返回字符串的步骤。摘录不够，只引用了 `Example:`。继续第 38 题。",
+      "checks": [
+        {
+          "questionId": "9618-S24-QP-22-Q5",
+          "leafId": "9618-S24-QP-22-Q5-A-I",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "代码用了 Data[Index]，但只要求找出错误。"
+        },
+        {
+          "questionId": "9618-S24-QP-21-Q4",
+          "leafId": "9618-S24-QP-21-Q4",
+          "hybridRank": 5,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要写伪代码按奇偶下标访问并累加数组元素。"
+        },
+        {
+          "questionId": "9618-S24-QP-21-Q4",
+          "leafId": "9618-S24-QP-21-Q4",
+          "hybridRank": 5,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "示例代码和六条评分标准都属于 Q4，共 6 分。评分方案的示例不完整，缺了比较两组总和并返回字符串的步骤。候选摘录只引用了 Example:。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-038",
+      "userStatement": "1. 直接相关，要求补充边界值和无效值来测试重量验证函数。2. A、B 都直接相关。3. 引用通过，第 2–5 行都属于 Q4(a)，每行 1 分，共 4 分。摘录不够，只引用了表头 `Test`，没有给出测试值、预期结果和给分规则。继续第 39 题。、",
+      "checks": [
+        {
+          "questionId": "9618-S22-QP-23-Q4",
+          "leafId": "9618-S22-QP-23-Q4",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求补充边界值和无效值来测试重量验证函数。"
+        },
+        {
+          "questionId": "9618-W24-QP-21-Q5",
+          "leafId": "9618-W24-QP-21-Q5-B-I",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-W21-QP-21-Q4",
+          "leafId": "9618-W21-QP-21-Q4-A",
+          "hybridRank": 4,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-W21-QP-21-Q4",
+          "leafId": "9618-W21-QP-21-Q4-A",
+          "hybridRank": 4,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "第 2–5 行都属于 Q4(a)，每行 1 分，共 4 分。摘录只引用了表头 Test，没有给出测试值、预期结果和给分规则。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-039",
+      "userStatement": "1. 直接相关，要求写接收两个参数并返回记录的函数。2. A、B、C 都直接相关，都漏检。3. 引用通过，示例代码和八个得分点都属于 Q7(a)，每点 1 分，最多 7 分。摘录不够，只引用了函数声明，没有给出查找逻辑和返回值的得分条件。继续第 40 题。",
+      "checks": [
+        {
+          "questionId": "9618-W24-QP-21-Q4",
+          "leafId": "9618-W24-QP-21-Q4-C",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求写接收两个参数并返回记录的函数。"
+        },
+        {
+          "questionId": "9618-S21-QP-21-Q7",
+          "leafId": "9618-S21-QP-21-Q7-A",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-S21-QP-22-Q8",
+          "leafId": "9618-S21-QP-22-Q8-A",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-S21-QP-23-Q7",
+          "leafId": "9618-S21-QP-23-Q7-A",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-S21-QP-21-Q7",
+          "leafId": "9618-S21-QP-21-Q7-A",
+          "hybridRank": null,
+          "citationVerdict": "PASS",
+          "evidenceSelection": "BENCHMARK_TARGET_AFTER_RETRIEVAL_MISS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "示例代码和八个得分点都属于 Q7(a)，每点 1 分，最多 7 分。摘录只引用了函数声明，没有给出查找逻辑和返回值的得分条件。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-040",
+      "userStatement": "1.不相关 2.全部直接相关 3.通过",
+      "checks": [
+        {
+          "questionId": "9618-S22-QP-22-Q1",
+          "leafId": "9618-S22-QP-22-Q1-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "NOT_RELEVANT"
+        },
+        {
+          "questionId": "9618-S21-QP-21-Q4",
+          "leafId": "9618-S21-QP-21-Q4-A",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-S22-QP-22-Q5",
+          "leafId": "9618-S22-QP-22-Q5-B",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-W22-QP-21-Q6",
+          "leafId": "9618-W22-QP-21-Q6-B-I",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-S21-QP-21-Q4",
+          "leafId": "9618-S21-QP-21-Q4-A",
+          "hybridRank": null,
+          "citationVerdict": "PASS",
+          "evidenceSelection": "BENCHMARK_TARGET_AFTER_RETRIEVAL_MISS"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-041",
+      "userStatement": "1. 直接相关，要求写伪代码读取文本文件。2. A 直接相关，漏检。B、C 都部分相关，只要求给读写语句分类。3. 引用通过，输出顺序错误得 1 分，属于 Q7(a)(i)。摘录虽然截断，但已说明顺序错误，足够判断这 1 分。继续第 42 题。",
+      "checks": [
+        {
+          "questionId": "9618-W22-QP-21-Q8",
+          "leafId": "9618-W22-QP-21-Q8-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求写伪代码读取文本文件。"
+        },
+        {
+          "questionId": "9618-S22-QP-23-Q7",
+          "leafId": "9618-S22-QP-23-Q7",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-S24-QP-22-Q1",
+          "leafId": "9618-S24-QP-22-Q1-A",
+          "hybridRank": null,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只要求给读写语句分类。"
+        },
+        {
+          "questionId": "9618-S23-QP-23-Q1",
+          "leafId": "9618-S23-QP-23-Q1-D",
+          "hybridRank": null,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只要求给读写语句分类。"
+        },
+        {
+          "questionId": "9618-S22-QP-23-Q7",
+          "leafId": "9618-S22-QP-23-Q7-A-I",
+          "hybridRank": null,
+          "citationVerdict": "PASS",
+          "evidenceSelection": "BENCHMARK_TARGET_AFTER_RETRIEVAL_MISS",
+          "citationExcerptSufficiency": "SUFFICIENT",
+          "reviewNote": "输出顺序错误得 1 分，属于 Q7(a)(i)。摘录虽然截断，但已说明顺序错误，足够判断这 1 分。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-042",
+      "userStatement": "1. 直接相关，要把给定的浮点数规格化。2. A 直接相关。B 部分相关，要求把无符号二进制数转换成规格化浮点数，起点不同。3. 引用通过，计算过程、正确尾数和正确指数各 1 分，共 3 分，都属于 Q1(c)。摘录不够，只提到过程分，没有给出尾数和指数的答案及给分规则。继续第 43 题。",
+      "checks": [
+        {
+          "questionId": "9618-S21-QP-31-Q1",
+          "leafId": "9618-S21-QP-31-Q1-C",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要把给定的浮点数规格化。"
+        },
+        {
+          "questionId": "9618-S21-QP-32-Q1",
+          "leafId": "9618-S21-QP-32-Q1-C",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-W21-QP-31-Q1",
+          "leafId": "9618-W21-QP-31-Q1-A-I",
+          "hybridRank": null,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "要求把无符号二进制数转换成规格化浮点数，起点不同。"
+        },
+        {
+          "questionId": "9618-S21-QP-31-Q1",
+          "leafId": "9618-S21-QP-31-Q1-C",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "计算过程、正确尾数和正确指数各 1 分，共 3 分，都属于 Q1(c)。摘录只提到过程分，没有给出尾数和指数的答案及给分规则。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-043",
+      "userStatement": "1. 直接相关，要求根据语法图补全 BNF。2. A、B 都直接相关。3. 引用通过，BNF 答案和五个评分点都属于 Q4(b)，每点 1 分，共 5 分。摘录不够，只给了给分规则，没有列出具体的 BNF 答案。继续第 44 题。",
+      "checks": [
+        {
+          "questionId": "9618-S22-QP-32-Q4",
+          "leafId": "9618-S22-QP-32-Q4-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求根据语法图补全 BNF。"
+        },
+        {
+          "questionId": "9618-S25-QP-31-Q7",
+          "leafId": "9618-S25-QP-31-Q7-B",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-W21-QP-31-Q4",
+          "leafId": "9618-W21-QP-31-Q4-A",
+          "hybridRank": 3,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-S22-QP-32-Q4",
+          "leafId": "9618-S22-QP-32-Q4-B",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "BNF 答案和五个评分点都属于 Q4(b)，每点 1 分，共 5 分。摘录只给了给分规则，没有列出具体的 BNF 答案。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-044",
+      "userStatement": "1. 直接相关，要求解释轮转调度并给出一个好处。2. A 不相关，考的是 RISC 处理器的特征。B 直接相关，其中一项要求说明轮转调度及其好处。3. 引用通过，工作方式最多 3 分，好处最多 1 分，共 4 分，都属于 Q6(b)。摘录不够，只给了工作方式的分值上限，没有列出具体得分点，也漏了好处的 1 分。继续第 45 题。",
+      "checks": [
+        {
+          "questionId": "9618-S25-QP-33-Q6",
+          "leafId": "9618-S25-QP-33-Q6-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求解释轮转调度并给出一个好处。"
+        },
+        {
+          "questionId": "9618-W24-QP-31-Q2",
+          "leafId": "9618-W24-QP-31-Q2",
+          "hybridRank": 2,
+          "relevanceVerdict": "NOT_RELEVANT",
+          "reviewNote": "考的是 RISC 处理器的特征。"
+        },
+        {
+          "questionId": "9618-W22-QP-32-Q9",
+          "leafId": "9618-W22-QP-32-Q9-B",
+          "hybridRank": 3,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "其中一项要求说明轮转调度及其好处。"
+        },
+        {
+          "questionId": "9618-S25-QP-33-Q6",
+          "leafId": "9618-S25-QP-33-Q6-B",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "工作方式最多 3 分，好处最多 1 分，共 4 分，都属于 Q6(b)。摘录只给了工作方式的分值上限，没有列出具体得分点，也漏了好处的 1 分。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-045",
+      "userStatement": "1. 直接相关，评分要点明确提到用图表示地点和距离来找最短路线。2. A 部分相关，只问图的结构。B 部分相关，只要求说出最短路径算法。3. 引用通过，三个要点都属于 Q10(a)，每点 1 分，最多 2 分。摘录不够，只给了给分规则，没有说明图怎样表示地点和距离。继续第 46 题。",
+      "checks": [
+        {
+          "questionId": "9618-S25-QP-31-Q10",
+          "leafId": "9618-S25-QP-31-Q10-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "评分要点明确提到用图表示地点和距离来找最短路线。"
+        },
+        {
+          "questionId": "9618-S25-QP-32-Q6",
+          "leafId": "9618-S25-QP-32-Q6-A",
+          "hybridRank": 2,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只问图的结构。"
+        },
+        {
+          "questionId": "9618-W25-QP-31-Q7",
+          "leafId": "9618-W25-QP-31-Q7-A",
+          "hybridRank": 3,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只要求说出最短路径算法。"
+        },
+        {
+          "questionId": "9618-S25-QP-31-Q10",
+          "leafId": "9618-S25-QP-31-Q10-A",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "三个要点都属于 Q10(a)，每点 1 分，最多 2 分。摘录只给了给分规则，没有说明图怎样表示地点和距离。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-046",
+      "userStatement": "1. 直接相关，要求解释为什么验证签名需要数字证书。2. A 部分相关，考的是创建签名。B 直接相关，要求解释收到消息后如何验证签名。3. 引用通过，MP1–MP4 都属于 Q5(b)，每点 1 分，最多 3 分。摘录不够，只给了给分规则，没有说明证书和公钥在验证中的作用。继续第 47 题。",
+      "checks": [
+        {
+          "questionId": "9618-W25-QP-31-Q5",
+          "leafId": "9618-W25-QP-31-Q5-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求解释为什么验证签名需要数字证书。"
+        },
+        {
+          "questionId": "9618-S24-QP-31-Q7",
+          "leafId": "9618-S24-QP-31-Q7-B",
+          "hybridRank": 2,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "考的是创建签名。"
+        },
+        {
+          "questionId": "9618-W22-QP-31-Q6",
+          "leafId": "9618-W22-QP-31-Q6-C",
+          "hybridRank": 3,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求解释收到消息后如何验证签名。"
+        },
+        {
+          "questionId": "9618-W25-QP-31-Q5",
+          "leafId": "9618-W25-QP-31-Q5-B",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "MP1–MP4 都属于 Q5(b)，每点 1 分，最多 3 分。摘录只给了给分规则，没有说明证书和公钥在验证中的作用。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-047",
+      "userStatement": "1. 部分相关，只要求解释什么是声明式编程语言。2. A、B 都直接相关，都漏检。3. 引用通过，两条事实都属于 Q2(a)，共 2 分。摘录不够，只给了 `type(caracal, wild).`，漏了 `hair(caracal, short).`。继续第 48 题。",
+      "checks": [
+        {
+          "questionId": "9618-S21-QP-31-Q9",
+          "leafId": "9618-S21-QP-31-Q9-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只要求解释什么是声明式编程语言。"
+        },
+        {
+          "questionId": "9618-S22-QP-31-Q2",
+          "leafId": "9618-S22-QP-31-Q2",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-S22-QP-32-Q2",
+          "leafId": "9618-S22-QP-32-Q2",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-S22-QP-31-Q2",
+          "leafId": "9618-S22-QP-31-Q2-A",
+          "hybridRank": null,
+          "evidenceSelection": "BENCHMARK_TARGET_AFTER_RETRIEVAL_MISS",
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "两条事实都属于 Q2(a)，共 2 分。摘录只给了 type(caracal, wild).，漏了 hair(caracal, short).。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-048",
+      "userStatement": "1. 部分相关，只考进程状态和最短作业优先调度。2. A 直接相关，考内核处理中断和多任务。B 部分相关，只考 RISC 或 CISC 的中断处理。3. 引用通过，五条连线都属于 Q3(a)，每条 1 分，共 5 分。摘录不够，只给了给分规则，没有列出五组正确配对。继续第 49 题。",
+      "checks": [
+        {
+          "questionId": "9618-S25-QP-32-Q5",
+          "leafId": "9618-S25-QP-32-Q5",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只考进程状态和最短作业优先调度。"
+        },
+        {
+          "questionId": "9618-W24-QP-32-Q9",
+          "leafId": "9618-W24-QP-32-Q9",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "考内核处理中断和多任务。"
+        },
+        {
+          "questionId": "9618-S24-QP-31-Q11",
+          "leafId": "9618-S24-QP-31-Q11-B",
+          "hybridRank": null,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只考 RISC 或 CISC 的中断处理。"
+        },
+        {
+          "questionId": "9618-S21-QP-31-Q3",
+          "leafId": "9618-S21-QP-31-Q3-A",
+          "hybridRank": 9,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "五条连线都属于 Q3(a)，每条 1 分，共 5 分。摘录只给了给分规则，没有列出五组正确配对。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-049",
+      "userStatement": "1. 直接相关，要求根据给定的布尔表达式填写卡诺图。2. A 直接相关。B 部分相关，要求根据真值表填写卡诺图，起点不同。3. 引用通过，4×4 答案网格、全对得 2 分和错一处得 1 分都属于 Q7(a)。摘录不够，只给了全对的给分规则，漏了答案网格和错一处的给分规则。继续第 50 题。",
+      "checks": [
+        {
+          "questionId": "9618-S23-QP-31-Q7",
+          "leafId": "9618-S23-QP-31-Q7-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求根据给定的布尔表达式填写卡诺图。"
+        },
+        {
+          "questionId": "9618-W22-QP-31-Q7",
+          "leafId": "9618-W22-QP-31-Q7-A",
+          "hybridRank": 3,
+          "relevanceVerdict": "DIRECTLY_RELEVANT"
+        },
+        {
+          "questionId": "9618-W21-QP-31-Q7",
+          "leafId": "9618-W21-QP-31-Q7-B-I",
+          "hybridRank": null,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "要求根据真值表填写卡诺图，起点不同。"
+        },
+        {
+          "questionId": "9618-W22-QP-31-Q7",
+          "leafId": "9618-W22-QP-31-Q7-A",
+          "hybridRank": 3,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "4×4 答案网格、全对得 2 分和错一处得 1 分都属于 Q7(a)。摘录只给了全对的给分规则，漏了答案网格和错一处的给分规则。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-050",
+      "userStatement": "1. 部分相关，(a) 只要求写出两层名称，(b) 明确不要求描述各层功能。2. A 直接相关，要求写出两层并说明功能。B 部分相关，只要求补协议栈的层名。3. 引用通过，MP1–MP5 属于传输层，MP6–MP10 属于网际层，每点 1 分，每层最多 3 分，整题最多 5 分。摘录不够，没列出具体得分点，也没区分每层上限和整题上限。继续第 51 题。",
+      "checks": [
+        {
+          "questionId": "9618-S25-QP-32-Q3",
+          "leafId": "9618-S25-QP-32-Q3",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "(a) 只要求写出两层名称，(b) 明确不要求描述各层功能。"
+        },
+        {
+          "questionId": "9618-S22-QP-32-Q3",
+          "leafId": "9618-S22-QP-32-Q3-B",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求写出两层并说明功能。"
+        },
+        {
+          "questionId": "9618-W22-QP-32-Q3",
+          "leafId": "9618-W22-QP-32-Q3-B",
+          "hybridRank": null,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只要求补协议栈的层名。"
+        },
+        {
+          "questionId": "9618-W22-QP-31-Q2",
+          "leafId": "9618-W22-QP-31-Q2",
+          "hybridRank": 3,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "MP1–MP5 属于传输层，MP6–MP10 属于网际层，每点 1 分，每层最多 3 分，整题最多 5 分。摘录没列出具体得分点，也没区分每层上限和整题上限。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-051",
+      "userStatement": "1. 直接相关，要求编写 Animal 类及其构造方法。2. A、B 都直接相关，都漏检。C 部分相关，类图有构造方法，但作答指令只要求声明 TreasureChest 类。3. 引用通过，五个得分点都属于 Q2(a)，每点 1 分，共 5 分。摘录不够，只给了给分规则，没有列出具体得分点。继续第 52 题。",
+      "checks": [
+        {
+          "questionId": "9618-S25-QP-42-Q3",
+          "leafId": "9618-S25-QP-42-Q3-A-I",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求编写 Animal 类及其构造方法。"
+        },
+        {
+          "questionId": "9618-W21-QP-41-Q2",
+          "leafId": "9618-W21-QP-41-Q2-A",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-W21-QP-42-Q2",
+          "leafId": "9618-W21-QP-42-Q2-A",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-S21-QP-41-Q3",
+          "leafId": "9618-S21-QP-41-Q3-A",
+          "hybridRank": null,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "类图有构造方法，但作答指令只要求声明 TreasureChest 类。"
+        },
+        {
+          "questionId": "9618-W21-QP-41-Q2",
+          "leafId": "9618-W21-QP-41-Q2-A",
+          "hybridRank": null,
+          "evidenceSelection": "BENCHMARK_TARGET_AFTER_RETRIEVAL_MISS",
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "五个得分点都属于 Q2(a)，每点 1 分，共 5 分。摘录只给了给分规则，没有列出具体得分点。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-052",
+      "userStatement": "1. 直接相关，要求在链表末尾添加节点并更新指针。2. A、B 都直接相关，要求在表头插入并更新 FirstNode 和 FirstEmpty。3. 引用通过，九个得分点都属于 Q1(d)(i)，每点 1 分，最多 7 分。摘录不够，只给了给分规则，没有列出具体得分点，也没说明要更新哪些指针。继续第 53 题。",
+      "checks": [
+        {
+          "questionId": "9618-S21-QP-41-Q1",
+          "leafId": "9618-S21-QP-41-Q1-D-I",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求在链表末尾添加节点并更新指针。"
+        },
+        {
+          "questionId": "9618-W24-QP-41-Q3",
+          "leafId": "9618-W24-QP-41-Q3-B",
+          "hybridRank": 4,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求在表头插入并更新 FirstNode 和 FirstEmpty。"
+        },
+        {
+          "questionId": "9618-W24-QP-43-Q3",
+          "leafId": "9618-W24-QP-43-Q3-B",
+          "hybridRank": 5,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求在表头插入并更新 FirstNode 和 FirstEmpty。"
+        },
+        {
+          "questionId": "9618-S21-QP-41-Q1",
+          "leafId": "9618-S21-QP-41-Q1-D-I",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "九个得分点都属于 Q1(d)(i)，每点 1 分，最多 7 分。摘录只给了给分规则，没有列出具体得分点，也没说明要更新哪些指针。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-053",
+      "userStatement": "1. 直接相关，OutputInOrder() 会递归调用自己，子节点为空就停止向该方向递归。2. A、B 都直接相关，都漏检。3. 引用通过，函数名和参数、DIV 或等效操作、代码符合伪代码这三点都属于 Q1(a)，每点 1 分，共 3 分。摘录不够，只给了给分规则，没有列出具体得分点。继续第 54 题。",
+      "checks": [
+        {
+          "questionId": "9618-S25-QP-41-Q3",
+          "leafId": "9618-S25-QP-41-Q3-D",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "OutputInOrder() 会递归调用自己，子节点为空就停止向该方向递归。"
+        },
+        {
+          "questionId": "9618-W21-QP-41-Q3",
+          "leafId": "9618-W21-QP-41-Q3-E-I",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-S22-QP-42-Q2",
+          "leafId": "9618-S22-QP-42-Q2-C-I",
+          "hybridRank": null,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "top10Retrieval": "MISSED"
+        },
+        {
+          "questionId": "9618-W21-QP-41-Q1",
+          "leafId": "9618-W21-QP-41-Q1-A",
+          "hybridRank": 2,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "函数名和参数、DIV 或等效操作、代码符合伪代码这三点都属于 Q1(a)，每点 1 分，共 3 分。摘录只给了给分规则，没有列出具体得分点。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-054",
+      "userStatement": "1. 部分相关，只要求读取文件并存入数组，没有要求处理失败。2. A、B 都直接相关。A 要处理打开和读取文件时的异常，B 要在找不到文件时抛出异常。3. 引用通过，五个得分点都属于 Q3(b)，每点 1 分，共 5 分。摘录不够，只给了给分规则，没有列出具体得分点，尤其是异常处理的要求。继续第 55 题。",
+      "checks": [
+        {
+          "questionId": "9618-S24-QP-42-Q1",
+          "leafId": "9618-S24-QP-42-Q1-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只要求读取文件并存入数组，没有要求处理失败。"
+        },
+        {
+          "questionId": "9618-W24-QP-42-Q3",
+          "leafId": "9618-W24-QP-42-Q3-B",
+          "hybridRank": 4,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要处理打开和读取文件时的异常。"
+        },
+        {
+          "questionId": "9618-S24-QP-41-Q2",
+          "leafId": "9618-S24-QP-41-Q2-B",
+          "hybridRank": 5,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要在找不到文件时抛出异常。"
+        },
+        {
+          "questionId": "9618-W24-QP-42-Q3",
+          "leafId": "9618-W24-QP-42-Q3-B",
+          "hybridRank": 4,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "五个得分点都属于 Q3(b)，每点 1 分，共 5 分。摘录只给了给分规则，没有列出具体得分点，尤其是异常处理的要求。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-055",
+      "userStatement": "1. 直接相关，要求在 DataStored 数组中做迭代二分查找，找到返回下标，找不到返回 −1。2. A 部分相关，是数组线性查找。B 不相关，考的是递归查找二叉树。3. 引用通过，六个得分点都属于 Q1(e)(i)，每点 1 分，共 6 分。摘录不够，只给了给分规则，没有说明如何计算中点、更新上下界或结束查找。继续第 56 题。",
+      "checks": [
+        {
+          "questionId": "9618-S24-QP-41-Q1",
+          "leafId": "9618-S24-QP-41-Q1-E-I",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求在 DataStored 数组中做迭代二分查找，找到返回下标，找不到返回 −1。"
+        },
+        {
+          "questionId": "9618-S21-QP-41-Q2",
+          "leafId": "9618-S21-QP-41-Q2-B-I",
+          "hybridRank": 4,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "是数组线性查找。"
+        },
+        {
+          "questionId": "9618-W22-QP-41-Q3",
+          "leafId": "9618-W22-QP-41-Q3-C",
+          "hybridRank": 8,
+          "relevanceVerdict": "NOT_RELEVANT",
+          "reviewNote": "考的是递归查找二叉树。"
+        },
+        {
+          "questionId": "9618-S24-QP-41-Q1",
+          "leafId": "9618-S24-QP-41-Q1-E-I",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "六个得分点都属于 Q1(e)(i)，每点 1 分，共 6 分。摘录只给了给分规则，没有说明如何计算中点、更新上下界或结束查找。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-056",
+      "userStatement": "1. 直接相关，要求初始化队列和头尾指针，并在入队和出队时更新指针。2. A、B、C 都直接相关，都要求实现入队并更新指针。3. 引用通过，六个得分点都属于 Q2(c)，每点 1 分，共 6 分。摘录不够，只给了给分规则，没有说明队列满时返回 −1、Tail 到 5 时归零，以及成功入队后增加计数并返回 1。继续第 57 题。",
+      "checks": [
+        {
+          "questionId": "9618-S25-QP-43-Q1",
+          "leafId": "9618-S25-QP-43-Q1",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求初始化队列和头尾指针，并在入队和出队时更新指针。"
+        },
+        {
+          "questionId": "9618-S23-QP-42-Q2",
+          "leafId": "9618-S23-QP-42-Q2-C",
+          "hybridRank": 4,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求实现入队并更新指针。"
+        },
+        {
+          "questionId": "9618-S22-QP-41-Q3",
+          "leafId": "9618-S22-QP-41-Q3-B",
+          "hybridRank": 7,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求实现入队并更新指针。"
+        },
+        {
+          "questionId": "9618-W23-QP-41-Q2",
+          "leafId": "9618-W23-QP-41-Q2-A-II",
+          "hybridRank": 9,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求实现入队并更新指针。"
+        },
+        {
+          "questionId": "9618-S23-QP-42-Q2",
+          "leafId": "9618-S23-QP-42-Q2-C",
+          "hybridRank": 4,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "六个得分点都属于 Q2(c)，每点 1 分，共 6 分。摘录只给了给分规则，没有说明队列满时返回 −1、Tail 到 5 时归零，以及成功入队后增加计数并返回 1。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-057",
+      "userStatement": "1. 直接相关，要求用插入排序把作业数组按优先级升序排列。2. A、B 都直接相关，A 对整数数组做插入排序，B 实现递归插入排序。3. 引用通过，五个得分点都属于 Q1(e)，每点 1 分，共 5 分。摘录不够，只给了给分规则，没有说明内外两层循环、比较优先级以及移动和插入元素的要求。继续第 58 题。",
+      "checks": [
+        {
+          "questionId": "9618-W22-QP-42-Q1",
+          "leafId": "9618-W22-QP-42-Q1-E",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求用插入排序把作业数组按优先级升序排列。"
+        },
+        {
+          "questionId": "9618-S25-QP-43-Q2",
+          "leafId": "9618-S25-QP-43-Q2-B",
+          "hybridRank": 2,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "对整数数组做插入排序。"
+        },
+        {
+          "questionId": "9618-S24-QP-42-Q3",
+          "leafId": "9618-S24-QP-42-Q3-B-I",
+          "hybridRank": 6,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "实现递归插入排序。"
+        },
+        {
+          "questionId": "9618-W22-QP-42-Q1",
+          "leafId": "9618-W22-QP-42-Q1-E",
+          "hybridRank": 1,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "五个得分点都属于 Q1(e)，每点 1 分，共 5 分。摘录只给了给分规则，没有说明内外两层循环、比较优先级以及移动和插入元素的要求。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-058",
+      "userStatement": "1. 部分相关，会比较数值并沿指针查找插入位置，但不要求查找匹配值。2. A 直接相关，找到返回下标，找不到返回 −1。B 部分相关，只要求中序遍历整棵树。3. 引用通过，四个空各 1 分，函数其余部分正确再得 1 分，共 5 分，都属于 Q3(c)。摘录不够，没给出四个空的答案，也漏了第 5 分的条件。继续第 59 题。",
+      "checks": [
+        {
+          "questionId": "9618-S24-QP-42-Q2",
+          "leafId": "9618-S24-QP-42-Q2-B-II",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "会比较数值并沿指针查找插入位置，但不要求查找匹配值。"
+        },
+        {
+          "questionId": "9618-W22-QP-41-Q3",
+          "leafId": "9618-W22-QP-41-Q3-C",
+          "hybridRank": 3,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "找到返回下标，找不到返回 −1。"
+        },
+        {
+          "questionId": "9618-W21-QP-41-Q3",
+          "leafId": "9618-W21-QP-41-Q3-E-I",
+          "hybridRank": 6,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只要求中序遍历整棵树。"
+        },
+        {
+          "questionId": "9618-W22-QP-41-Q3",
+          "leafId": "9618-W22-QP-41-Q3-C",
+          "hybridRank": 3,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "四个空各 1 分，函数其余部分正确再得 1 分，共 5 分，都属于 Q3(c)。摘录没给出四个空的答案，也漏了第 5 分的条件。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-059",
+      "userStatement": "1. (a) 直接相关，按示意表初始化链表和两个指针。(b) 部分相关，表格给的是插入步骤。2. A、B 都直接相关，都要求按表初始化节点并声明指针。3. 引用通过，四个得分点都属于 Q1(b)，每点 1 分，共 4 分。startPointer = 0 和 emptyList = 5 合在同一个评分点。摘录不够，只给了给分规则，没列出节点和指针的具体值。继续第 60 题。",
+      "checks": [
+        {
+          "questionId": "9618-W24-QP-41-Q3",
+          "leafId": "9618-W24-QP-41-Q3-A",
+          "hybridRank": 1,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "按示意表初始化链表和两个指针。"
+        },
+        {
+          "questionId": "9618-W24-QP-41-Q3",
+          "leafId": "9618-W24-QP-41-Q3-B",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "表格给的是插入步骤。"
+        },
+        {
+          "questionId": "9618-S21-QP-41-Q1",
+          "leafId": "9618-S21-QP-41-Q1-B",
+          "hybridRank": 3,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求按表初始化节点并声明指针。"
+        },
+        {
+          "questionId": "9618-S21-QP-42-Q1",
+          "leafId": "9618-S21-QP-42-Q1-B",
+          "hybridRank": 4,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "要求按表初始化节点并声明指针。"
+        },
+        {
+          "questionId": "9618-S21-QP-41-Q1",
+          "leafId": "9618-S21-QP-41-Q1-B",
+          "hybridRank": 3,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "四个得分点都属于 Q1(b)，每点 1 分，共 4 分。startPointer = 0 和 emptyList = 5 合在同一个评分点。摘录只给了给分规则，没列出节点和指针的具体值。"
+        }
+      ]
+    },
+    {
+      "queryId": "RAGQ-060",
+      "userStatement": "1. 部分相关，(a) 初始化一维栈，(d) 生成随机整数入栈，没有初始化二维数组。2. A 部分相关，只填一维数组。B 直接相关，用 1 到 100 的随机整数填满 10×10 二维数组。3. 引用通过，四个得分点都属于 Q2(a)，每点 1 分，共 4 分。摘录不够，只给了给分规则，没说明数组尺寸、元素类型和随机数范围。请保存第 60 题并汇总全部审核结果，先不进入 Phase 3。",
+      "checks": [
+        {
+          "questionId": "9618-W25-QP-41-Q1",
+          "leafId": "9618-W25-QP-41-Q1",
+          "hybridRank": 1,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "(a) 初始化一维栈，(d) 生成随机整数入栈，没有初始化二维数组。"
+        },
+        {
+          "questionId": "9618-W25-QP-42-Q2",
+          "leafId": "9618-W25-QP-42-Q2-A",
+          "hybridRank": 2,
+          "relevanceVerdict": "PARTIALLY_RELEVANT",
+          "reviewNote": "只填一维数组。"
+        },
+        {
+          "questionId": "9618-S22-QP-42-Q2",
+          "leafId": "9618-S22-QP-42-Q2-A",
+          "hybridRank": 10,
+          "relevanceVerdict": "DIRECTLY_RELEVANT",
+          "reviewNote": "用 1 到 100 的随机整数填满 10×10 二维数组。"
+        },
+        {
+          "questionId": "9618-S22-QP-42-Q2",
+          "leafId": "9618-S22-QP-42-Q2-A",
+          "hybridRank": 10,
+          "citationVerdict": "PASS",
+          "citationExcerptSufficiency": "TOO_SHORT",
+          "reviewNote": "四个得分点都属于 Q2(a)，每点 1 分，共 4 分。摘录只给了给分规则，没说明数组尺寸、元素类型和随机数范围。"
+        }
+      ]
+    }
+  ]
+}
