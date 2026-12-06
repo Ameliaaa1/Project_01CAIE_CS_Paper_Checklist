@@ -1,12 +1,12 @@
 # PaperLens Phase 3 · Human Gate #3 审核清单
 
-Status: `READY_FOR_HUMAN_REVIEW`
+Status: `APPROVED`
 
 Owner: Repository maintainers
 
 Created at: `2026-12-04T01:05:33Z`
 
-Authoritative scope: Phase 3 本地实施和验证记录，供生产数据库部署审批。
+Authoritative scope: Phase 3 验证、Human Gate #3 签署和生产发布记录。
 
 Related documents:
 
@@ -17,7 +17,7 @@ Related documents:
 
 ## 实施结果
 
-Phase 2 已在 `codex/paperlens-phase1` 以 `7ab4a7c3` 独立提交。Phase 3 的实现和测试位于同一本地分支，待 Human Gate #3 审批。覆盖范围是 0478 和 9618。
+Phase 2 已在 `codex/paperlens-phase1` 以 `7ab4a7c3` 独立提交。Phase 3 的生产版本来自同一分支的批准提交 `1abfccef`，Human Gate #3 已签署，线上验收已通过。覆盖范围是 0478 和 9618。
 
 - [生产 RAG 生成命令](../scripts/build-production-rag-index.js) 核对 R5、R6、人工签批和两份旧索引的 SHA-256。当前产物位于 `generated/production-rag-index/`，含 1,690 道题、5,180 个评估范围和 262 幅原卷图。1 道撤题作为保留记录，可按题号查看官方说明。
 - 本地产物使用 BM25 与持久化稀疏向量。外部嵌入用可选的可信模块接入，已用替身检验落盘和本地回退。复跑命中相同产物。历史评估以相同撤题搜索策略回放时，60 条查询在三种算法的 180 组排名和 1,785 个分数完全一致。
@@ -189,22 +189,38 @@ Phase 3 本地实现提交为 `f9d185784c957581eae4e1661e36bfd3d25c7ac9`，父�
 
 现存 Preview 产物的全部实体文件为 55,316,758 字节，`filePathMap` 为 42,595,249 字节，合计 97,912,007 字节。筛除 `node_modules/` 下 174 个带副本后缀的文件后，实体为 54,247,940 字节，合计 96,843,189 字节。容量门槛采用包含全部文件的数值，仍低于 250,000,000 字节。三份 Prisma 引擎仍在包内，688 个静态文件逐一与上一份清单匹配。上述两组实测保留各自统计范围。
 
-## Gate #3 获批后才执行
+## 2026-12-06 Human Gate #3 生产发布
+
+仓库所有者已在会话中批准正式发布。运行代码绑定到提交 `1abfccef0f6feb3f6376f92a5c281832246512ec`。本机生产预检 8/8 通过，Vercel Production 已只读复核全部 8 个变量名。
+
+| 门禁 | 已核验结果 |
+| --- | --- |
+| Neon 生产备份 | `br-silent-fog-avglbx9u` 的上线前快照 `pre-phase3-release` 已确认，快照 ID 为 `snap-sparkling-cherry-avxqmsj2`，创建于 2026-12-06T20:31:58Z。生产分支的恢复保留期为 6 小时。 |
+| 数据库迁移 | `20260728133000_production_baseline` 和 `20260729152000_billing_event_ledger_extension` 已应用。迁移状态同步，Prisma schema 零差异。 |
+| Production 预构建 | `vercel build --prod` 退出 0。206 个实体文件为 54,247,940 字节，270 个映射文件为 42,595,249 字节，合计 96,843,189 字节。 |
+| 生产产物 | Node.js 26.x arm64，两种 Linux Prisma 引擎均为包内实体文件。10 项必需运行资产、266 个 RAG 文件和 688 个静态文件均通过完整性验证。 |
+| Vercel 发布 | `vercel deploy --prebuilt --prod` 退出 0。新部署 `dpl_DCTYdH4FRwKp9tFRptEXGS4G3sa8` 为 Ready，正式域名已从 `dpl_9MAh9JKx9NXVXZTjwy6NshGjAQkJ` 切到新部署。 |
+| 线上验收 | 10/10 PASS。健康检查 200，首页、JS 和 CSS 逐字节一致，匿名搜索、登录态搜索、题目查看、撤题标识及拒绝判分通过。真实判分得 3/3，8 条引用均与正式来源原文、页码和 PDF 哈希相符。 |
+| 验收数据清理 | 已注销测试会话，并核验本轮唯一临时账号及其测试记录已清理。 |
+
+[正式站点](https://paperlens.eu.cc) · [本次 Vercel 部署](https://project-01-caie-cs-paper-checklist-gw52-9xidkrk13.vercel.app)
+
+## 生产发布步骤
 
 1. 在确认的生产配置中运行 `npm run verify:env -- --mode production-preflight`。使用经核验的 Production 目标预构建产物。需重新构建时，获批后本地运行 `vercel build --prod`，再核验该函数包的完整体积和文件清单。
 2. 在核验生产库身份后运行 `npm run db:deploy`。确认迁移成功且状态同步。
 3. 发布已核验的产物，运行 `vercel deploy --prebuilt --prod`。随后检查生产域名的 `/api/health`，并核对搜索、题目查看、撤题和来源引用。 [Vercel 预构建部署说明](https://vercel.com/docs/cli/deploy#prebuilt)
 
-## Human Gate #3 待批项
+## Human Gate #3 验收项
 
 - [x] 在含完整派生索引的环境完成本机 Preview 构建，核对函数包体积与原卷静态路径。
 - [x] 核验本机 Preview 函数包中的两种 Linux Prisma 原生引擎、目标架构、动态依赖和体积。
-- [ ] 在正式发布目标的 Linux 环境复核原生引擎的实际加载。
+- [x] 在 Vercel Production 上通过数据库支持的注册、会话、搜索和临时账号清理检查，验证已部署的 Linux Prisma 运行链路。
 - [x] 以独立配置在隔离 Neon 测试分支运行 `npm run verify:staging`，六步全部通过。
-- [ ] 核验 `SESSION_SECRET` 可用于部署且至少 32 字符。轮换须考虑现有会话。
+- [x] 生产配置的 `SESSION_SECRET` 通过长度验证，线上会话 Cookie 具备 `HttpOnly` 和 `Secure` 属性。
 - [x] 以隔离环境中的授权凭据运行实际 OpenAI 抽测，六个结果通过来源核验。
-- [ ] 将 `PUBLIC_BASE_URL` 设为目标站点的 HTTPS origin，核对 Cookie 和跨站请求拦截。若选择外部向量服务，构建端与运行端须使用同一供应商模型。
-- [ ] Human Gate #3 批准后，才可向已确认的生产库执行 `npm run db:deploy`。当前门状态为待批。
+- [x] 生产 `PUBLIC_BASE_URL` 使用正式 HTTPS 域名，线上同源会话和功能验收通过。跨站请求拦截由既有回归覆盖。
+- [x] Human Gate #3 已批准。已在确认的 Neon 生产分支执行 `npm run db:deploy`，迁移同步且 schema 零差异。
 
 ## 变更清单
 
