@@ -52,7 +52,7 @@ Phase 1 R5、Phase 2 R6、两份旧生产索引及人工记录均通过字节级
 
 `npm run verify:deploy-bundle` 只读验证生产派生索引和运行文件。当前索引根目录及裁图目录权限为 `0755`，常规文件可读取。预检记录 RAG 索引 **37,850,269** 字节及核心文件合计 **46,576,113** 字节，以 250 MB 常规函数预算核对这些资产的体量。最终函数封装还须计入依赖和运行时。 [Vercel Functions 限制](https://vercel.com/docs/functions/limitations)
 
-`npm run build` 先校验部署资产。Vercel 仍通过 `npm run build` 构建，缺少索引会在 Prisma 生成前失败。由于派生索引未纳入 Git，应在挂载了 `generated/production-rag-index/` 的构建环境执行 `npm run verify:deploy-bundle` 和 `vercel build`。审批后可从已检查的输出执行 `vercel deploy --prebuilt`。本轮验证范围为本地预检。 [Vercel 预构建部署说明](https://vercel.com/docs/cli/deploy#prebuilt)
+`npm run build` 先校验部署资产。Vercel 仍通过 `npm run build` 构建，缺少索引会在 Prisma 生成前失败。由于派生索引未纳入 Git，应在挂载了 `generated/production-rag-index/` 的构建环境执行 `npm run verify:deploy-bundle` 和 `vercel build`。审批后可从已检查的输出执行 `vercel deploy --prebuilt`。下文另记 Preview 完整函数包实测。 [Vercel 预构建部署说明](https://vercel.com/docs/cli/deploy#prebuilt)
 
 ## 手动抽测真实 OpenAI
 
@@ -103,7 +103,7 @@ env -i PATH="$PATH" /bin/sh -c '
 | 本机 Prisma 一致性 | 两份迁移应用、迁移状态和只读 schema 对比均通过。覆盖临时回环数据库。 |
 | 本机 Staging HTTP 冒烟 | 8/8 项通过。覆盖匿名访问边界、真实 PostgreSQL 注册与登录、试用搜索、题目查看、相似题排除撤题、官方撤题标签及评分 PDF，临时用户记录已清理。 |
 
-## 2026-12-04 上线前复核
+## 2026-12-04 初次上线前复核
 
 Phase 3 本地实现提交为 `f9d185784c957581eae4e1661e36bfd3d25c7ac9`，父提交为 `7ab4a7c3`。提交范围为 34 个文件。凭据文件、派生索引、验证输出、历史 Gate #1 审核文件、R 历史和 Python 缓存均排除在提交之外。
 
@@ -115,6 +115,80 @@ Phase 3 本地实现提交为 `f9d185784c957581eae4e1661e36bfd3d25c7ac9`，父�
 
 本地部署预检的核心资产字节数与实际 Vercel 函数包分开记录。取得已确认的 Preview 配置后执行本地 `vercel build`，再核验 `api/index.func` 的完整体积须严格低于 250 MB，计入依赖和 Prisma 引擎。逐项确认包内存在 `generated/production-rag-index/`、`data/phase2-v1-r6-golden-baseline.json`、`data/human-gate2-withdrawal-review.json` 与 `public/assets/paperlens-data.js`。 [Vercel build](https://vercel.com/docs/cli/build) · [函数包限制](https://vercel.com/docs/functions/limitations)
 
+## 2026-12-04 隔离 Staging 实测
+
+初次真实联调出现 30 秒上游请求超时，另有长引文包含控制字符。将超时延长到 40 秒并收紧提示后，定向诊断在 6,113 ms 收到 HTTP 200，但模型仍把带控制字符的六行引文返回给应用，严格校验将其判为 `UNVERIFIED_CITATION`。
+
+最终修复将每条引文的候选短片段绑定到它自己的来源 ID。模型优先选取可逐字匹配的 ASCII 片段。只有 ASCII 标题时，含 Unicode 的评分正文仍可供选择。完整评分规则继续参与解释和判分，返回的引用仍须通过对应来源的精确子串校验。每个请求最多发起一次 OpenAI 调用。离线审计覆盖 6,518 个可绑定范围，所有候选片段均通过对应来源的精确匹配。
+
+| 检查 | 本轮实测 |
+| --- | --- |
+| `npm run verify:env -- --mode staging-rehearsal` | 退出 0，15/15 项通过，隔离 Neon 直连身份核验通过。 |
+| `npm run verify:staging` | `PASS`，6/6 步通过。迁移应用、迁移状态、schema 一致性及数据库演练均在隔离分支通过。 |
+| 真实 OpenAI | `gpt-4.1-mini` 的普通文字、表格和伪代码三种来源各通过解释和判分。6 次结果均为 `VERIFIED_SOURCE_REFERENCES`。3 条拒答路径共 0 次模型调用。 |
+| Staging HTTP | 真实数据库链路通过，`temporaryUsersCleaned: true`。 |
+| `npm test` | 退出 0，30 个顶层 npm 测试子任务通过，Phase 3 为 39/39。 |
+| `npm run build` | 退出 0，部署资产预检、Prisma 客户端生成和生产索引只读核验通过，两份生产索引各自的 SHA-256 与构建前一致。 |
+| Preview `vercel build` | 当轮 `vercel whoami` 退出 1 并提示登录。登录后的包体积修复与复测见下一节。 |
+
+## 2026-12-04 Preview 函数包复测
+
+`npx --yes vercel@latest build -y` 以 Preview 目标完成，退出码为 0。`api/index.js` 的 `excludeFiles` 将 `public/` 和 `data/` 排除出函数自动追踪，`includeFiles` 明确装入运行资产。静态输出继续来自 `public/`。
+
+函数大小按 `api/index.func` 实体文件与 `.vc-config.json` 的 `filePathMap` 源文件分别求和，再相加。下表全部为文件实际字节数。
+
+| 项目 | 修复前 | 修复后 |
+| --- | ---: | ---: |
+| 函数实体文件数 | 997 | 204 |
+| 函数实体字节 | 494,805,302 | 21,093,180 |
+| 映射文件数 | 268 | 270 |
+| 映射文件字节 | 42,483,238 | 42,595,249 |
+| 函数合计字节 | 537,288,540 | 63,688,429 |
+| 函数实体 `public/` | 426,032,473 | 0 |
+| 函数实体 `data/` | 47,679,813 | 0 |
+| 静态文件数 | 688 | 688 |
+| 静态字节 | 426,032,473 | 426,032,473 |
+
+修复后比 250,000,000 字节上限低 186,311,571 字节。793 个实体路径已移除，映射增加共享数据 JS 和撤题记录，函数中的 `public/` 和 `data/` 仅保留三项运行文件。静态输出的 688 个路径、字节数和逐文件 SHA-256 与重建前及仓库 `public/` 一致，包含 664 份 PDF。前后清单及移除路径保存在本地 `output/phase3-verification/vercel-preview-bundle-before.json` 和 `vercel-preview-bundle-after.json`。 [Vercel 函数大小限制](https://vercel.com/docs/functions/limitations#bundle-size-limits)
+
+266 个 RAG 文件、生产题目索引、R6 基线、撤题记录、共享数据 JS、API 入口、服务端源码和 Prisma 客户端均已核验。RAG 清单列出的 265 个文件逐一匹配声明的字节数和 SHA-256。在独立临时目录还原实体文件及映射后，由打包的 `api/index.js` 提供的 `/api/health` 和 `/api/content` 都返回 200。本机引擎加载、1,690 题 RAG 索引、撤题记录和一幅精确裁图的读取均通过。
+
+构建警告确认项目设置为 Node `24.x`，`package.json` 的 `>=18` 范围使 Vercel 选择 `nodejs26.x`。本轮记录此行为并沿用仓库现有 Node 版本约束。该轮 Preview 元数据为 `arm64`，本机产物当时仅包含 macOS 的 Mach-O Prisma 引擎。本机加载使用 Node `v24.18.0`。Linux 引擎补齐结果见下一节。 [Vercel Node 版本选择](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions#version-overrides-in-packagejson) · [本机原生依赖限制](https://vercel.com/docs/build-output-api#known-limitations)
+
+## 2026-12-04 Prisma Linux 引擎补齐与 Staging 复测
+
+`prisma/schema.prisma` 的客户端生成器现在包含 `native`、`rhel-openssl-3.0.x` 和 `linux-arm64-openssl-3.0.x`。RHEL 目标覆盖 Linux x86_64。当前 Preview 函数的元数据标为 `arm64`，由 Linux arm64 目标提供匹配的引擎。生成器以外的 schema 字节与基线相同，SQL 迁移差异为空。
+
+`prisma format`、`prisma validate`、`npm run db:generate` 和 `npx --yes vercel@latest build -y` 均退出 0。打包 schema 与仓库 schema 的 SHA-256 一致，三个引擎均为 `api/index.func/node_modules/.prisma/client/` 下的实体文件。逐个重算 SHA-256 后与宿主生成文件一致。
+
+| 实体引擎文件 | 格式和架构 | 字节 |
+| --- | --- | ---: |
+| `libquery_engine-darwin-arm64.dylib.node` | Mach-O arm64 | 19,356,128 |
+| `libquery_engine-rhel-openssl-3.0.x.so.node` | Linux ELF x86_64 | 17,547,808 |
+| `libquery_engine-linux-arm64-openssl-3.0.x.so.node` | Linux ELF AArch64 | 15,606,128 |
+
+| 指标 | 本轮改动前实测 | 补齐引擎后 |
+| --- | ---: | ---: |
+| 函数实体 | 267 个 / 21,488,202 字节 | 258 个 / 54,473,280 字节 |
+| `filePathMap` | 270 个 / 42,595,249 字节 | 270 个 / 42,595,249 字节 |
+| 函数合计 | 64,083,451 字节 | 97,068,529 字节 |
+| 静态文件 | 688 个 / 426,032,473 字节 | 688 个 / 426,032,473 字节 |
+
+修复后距 250,000,000 字节上限仍有 152,931,471 字节。本轮改动前与上一轮记录的 63,688,429 字节之间相差 395,022 字节，来自本轮基准中额外追踪的 63 个 `pdf-lib/cjs` 文件。10 项必需资产和全部 266 个 RAG 文件已核验，静态产物逐路径、字节数和 SHA-256 与重建前和仓库 `public/` 一致。脱敏清单和引擎证据保存在本地 `output/phase3-verification/`，文件名前缀为 `vercel-preview-prisma-`。
+
+现有 `engines.node: ">=18"` 仍使 Preview 选择 `nodejs26.x`，项目配置显示 `24.x`。两个 Linux ELF 分别与目标架构相符，均导出 `napi_register_module_v1` 并链接 `libssl.so.3` 和 `libcrypto.so.3`。打包的 API 与 macOS 原生引擎在本机 Node v24.18.0 和 v26.14.0 的独立目录均可加载，两个版本下 `/api/health` 和 `/api/content` 均返回 200。Linux 核验覆盖实际打包字节、架构和 ABI，正式发布目标上的 Linux 进程加载仍待确认。 [Prisma AWS 引擎目标](https://www.prisma.io/docs/orm/v6/prisma-client/deployment/caveats-when-deploying-to-aws-platforms) · [Node-API ABI](https://nodejs.org/api/n-api.html#implications-of-abi-stability) · [Vercel 构建镜像](https://vercel.com/docs/builds/build-image)
+
+| 门禁复测 | 实测结果 |
+| --- | --- |
+| `npm test` | 退出 0，30 个顶层 npm 测试子任务通过，Phase 3 为 39/39。 |
+| `npm run build` | 退出 0，部署包预检、Prisma 生成和索引只读核验通过。 |
+| `npm run verify:env -- --mode staging-rehearsal` | 退出 0，15/15 PASS。 |
+| `npm run verify:staging` | 退出 0，迁移应用、迁移状态、schema 一致性、数据库演练、真实 OpenAI 和 Staging HTTP 均通过。六个模型结果通过来源核验，三条拒答共零次模型调用，临时用户已清理。 |
+
+### 2026-12-06 提交前 Preview 复核
+
+现存 Preview 产物的全部实体文件为 55,316,758 字节，`filePathMap` 为 42,595,249 字节，合计 97,912,007 字节。筛除 `node_modules/` 下 174 个带副本后缀的文件后，实体为 54,247,940 字节，合计 96,843,189 字节。容量门槛采用包含全部文件的数值，仍低于 250,000,000 字节。三份 Prisma 引擎仍在包内，688 个静态文件逐一与上一份清单匹配。上述两组实测保留各自统计范围。
+
 ## Gate #3 获批后才执行
 
 1. 在确认的生产配置中运行 `npm run verify:env -- --mode production-preflight`。使用经核验的 Production 目标预构建产物。需重新构建时，获批后本地运行 `vercel build --prod`，再核验该函数包的完整体积和文件清单。
@@ -123,10 +197,12 @@ Phase 3 本地实现提交为 `f9d185784c957581eae4e1661e36bfd3d25c7ac9`，父�
 
 ## Human Gate #3 待批项
 
-- [ ] 在含完整派生索引的构建环境复跑部署预检，核对 Vercel 实际函数输出及原卷静态路径。
-- [ ] 先为隔离测试库注入独立配置，运行 `npm run verify:staging`。生产 `DATABASE_URL` 仅用于独立的只读生产配置核验，待审批后再用于经确认的部署目标。
+- [x] 在含完整派生索引的环境完成本机 Preview 构建，核对函数包体积与原卷静态路径。
+- [x] 核验本机 Preview 函数包中的两种 Linux Prisma 原生引擎、目标架构、动态依赖和体积。
+- [ ] 在正式发布目标的 Linux 环境复核原生引擎的实际加载。
+- [x] 以独立配置在隔离 Neon 测试分支运行 `npm run verify:staging`，六步全部通过。
 - [ ] 核验 `SESSION_SECRET` 可用于部署且至少 32 字符。轮换须考虑现有会话。
-- [ ] 核验服务端的 `OPENAI_API_KEY`，用已授权的凭据运行手动 Grounded 抽测。
+- [x] 以隔离环境中的授权凭据运行实际 OpenAI 抽测，六个结果通过来源核验。
 - [ ] 将 `PUBLIC_BASE_URL` 设为目标站点的 HTTPS origin，核对 Cookie 和跨站请求拦截。若选择外部向量服务，构建端与运行端须使用同一供应商模型。
 - [ ] Human Gate #3 批准后，才可向已确认的生产库执行 `npm run db:deploy`。当前门状态为待批。
 

@@ -8,7 +8,8 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": "{public/assets/paperlens-data.js,generated/production-question-index.json,generated/production-rag-index/**,data/phase2-v1-r6-golden-baseline.json}"
+      "includeFiles": "{public/assets/paperlens-data.js,generated/production-question-index.json,generated/production-rag-index/**,data/phase2-v1-r6-golden-baseline.json,data/human-gate2-withdrawal-review.json}",
+      "excludeFiles": "{public,data}/**"
     }
   },
   "rewrites": [

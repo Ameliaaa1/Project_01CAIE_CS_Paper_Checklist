@@ -38,7 +38,7 @@ test("provider asks for exact citation substrings while keeping native structure
     return new Response(JSON.stringify({
       output_text: JSON.stringify({
         text: "Explain the two criteria.",
-        citations: [{ id: "MS:" + entryId, quote: sourceText }]
+        citations: [{ id: "MS:" + entryId, quote: "First criterion" }]
       })
     }));
   };
@@ -49,11 +49,20 @@ test("provider asks for exact citation substrings while keeping native structure
   assert.match(prompt, /one contiguous substring of that same citation's text/);
   assert.match(prompt, /exact punctuation, capitalization, spaces and newlines/);
   assert.match(prompt, /Never quote from .* assessmentRules/);
+  assert.match(prompt, /one short source line, or at most two consecutive lines/);
+  assert.match(prompt, /Never copy an entire multi-line Mark Scheme entry/);
+  assert.match(prompt, /fragment containing only printable ASCII/);
+  assert.match(prompt, /Select an allowed quote for its matching id/);
   assert.match(fields.citationQuoteSource, /text of the matching citations item only/);
   assert.equal(fields.citations.find(item => item.id === "MS:" + entryId).text, sourceText);
   assert.equal(fields.assessmentRules[0].parts[0].blocks[0].type, "TABLE");
   assert.equal(result.status, "VERIFIED_SOURCE_REFERENCES");
-  assert.equal(result.citations[0].quote, sourceText);
+  assert.equal(result.citations[0].quote, "First criterion");
+  const variants = payload.text.format.schema.properties.citations.items.anyOf;
+  const scheme = variants.find(item => item.properties.id.enum[0] === "MS:" + entryId);
+  assert.deepEqual(scheme.properties.quote.enum, ["First criterion", "Second criterion"]);
+  assert.deepEqual(variants.find(item => item.properties.id.enum[0] === "QP").properties.quote.enum,
+    ["Complete the program."]);
 });
 
 test("citation checking rejects rewritten formatting and newly added edge whitespace", async () => {
@@ -64,6 +73,77 @@ test("citation checking rejects rewritten formatting and newly added edge whites
     }));
     assert.equal(result.status, "UNVERIFIED_CITATION");
   }
+});
+
+test("short ASCII quotes pass beside source symbols while corrupted quotes fail", async () => {
+  const symbolLines = ["• First criterion", "Count ← 1", "Second criterion"];
+  const symbolRecord = structuredClone(record);
+  symbolRecord.content.subQuestionStructure[0].markScheme.entries[0].answerText = symbolLines;
+  const request = { task: "explain", leafId: questionId };
+  for (const [quote, expected] of [
+    ["First criterion", "VERIFIED_SOURCE_REFERENCES"],
+    ["Count ← 1", "VERIFIED_SOURCE_REFERENCES"],
+    ["\u00183 First criterion", "UNVERIFIED_CITATION"],
+    ["Count \u001c 1", "UNVERIFIED_CITATION"]
+  ]) {
+    let calls = 0;
+    const result = await reviewQuestion(symbolRecord, request, evidence =>
+      requestGroundedOpenAI({
+        record: symbolRecord, evidence, apiKey: "mock-only", model: "local-test",
+        fetchImpl: async (_url, options) => {
+          calls++;
+          const payload = JSON.parse(options.body);
+          const fields = JSON.parse(payload.input[1].content);
+          const scheme = payload.text.format.schema.properties.citations.items.anyOf
+            .find(item => item.properties.id.enum[0] === "MS:" + entryId);
+          assert.deepEqual(scheme.properties.quote.enum, ["First criterion", "Second criterion"]);
+          const original = fields.citations.find(item => item.id === "MS:" + entryId).text;
+          assert.equal(original, symbolLines.join("\n"));
+          assert(scheme.properties.quote.enum.every(choice => original.includes(choice)));
+          return new Response(JSON.stringify({
+            output_text: JSON.stringify({ text: "Explain the relevant criterion.", citations: [{ id: "MS:" + entryId, quote }] })
+          }));
+        }
+      }));
+    assert.equal(calls, 1);
+    assert.equal(result.status, expected);
+    if (expected === "VERIFIED_SOURCE_REFERENCES") assert.equal(result.citations[0].quote, quote);
+  }
+});
+
+test("an ASCII heading does not hide exact Unicode scoring content", async () => {
+  const symbolRecord = structuredClone(record);
+  symbolRecord.content.subQuestionStructure[0].markScheme.entries[0].answerText = ["Example:", "X ← 1", "Y ← 2"];
+  const result = await reviewQuestion(symbolRecord, { task: "explain", leafId: questionId }, evidence =>
+    requestGroundedOpenAI({
+      record: symbolRecord, evidence, apiKey: "mock-only", model: "local-test",
+      fetchImpl: async (_url, options) => {
+        const schema = JSON.parse(options.body).text.format.schema;
+        const scheme = schema.properties.citations.items.anyOf.find(item => item.properties.id.enum[0] === "MS:" + entryId);
+        assert.deepEqual(scheme.properties.quote.enum, ["Example:", "X ← 1", "Y ← 2"]);
+        return new Response(JSON.stringify({
+          output_text: JSON.stringify({ text: "Explain the assignment.", citations: [{ id: "MS:" + entryId, quote: "X ← 1" }] })
+        }));
+      }
+    }));
+  assert.equal(result.status, "VERIFIED_SOURCE_REFERENCES");
+  assert.equal(result.citations[0].quote, "X ← 1");
+});
+
+test("grounded provider uses one request with a deadline below the smoke client timeout", async ({ mock }) => {
+  const controller = new AbortController();
+  const deadline = mock.method(AbortSignal, "timeout", () => controller.signal);
+  const fetchImpl = mock.fn(async (_url, { signal }) => {
+    assert.equal(signal, controller.signal);
+    controller.abort();
+    signal.throwIfAborted();
+  });
+  await assert.rejects(reviewQuestion(record, { task: "explain", leafId: questionId }, evidence =>
+    requestGroundedOpenAI({ record, evidence, apiKey: "mock-only", model: "local-test", fetchImpl })),
+  { status: 502, message: "The grounded AI provider could not complete this request." });
+  assert.equal(deadline.mock.callCount(), 1);
+  assert.deepEqual(deadline.mock.calls[0].arguments, [40_000]);
+  assert.equal(fetchImpl.mock.callCount(), 1);
 });
 
 test("manual live command requires an explicit key and does not fake a pass", () => {

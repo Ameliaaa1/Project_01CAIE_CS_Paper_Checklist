@@ -1,11 +1,51 @@
 "use strict";
 
-const citationSchema = {
-  type: "object",
-  additionalProperties: false,
-  required: ["id", "quote"],
-  properties: { id: { type: "string" }, quote: { type: "string" } }
-};
+// Leave time for HTTP and application work within the 45 s smoke deadline
+// and the 60 s Vercel function limit.
+const OPENAI_REQUEST_TIMEOUT_MS = 40_000;
+
+const MAX_QUOTE_LENGTH = 160;
+const MAX_QUOTES_PER_SOURCE = 24;
+
+function shortQuoteChoices(text) {
+  const lines = text.split(/\r?\n/u).map(line => line.trim()).filter(Boolean);
+  const ascii = lines.flatMap(line => /^[ -~]+$/u.test(line)
+    ? [line]
+    : (line.match(/[ -~]+/gu) ?? []).map(fragment => fragment.trim())
+      .filter(fragment => fragment.length >= 8 && /[a-z0-9]/iu.test(fragment)));
+  // An ASCII heading alone must not hide Unicode scoring content below it.
+  const hasSubstantiveAscii = ascii.some(fragment => !/^[a-z][a-z /-]*:$/iu.test(fragment));
+  const exact = hasSubstantiveAscii ? ascii : lines.filter(line => !/\p{Cc}/u.test(line));
+  const bounded = exact.map(line => {
+    if (line.length <= MAX_QUOTE_LENGTH) return line;
+    const prefix = line.slice(0, MAX_QUOTE_LENGTH);
+    const lastSpace = prefix.lastIndexOf(" ");
+    // Selecting fewer source characters still gives an exact substring.
+    return lastSpace > 0 ? prefix.slice(0, lastSpace) : prefix;
+  });
+  return [...new Set(bounded)];
+}
+
+function citationSchema(citations) {
+  const variants = citations.flatMap(({ id, text }) => {
+    const quotes = shortQuoteChoices(text);
+    if (!quotes.length) return [];
+    // Keep criteria from both ends of long entries, including rules printed after an example.
+    const half = MAX_QUOTES_PER_SOURCE / 2;
+    const choices = quotes.length <= MAX_QUOTES_PER_SOURCE ? quotes : [...quotes.slice(0, half), ...quotes.slice(-half)];
+    return [{
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "quote"],
+      properties: {
+        id: { type: "string", enum: [id] },
+        quote: { type: "string", enum: choices }
+      }
+    }];
+  });
+  if (!variants.some(item => item.properties.id.enum[0].startsWith("MS:"))) throw providerError();
+  return { anyOf: variants };
+}
 
 const gradeProperties = {
   score: { type: "integer" },
@@ -68,13 +108,13 @@ async function requestGroundedOpenAI({ record, evidence, apiKey, model, fetchImp
   const { task, citations, answer, maxScore } = evidence;
   const properties = {
     text: { type: "string" },
-    citations: { type: "array", items: citationSchema },
+    citations: { type: "array", items: citationSchema(citations) },
     ...(task === "grade" ? gradeProperties : {})
   };
   const response = await fetchImpl("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(OPENAI_REQUEST_TIMEOUT_MS),
     body: JSON.stringify({
       model,
       store: false,
@@ -89,7 +129,11 @@ async function requestGroundedOpenAI({ record, evidence, apiKey, model, fetchImp
             "For every citation, use its supplied id and copy quote as one contiguous substring of that same citation's text.",
             "Preserve exact punctuation, capitalization, spaces and newlines. Do not trim the selected string, paraphrase, join separate passages or insert ellipses.",
             "Use assessmentRules as structural context only. Never quote from a reconstructed table, list, code block or other formatting in assessmentRules.",
-            "Include at least one Mark Scheme citation. Choose a short passage you can copy exactly."
+            "Include at least one Mark Scheme citation. Cite the most relevant scoring criterion in one short source line, or at most two consecutive lines if needed.",
+            "Choose only the short fragment that supports the point. Never copy an entire multi-line Mark Scheme entry or a long code block into a quote.",
+            "Prefer a substantive fragment containing only printable ASCII. For example, select the words after a bullet (•) or another exact short scoring fragment that avoids an assignment arrow (←).",
+            "Select an allowed quote for its matching id from the response schema. When the source has no suitable ASCII fragment, copy the allowed non-ASCII quote exactly. Never replace a symbol with an approximation or a control character.",
+            "Keep explanations and grading feedback concise while covering the relevant scoring points."
           ].join(" ")
         },
         {

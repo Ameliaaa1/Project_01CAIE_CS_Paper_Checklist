@@ -29,6 +29,17 @@ assert.deepEqual(config.rewrites, [{ source: "/api/(.*)", destination: "/api/ind
 assert.equal(config.routes, undefined, "do not use broad routes that could capture static assets");
 assert.equal(config.builds, undefined, "do not use legacy builds that could promote root browser files to functions");
 
-const includeFiles = config.functions?.["api/index.js"]?.includeFiles || "";
+const apiFunction = config.functions["api/index.js"];
+assert.equal(apiFunction.excludeFiles, "{public,data}/**",
+  "limit automatic function tracing without changing the static output directory");
+const includeFiles = apiFunction.includeFiles || "";
 assert.match(includeFiles, /public\/assets\/paperlens-data\.js/, "serverless bundle should include server-safe shared data");
 assert.doesNotMatch(includeFiles, /(^|[,{}])app\.js($|[,{}])/, "serverless bundle must not include browser app.js");
+
+assert.deepEqual(includeFiles.slice(1, -1).split(",").sort(), [
+  "data/human-gate2-withdrawal-review.json",
+  "data/phase2-v1-r6-golden-baseline.json",
+  "generated/production-question-index.json",
+  "generated/production-rag-index/**",
+  "public/assets/paperlens-data.js"
+], "explicitly package each runtime asset removed from automatic tracing");
