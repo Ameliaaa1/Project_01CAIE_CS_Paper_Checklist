@@ -14,13 +14,16 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Manrope:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css?v=finder-return-1" />
+    <link rel="stylesheet" href="/styles.css?v=account-navigation-1" />
   </head>
   <body>
     <header class="topbar">
-      <div class="brand" aria-label="CAIE CS Checklist home">
-        <span class="brand-mark">CS</span>
-        <span>PaperLens</span>
+      <div class="topbar-navigation">
+        <a class="brand" href="#home" aria-label="PaperLens home">
+          <span class="brand-mark" aria-hidden="true">CS</span>
+          <span>PaperLens</span>
+        </a>
+        <button class="course-drawer-toggle" id="courseDrawerToggle" type="button" aria-controls="courseDrawer" aria-expanded="false">Contents</button>
       </div>
       <div class="account-bar" id="accountBar" aria-live="polite">
         <span class="account-status" id="accountStatus">Guest preview</span>
@@ -31,18 +34,18 @@
     </header>
 
     <div class="page-shell">
-      <aside class="sidebar" aria-label="Course outline">
+      <aside class="sidebar" id="courseSidebar" aria-label="Course outline">
         <div class="sidebar-title">Computer Science Checklist</div>
         <form class="knowledge-search" id="knowledgeSearch" role="search">
-          <label for="knowledgeSearchInput">Search knowledge point</label>
+          <label for="knowledgeSearchInput">Find a syllabus section</label>
           <div class="search-input-row">
             <input
               id="knowledgeSearchInput"
               type="search"
               autocomplete="off"
-              placeholder="binary, SQL, sample rate..."
+              placeholder="e.g. binary or SQL"
             />
-            <button type="submit" aria-label="Search">⌕</button>
+            <button type="submit">Go</button>
           </div>
           <div class="search-status" id="knowledgeSearchStatus" aria-live="polite"></div>
           <div class="search-results" id="knowledgeSearchResults"></div>
@@ -98,13 +101,9 @@
       <main id="app" class="page-content">
       <section class="hero" id="home">
         <div class="hero-copy">
-          <p class="eyebrow">CAIE Computer Science revision analyzer</p>
-          <h1>Computer Science Web Checklist</h1>
-          <p class="hero-text">
-            PaperLens helps high-school students turn past-paper practice into a clear study plan. Search real exam
-            questions, spot the skills that keep coming up, and practise answers with mark-scheme feedback before the
-            next test.
-          </p>
+          <h1>Computer Science revision</h1>
+          <p class="hero-text">Find Cambridge 0478 and 9618 questions by topic. Practise your answers and check the official mark scheme.</p>
+          <a class="button primary hero-cta" href="#question-finder">Find exam questions</a>
         </div>
         <figure class="hero-media">
           <img src="/assets/study-workspace.png" alt="Computer science revision workspace with papers and laptop" />
@@ -114,9 +113,8 @@
       <section class="question-finder-section" id="question-finder">
         <div class="question-finder-topline">
           <div class="section-head question-finder-head">
-            <p class="eyebrow">Question finder</p>
-            <h2>Find the right exam question.</h2>
-            <p>Type a topic, pick a past-paper question, then practise your answer with instant feedback.</p>
+            <h2>Question finder</h2>
+            <p>Search by topic or past-paper question ID.</p>
           </div>
           <div class="question-access-bar" id="questionFinderAccessBar">
             <span class="question-access-indicator" aria-hidden="true"></span>
@@ -129,7 +127,17 @@
         </div>
 
         <div class="question-finder-shell">
-          <form class="question-finder-search" id="questionFinderSearch" role="search">
+          <form class="question-finder-search" id="questionFinderSearch" role="search" aria-label="Search exam questions">
+            <label for="questionFinderInput">Knowledge point or question ID</label>
+            <div class="question-search-row">
+              <input
+                id="questionFinderInput"
+                type="search"
+                autocomplete="off"
+                placeholder="e.g. binary search"
+              />
+              <button id="questionFinderSubmit" type="submit">Search</button>
+            </div>
             <fieldset class="syllabus-picker">
               <legend>Search scope</legend>
               <label class="syllabus-choice">
@@ -155,16 +163,6 @@
               <option value="3">Paper 3 · 9618</option>
               <option value="4">Paper 4 · 9618</option>
             </select>
-            <label for="questionFinderInput">Knowledge point or question ID</label>
-            <div class="question-search-row">
-              <input
-                id="questionFinderInput"
-                type="search"
-                autocomplete="off"
-                placeholder="lossless, data storage, SQL, trace table..."
-              />
-              <button id="questionFinderSubmit" type="submit">Search</button>
-            </div>
             <p class="question-finder-hint">For an exact question, enter 0478/11/M/J/25 Q1 or 0478-S25-QP-11-Q1.</p>
             <div class="question-finder-topics">
               <span>Suggested topics</span>
@@ -205,7 +203,15 @@
 
         <div class="syllabus-shell">
           <section class="empty-board past-paper-board full-past-paper-board archive-after-finder" id="past-paper-archive">
-            <span class="board-label">Past paper archive</span>
+            <div class="archive-toolbar">
+              <h3>Past paper archive</h3>
+              <label for="pastPaper0478Filter">Filter by paper</label>
+              <select id="pastPaper0478Filter">
+                <option value="">All papers</option>
+                <option value="1">Paper 1</option>
+                <option value="2">Paper 2</option>
+              </select>
+            </div>
             <div class="past-paper-catalog combined-past-paper-catalog" id="pastPaperArchive"></div>
           </section>
 
@@ -254,10 +260,10 @@
         <div class="syllabus-shell">
           <section class="empty-board past-paper-board full-past-paper-board archive-after-finder" id="9618-past-paper-archive">
             <div class="archive-toolbar">
-              <span class="board-label">Past paper archive</span>
+              <h3>Past paper archive</h3>
               <label for="pastPaper9618Filter">Filter by paper</label>
               <select id="pastPaper9618Filter">
-                <option value="">Papers 1–4</option>
+                <option value="">All papers</option>
                 <option value="1">Paper 1</option>
                 <option value="2">Paper 2</option>
                 <option value="3">Paper 3</option>
@@ -339,6 +345,13 @@
       <span>PaperLens for CAIE Computer Science revision</span>
       <span>Local-first study tool. Not affiliated with Cambridge or CAIE.</span>
     </footer>
+
+    <dialog class="course-drawer" id="courseDrawer" aria-labelledby="courseDrawerTitle">
+      <div class="course-drawer-heading">
+        <h2 id="courseDrawerTitle">Contents</h2>
+        <button id="courseDrawerClose" type="button" autofocus>Close</button>
+      </div>
+    </dialog>
 
     <div class="question-image-modal" id="questionImageModal" hidden>
       <div class="question-image-dialog" role="dialog" aria-modal="true" aria-label="Original paper preview">
@@ -429,6 +442,6 @@
     </div>
 
     <script src="/assets/paperlens-data.js?v=grounded-viewer-1"></script>
-    <script src="/app.js?v=finder-return-1"></script>
+    <script src="/app.js?v=account-navigation-1"></script>
   </body>
 </html>

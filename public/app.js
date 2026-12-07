@@ -131,6 +131,9 @@ const practiceProgress = new Map();
 const modalLayers = [];
 const modalInertBefore = new Map();
 const narrowPracticeViewport = window.matchMedia?.("(width < 920px)");
+const courseDrawerViewport = window.matchMedia?.("(max-width: 760px)");
+const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+let sidebarScrollFrame = false;
 
 $("targetScore")?.addEventListener("input", (event) => {
   $("targetLabel").textContent = `${event.target.value}%`;
@@ -175,6 +178,7 @@ $("questionFinderResetScope")?.addEventListener("click", () => {
   renderQuestionFinderSuggestions();
   $("questionFinderInput")?.focus();
 });
+$("pastPaper0478Filter")?.addEventListener("change", () => renderPastPaperArchive("pastPaperArchive", defaultSyllabusId));
 $("pastPaper9618Filter")?.addEventListener("change", () => renderPastPaperArchive("pastPaperArchive9618", advancedSyllabusId));
 $("questionImageCloseButton")?.addEventListener("click", closeQuestionImageModal);
 $("paperCloseButton")?.addEventListener("click", closePaperModal);
@@ -332,32 +336,33 @@ function renderSyllabusChecklist(containerId, chapters = [], syllabusId = defaul
 
   container.innerHTML = chapters
     .map((chapter) => {
-      const chapterStats = probabilityForChapter(chapter);
+      const sources = revisionSignalSources(syllabusId, paperKey);
+      const chapterSignals = chapter.sections.reduce((count, section) => count + revisionSignalsForSection(section, sources), 0);
       const locked = isLockedChapter(chapter);
       return `
       <article class="syllabus-chapter ${locked ? "is-locked" : ""}" id="${chapterId(chapter.chapter, syllabusId, paperKey)}" data-access-locked="${locked}">
         <h3>
           <span>${chapter.chapter}. ${chapter.title}</span>
-          ${probabilityBadge(chapterStats)}
+          ${revisionSignalBadge(chapterSignals, syllabusId)}
         </h3>
-        ${chapterSectionList(chapter, syllabusId, paperKey)}
+        ${chapterSectionList(chapter, syllabusId, paperKey, sources)}
       </article>
     `;
     })
     .join("");
 }
 
-function chapterSectionList(chapter, syllabusId = defaultSyllabusId, paperKey = "") {
+function chapterSectionList(chapter, syllabusId = defaultSyllabusId, paperKey = "", sources = []) {
   return `
     <div class="syllabus-section-list">
       ${chapter.sections
         .map((section) => {
-          const sectionStats = probabilityForSection(section);
+          const signals = revisionSignalsForSection(section, sources);
           return `
           <section class="syllabus-section" id="${sectionId(section.code, syllabusId, paperKey)}">
             <h4>
               <span>${sectionDisplayTitle(section)}</span>
-              ${probabilityBadge(sectionStats)}
+              ${revisionSignalBadge(signals, syllabusId)}
             </h4>
             ${sectionChecklist(section)}
             ${sectionVisual(section)}
@@ -931,7 +936,7 @@ function paperSessionFromPaper(paper) {
 }
 
 function paperPdfUrl(session, type, component) {
-  return `textbook_syllabus/pastpaper/${session.config.folder}/${encodeURIComponent(localPastPaperFolder(session))}/${localPaperFilename(session, type, component)}`;
+  return `/textbook_syllabus/pastpaper/${session.config.folder}/${encodeURIComponent(localPastPaperFolder(session))}/${localPaperFilename(session, type, component)}`;
 }
 
 function paperPdfUrlForQuestion(question, type = "qp") {
@@ -952,21 +957,11 @@ function localPaperFilename(session, type, component) {
   return `${session.subjectCode}_${session.seasonCode}${session.year}_${type}_${component}.pdf`;
 }
 
-const missingLocalPastPaperFiles = new Set([
-  "0478_s19_ms_11.pdf",
-  "0478_s19_ms_12.pdf",
-  "0478_s19_ms_13.pdf",
-  "0478_w19_qp_13.pdf",
-  "0478_w19_qp_21.pdf",
-  "0478_w19_qp_22.pdf"
-]);
-
 function hasLocalPaperFile(session, type, component) {
-  if (type === "pm") {
-    return session.subjectCode === "0478" && session.fullYear === 2019 && ["s", "w"].includes(session.seasonCode) && component.startsWith("2");
-  }
-
-  return session.subjectCode !== "0478" || !missingLocalPastPaperFiles.has(localPaperFilename(session, type, component));
+  // The archived QP/MS pairs and Paper 2 inserts resolve to the canonical folders.
+  // The only bundled pre-release files are 0478 Paper 2 in May/June and Oct/Nov 2019.
+  return type !== "pm" || (session.subjectCode === "0478" && session.fullYear === 2019 &&
+    ["s", "w"].includes(session.seasonCode) && component.startsWith("2"));
 }
 
 renderPastPaperCatalogs();
@@ -976,6 +971,7 @@ renderKnowledgeSearchResults("");
 renderQuestionFinderResults("");
 renderQuestionFinderSuggestions();
 renderSidebarNav();
+bindCourseShell();
 refreshAccountOnReturn().then(restoreFinderReturn);
 window.addEventListener("pageshow", event => {
   if (event.persisted) refreshAccountOnReturn();
@@ -984,38 +980,79 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") refreshAccountOnReturn();
 });
 window.addEventListener("focus", refreshAccountOnReturn);
-document.querySelectorAll(".nav-toggle[data-href]").forEach((toggle) => {
-  toggle.addEventListener("click", handleNavToggleClick);
-});
 document.addEventListener("click", handlePaperSourceClick);
 document.addEventListener("click", handleAnchorClick);
-window.addEventListener("load", () => {
-  if (window.location.hash) scrollToAnchorTarget(window.location.hash, { behavior: "auto", updateHistory: false });
-});
-window.addEventListener("hashchange", () => {
-  if (window.location.hash) scrollToAnchorTarget(window.location.hash, { behavior: "auto", updateHistory: false });
-});
+window.addEventListener("load", restoreAnchorLocation);
+window.addEventListener("hashchange", restoreAnchorLocation);
+
+function bindCourseShell() {
+  const toggle = $("courseDrawerToggle");
+  const drawer = $("courseDrawer");
+  const sidebar = $("courseSidebar");
+  const shell = sidebar?.parentElement;
+  const topbar = document.querySelector(".topbar");
+  if (topbar && window.ResizeObserver) {
+    new window.ResizeObserver(() => {
+      document.documentElement.style.setProperty("--topbar-height", `${Math.ceil(topbar.getBoundingClientRect().height)}px`);
+    }).observe(topbar);
+  }
+
+  if (drawer?.showModal && sidebar && shell) {
+    toggle?.addEventListener("click", () => {
+      if (drawer.open || !courseDrawerViewport?.matches) return;
+      drawer.append(sidebar);
+      drawer.showModal();
+      toggle.setAttribute("aria-expanded", "true");
+      syncSidebarPosition();
+    });
+    $("courseDrawerClose")?.addEventListener("click", closeCourseDrawer);
+    drawer.addEventListener("click", event => {
+      if (event.target !== drawer) return;
+      const rect = drawer.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX >= rect.right ||
+          event.clientY < rect.top || event.clientY >= rect.bottom) closeCourseDrawer();
+    });
+    drawer.addEventListener("close", () => {
+      toggle?.setAttribute("aria-expanded", "false");
+      shell.prepend(sidebar);
+    });
+    courseDrawerViewport?.addEventListener?.("change", event => {
+      if (!event.matches) closeCourseDrawer();
+    });
+  }
+
+  $("sidebarNav")?.addEventListener("click", event => {
+    const button = event.target.closest("[data-course-branch-toggle]");
+    const branch = button?.closest(".nav-branch");
+    if (branch) setSidebarBranch(branch, !branch.classList.contains("is-open"));
+  });
+
+  window.addEventListener("scroll", () => {
+    if (sidebarScrollFrame) return;
+    sidebarScrollFrame = true;
+    window.requestAnimationFrame(() => {
+      sidebarScrollFrame = false;
+      syncSidebarPosition();
+    });
+  }, { passive: true });
+  syncSidebarPosition();
+}
+
+function closeCourseDrawer() {
+  const drawer = $("courseDrawer");
+  if (drawer?.open) drawer.close();
+}
+
+function restoreAnchorLocation() {
+  if (window.location.hash) scrollToAnchorTarget(window.location.hash, { behavior: "instant", updateHistory: false });
+  else syncSidebarPosition();
+}
 
 function handleAnchorClick(event) {
   const link = event.target.closest('a[href^="#"]');
-  if (event.defaultPrevented || !link || link.classList.contains("paper-source-tag")) return;
-
-  const target = targetFromHash(link.hash);
-  if (!target) return;
-
-  event.preventDefault();
-  scrollToAnchorTarget(link.hash);
-}
-
-function handleNavToggleClick(event) {
-  const toggle = event.currentTarget;
-  event.preventDefault();
-  const branch = toggle.closest(".nav-branch");
-  const shouldOpen = branch ? !branch.classList.contains("is-open") : true;
-  if (branch) branch.classList.toggle("is-open", shouldOpen);
-  window.requestAnimationFrame(() => {
-    scrollToAnchorTarget(toggle.dataset.href, { expandSidebar: shouldOpen });
-  });
+  if (event.defaultPrevented || !link || link.classList.contains("paper-source-tag") ||
+      event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (scrollToAnchorTarget(link.hash, { focusTarget: true })) event.preventDefault();
 }
 
 function targetFromHash(hash) {
@@ -1029,40 +1066,75 @@ function targetFromHash(hash) {
 }
 
 function scrollToAnchorTarget(hash, options = {}) {
-  const target = targetFromHash(hash);
-  if (!target) return;
+  const target = targetFromHash(hash) || archivePaperTarget(hash);
+  if (!target) return false;
 
-  target.closest("details")?.setAttribute("open", "");
   if (options.expandSidebar !== false) openSidebarBranch(hash);
-  const offset = anchorScrollOffset(target);
-  const scrollContainer = target.closest(".page-content");
-  if (scrollContainer) {
-    const containerTop = scrollContainer.getBoundingClientRect().top;
-    const targetTop = target.getBoundingClientRect().top - containerTop + scrollContainer.scrollTop - offset;
-    scrollContainer.scrollTo({ top: Math.max(targetTop, 0), behavior: options.behavior || "smooth" });
-  } else {
-    const targetTop = target.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo({ top: Math.max(targetTop, 0), behavior: options.behavior || "smooth" });
+  for (let details = target.closest("details"); details; details = details.parentElement?.closest("details")) {
+    details.open = true;
   }
+  setCurrentNavLink($("sidebarNav")?.querySelectorAll("a[href^='#']"), target, hash);
 
-  if (options.updateHistory !== false && window.history.pushState) {
-    window.history.pushState(null, "", hash);
+  if (options.updateHistory !== false && window.location.hash !== hash) window.history.pushState(null, "", hash);
+  if (options.focusTarget) {
+    closeCourseDrawer();
+    const focus = target.matches?.("a, button, input, summary, h1, h2, h3, h4")
+      ? target : target.querySelector?.("h1, h2, h3, h4, summary, button") || target;
+    if (focus.tabIndex < 0) focus.setAttribute("tabindex", "-1");
+    focus.focus?.({ preventScroll: true });
   }
+  const top = target.id === "home" ? 0 : target.getBoundingClientRect().top + window.scrollY - anchorScrollOffset();
+  const behavior = options.behavior || (reduceMotion?.matches ? "instant" : "smooth");
+  window.scrollTo?.({ top: Math.max(0, top), behavior });
+  return true;
 }
 
-function anchorScrollOffset(target) {
-  if (target.id === "question-finder") return 0;
-  return Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--anchor-offset")) || 0;
+function anchorScrollOffset() {
+  const height = document.querySelector(".topbar")?.getBoundingClientRect().height || 56;
+  return height + 10;
+}
+
+function setSidebarBranch(branch, expanded) {
+  branch.classList.toggle("is-open", expanded);
+  branch.querySelector(":scope > .nav-branch-row > button")?.setAttribute("aria-expanded", String(expanded));
 }
 
 function openSidebarBranch(hash) {
-  const branch = [...document.querySelectorAll(".nav-branch")].find(
-    (group) => group.querySelector(`[href="${hash}"]`) || group.querySelector(`.nav-toggle[data-href="${hash}"]`)
-  );
-  if (branch) {
-    branch.classList.add("is-open");
-    branch.closest(".checklist-nav-branch")?.classList.add("is-open");
+  const link = [...($("sidebarNav")?.querySelectorAll("a[href^='#']") || [])].find(item => item.hash === hash);
+  for (let branch = link?.closest(".nav-branch"); branch; branch = branch.parentElement?.closest(".nav-branch")) {
+    setSidebarBranch(branch, true);
   }
+}
+
+function syncSidebarPosition() {
+  const links = $("sidebarNav")?.querySelectorAll("a[href^='#']");
+  if (!links?.length) return;
+  const currentTop = anchorScrollOffset() + 3;
+  let active = links[0];
+  let top = -Infinity;
+  for (const link of links) {
+    const target = targetFromHash(link.hash);
+    if (!target?.getClientRects?.().length) continue;
+    const position = target.getBoundingClientRect().top;
+    if (position >= top && position <= currentTop) {
+      active = link;
+      top = position;
+    }
+  }
+  setCurrentNavLink(links, null, active.hash);
+}
+
+function setCurrentNavLink(links, target, hash) {
+  if (!links?.length) return;
+  const archive = target?.closest(".archive-after-finder");
+  let current = [...links].find(item => item.hash === hash || archive && item.hash === `#${archive.id}`);
+  for (let branch = current?.closest(".nav-branch"); branch; branch = branch.parentElement?.closest(".nav-branch")) {
+    if (!branch.classList.contains("is-open")) current = branch.querySelector(":scope > .nav-branch-row > a") || current;
+  }
+  const prior = $("sidebarNav")?.querySelector("[aria-current]");
+  if (prior === current) return;
+  prior?.removeAttribute("aria-current");
+  current?.setAttribute("aria-current", "location");
 }
 
 function renderSidebarNav() {
@@ -1085,12 +1157,23 @@ function sidebarSyllabusGroup(group) {
   `;
 }
 
+function sidebarBranchHeading(targetId, childId, label, level) {
+  return `
+    <div class="nav-branch-row">
+      <a class="nav-link level-${level}" href="#${targetId}">${escapeHtml(label)}</a>
+      <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false"
+        aria-controls="${childId}" aria-label="Sections under ${escapeHtml(label)}"></button>
+    </div>
+  `;
+}
+
 function sidebarPaperGroup(group) {
+  const childrenId = `nav-${group.checklistId}`;
   return `
     <a class="nav-link level-1" href="#${group.paperId}">${group.title}</a>
     <div class="nav-branch checklist-nav-branch">
-      <button class="nav-link level-2 nav-toggle" type="button" data-href="#${group.checklistId}">Checklist</button>
-      <div class="checklist-nav-children">
+      ${sidebarBranchHeading(group.checklistId, childrenId, "Checklist", 2)}
+      <div class="checklist-nav-children" id="${childrenId}">
         ${group.chapters.map((chapter) => sidebarChapterBranch(chapter, group.syllabusId, group.paperKey)).join("")}
       </div>
     </div>
@@ -1098,14 +1181,15 @@ function sidebarPaperGroup(group) {
 }
 
 function sidebarChapterBranch(chapter, syllabusId = defaultSyllabusId, paperKey = "") {
+  const id = chapterId(chapter.chapter, syllabusId, paperKey);
   return `
     <div class="nav-branch">
-      <button class="nav-link level-3 nav-toggle" type="button" data-href="#${chapterId(chapter.chapter, syllabusId, paperKey)}">
-        ${chapter.chapter}. ${chapter.title}
-      </button>
-      ${chapter.sections
-        .map((section) => `<a class="nav-link level-4" href="#${sectionId(section.code, syllabusId, paperKey)}">${sectionDisplayTitle(section)}</a>`)
-        .join("")}
+      ${sidebarBranchHeading(id, `nav-${id}`, `${chapter.chapter}. ${chapter.title}`, 3)}
+      <div class="checklist-nav-children" id="nav-${id}">
+        ${chapter.sections
+          .map((section) => `<a class="nav-link level-4" href="#${sectionId(section.code, syllabusId, paperKey)}">${sectionDisplayTitle(section)}</a>`)
+          .join("")}
+      </div>
     </div>
   `;
 }
@@ -2843,12 +2927,12 @@ function handleModalKeys(event) {
   (event.shiftKey ? last : first)?.focus();
 }
 
-function openPaperModal(url) {
+function openPaperModal(url, trigger = document.activeElement) {
   const frame = $("paperFrame");
   if (!frame || !url) return;
   frame.src = url;
   $("paperOpenExternal")?.setAttribute("href", url);
-  showModalLayer("paperModal", "paper-modal-open", $("paperCloseButton"));
+  showModalLayer("paperModal", "paper-modal-open", $("paperCloseButton"), trigger);
 }
 
 function closePaperModal() {
@@ -3060,7 +3144,7 @@ function formatScore(value) {
 
 function handleQuestionPreviewClick(event) {
   const pdfButton = event.target.closest("[data-question-preview-pdf-url]");
-  if (pdfButton) openPaperModal(pdfButton.dataset.questionPreviewPdfUrl);
+  if (pdfButton) openPaperModal(pdfButton.dataset.questionPreviewPdfUrl, pdfButton);
 }
 
 function closeQuestionImageModal() {
@@ -3140,21 +3224,14 @@ function locateKnowledgePoint(match, query = "") {
   const target = document.getElementById(match.targetId);
   if (!target) return;
 
-  const parentDetails = target.closest("details");
-  if (parentDetails) parentDetails.open = true;
-
   clearLocatedSearchHighlights();
   highlightLocatedSearchTerms(target, query, match);
 
   target.classList.remove("search-target");
   window.requestAnimationFrame(() => {
     target.classList.add("search-target");
-    target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    scrollToAnchorTarget(`#${match.targetId}`, { focusTarget: true });
   });
-
-  if (window.history.replaceState) {
-    window.history.replaceState(null, "", `#${match.targetId}`);
-  }
 }
 
 function clearLocatedSearchHighlights() {
@@ -3641,41 +3718,25 @@ function flowBlock(steps) {
   `;
 }
 
-function probabilityBadge(stats) {
-  return `<span class="exam-probability" title="Weighted by syllabus coverage, textbook alignment, and 2019-2025 past-paper trend signals; newer papers carry more weight.">
-    Exam probability ${stats.probability}% · ${stats.signals} signals
-  </span>`;
+function revisionSignalBadge(count, syllabusId) {
+  if (!count) return "";
+  const source = syllabusId === advancedSyllabusId ? "Syllabus notes" : "Past-paper summaries";
+  return `<span class="revision-signals" title="Term matches in this paper’s bundled revision sources">${source} · ${count} term matches</span>`;
 }
 
-function probabilityForChapter(chapter) {
-  const sectionStats = chapter.sections.map(probabilityForSection);
-  const avg = sectionStats.reduce((sum, item) => sum + item.probability, 0) / sectionStats.length;
-  const maxSignals = sectionStats.reduce((sum, item) => sum + item.signals, 0);
-  const boosted = Math.min(96, Math.round(avg + Math.min(8, chapter.sections.length)));
-  return { probability: boosted, signals: Math.round(maxSignals) };
+function revisionSignalSources(syllabusId, paperKey) {
+  return sourceLibrary.filter(source => source.paper === paperKey && (syllabusId === advancedSyllabusId
+    ? source.era === "9618-as"
+    : source.name.endsWith(" pattern")));
 }
 
-function probabilityForSection(section) {
-  const text = `${section.code} ${section.title} ${section.items.join(" ")}`;
-  const terms = probabilityTerms(text);
-  const signals = sourceLibrary.reduce((total, source) => {
-    const weight = pastPaperTrendWeight(source);
-    return total + terms.reduce((sum, term) => sum + countTermHits(source.text, term) * weight, 0);
-  }, 0);
-  const syllabusAnchor = section.items.length * 3;
-  const probability = Math.max(38, Math.min(95, Math.round(42 + Math.log2(signals + syllabusAnchor + 1) * 10)));
-  return { probability, signals: Math.round(signals + syllabusAnchor) };
+function revisionSignalsForSection(section, sources) {
+  const terms = revisionSignalTerms(`${section.title} ${section.items.join(" ")}`);
+  return sources.reduce((total, source) =>
+    total + terms.reduce((sum, term) => sum + countTermHits(source.text, term), 0), 0);
 }
 
-function pastPaperTrendWeight(source) {
-  if (source.name.includes("2023-2025")) return 2.4;
-  if (source.name.includes("2019-2022")) return 1.15;
-  if (source.name.includes("Mark-scheme")) return 1.25;
-  if (source.name.includes("Chapter")) return 0.95;
-  return 0.35;
-}
-
-function probabilityTerms(text) {
+function revisionSignalTerms(text) {
   const phrases = [
     "binary",
     "hexadecimal",
@@ -3729,124 +3790,139 @@ function countTermHits(text, term) {
   return matches ? matches.length : 0;
 }
 
+function archiveFilterFor(syllabusId) {
+  return $(syllabusId === advancedSyllabusId ? "pastPaper9618Filter" : "pastPaper0478Filter");
+}
+
 function renderPastPaperArchive(containerId, syllabusId = defaultSyllabusId) {
   const container = $(containerId);
   if (!container) return;
 
-  const paperPrefix = syllabusId === advancedSyllabusId ? $("pastPaper9618Filter")?.value || "" : "";
-  container.innerHTML = pastPaperCatalogMarkup(paperPrefix, syllabusId);
-}
-
-function renderPastPaperCatalog(containerId, paperPrefix, syllabusId = defaultSyllabusId) {
-  const container = $(containerId);
-  if (!container) return;
-
-  container.innerHTML = pastPaperCatalogMarkup(paperPrefix, syllabusId);
+  const hash = window.location.hash;
+  const priorFile = /^#paper-chip-/.test(hash) && targetFromHash(hash);
+  const openSessions = new Set([...container.querySelectorAll(".catalog-session[open]")].map(session => session.id));
+  const olderOpen = container.querySelector(".older-catalog")?.open;
+  container.innerHTML = pastPaperCatalogMarkup(archiveFilterFor(syllabusId)?.value || "", syllabusId);
+  for (const session of container.querySelectorAll(".catalog-session")) {
+    if (openSessions.has(session.id)) session.open = true;
+  }
+  const older = container.querySelector(".older-catalog");
+  if (older && olderOpen) older.open = true;
+  const newlyAvailableFile = !priorFile && /^#paper-chip-/.test(hash) && targetFromHash(hash);
+  if (newlyAvailableFile && container.contains?.(newlyAvailableFile)) {
+    window.requestAnimationFrame(() => {
+      if (window.location.hash === hash) scrollToAnchorTarget(hash, { behavior: "instant", updateHistory: false });
+    });
+  }
 }
 
 function pastPaperCatalogMarkup(paperPrefix = "", syllabusId = defaultSyllabusId) {
   const catalogSessions = paperSessionCatalogs?.[syllabusId] || paperSessions;
   const latestYear = Math.max(...catalogSessions.map((session) => session.year));
   const recentCutoff = latestYear - 1;
-  const sessions = paperPrefix
-    ? catalogSessions.filter((session) => session.components.some((component) => component.startsWith(paperPrefix)))
-    : catalogSessions;
-  const recentSessions = sessions.filter((session) => session.year >= recentCutoff);
-  const olderSessions = sessions.filter((session) => session.year < recentCutoff);
+  const preview = new Set(catalogSessions
+    .filter((session) => session.year >= recentCutoff)
+    .slice(0, previewRecentPaperSessions));
+  const sessions = catalogSessions.filter(session => !paperPrefix || session.components.some(component => component.startsWith(paperPrefix)));
+  if (!sessions.length) return '<p class="archive-empty" role="status">No archived sessions for this paper.</p>';
+
+  const recent = sessions.filter(session => session.year >= recentCutoff);
+  const older = sessions.filter(session => session.year < recentCutoff);
+  const fullAccess = hasFullAccess();
+  const oldSection = older.length ? `
+    <details class="older-catalog${fullAccess ? "" : " is-locked"}">
+      <summary>Older papers (${older.length} sessions)${fullAccess ? "" : archiveLockLabel()}</summary>
+      ${fullAccess ? `<div class="older-catalog-list">${older.map(session => catalogSessionMarkup(session, paperPrefix)).join("")}</div>`
+        : '<p class="archive-lock-note">Older papers require lifetime access.</p>'}
+    </details>` : "";
 
   return `
     <div class="catalog-recent">
-      ${recentSessions.map((session, index) => catalogSessionMarkup(session, paperPrefix, !hasFullAccess() && index >= previewRecentPaperSessions)).join("")}
+      ${recent.map(session => catalogSessionMarkup(session, paperPrefix, !fullAccess && !preview.has(session))).join("")}
     </div>
-    <details class="older-catalog ${hasFullAccess() ? "" : "is-locked"}" data-access-locked="${!hasFullAccess()}">
-      <summary>Show older papers (${olderSessions.length} sessions)</summary>
-      <div class="older-catalog-list">
-        ${olderSessions.map((session) => catalogSessionMarkup(session, paperPrefix, !hasFullAccess())).join("")}
-      </div>
-      ${hasFullAccess() ? "" : lockedOverlay("Buy lifetime access to download the full historical paper archive.")}
-    </details>
+    ${oldSection}
   `;
+}
+
+function archiveLockLabel() {
+  return '<span class="archive-lock-label">Lifetime access</span>';
+}
+
+function catalogSessionId(subjectCode, sessionKey) {
+  return `paper-session-${subjectCode === "0478" ? "" : subjectCode + "-"}${sessionKey}`;
 }
 
 function catalogSessionMarkup(session, paperPrefix = "", locked = false) {
   const components = paperPrefix
     ? session.components.filter((component) => component.startsWith(paperPrefix))
     : session.components;
-  const questionPapers = components.map((component) => catalogChipMarkup(session, "qp", component, `QP ${component}`));
-  const markSchemes = components.map((component) => catalogChipMarkup(session, "ms", component, `MS ${component}`));
-  const insertComponents = session.subjectCode === "9618" ? components.filter((component) => component.startsWith("2")) : [];
-  const inserts = insertComponents.map((component) => catalogChipMarkup(session, "in", component, `IN ${component}`));
-  const preReleaseComponents = components.filter((component) => component.startsWith("2"));
-  const preRelease = session.legacy
-    ? preReleaseComponents.map((component) => catalogChipMarkup(session, "pm", component, `PM ${component}`))
-    : [];
+  const paperTwo = components.filter(component => component.startsWith("2"));
+  const groups = [
+    { title: "Question paper", type: "qp", components },
+    { title: "Mark scheme", type: "ms", components },
+    { title: "Insert material", type: "in", components: session.subjectCode === "9618" ? paperTwo : [] },
+    { title: "Pre-release material", type: "pm", components: session.legacy ? paperTwo : [] }
+  ];
+  const id = catalogSessionId(session.subjectCode || "0478", session.code + String(session.year).slice(-2));
+  const sections = locked ? '<p class="archive-lock-note">This session requires lifetime access.</p>'
+    : groups.filter(group => group.components.length).map(({ title, type, components }) => `
+      <div class="catalog-group">
+        <span class="catalog-title">${title}</span>
+        <div class="catalog-chips">${components.map(component => catalogChipMarkup(session, type, component, title)).join("")}</div>
+      </div>`).join("");
 
   return `
-    <details class="catalog-session ${locked ? "is-locked" : ""}" id="paper-session-${session.code}${String(session.year).slice(-2)}${paperPrefix ? `-${paperPrefix}` : ""}" data-access-locked="${locked}">
-      <summary>${session.year} ${session.season}</summary>
-      <div class="catalog-group">
-        <span class="catalog-title">Question paper</span>
-        <div class="catalog-chips">${questionPapers.join("")}</div>
-      </div>
-      <div class="catalog-group">
-        <span class="catalog-title">Mark scheme</span>
-        <div class="catalog-chips">${markSchemes.join("")}</div>
-      </div>
-      ${
-        inserts.length
-          ? `<div class="catalog-group">
-              <span class="catalog-title">Insert material</span>
-              <div class="catalog-chips">${inserts.join("")}</div>
-            </div>`
-          : ""
-      }
-      ${
-        preRelease.length
-          ? `<div class="catalog-group">
-              <span class="catalog-title">Pre-release material</span>
-              <div class="catalog-chips">${preRelease.join("")}</div>
-            </div>`
-          : ""
-      }
-      ${locked ? lockedOverlay("This session is included in the lifetime-access archive.") : ""}
+    <details class="catalog-session${locked ? " is-locked" : ""}" id="${id}">
+      <summary>${session.year} ${session.season}${locked ? archiveLockLabel() : ""}</summary>
+      ${sections}
     </details>
   `;
 }
 
-function catalogChipMarkup(session, type, component, label) {
+function catalogChipMarkup(session, type, component, title) {
   const subjectCode = session.subjectCode || "0478";
-  const syllabusId = Object.entries(syllabusPaperConfigs).find(([, config]) => config.subjectCode === subjectCode)?.[0] || "caie-igcse-0478";
-  const folder = syllabusPaperConfigs[syllabusId]?.folder || "caie-igcse-0478";
   const paper = `${subjectCode}/${component}/${session.code === "m" ? "F/M" : session.code === "s" ? "M/J" : "O/N"}/${String(session.year).slice(-2)}`;
   const paperSession = paperSessionFromPaper(paper);
-  const filename = paperSession ? localPaperFilename(paperSession, type, component) : "";
+  const label = `${type.toUpperCase()} ${component}`;
+  const id = paperChipIdFromPaper(paper, type);
   if (!paperSession || !hasLocalPaperFile(paperSession, type, component)) {
-    return `<span id="${paperChipIdFromPaper(paper, type)}" class="catalog-chip is-missing" title="PDF file is not in textbook_syllabus/pastpaper/${folder}">${label}</span>`;
+    const reason = type === "pm" ? "Pre-release PDF unavailable in this archive" : "PDF unavailable in this archive";
+    return `<span id="${id}" class="catalog-chip is-missing">${label}<small>${reason}</small></span>`;
   }
+  const filename = localPaperFilename(paperSession, type, component);
+  const url = escapeHtml(paperPdfUrl(paperSession, type, component));
+  return `<div class="catalog-file catalog-chip" id="${id}">
+    <button type="button" data-question-preview-pdf-url="${url}" aria-label="Preview ${title.toLowerCase()} ${component}">Preview ${label}</button>
+    <a href="${url}" download="${filename}" aria-label="Download ${title.toLowerCase()} ${component} PDF">Download</a>
+  </div>`;
+}
 
-  return `<a id="${paperChipIdFromPaper(paper, type)}" class="catalog-chip" href="${paperPdfUrl(paperSession, type, component)}" download="${filename}">${label}</a>`;
+function archivePaperTarget(hash) {
+  const file = hash?.match(/^#paper-chip-(0478|9618)-([msw]\d{2})-(?:qp|ms|in|pm)-([1-4][1-3])$/);
+  const session = hash?.match(/^#paper-session-([msw]\d{2})-([1-4])$/);
+  if (!file && !session) return null;
+  const [code, sessionKey, paper] = file ? [file[1], file[2], file[3][0]]
+    : [Number(session[2]) > 2 ? "9618" : "0478", session[1], session[2]];
+  const syllabusId = code === "9618" ? advancedSyllabusId : defaultSyllabusId;
+  const containerId = code === "9618" ? "pastPaperArchive9618" : "pastPaperArchive";
+  const catalog = $(containerId);
+  const filter = archiveFilterFor(syllabusId);
+  if (filter && (session || filter.value) && filter.value !== paper) {
+    filter.value = paper;
+    renderPastPaperArchive(containerId, syllabusId);
+  }
+  return targetFromHash(hash) || $(catalogSessionId(code, sessionKey)) || catalog?.querySelector(".older-catalog") || catalog;
 }
 
 function handlePaperSourceClick(event) {
   const sourceTag = event.target.closest(".paper-source-tag");
-  if (!sourceTag) return;
+  if (!sourceTag || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-  const paper = sourceTag.dataset.paper;
-  const targetId = paper ? paperChipIdFromPaper(paper, "qp") : "";
-  const target = targetId ? document.getElementById(targetId) : null;
-  if (!target) return;
-
+  const hash = sourceTag.hash;
+  if (!scrollToAnchorTarget(hash, { focusTarget: true })) return;
   event.preventDefault();
-  const olderCatalog = target.closest(".older-catalog");
-  if (olderCatalog) olderCatalog.open = true;
-
-  const session = target.closest(".catalog-session");
-  if (session) session.open = true;
-
-  document.querySelectorAll(".catalog-chip.is-targeted").forEach((chip) => chip.classList.remove("is-targeted"));
-  target.classList.add("is-targeted");
-  target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
-  window.history.replaceState(null, "", `#${targetId}`);
+  document.querySelectorAll(".catalog-chip.is-targeted").forEach(chip => chip.classList.remove("is-targeted"));
+  targetFromHash(hash)?.classList.add("is-targeted");
 }
 
 function renderChapterOne() {
