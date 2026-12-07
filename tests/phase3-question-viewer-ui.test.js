@@ -10,9 +10,10 @@ const html = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
 function bootBrowser(respond = () => ({})) {
   const nodes = new Map();
   const requests = [];
+  const storage = new Map();
   const element = () => ({
     value: "", innerHTML: "", textContent: "", checked: false, hidden: false, dataset: {}, style: {},
-    disabled: false, open: false,
+    disabled: false, open: false, isConnected: true,
     classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
     addEventListener() {}, append() {}, remove() {}, focus() {}, setAttribute() {}, removeAttribute() {},
     querySelector: () => null, querySelectorAll: () => [], closest: () => null, scrollIntoView() {},
@@ -25,7 +26,8 @@ function bootBrowser(respond = () => ({})) {
   const selected = [{ value: "caie-as-a-level-9618", checked: true }];
   const context = {
     console, setTimeout, clearTimeout, URLSearchParams, Blob,
-    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
+    sessionStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     document: {
       body: element(), documentElement: element(), getElementById, querySelector: () => null,
       querySelectorAll: selector => selector === ".question-syllabus-input:checked" ? selected : [],
@@ -39,7 +41,7 @@ function bootBrowser(respond = () => ({})) {
       const payload = url.startsWith("/assets/question-index.json")
         ? { dataSource: "PRODUCTION_CANONICAL", entries: [{ paper: "9618/31/M/J/21", section: "unknown",
           canonicalQuestionId: "9618-2021-MJ-31-Q3", question: "Past paper" }] }
-        : url === "/api/analyze" ? { httpStatus: 404 } : respond(url, body);
+        : url === "/api/analyze" ? { httpStatus: 404 } : await respond(url, body);
       const status = payload?.httpStatus || 200;
       return { ok: status < 400, status, json: async () => payload };
     }
@@ -136,7 +138,7 @@ test("finder sends selected paper filter, hides withdrawals in discovery and all
 
   await browser.run('renderQuestionFinderResults("0478-s23-qp-22-q5")');
   assert.deepEqual(browser.requests.find(row => row.url === "/api/question-viewer").body, { questionId: withdrawn.id });
-  assert.match(browser.getElementById("questionFinderResults").innerHTML, /官方已撤题\/不计分/);
+  assert.match(browser.getElementById("questionFinderResults").innerHTML, /Withdrawn · not assessed/);
 });
 
 test("historical exact lookup establishes the trial through search and opens the selected leaf", async () => {
@@ -197,6 +199,58 @@ test("canonical viewer preserves the ordered code, native tables, drawings, PDF 
   assert.doesNotMatch(official, /Duplicate from inside/);
 });
 
+test("current-part view retains first-child group context without exposing sibling inputs", () => {
+  const question = gradedQuestion();
+  const first = question.id + "-B-I";
+  const second = question.id + "-B-II";
+  question.assessmentScopes.push(
+    { kind: "LEAF", questionId: first, hierarchyPath: ["b", "i"], gradingStatus: "BOUND" },
+    { kind: "LEAF", questionId: second, hierarchyPath: ["b", "ii"], gradingStatus: "BOUND" }
+  );
+  question.renderingContract.renderedFlow.question.push(
+    { type: "groupHeading", label: "(b)", page: 4 },
+    { type: "text", text: "Shared first-child introduction", leafId: first, page: 4 },
+    { type: "table", nodeId: "table", canonicalOwnerId: question.id, scope: "sharedContext", page: 4 },
+    { type: "code", text: "GIVEN fixed-code", leafId: first, page: 4 },
+    { type: "heading", label: "(i)", leafId: first, page: 4 },
+    { type: "text", text: "Sibling-specific body", leafId: first, scope: "leaf", page: 4 },
+    { type: "response", responseType: "answer_line", areaId: first + "::slot", leafId: first, page: 4 },
+    { type: "heading", label: "(ii)", leafId: second, page: 4 },
+    { type: "response", responseType: "answer_line", areaId: second + "::slot", leafId: second, page: 4 }
+  );
+  const browser = bootBrowser();
+  browser.context.question = question;
+  browser.context.scope = { scopeId: second, gradingStatus: "BOUND" };
+  const markup = browser.run("canonicalQuestionMarkup(question, { scope, fullQuestion: false })");
+  assert.match(markup, /Shared first-child introduction/);
+  assert.match(markup, /practice-native-table.*Value/);
+  assert.match(markup, /GIVEN fixed-code/);
+  assert.match(markup, /data-practice-field="[^"]*Q3-B-II::slot/);
+  assert.doesNotMatch(markup, /Sibling-specific body|Q3-B-I::slot/);
+  assert.equal((markup.match(/data-practice-field=/g) || []).length, 1);
+});
+
+test("the workbench waits for account identity before enabling draft entry", async () => {
+  const question = gradedQuestion();
+  let confirmSession;
+  const session = new Promise(resolve => { confirmSession = resolve; });
+  const browser = bootBrowser(url => {
+    if (url === "/api/auth/session") return session;
+    if (url === "/api/question-viewer") return { question };
+    return {};
+  });
+  browser.context.opening = { target: { closest: () => ({ dataset: { questionPracticeId: question.id } }) } };
+  const opened = browser.run("handleQuestionPracticeClick(opening)");
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(browser.getElementById("practiceAnswerFields").disabled, true);
+  assert.equal(browser.run("state.activePracticeQuestion"), null);
+
+  confirmSession({ user: { id: "verified-student", username: "Verified student" } });
+  await opened;
+  assert.equal(browser.getElementById("practiceAnswerFields").disabled, false);
+  assert.match(browser.run("practiceDraftKey().key"), /user:verified-student/);
+});
+
 test("withdrawal and visual-only evidence block answer generation with official PDF links", async () => {
   const browser = bootBrowser();
   browser.context.withdrawn = withdrawn;
@@ -204,12 +258,12 @@ test("withdrawal and visual-only evidence block answer generation with official 
   browser.run("openPracticeModal(withdrawn)");
   assert.equal(browser.getElementById("practiceAnswerFields").disabled, true);
   assert.equal(browser.getElementById("practiceRelated").hidden, true);
-  assert.match(browser.getElementById("practiceAssessmentNotice").innerHTML, /官方已撤题\/不计分.*removed from the question paper/);
+  assert.match(browser.getElementById("practiceAssessmentNotice").innerHTML, /Withdrawn · not assessed.*removed from the question paper/);
   await browser.run('requestPracticeReview("explain")');
 
   browser.run("openPracticeModal(visual)");
   assert.equal(browser.getElementById("practiceAnswerFields").disabled, true);
-  assert.match(browser.getElementById("practiceAssessmentNotice").innerHTML, /需对照原评分表图形查看.*\.pdf#page=5/);
+  assert.match(browser.getElementById("practiceAssessmentNotice").innerHTML, /Use the official scoring figure.*\.pdf#page=5/);
   browser.getElementById("practiceAnswer").value = "Local answer";
   await browser.run('requestPracticeReview("grade")');
   assert.ok(!browser.requests.some(({ url }) => ["/api/explain-question", "/api/grade-answer"].includes(url)));
@@ -244,4 +298,66 @@ test("grounded grade and explanation send the selected scope and render verified
   const matches = browser.getElementById("practiceRelatedContent").innerHTML;
   assert.match(matches, /9618-W24-QP-31-Q2/);
   assert.doesNotMatch(matches, /0478-S23-QP-22-Q5/);
+});
+
+test("completion is account-bound and requires every gradable part", async () => {
+  const question = gradedQuestion();
+  const first = question.assessmentScopes[1];
+  const second = { ...first, questionId: question.id + "-B", printedReference: "(b)" };
+  question.assessmentScopes.push(second, {
+    ...first, questionId: question.id + "-C", printedReference: "(c)", gradingStatus: "VISUAL_MARK_SCHEME_REQUIRED"
+  });
+  const browser = bootBrowser((url, body) => url === "/api/auth/session"
+    ? { user: { id: "test-first", username: "Local test" } }
+    : {
+      status: "VERIFIED_SOURCE_REFERENCES", scopeId: body?.scopeId,
+      grading: { score: 1, maxScore: 5, feedback: "Verified grade" },
+    });
+  browser.context.question = question;
+  await browser.run("syncAuthStateFromServer()");
+  browser.run("openPracticeModal(question)");
+  browser.getElementById("practiceAnswer").value = "First attempt";
+  await browser.run('requestPracticeReview("grade")');
+  assert.equal(browser.run("isQuestionCompleted(question.id)"), false);
+
+  browser.run("state.activePracticePartIndex = 1; renderActivePracticePart()");
+  browser.getElementById("practiceAnswer").value = "Second attempt";
+  await browser.run('requestPracticeReview("grade")');
+  assert.equal(browser.run("isQuestionCompleted(question.id)"), true);
+  assert.equal(browser.run('practiceAccountScope = "user:test-second"; isQuestionCompleted(question.id)'), false);
+  assert.equal(browser.run('practiceAccountScope = "user:test-first"; isQuestionCompleted(question.id)'), true);
+});
+
+test("keyword checking preserves the positions of omitted answers", async () => {
+  const browser = bootBrowser();
+  browser.context.question = gradedQuestion();
+  browser.run("openPracticeModal(question)");
+  const querySelectorAll = browser.context.document.querySelectorAll;
+  browser.context.document.querySelectorAll = selector => selector === "[data-keyword-input]"
+    ? [{ dataset: { keywordInput: "1" }, value: "algorithm" }, { dataset: { keywordInput: "2" }, value: "" }]
+    : querySelectorAll(selector);
+  browser.run('state.activePracticeMode = "template"; state.activeTemplateKeywords = ["compression", "algorithm", "binary"]');
+  await browser.run('requestPracticeReview("grade")');
+  const feedback = browser.getElementById("practiceFeedback").innerHTML;
+  assert.match(feedback, /<strong>1\/3<\/strong>/);
+  assert.match(feedback, /2\. algorithm<\/span>\s*<em>Correct<\/em>/);
+  assert.ok(!browser.requests.some(({ url }) => url === "/api/grade-answer"));
+});
+
+test("a failed review leaves the draft and gives direct access to the official scheme", async () => {
+  const browser = bootBrowser(url => url === "/api/grade-answer"
+    ? { httpStatus: 503, error: "Raw provider configuration detail" } : {});
+  browser.context.question = gradedQuestion();
+  browser.run("openPracticeModal(question)");
+  browser.getElementById("practiceAnswer").value = "An answer to keep";
+  await browser.run('requestPracticeReview("grade")');
+  assert.equal(browser.getElementById("practiceAnswer").value, "An answer to keep");
+  assert.match(browser.getElementById("practiceStatus").textContent, /draft is still here/i);
+  assert.match(browser.getElementById("practiceFeedback").innerHTML, /data-practice-show-scheme/);
+  assert.doesNotMatch(browser.getElementById("practiceStatus").textContent, /configuration/);
+
+  browser.getElementById("practiceAnswer").value = "a".repeat(5001);
+  await browser.run('requestPracticeReview("grade")');
+  assert.match(browser.getElementById("practiceStatus").textContent, /5,000 characters/);
+  assert.equal(browser.requests.filter(({ url }) => url === "/api/grade-answer").length, 1);
 });

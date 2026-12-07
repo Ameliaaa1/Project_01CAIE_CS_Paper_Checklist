@@ -77,7 +77,7 @@ const syllabusDisplayGroups = [
 ];
 
 const accessStorageKey = "paperlensAccess";
-const completedQuestionsStorageKey = "paperlensCompletedQuestionsV1";
+const practiceProgressStorageKey = "paperlensPracticeProgressV2";
 const questionSuggestionHistoryStorageKey = "paperlensQuestionSearchHistoryV1";
 const syllabusPaperConfigs = {
   "caie-igcse-0478": {
@@ -107,7 +107,6 @@ const state = {
   activePracticePartIndex: 0,
   activePracticeMode: "free",
   activeTemplateKeywords: [],
-  completedQuestionIds: loadCompletedQuestionIds(),
   auth: loadAccessState()
 };
 
@@ -116,6 +115,14 @@ let browserPastPaperQuestionBank = [];
 let questionFinderRequest = 0;
 let practiceRequest = 0;
 let practiceReviewRequest = 0;
+let practiceOpenRequest = 0;
+let practiceAccountScope = null;
+let practiceAccountReady;
+let showFullPracticeQuestion = false;
+const practiceProgress = new Map();
+const modalLayers = [];
+const modalInertBefore = new Map();
+const narrowPracticeViewport = window.matchMedia?.("(width < 920px)");
 
 $("targetScore")?.addEventListener("input", (event) => {
   $("targetLabel").textContent = `${event.target.value}%`;
@@ -163,11 +170,38 @@ $("paperCloseButton")?.addEventListener("click", closePaperModal);
 $("practiceCloseButton")?.addEventListener("click", closePracticeModal);
 $("practiceForm")?.addEventListener("submit", submitPracticeAnswer);
 $("practiceExplainButton")?.addEventListener("click", () => requestPracticeReview("explain"));
+$("practiceFeedback")?.addEventListener("click", (event) => {
+  if (!event.target.closest("[data-practice-show-scheme]")) return;
+  const scheme = $("practiceOfficialScheme");
+  scheme.open = true;
+  scheme.querySelector("summary")?.focus();
+});
 $("practiceRelated")?.addEventListener("toggle", loadSimilarQuestions);
 $("practicePreviewButton")?.addEventListener("click", openActivePracticePreview);
 $("practicePartList")?.addEventListener("click", handlePracticePartClick);
+$("practiceFullQuestionButton")?.addEventListener("click", () => {
+  showFullPracticeQuestion = !showFullPracticeQuestion;
+  renderPracticeQuestionContent();
+  syncPracticeDraftInputs();
+});
+narrowPracticeViewport?.addEventListener("change", () => {
+  if (!state.activePracticeQuestion) return;
+  renderPracticeQuestionContent();
+  syncPracticeDraftInputs();
+});
+bindPracticeDraftInputs();
 document.querySelectorAll("[data-practice-mode]").forEach((button) => {
-  button.addEventListener("click", () => setPracticeMode(button.dataset.practiceMode || "free"));
+  button.addEventListener("click", () => {
+    const mode = button.dataset.practiceMode || "free";
+    if (mode === state.activePracticeMode) return;
+    practiceReviewRequest++;
+    const disabled = $("practiceAnswerFields").disabled;
+    $("practiceSubmitButton").disabled = disabled;
+    $("practiceExplainButton").disabled = disabled;
+    $("practiceFeedback").hidden = true;
+    setPracticeStatus("");
+    setPracticeMode(mode);
+  });
 });
 $("questionImageModal")?.addEventListener("click", (event) => {
   if (event.target === event.currentTarget) closeQuestionImageModal();
@@ -181,13 +215,7 @@ $("practiceModal")?.addEventListener("click", (event) => {
 document.addEventListener("click", handleQuestionPreviewClick);
 document.addEventListener("click", handleQuestionPracticeClick);
 document.addEventListener("click", handleExamQuestionMoreClick);
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    closeQuestionImageModal();
-    closePaperModal();
-    closePracticeModal();
-  }
-});
+document.addEventListener("keydown", handleModalKeys);
 document.querySelector(".topic-suggestion-row")?.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-question-suggestion]");
   if (button) {
@@ -388,6 +416,7 @@ async function logoutAccess() {
   } catch {}
 
   state.auth = { loggedIn: false, purchased: false, user: null };
+  practiceAccountScope = "guest";
   saveAccessState();
   $("loginForm")?.reset();
   updateLoginMessage("You are signed out. Preview mode is active.");
@@ -419,15 +448,18 @@ async function syncAuthStateFromServer() {
     const response = await fetch("/api/auth/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({})
+      body: JSON.stringify({}),
+      signal: window.AbortSignal?.timeout(8000)
     });
     if (!response.ok) {
       state.auth = { loggedIn: false, purchased: false, user: null };
+      if (response.status === 401) practiceAccountScope = "guest";
       saveAccessState();
       refreshAccessControlledContent();
       return;
     }
     const data = await response.json();
+    practiceAccountScope = data.user?.id ? `user:${data.user.id}` : null;
     state.auth = {
       ...state.auth,
       loggedIn: true,
@@ -958,7 +990,7 @@ renderKnowledgeSearchResults("");
 renderQuestionFinderResults("");
 renderQuestionFinderSuggestions();
 renderSidebarNav();
-syncAuthStateFromServer();
+practiceAccountReady = syncAuthStateFromServer();
 loadQuestionFinderAccess();
 loadBrowserQuestionIndex();
 document.querySelectorAll(".nav-toggle[data-href]").forEach((toggle) => {
@@ -1382,23 +1414,28 @@ async function renderQuestionFinderResults(query) {
   return matches;
 }
 
-function loadCompletedQuestionIds() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(completedQuestionsStorageKey) || "[]");
-    return new Set(Array.isArray(saved) ? saved.filter(Boolean) : []);
-  } catch {
-    return new Set();
-  }
+function practiceUserScope() {
+  return practiceAccountScope;
 }
 
-function saveCompletedQuestionIds() {
-  try {
-    localStorage.setItem(completedQuestionsStorageKey, JSON.stringify([...state.completedQuestionIds]));
-  } catch {}
+function practiceProgressForAccount() {
+  const scope = practiceUserScope();
+  if (!practiceProgress.has(scope)) {
+    let stored;
+    try {
+      if (scope) stored = JSON.parse(localStorage.getItem(`${practiceProgressStorageKey}:${scope}`));
+    } catch {}
+    practiceProgress.set(scope, new Map(Array.isArray(stored)
+      ? stored.filter(entry => Array.isArray(entry) && entry.length === 2 && typeof entry[0] === "string")
+      : []));
+  }
+  return practiceProgress.get(scope);
 }
 
 function isQuestionCompleted(questionId) {
-  return state.completedQuestionIds.has(questionId);
+  const progress = practiceProgressForAccount().get(questionId);
+  return Array.isArray(progress?.scopes) && progress.scopes.length > 0 &&
+    Array.isArray(progress.done) && progress.scopes.every(id => progress.done.includes(id));
 }
 
 function sortQuestionMatches(matches) {
@@ -1408,17 +1445,29 @@ function sortQuestionMatches(matches) {
   });
 }
 
-function markQuestionCompleted(questionId) {
-  if (!questionId || state.completedQuestionIds.has(questionId)) return;
-  state.completedQuestionIds.add(questionId);
-  saveCompletedQuestionIds();
+function markPracticeScopeCompleted(question, part) {
+  const scopes = state.activePracticeParts.filter(item => item.gradingStatus === "BOUND" &&
+    practicePolicyStatus(question, item) === "BOUND").map(item => item.scopeId);
+  if (!scopes.includes(part.scopeId)) return;
+  const progress = practiceProgressForAccount();
+  const previous = progress.get(question.id)?.done;
+  const done = [...new Set([...(Array.isArray(previous) ? previous : []), part.scopeId])];
+  progress.set(question.id, { scopes, done: done.filter(id => scopes.includes(id)) });
+  const account = practiceUserScope();
+  try {
+    if (account) localStorage.setItem(`${practiceProgressStorageKey}:${account}`, JSON.stringify([...progress]));
+  } catch {}
 
-  if (state.questionMatches.length) {
-    state.questionMatches = sortQuestionMatches(state.questionMatches);
-    const resultsContainer = $("questionFinderResults");
-    if (resultsContainer) {
-      resultsContainer.innerHTML = state.questionMatches.map(questionResultMarkup).join("");
-    }
+  const completed = isQuestionCompleted(question.id);
+  for (const card of document.querySelectorAll("[data-question-card]")) {
+    if (card.dataset.questionCard !== question.id) continue;
+    card.classList.toggle("is-completed", completed);
+    const button = card.querySelector(".question-practice-button");
+    if (button) button.textContent = completed ? "Review" : "Open question";
+    const badge = card.querySelector(".question-complete-badge");
+    if (badge && !completed) badge.remove();
+    if (!badge && completed) card.querySelector(".question-title-line")?.insertAdjacentHTML("beforeend",
+      '<span class="question-complete-badge">Done</span>');
   }
 }
 
@@ -1672,9 +1721,109 @@ function layoutCellStyle(cell) {
   return rules.length ? ` style="${rules.join(";")}"` : "";
 }
 
-function nativeTableMarkup(rows, cellBody) {
+const practiceDrafts = new Map();
+let practiceSourceFields = new Map();
+let practiceHasCode = false;
+
+function practiceDraftKey() {
+  const question = state.activePracticeQuestion;
+  const part = activePracticePart();
+  if (!question || !part) return null;
+  const user = practiceUserScope();
+  return {
+    key: "paperlens.practiceDraft.v1:" + JSON.stringify([user, question.id, part.scopeId, state.activePracticeMode]),
+    persist: user !== null
+  };
+}
+
+function loadPracticeDraft(draftKey) {
+  const empty = { answer: "", keywords: [], fields: {} };
+  if (!draftKey) return empty;
+  const { key, persist } = draftKey;
+  if (practiceDrafts.has(key)) return practiceDrafts.get(key);
+  let draft = empty;
+  if (persist) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+      if (saved && typeof saved.answer === "string" && Array.isArray(saved.keywords) && saved.fields
+          && typeof saved.fields === "object" && !Array.isArray(saved.fields)) {
+        draft = saved;
+      }
+    } catch {}
+  }
+  practiceDrafts.set(key, draft);
+  return draft;
+}
+
+function syncPracticeDraftInputs() {
+  const draft = loadPracticeDraft(practiceDraftKey());
+  const disableSources = state.activePracticeMode === "template" || $("practiceAnswerFields")?.disabled;
+  const answer = $("practiceAnswer");
+  if (answer) answer.value = draft.answer;
+  document.querySelectorAll("[data-practice-field]").forEach(input => {
+    const value = draft.fields[input.dataset.practiceField];
+    input.value = typeof value === "string" ? value : "";
+    input.disabled = Boolean(disableSources);
+  });
+  document.querySelectorAll("[data-keyword-input]").forEach(input => {
+    const value = draft.keywords[Number(input.dataset.keywordInput)];
+    input.value = typeof value === "string" ? value : "";
+  });
+}
+
+function bindPracticeDraftInputs() {
+  $("practiceModal")?.addEventListener("input", ({ target }) => {
+    const draftKey = practiceDraftKey();
+    if (!draftKey || target.disabled) return;
+    const { key, persist } = draftKey;
+    const draft = loadPracticeDraft(draftKey);
+    const fieldKey = target.dataset?.practiceField;
+    const keywordIndex = Number(target.dataset?.keywordInput);
+    if (target.id === "practiceAnswer") {
+      draft.answer = target.value;
+    } else if (Number.isInteger(keywordIndex) && keywordIndex >= 0 && keywordIndex < state.activeTemplateKeywords.length) {
+      draft.keywords[keywordIndex] = target.value;
+    } else if (practiceSourceFields.has(fieldKey)) {
+      draft.fields[fieldKey] = target.value;
+      document.querySelectorAll("[data-practice-field]").forEach(input => {
+        if (input !== target && input.dataset.practiceField === fieldKey) input.value = target.value;
+      });
+    } else {
+      return;
+    }
+    if (persist) {
+      try {
+        sessionStorage.setItem(key, JSON.stringify(draft));
+      } catch {}
+    }
+  });
+}
+
+function practiceInputMarkup(field, className) {
+  return `<input type="text" class="${className}" aria-label="${escapeHtml(field.label)}" data-practice-field="${escapeHtml(field.key)}" autocomplete="off" spellcheck="false">`;
+}
+
+function renderPracticeStructuredFields() {
+  const panel = $("practiceStructuredFields");
+  if (!panel) return;
+  const fields = [...practiceSourceFields.values()];
+  if ($("practiceAnswerFields")?.disabled || state.activePracticeMode === "template" || !fields.length) {
+    panel.hidden = true;
+    panel.innerHTML = "";
+    return;
+  }
+  panel.hidden = false;
+  panel.innerHTML = `
+    <details>
+      <summary>Review your entries (${fields.length})</summary>
+      <div class="practice-structured-grid">${fields.map(field => `
+        <label>${escapeHtml(field.label)}${practiceInputMarkup(field, "practice-structured-input")}</label>`).join("")}</div>
+    </details>`;
+}
+
+function nativeTableMarkup(rows, cellBody, { scrollLabel } = {}) {
   if (!Array.isArray(rows) || !rows.length) return "";
-  return `<div class="practice-table-scroll"><table class="practice-native-table"><tbody>${rows.map(row => {
+  return `<div class="practice-table-scroll"${scrollLabel ? ` tabindex="0" role="region" aria-label="${escapeHtml(scrollLabel)}"` : ""}><table class="practice-native-table"><tbody>${rows.map(row => {
     const cells = Array.isArray(row) ? row : row.cells || [];
     return `<tr>${cells.map(cell => {
       const role = cell.role;
@@ -1688,14 +1837,14 @@ function nativeTableMarkup(rows, cellBody) {
         cell.editable && "practice-cell-editable"
       ].filter(Boolean).join(" ");
       const scope = rowHeader ? ' scope="row"' : columnHeader ? ' scope="col"' : "";
-      return `<${tag}${scope} class="${classes}" rowspan="${integerSpan(cell.rowSpan)}" colspan="${integerSpan(cell.colSpan)}"${layoutCellStyle(cell)}>${cellBody(cell)}</${tag}>`;
+      return `<${tag}${scope} class="${classes}" rowspan="${integerSpan(cell.rowSpan)}" colspan="${integerSpan(cell.colSpan)}"${layoutCellStyle(cell)}>${cellBody(cell, { rowHeader, columnHeader })}</${tag}>`;
     }).join("")}</tr>`;
   }).join("")}</tbody></table></div>`;
 }
 
-function practiceCodeMarkup(lines, text = "") {
+function practiceCodeMarkup(lines, text = "", slotInput = null) {
   if (!lines?.length) return text ? `<pre class="practice-code"><code>${escapeHtml(text)}</code></pre>` : "";
-  return `<pre class="practice-code"><code>${lines.map(line => {
+  return `<pre class="practice-code" tabindex="0" role="region" aria-label="Printed code"><code>${lines.map(line => {
     const source = String(line.text ?? "");
     const printLabel = /^\d+$/.test(String(line.printedLineNumber ?? ""))
       ? source.match(/^\s*((?:\d|O)\d)\s+(.*)$/) : null;
@@ -1704,15 +1853,72 @@ function practiceCodeMarkup(lines, text = "") {
       ? `${Math.min(40, Math.max(0, line.indentLevel) * 2)}ch`
       : `${Math.min(144, Math.max(0, Number(line.indentPdfPoints) || 0))}pt`;
     const body = printLabel ? printLabel[2] : hasIndent ? source.trimStart() : source;
-    const slots = new Set((line.slotIds || []).map(id => id.replace(/^PSEUDOCODE_SLOT_(\d+)$/, "[BLANK_$1]")));
+    const slots = new Map((line.slotIds || []).filter(id => /^PSEUDOCODE_SLOT_\d+$/.test(id))
+      .map(id => [id.replace(/^PSEUDOCODE_SLOT_(\d+)$/, "[BLANK_$1]"), id]));
     const parts = body.split(/(\[BLANK_\d+\])/);
     const html = parts.map(part => slots.has(part) && parts.filter(value => value === part).length === 1
-      ? '<span class="practice-code-slot" aria-label="Answer blank">…</span>' : escapeHtml(part)).join("");
+      ? slotInput?.(slots.get(part)) || '<span class="practice-code-slot" aria-label="Printed answer blank">…</span>'
+      : escapeHtml(part)).join("");
     return `<span class="practice-code-row">${printLabel ? `<span class="practice-code-number">${escapeHtml(printLabel[1])}</span>` : ""}<span style="padding-inline-start:${indentation}">${html}</span></span>`;
   }).join("")}</code></pre>`;
 }
 
-function canonicalQuestionMarkup(question) {
+function practiceFlowOwner(item, node = null) {
+  return item.leafId || item.canonicalOwnerId || node?.ownerQuestionId;
+}
+
+function practiceGroupPreface(items, scopeId, questionId, scopes, nodes, qpPages) {
+  const groupLabel = item => item?.hierarchyPath?.slice(0, -1).map(part => `(${part})`).join("").toLowerCase();
+  const label = groupLabel(scopes.find(item => item.questionId === scopeId));
+  const headingIndex = items.findIndex(item => item.type === "heading" && item.leafId === scopeId);
+  if (!label || headingIndex < 0 ||
+      headingIndex !== items.findLastIndex(item => item.type === "heading" && item.leafId === scopeId)) return new Set();
+  const groupIndex = items.slice(0, headingIndex).findLastIndex(item => item.type === "groupHeading");
+  const group = items[groupIndex];
+  const boundPage = item => item.page === undefined || qpPages.includes(item.page);
+  if (group?.label?.toLowerCase().replace(/\s+/g, "") !== label || !boundPage(group)) return new Set();
+  const groupMembers = new Set(scopes.filter(item => groupLabel(item) === label).map(item => item.questionId));
+  const preceding = items.slice(groupIndex + 1, headingIndex + 1);
+  const headings = preceding.filter(item => item.type === "heading");
+  if (!headings.every(item => groupMembers.has(item.leafId) && boundPage(item))) return new Set();
+
+  // A printed group introduction can be stored against the first child.
+  // Include its source structures as shared, read-only context for siblings.
+  const first = headings[0];
+  const preface = preceding.slice(0, preceding.indexOf(first)).filter(item => {
+    const owner = practiceFlowOwner(item, nodes.get(item.nodeId));
+    return ["text", "list", "table", "figure", "code", "arithmetic", "scalarGroup"].includes(item.type) &&
+      item.scope !== "leaf" && (!owner || owner === questionId || owner === first.leafId) && boundPage(item);
+  });
+  return new Set(preface);
+}
+
+function practiceScopedFlow(items, scopeId, questionId, nodes, showFullQuestion, groupPreface) {
+  if (showFullQuestion || !scopeId || scopeId === questionId) return items;
+  const active = items.some(item => practiceFlowOwner(item, nodes.get(item.nodeId)) === scopeId);
+  if (!active) return [];
+  const parentScope = id => id?.slice(0, id.lastIndexOf("-"));
+  let inQuestionContext = true;
+  return items.filter(item => {
+    const owner = practiceFlowOwner(item, nodes.get(item.nodeId));
+    if (item.type === "groupHeading") {
+      inQuestionContext = false;
+      const marker = /^\(([a-z])\)$/i.exec(item.label || "")?.[1].toUpperCase();
+      return Boolean(marker && scopeId.startsWith(`${questionId}-${marker}-`));
+    }
+    if (owner && owner !== questionId) inQuestionContext = false;
+    return owner === scopeId || groupPreface.has(item) || (
+      item.type !== "response" && item.type !== "inlineResponse"
+      && ((inQuestionContext && (!owner || owner === questionId))
+        || (item.scope === "sharedContext" && owner && parentScope(owner) === parentScope(scopeId)))
+    );
+  });
+}
+
+function canonicalQuestionMarkup(question, { scope = null, fullQuestion = true } = {}) {
+  practiceSourceFields = new Map();
+  practiceHasCode = Boolean(scope?.markSchemeEntries?.some(entry =>
+    entry.parts?.some(part => part.blocks?.some(block => block.type === "PSEUDOCODE"))));
   const root = question.assessmentScopes?.find(scope => scope.kind === "QUESTION");
   const flow = question.renderingContract?.renderedFlow || root?.renderedFlow;
   if (!flow?.question?.length) return "";
@@ -1721,9 +1927,32 @@ function canonicalQuestionMarkup(question) {
     ...scopes.flatMap(scope => scope.semanticNodes || []),
     ...(question.renderingContract?.structures || [])
   ].map(node => [node.nodeId, node]));
+  const questionId = root?.questionId || question.id;
+  const scopeId = scope?.scopeId;
+  const groupPreface = practiceGroupPreface(flow.question, scopeId, questionId, scopes, nodes,
+    question.sourceReferences?.questionPaper?.pages || []);
+  const policy = practicePolicyStatus(question, scope);
+  const canEdit = scopeId && policy !== withdrawnStatus && policy !== visualSchemeStatus;
+  const addField = (type, id, label, className) => {
+    const key = JSON.stringify([type, id]);
+    if (practiceSourceFields.has(key)) return "";
+    const index = practiceSourceFields.size + 1;
+    const field = { key, type, label: label || (type === "line" ? "Answer line " : "Blank ") + index };
+    practiceSourceFields.set(key, field);
+    return practiceInputMarkup(field, className);
+  };
   const qp = question.sourceReferences?.questionPaper;
-  const render = (item, inline = false) => {
+  let tableNumber = 0;
+  const render = (item, inline = false, canOwn = true) => {
     const node = nodes.get(item.nodeId);
+    const owner = practiceFlowOwner(item, node);
+    const active = scopeId && owner === scopeId;
+    const editable = Boolean(canEdit && canOwn && active && item.scope !== "sharedContext" && !groupPreface.has(item)
+      && (!item.canonicalOwnerId || item.canonicalOwnerId === scopeId)
+      && (!node?.ownerQuestionId || node.ownerQuestionId === scopeId));
+    if (active && (item.type === "code" || item.type === "codeEditor" || item.runs?.some(run => run.code))) {
+      practiceHasCode = true;
+    }
     const page = item.page || node?.sourcePageNumber || node?.sourcePageNumbers?.[0];
     const figureUrl = node?.visualAssetUrl;
     const qpLink = officialPageLinks(qp, page ? [page] : [], "Question paper");
@@ -1746,16 +1975,37 @@ function canonicalQuestionMarkup(question) {
         return `<${tag}${align}${indent}>${content}</${tag}>`;
       }
       case "scalarGroup":
-      case "inlineResponse":
-        return `<div class="practice-flow-inline">${(item.parts || []).map(part => render(part, true)).join("")}</div>`;
+        return `<div class="practice-flow-inline">${(item.parts || []).map(part => render(part, true, false)).join("")}</div>`;
+      case "inlineResponse": {
+        const scroll = (item.parts || []).some(part => part.type === "response" && part.purpose !== "working_space");
+        const attrs = scroll ? ' tabindex="0" role="region" aria-label="Printed line and answer"' : "";
+        const classes = scroll ? "practice-flow-inline practice-inline-scroll" : "practice-flow-inline";
+        return `<div class="${classes}"${attrs}>${(item.parts || []).map(part => render(part, true, editable)).join("")}</div>`;
+      }
       case "list":
         return `<ul>${(item.items || []).map(row => `<li>${questionRichText(row.text, row.runs)}</li>`).join("")}</ul>`;
       case "code":
-        return practiceCodeMarkup(item.lines, item.text);
+        return practiceCodeMarkup(item.lines, item.text, editable
+          ? id => addField("blank", [item.nodeId || scopeId, id], null, "practice-inline-input practice-code-slot") : null);
       case "codeEditor":
-        return practiceCodeMarkup(node?.orderedLines, node?.text);
-      case "table":
-        return nativeTableMarkup(node?.rows, cell => questionRichText(cell.text, cell.runs));
+        return practiceCodeMarkup(node?.orderedLines, node?.text, editable && node?.nodeId
+          ? id => addField("blank", [node.nodeId, id], null, "practice-inline-input practice-code-slot") : null);
+      case "table": {
+        const allowCells = editable && node?.ownerQuestionId === scopeId && node?.responseAreaId;
+        const tableIndex = allowCells ? ++tableNumber : null;
+        return nativeTableMarkup(node?.rows, (cell, { rowHeader, columnHeader }) => {
+          if (allowCells && cell.editable === true && !rowHeader && !columnHeader
+              && !String(cell.text ?? "").trim() && !cell.sourceSpanIds?.length
+              && Number.isInteger(cell.rowIndex) && Number.isInteger(cell.columnIndex)) {
+            const column = cell.columnIndex + 1;
+            const header = node.rows[0]?.cells?.find(headerCell => headerCell.columnIndex === cell.columnIndex)?.text;
+            const label = `Table ${tableIndex}, row ${cell.rowIndex + 1}, column ${column}${header ? ` (${header})` : ""}`;
+            const input = addField("cell", [node.nodeId, cell.rowIndex, cell.columnIndex], label, "practice-grid-input");
+            if (input) return input;
+          }
+          return questionRichText(cell.text, cell.runs);
+        }, { scrollLabel: "Question table" });
+      }
       case "figure":
         return `<figure>${figure}<figcaption>${qpLink}</figcaption></figure>`;
       case "arithmetic":
@@ -1764,26 +2014,32 @@ function canonicalQuestionMarkup(question) {
         if (item.responseType === "visual_response_area") {
           return `<figure class="practice-drawing-answer">${figure}<figcaption>Drawing area${qpLink ? ` · ${qpLink}` : ""}</figcaption></figure>`;
         }
+        if (editable && item.purpose !== "working_space" && item.areaId?.startsWith(`${scopeId}::`)
+            && ["answer_line", "inline_blank", "structured_response_field"].includes(item.responseType)) {
+          const type = inline || item.responseType !== "answer_line" ? "blank" : "line";
+          const input = addField(type, item.areaId, null, "practice-inline-input practice-printed-blank");
+          if (input) return input;
+        }
         return `<span class="practice-printed-blank" aria-label="Printed answer space">${label}</span>`;
       }
       default:
         return "";
     }
   };
-  const show = items => {
+  const show = (items, canOwn = true) => {
     const blocks = [];
     for (const item of items || []) {
       const working = item.purpose === "working_space";
       const previous = blocks.at(-1);
-      if (working && previous?.working) previous.html += render(item);
-      else blocks.push({ working, html: render(item) });
+      if (working && previous?.working) previous.html += render(item, false, canOwn);
+      else blocks.push({ working, html: render(item, false, canOwn) });
     }
     return blocks.map(block => block.working
       ? `<details><summary>Working space</summary>${block.html}</details>` : block.html).join("");
   };
   const preRelease = flow.preRelease?.length
-    ? `<details><summary>Original pre-release material</summary>${show(flow.preRelease)}</details>` : "";
-  return preRelease + show(flow.question);
+    ? `<details><summary>Original pre-release material</summary>${show(flow.preRelease, false)}</details>` : "";
+  return preRelease + show(practiceScopedFlow(flow.question, scopeId, questionId, nodes, fullQuestion, groupPreface));
 }
 
 function markSchemeLine(line) {
@@ -1941,7 +2197,7 @@ function questionResultMarkup(match) {
           <div class="question-title-line">
             <strong>${highlightSearchTerm(escapeHtml(title), $("questionFinderInput")?.value || "")}</strong>
             ${completed ? '<span class="question-complete-badge">Done</span>' : ""}
-            ${withdrawn ? '<span class="question-withdrawn-badge">官方已撤题/不计分</span>' : ""}
+            ${withdrawn ? '<span class="question-withdrawn-badge">Withdrawn · not assessed</span>' : ""}
           </div>
           <p class="question-card-prompt">${escapeHtml(withdrawn ? match.officialNotice || "Withdrawn by the official mark scheme." : summary)}</p>
           <div class="question-meta-row">
@@ -1961,39 +2217,47 @@ async function handleQuestionPracticeClick(event) {
   const button = event.target.closest("[data-question-practice-id]");
   if (!button) return;
   const questionId = button.dataset.questionPracticeId;
-  const request = ++practiceRequest;
+  const request = ++practiceOpenRequest;
   const modal = $("practiceModal");
   if (!modal) return;
-  modal.hidden = false;
-  state.activePracticeQuestion = null;
-  state.activePracticeParts = [];
-  $("practiceSource").textContent = questionId;
-  $("practiceTitle").textContent = "Question viewer";
-  $("practiceMeta").innerHTML = "";
-  $("practicePartList").innerHTML = "";
-  $("practiceCanonicalContent").innerHTML = "";
-  $("practicePreviewButton").hidden = true;
-  $("practiceQuestionLabel").textContent = "";
-  $("practiceQuestionText").textContent = "";
-  for (const id of ["practiceFeedback", "practiceAssessmentNotice", "practiceOfficialScheme", "practiceRelated", "practiceAnswerFields"]) {
-    $(id).hidden = true;
+  const keepCurrent = !modal.hidden && Boolean(state.activePracticeQuestion);
+  if (!keepCurrent) {
+    $("practiceSource").textContent = questionId;
+    $("practiceTitle").textContent = "Question viewer";
+    $("practiceMeta").innerHTML = "";
+    $("practicePartList").innerHTML = "";
+    $("practiceCanonicalContent").innerHTML = "";
+    $("practicePreviewButton").hidden = true;
+    $("practiceFullQuestionButton").hidden = true;
+    $("practiceQuestionLabel").textContent = "";
+    $("practiceQuestionText").textContent = "";
+    for (const id of ["practiceFeedback", "practiceAssessmentNotice", "practiceOfficialScheme", "practiceRelated", "practiceAnswerFields"]) {
+      $(id).hidden = true;
+    }
+    $("practiceAnswerFields").disabled = true;
+    showModalLayer("practiceModal", "practice-modal-open", $("practiceTitle"), button);
   }
-  $("practiceAnswerFields").disabled = true;
-  document.body.classList.add("practice-modal-open");
-  $("practiceCloseButton")?.focus();
   setPracticeStatus("Loading the question…");
   try {
     const cached = state.questionMatches.find(match =>
       (match.viewerQuestionId || match.id) === questionId && Array.isArray(match.assessmentScopes));
-    const question = cached || (await questionApi("/api/question-viewer", { questionId })).question;
+    const [question] = await Promise.all([
+      cached || questionApi("/api/question-viewer", { questionId }).then(payload => payload.question),
+      practiceAccountReady
+    ]);
     if (!question) throw new Error("The question could not be loaded.");
-    if (request === practiceRequest) openPracticeModal(question);
+    if (request === practiceOpenRequest) {
+      openPracticeModal(question);
+      $("practiceTitle").focus({ preventScroll: true });
+    }
   } catch (error) {
-    if (request === practiceRequest) setPracticeStatus(error.message || "The question could not be loaded.", true);
+    if (request === practiceOpenRequest) setPracticeStatus(error.message || "The question could not be loaded.", true);
   }
 }
 
 function openPracticeModal(question) {
+  practiceRequest++;
+  showFullPracticeQuestion = false;
   state.activePracticeQuestion = question;
   state.activePracticeParts = practicePartsForQuestion(question);
   state.activePracticePartIndex = Math.max(0, state.activePracticeParts.findIndex(part => part.scopeId === question.selectedScopeId));
@@ -2004,7 +2268,6 @@ function openPracticeModal(question) {
     <span>${escapeHtml(question.syllabusId === advancedSyllabusId ? "AS & A Level 9618" : "IGCSE 0478")}</span>
     ${question.paperNumber ? `<span>Paper ${escapeHtml(question.paperNumber)}</span>` : ""}
   `;
-  $("practiceCanonicalContent").innerHTML = canonicalQuestionMarkup(question);
   $("practicePreviewButton").hidden = !paperPdfUrlForQuestion(question);
   const related = $("practiceRelated");
   related.open = false;
@@ -2012,17 +2275,16 @@ function openPracticeModal(question) {
   $("practiceRelatedContent").innerHTML = "";
   renderPracticePartTabs();
   renderActivePracticePart();
+  resetPracticeScroll(state.activePracticePartIndex > 0);
 }
 
 function closePracticeModal() {
-  const modal = $("practiceModal");
-  if (!modal || modal.hidden) return;
+  if (!hideModalLayer("practiceModal", "practice-modal-open")) return;
   practiceRequest++;
-  modal.hidden = true;
+  practiceOpenRequest++;
   state.activePracticeQuestion = null;
   state.activePracticeParts = [];
   state.activePracticePartIndex = 0;
-  document.body.classList.remove("practice-modal-open");
 }
 
 function practicePartsForQuestion(question) {
@@ -2049,17 +2311,57 @@ function renderPracticePartTabs() {
     const selected = index === state.activePracticePartIndex;
     return `<button class="${selected ? "is-active" : ""}" type="button" aria-pressed="${selected}" data-practice-part="${index}">${escapeHtml(part.label)}</button>`;
   }).join("");
+  if (list.scrollWidth > list.clientWidth) {
+    const selected = list.querySelector(".is-active");
+    if (!selected) return;
+    const { left, right } = selected.getBoundingClientRect();
+    const bounds = list.getBoundingClientRect();
+    if (left < bounds.left) list.scrollLeft -= bounds.left - left;
+    else if (right > bounds.right) list.scrollLeft += right - bounds.right;
+  }
 }
 
 function handlePracticePartClick(event) {
   const button = event.target.closest("[data-practice-part]");
   if (!button) return;
-  state.activePracticePartIndex = Number(button.dataset.practicePart) || 0;
+  const index = Number(button.dataset.practicePart);
+  if (!Number.isInteger(index) || !state.activePracticeParts[index] ||
+      (index === state.activePracticePartIndex && !showFullPracticeQuestion)) return;
+  showFullPracticeQuestion = false;
+  state.activePracticePartIndex = index;
   renderPracticePartTabs();
   renderActivePracticePart();
+  resetPracticeScroll(true);
+  $("practicePartList").querySelector(`[data-practice-part="${state.activePracticePartIndex}"]`)
+    ?.focus({ preventScroll: true });
+}
+
+function renderPracticeQuestionContent() {
+  const question = state.activePracticeQuestion;
+  const scope = activePracticePart();
+  const mobile = Boolean(narrowPracticeViewport?.matches);
+  $("practiceCanonicalContent").innerHTML = canonicalQuestionMarkup(question, {
+    scope, fullQuestion: !mobile || showFullPracticeQuestion
+  });
+  const button = $("practiceFullQuestionButton");
+  button.hidden = !mobile || state.activePracticeParts.length < 2 ||
+    !question?.renderingContract?.renderedFlow?.question?.length;
+  button.textContent = showFullPracticeQuestion ? "Current part" : "Full question";
+  button.setAttribute("aria-pressed", String(showFullPracticeQuestion));
+}
+
+function resetPracticeScroll(alignPart) {
+  const modal = $("practiceModal");
+  const layout = modal.querySelector(".practice-layout");
+  const pane = modal.querySelector(".practice-question-pane");
+  if (layout) layout.scrollTop = 0;
+  $("practiceForm").scrollTop = 0;
+  if (!pane) return;
+  pane.scrollTop = 0;
   const id = activePracticePart()?.scopeId;
-  [...document.querySelectorAll("[data-practice-flow-part]")].find(heading => heading.dataset.practiceFlowPart === id)
-    ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const part = alignPart && !narrowPracticeViewport?.matches &&
+    [...pane.querySelectorAll("[data-practice-flow-part]")].find(item => item.dataset.practiceFlowPart === id);
+  if (part) pane.scrollTop = part.getBoundingClientRect().top - pane.getBoundingClientRect().top;
 }
 
 function activePracticePart() {
@@ -2074,7 +2376,7 @@ function practicePolicyStatus(question, part) {
 function practicePolicyMarkup(status, question, evidence = []) {
   const source = question.sourceReferences?.markScheme;
   if (status === withdrawnStatus) {
-    return `<strong>官方已撤题/不计分</strong><p>${escapeHtml(question.officialNotice || "The official mark scheme removed this question.")}</p><p>${officialPageLinks(source, source?.pages, "Official withdrawal notice")}</p>`;
+    return `<strong>Withdrawn · not assessed</strong><p>${escapeHtml(question.officialNotice || "The official mark scheme removed this question.")}</p><p>${officialPageLinks(source, source?.pages, "Official withdrawal notice")}</p>`;
   }
   if (status === visualSchemeStatus) {
     const figures = (evidence || []).map(figure => officialPageLinks(
@@ -2082,7 +2384,7 @@ function practicePolicyMarkup(status, question, evidence = []) {
     )).filter(Boolean);
     const links = figures.length ? [...new Set(figures)].join(" · ")
       : officialPageLinks(source, source?.pages, "Mark scheme");
-    return `<strong>需对照原评分表图形查看</strong><p>Consult the original figures for scoring. Text-only grading is unavailable for this part.</p><p>${links}</p>`;
+    return `<strong>Use the official scoring figure</strong><p>Consult the original figures for scoring. Text-only grading is unavailable for this part.</p><p>${links}</p>`;
   }
   return "";
 }
@@ -2092,8 +2394,15 @@ function renderActivePracticePart() {
   const question = state.activePracticeQuestion;
   if (!question) return;
   const part = activePracticePart();
+  const status = practicePolicyStatus(question, part);
+  const fields = $("practiceAnswerFields");
+  fields.hidden = !part || status === withdrawnStatus || status === visualSchemeStatus;
+  fields.disabled = fields.hidden;
+  renderPracticeQuestionContent();
+  const marks = status === withdrawnStatus ? " · Not assessed"
+    : Number.isInteger(part?.marks) ? ` · ${part.marks} mark${part.marks === 1 ? "" : "s"}` : "";
   $("practiceQuestionLabel").textContent = part
-    ? `${part.label}${Number.isInteger(part.marks) ? ` · ${part.marks} mark${part.marks === 1 ? "" : "s"}` : ""}` : "Question";
+    ? `${part.label}${marks}` : "Question";
   const prompt = $("practiceQuestionText");
   prompt.hidden = Boolean($("practiceCanonicalContent").innerHTML);
   prompt.textContent = prompt.hidden ? "" : part?.prompt || question.question || "";
@@ -2105,18 +2414,14 @@ function renderActivePracticePart() {
   $("practiceSchemeContent").innerHTML = schemeHtml;
   scheme.open = false;
   scheme.hidden = !schemeHtml;
-  const status = practicePolicyStatus(question, part);
   const notice = $("practiceAssessmentNotice");
   notice.innerHTML = practicePolicyMarkup(status, question, part?.visualEvidence);
   notice.hidden = !notice.innerHTML;
-  const fields = $("practiceAnswerFields");
-  fields.hidden = !part || status === withdrawnStatus || status === visualSchemeStatus;
-  fields.disabled = fields.hidden;
   $("practiceSubmitButton").disabled = fields.hidden;
   $("practiceSubmitButton").textContent = "Check answer";
   $("practiceExplainButton").disabled = fields.hidden;
   setPracticeStatus(!part && notice.hidden ? "The assessment scope is unavailable." : "");
-  if (!fields.hidden) setPracticeMode(state.activePracticeMode);
+  setPracticeMode(state.activePracticeMode);
 }
 
 async function loadSimilarQuestions() {
@@ -2131,7 +2436,10 @@ async function loadSimilarQuestions() {
     if (request !== practiceRequest) return;
     const matches = (payload.matches || []).filter(match => match.assessmentStatus !== withdrawnStatus && match.id !== question.id);
     content.innerHTML = matches.length
-      ? `<ul>${matches.map(match => `<li><button class="practice-preview-link" type="button" data-question-practice-id="${escapeHtml(match.id)}">${escapeHtml(match.source || match.id)}</button></li>`).join("")}</ul>`
+      ? `<ul>${matches.map(match => {
+        const summary = questionCardSummary(match);
+        return `<li><button class="practice-preview-link" type="button" data-question-practice-id="${escapeHtml(match.id)}">${escapeHtml(match.source || match.id)}</button>${summary ? `<p>${escapeHtml(summary)}</p>` : ""}</li>`;
+      }).join("")}</ul>`
       : "<p>No related questions found.</p>";
   } catch (error) {
     if (request === practiceRequest) content.textContent = error.message || "Related questions could not be loaded.";
@@ -2152,28 +2460,36 @@ function cleanQuestionText(value) {
 }
 
 function setPracticeMode(mode) {
-  state.activePracticeMode = ["free", "template", "outline"].includes(mode) ? mode : "free";
-  document.querySelectorAll("[data-practice-mode]").forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.practiceMode === state.activePracticeMode);
+  const structured = practiceHasCode || [...practiceSourceFields.values()].some(field => field.type !== "line");
+  const key = ["free", "template", "outline"].includes(mode) && !structured ? mode : "free";
+  state.activePracticeMode = key;
+  document.querySelectorAll("[data-practice-mode]").forEach(button => {
+    const active = button.dataset.practiceMode === key;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+    button.hidden = structured && button.dataset.practiceMode !== "free";
   });
 
   const label = document.querySelector('label[for="practiceAnswer"]');
   const answer = $("practiceAnswer");
   const template = $("practiceTemplate");
   const keywordGrid = $("keywordInputGrid");
-  if (!answer || !template || !keywordGrid || $("practiceAnswerFields")?.disabled) return;
+  renderPracticeStructuredFields();
+  if (!answer || !template || !keywordGrid) return;
 
-  answer.value = "";
+  state.activeTemplateKeywords = [];
   template.hidden = true;
   template.innerHTML = "";
   keywordGrid.hidden = true;
   keywordGrid.innerHTML = "";
-  answer.hidden = false;
+  answer.hidden = key === "template";
+  answer.classList.toggle("practice-code-answer", practiceHasCode);
+  if ($("practiceAnswerFields")?.disabled) return;
 
-  if (state.activePracticeMode === "template") {
+  if (key === "template") {
     const built = buildKeywordTemplate(state.activePracticeQuestion, activePracticePart());
     state.activeTemplateKeywords = built.keywords;
-    if (label) label.textContent = "Fill keywords 1 to 5";
+    if (label) label.textContent = "Fill the numbered keywords";
     template.hidden = false;
     template.innerHTML = built.html;
     keywordGrid.hidden = false;
@@ -2185,20 +2501,21 @@ function setPracticeMode(mode) {
         </label>
       `)
       .join("");
-    answer.hidden = true;
-    keywordGrid.querySelector("input")?.focus();
-  } else if (state.activePracticeMode === "outline") {
-    state.activeTemplateKeywords = [];
+  } else if (key === "outline") {
     if (label) label.textContent = "Use this answer frame";
     template.hidden = false;
     template.innerHTML = answerFrameMarkup(state.activePracticeQuestion);
     answer.placeholder = "Write a complete answer for the current question using the frame above.";
   } else {
-    state.activeTemplateKeywords = [];
-    if (label) label.textContent = "Your answer";
-    answer.placeholder = "Write your exam-style answer for the current question here...";
+    if (label) {
+      label.textContent = practiceSourceFields.size ? "Additional answer text" : practiceHasCode ? "Your code" : "Your answer";
+    }
+    answer.placeholder = practiceSourceFields.size
+      ? "Fill the spaces in the question. Add any remaining answer here."
+      : practiceHasCode ? "Write your code for the current part here."
+        : "Write your exam-style answer for the current question here...";
   }
-  if (!answer.hidden) answer.focus();
+  syncPracticeDraftInputs();
 }
 
 function buildKeywordTemplate(question, part = null) {
@@ -2259,23 +2576,87 @@ function openActivePracticePreview() {
   setPracticeStatus("The full past-paper PDF is not available locally.", true);
 }
 
-function openPaperModal(url) {
-  const modal = $("paperModal");
-  const frame = $("paperFrame");
-  if (!modal || !frame || !url) return;
-  frame.src = url;
+function syncModalBackground() {
+  const top = modalLayers.at(-1)?.modal;
+  for (const child of document.body.children || []) {
+    if (["SCRIPT", "STYLE"].includes(child.tagName)) continue;
+    if (top && !modalInertBefore.has(child)) modalInertBefore.set(child, child.inert);
+    if (modalInertBefore.has(child)) {
+      child.inert = top ? child !== top : modalInertBefore.get(child);
+    }
+  }
+  if (!top) modalInertBefore.clear();
+}
+
+function showModalLayer(id, bodyClass, firstFocus, trigger = document.activeElement) {
+  const modal = $(id);
+  if (!modal || modalLayers.at(-1)?.modal === modal) return;
+  const page = $("app");
+  modalLayers.push({ id, modal, trigger, page, pageTop: page?.scrollTop || 0,
+    windowX: window.scrollX || 0, windowY: window.scrollY || 0 });
   modal.hidden = false;
-  document.body.classList.add("paper-modal-open");
-  $("paperCloseButton")?.focus();
+  document.body.classList.add(bodyClass);
+  syncModalBackground();
+  firstFocus?.focus({ preventScroll: true });
+}
+
+function hideModalLayer(id, bodyClass) {
+  const layer = modalLayers.at(-1);
+  if (layer?.id !== id) return false;
+  modalLayers.pop();
+  layer.modal.hidden = true;
+  document.body.classList.remove(bodyClass);
+  syncModalBackground();
+  if (id === "practiceModal") {
+    if (layer.page) layer.page.scrollTop = layer.pageTop;
+    window.scrollTo?.({ left: layer.windowX, top: layer.windowY, behavior: "instant" });
+  }
+  const replacement = !layer.trigger?.isConnected && layer.trigger?.dataset?.questionPracticeId
+    ? [...document.querySelectorAll("[data-question-practice-id]")].find(
+      element => element.dataset.questionPracticeId === layer.trigger.dataset.questionPracticeId
+    ) : null;
+  (layer.trigger?.isConnected ? layer.trigger : replacement || $("questionFinderInput"))?.focus({ preventScroll: true });
+  return true;
+}
+
+function handleModalKeys(event) {
+  const layer = modalLayers.at(-1);
+  if (!layer) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    if (layer.id === "paperModal") closePaperModal();
+    else if (layer.id === "questionImageModal") closeQuestionImageModal();
+    else closePracticeModal();
+    return;
+  }
+  if (event.key !== "Tab") return;
+  const items = [...layer.modal.querySelectorAll(
+    'button, a[href], input, textarea, select, summary, iframe, [tabindex]'
+  )].filter(element => element.tabIndex >= 0 && !element.matches(":disabled") && element.getClientRects().length);
+  const focused = document.activeElement;
+  const first = items[0];
+  const last = items.at(-1);
+  if (!items.includes(focused)) {
+    if (!event.shiftKey && layer.modal.contains(focused) && focused !== last) return;
+  } else if (event.shiftKey ? focused !== first : focused !== last) {
+    return;
+  }
+  event.preventDefault();
+  (event.shiftKey ? last : first)?.focus();
+}
+
+function openPaperModal(url) {
+  const frame = $("paperFrame");
+  if (!frame || !url) return;
+  frame.src = url;
+  $("paperOpenExternal")?.setAttribute("href", url);
+  showModalLayer("paperModal", "paper-modal-open", $("paperCloseButton"));
 }
 
 function closePaperModal() {
-  const modal = $("paperModal");
-  const frame = $("paperFrame");
-  if (!modal || modal.hidden) return;
-  modal.hidden = true;
-  if (frame) frame.removeAttribute("src");
-  document.body.classList.remove("paper-modal-open");
+  if (!hideModalLayer("paperModal", "paper-modal-open")) return;
+  $("paperFrame")?.removeAttribute("src");
+  $("paperOpenExternal")?.removeAttribute("href");
 }
 
 async function submitPracticeAnswer(event) {
@@ -2294,8 +2675,12 @@ async function requestPracticeReview(task) {
     setPracticeStatus("Write an answer first.", true);
     return;
   }
+  if (task === "grade" && userAnswer.length > 5000) {
+    setPracticeStatus("This answer is longer than 5,000 characters. Shorten it before submitting.", true);
+    return;
+  }
   if (task === "grade" && state.activePracticeMode === "template" && part.gradingStatus === "BOUND") {
-    renderKeywordFeedback(userAnswer);
+    renderKeywordFeedback();
     return;
   }
 
@@ -2332,7 +2717,7 @@ async function requestPracticeReview(task) {
     }
     if (task === "grade") {
       renderPracticeFeedback(payload.grading || payload, payload.citations);
-      markQuestionCompleted(question.id);
+      markPracticeScopeCompleted(question, part);
     } else {
       const feedback = $("practiceFeedback");
       feedback.hidden = false;
@@ -2340,7 +2725,16 @@ async function requestPracticeReview(task) {
     }
     setPracticeStatus("");
   } catch (error) {
-    if (stillActive() && !showPolicy(error.payload)) setPracticeStatus(error.message || "Could not review this answer.", true);
+    if (stillActive() && !showPolicy(error.payload)) {
+      setPracticeStatus(task === "grade"
+        ? "We couldn't check this answer. Your draft is still here."
+        : "We couldn't prepare an explanation. You can keep practising.", true);
+      const feedback = $("practiceFeedback");
+      const scheme = $("practiceOfficialScheme");
+      feedback.hidden = scheme.hidden;
+      feedback.innerHTML = scheme.hidden ? "" :
+        '<button class="practice-preview-link" type="button" data-practice-show-scheme>Open official mark scheme</button>';
+    }
   } finally {
     if (stillActive()) {
       const disabled = $("practiceAnswerFields").disabled;
@@ -2350,21 +2744,34 @@ async function requestPracticeReview(task) {
   }
 }
 
-function practiceAnswerValue() {
-  if (state.activePracticeMode === "template") {
-    return [...document.querySelectorAll("[data-keyword-input]")]
-      .map((input) => input.value.trim())
-      .join(", ")
-      .trim();
-  }
-  return $("practiceAnswer")?.value.trim() || "";
+function practiceKeywordValues() {
+  const submitted = state.activeTemplateKeywords.map(() => "");
+  document.querySelectorAll("[data-keyword-input]").forEach(input => {
+    const index = Number(input.dataset.keywordInput);
+    if (Number.isInteger(index) && index >= 0 && index < submitted.length) submitted[index] = input.value.trim();
+  });
+  return submitted;
 }
 
-function renderKeywordFeedback(answer) {
-  const submitted = answer
-    .split(/,|\n/)
-    .map((item) => normaliseSearchText(item))
-    .filter(Boolean);
+function practiceAnswerValue() {
+  if (state.activePracticeMode === "template") {
+    const values = practiceKeywordValues();
+    return values.some(Boolean) ? values.join(", ") : "";
+  }
+  const draft = loadPracticeDraft(practiceDraftKey());
+  const fields = [...practiceSourceFields.values()].map(field => ({
+    ...field, value: typeof draft.fields[field.key] === "string" ? draft.fields[field.key].trim() : ""
+  }));
+  const sections = ["line", "blank", "cell"].map(type => {
+    const group = fields.filter(field => field.type === type);
+    if (!group.some(field => field.value)) return "";
+    return group.map(field => type === "line" ? field.value : `${field.label}: ${field.value}`).join("\n");
+  });
+  return [$("practiceAnswer")?.value.trim() || "", ...sections].filter(Boolean).join("\n\n");
+}
+
+function renderKeywordFeedback() {
+  const submitted = practiceKeywordValues().map(item => normaliseSearchText(item));
   const expected = state.activeTemplateKeywords.map((item) => normaliseSearchText(item));
   const rows = expected.map((keyword, index) => ({
     expected: state.activeTemplateKeywords[index],
@@ -2458,12 +2865,8 @@ function handleQuestionPreviewClick(event) {
 }
 
 function closeQuestionImageModal() {
-  const modal = $("questionImageModal");
-  const image = $("questionImageModalImage");
-  if (!modal || modal.hidden) return;
-  modal.hidden = true;
-  if (image) image.removeAttribute("src");
-  document.body.classList.remove("question-image-modal-open");
+  if (!hideModalLayer("questionImageModal", "question-image-modal-open")) return;
+  $("questionImageModalImage")?.removeAttribute("src");
 }
 
 function questionId(hit, index) {

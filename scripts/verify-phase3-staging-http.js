@@ -197,7 +197,7 @@ async function runPhase3StagingHttpSmoke({ signal } = {}) {
     const script = await request("/app.js", { decode: response => response.text() });
     requireCheck(script.status === 200);
     const notice = renderWithdrawalNotice(script.body, question);
-    requireCheck(notice.includes("<strong>官方已撤题/不计分</strong>") && notice.includes(expected.officialNotice) &&
+    requireCheck(notice.includes("<strong>Withdrawn · not assessed</strong>") && notice.includes(expected.officialNotice) &&
       expected.pages.every(page => notice.includes(`href="${officialUrl}#page=${page}"`)));
     const withdrawnSuggestions = await api("similar-questions", { questionId: withdrawal.questionId }, cookie);
     requireCheck(Array.isArray(withdrawnSuggestions.body.matches) && withdrawnSuggestions.body.matches.length === 0);

@@ -18,7 +18,7 @@ test("Staging smoke exercises the served Question Viewer withdrawal renderer", (
     officialNotice: official.officialNotice, sourceReferences: { markScheme: { url, pages: official.pages } },
   };
   const markup = renderWithdrawalNotice(browserScript, question);
-  assert.match(markup, /<strong>官方已撤题\/不计分<\/strong>/);
+  assert.match(markup, /<strong>Withdrawn · not assessed<\/strong>/);
   assert(markup.includes(official.officialNotice));
   assert(markup.includes(`href="${url}#page=${official.pages[0]}"`));
   assert.equal(renderWithdrawalNotice(browserScript, { ...question, assessmentStatus: "ASSESSABLE" }), "");

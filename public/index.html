@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Manrope:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css?v=grounded-viewer-1" />
+    <link rel="stylesheet" href="/styles.css?v=practice-workbench-1" />
   </head>
   <body>
     <header class="topbar">
@@ -342,21 +342,37 @@
 
     <div class="paper-modal" id="paperModal" hidden>
       <div class="paper-dialog" role="dialog" aria-modal="true" aria-label="Full past paper">
-        <button class="paper-close" id="paperCloseButton" type="button" aria-label="Close past paper">×</button>
-        <iframe id="paperFrame" title="Full past paper"></iframe>
+        <div class="paper-dialog-header">
+          <a id="paperOpenExternal" class="paper-open-external" target="_blank" rel="noopener noreferrer">Open PDF in new tab</a>
+          <button class="paper-close" id="paperCloseButton" type="button" aria-label="Close past paper">×</button>
+        </div>
+        <iframe id="paperFrame" title="Full past paper" tabindex="-1"></iframe>
       </div>
     </div>
 
     <div class="practice-modal" id="practiceModal" hidden>
       <div class="practice-dialog" role="dialog" aria-modal="true" aria-labelledby="practiceTitle">
-        <button class="practice-close" id="practiceCloseButton" type="button" aria-label="Close practice">×</button>
+        <header class="practice-header">
+          <div class="practice-header-top">
+            <div class="practice-heading">
+              <h2 id="practiceTitle" tabindex="-1">Answer this question</h2>
+              <div class="practice-reference">
+                <p id="practiceSource"></p>
+                <div class="practice-meta" id="practiceMeta"></div>
+              </div>
+            </div>
+            <button class="practice-close" id="practiceCloseButton" type="button" aria-label="Close practice">×</button>
+          </div>
+          <div class="practice-header-controls">
+            <div class="practice-part-list" id="practicePartList" role="group" aria-label="Question parts"></div>
+            <div class="practice-header-actions">
+              <button class="practice-preview-link" id="practicePreviewButton" type="button" hidden>Open original question</button>
+              <button class="practice-preview-link practice-full-question-toggle" id="practiceFullQuestionButton" type="button" aria-controls="practiceCanonicalContent" aria-pressed="false" hidden>Show full question</button>
+            </div>
+          </div>
+        </header>
         <div class="practice-layout">
-          <div class="practice-question-pane">
-            <p class="eyebrow" id="practiceSource">Question practice</p>
-            <h2 id="practiceTitle">Answer this question</h2>
-            <div class="practice-meta" id="practiceMeta"></div>
-            <div class="practice-part-list" id="practicePartList" aria-label="Question parts"></div>
-            <button class="practice-preview-link" id="practicePreviewButton" type="button">Open original question</button>
+          <div class="practice-question-pane" role="region" aria-label="Question text" tabindex="0">
             <div class="practice-canonical" id="practiceCanonicalContent"></div>
           </div>
           <form class="practice-answer-pane" id="practiceForm">
@@ -371,14 +387,15 @@
             </details>
             <fieldset class="practice-answer-fields" id="practiceAnswerFields">
               <legend class="screen-reader-only">Answer and explanation</legend>
-              <div class="practice-mode-tabs" aria-label="Answer mode">
-                <button type="button" class="is-active" data-practice-mode="free">Free answer</button>
-                <button type="button" data-practice-mode="template">Keyword blanks</button>
-                <button type="button" data-practice-mode="outline">Answer frame</button>
+              <div class="practice-mode-tabs" role="group" aria-label="Answer mode">
+                <button type="button" class="is-active" data-practice-mode="free" aria-pressed="true">Free answer</button>
+                <button type="button" data-practice-mode="template" aria-pressed="false">Keyword blanks</button>
+                <button type="button" data-practice-mode="outline" aria-pressed="false">Answer frame</button>
               </div>
               <label for="practiceAnswer">Your answer</label>
               <div class="practice-template" id="practiceTemplate" hidden></div>
               <div class="keyword-input-grid" id="keywordInputGrid" hidden></div>
+              <div id="practiceStructuredFields" hidden></div>
               <textarea id="practiceAnswer" rows="8" placeholder="Write your exam-style answer here..."></textarea>
               <div class="practice-actions">
                 <button class="practice-submit" id="practiceSubmitButton" type="submit">Check answer</button>
@@ -397,6 +414,6 @@
     </div>
 
     <script src="/assets/paperlens-data.js?v=grounded-viewer-1"></script>
-    <script src="/app.js?v=grounded-viewer-1"></script>
+    <script src="/app.js?v=practice-workbench-1"></script>
   </body>
 </html>
