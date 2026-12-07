@@ -76,7 +76,9 @@ const syllabusDisplayGroups = [
   }
 ];
 
-const accessStorageKey = "paperlensAccess";
+const finderReturnKey = "paperlensFinderReturnV1";
+const finderReturnPath = "/index.html#question-finder";
+const finderReturnMaxAge = 10 * 60 * 1000;
 const practiceProgressStorageKey = "paperlensPracticeProgressV2";
 const questionSuggestionHistoryStorageKey = "paperlensSuccessfulQuestionSearchHistoryV2";
 const syllabusPaperConfigs = {
@@ -107,18 +109,23 @@ const state = {
   activePracticePartIndex: 0,
   activePracticeMode: "free",
   activeTemplateKeywords: [],
-  auth: loadAccessState()
+  auth: { loggedIn: false, purchased: false, user: null }
 };
 
 const $ = (id) => document.getElementById(id);
 let sectionQuestionIndexRequest;
 let questionFinderRequest = 0;
 let questionFinderLoading = false;
+let unlockedQuestionsRequest = 0;
+let practiceAuthQuestionId = "";
+let practiceReturnTop = 0;
 let practiceRequest = 0;
 let practiceReviewRequest = 0;
 let practiceOpenRequest = 0;
 let practiceAccountScope = null;
 let practiceAccountReady;
+let accountRequest = 0;
+let accountRefresh;
 let showFullPracticeQuestion = false;
 const practiceProgress = new Map();
 const modalLayers = [];
@@ -138,7 +145,6 @@ $("exportCsv")?.addEventListener("click", () => download("paperlens-checklist.cs
 $("exportJson")?.addEventListener("click", () => download("paperlens-checklist.json", JSON.stringify(state.checklist, null, 2), "application/json"));
 $("expandChapter")?.addEventListener("click", () => setChapterDetails(true));
 $("collapseChapter")?.addEventListener("click", () => setChapterDetails(false));
-$("loginForm")?.addEventListener("submit", handleLoginSubmit);
 $("logoutButton")?.addEventListener("click", logoutAccess);
 $("knowledgeSearch")?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -173,6 +179,11 @@ $("pastPaper9618Filter")?.addEventListener("change", () => renderPastPaperArchiv
 $("questionImageCloseButton")?.addEventListener("click", closeQuestionImageModal);
 $("paperCloseButton")?.addEventListener("click", closePaperModal);
 $("practiceCloseButton")?.addEventListener("click", closePracticeModal);
+$("practiceReturnToResults")?.addEventListener("click", closePracticeModal);
+$("practiceAuthGate")?.addEventListener("click", event => {
+  const link = event.target.closest("[data-finder-auth]");
+  if (link && practiceAuthQuestionId) saveFinderReturn(practiceAuthQuestionId);
+});
 $("practiceForm")?.addEventListener("submit", submitPracticeAnswer);
 $("practiceExplainButton")?.addEventListener("click", () => requestPracticeReview("explain"));
 $("practiceFeedback")?.addEventListener("click", (event) => {
@@ -359,25 +370,6 @@ function chapterSectionList(chapter, syllabusId = defaultSyllabusId, paperKey = 
   `;
 }
 
-function loadAccessState() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(accessStorageKey) || "{}");
-    return {
-      loggedIn: false,
-      purchased: false,
-      user: null,
-      ...stored,
-      purchased: false
-    };
-  } catch {
-    return { loggedIn: false, purchased: false, user: null };
-  }
-}
-
-function saveAccessState() {
-  localStorage.setItem(accessStorageKey, JSON.stringify(state.auth));
-}
-
 function hasFullAccess() {
   return Boolean(state.auth.loggedIn && state.auth.purchased);
 }
@@ -396,47 +388,23 @@ function lockedOverlay(message) {
   `;
 }
 
-function handleLoginSubmit(event) {
-  event.preventDefault();
-  const username = $("usernameInput")?.value.trim() || "";
-  const email = $("emailInput")?.value.trim() || "";
-  const password = $("passwordInput")?.value || "";
-
-  if (!username || !email || password.length < 6) {
-    updateLoginMessage("Please enter a username, valid email and at least 6 password characters.");
-    return;
-  }
-
-  state.auth = {
-    ...state.auth,
-    loggedIn: true,
-    user: { username, email }
-  };
-  saveAccessState();
-  updateLoginMessage("Logged in. Buy lifetime access to unlock every checklist and paper.");
-  applyAccessState();
-}
-
 async function logoutAccess() {
   try {
-    await fetch("/api/auth/logout", {
+    const response = await fetch("/api/auth/logout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({})
     });
-  } catch {}
-
-  state.auth = { loggedIn: false, purchased: false, user: null };
-  practiceAccountScope = "guest";
-  saveAccessState();
-  $("loginForm")?.reset();
-  updateLoginMessage("You are signed out. Preview mode is active.");
-  refreshAccessControlledContent();
-}
-
-function updateLoginMessage(message) {
-  const messageNode = $("loginMessage");
-  if (messageNode) messageNode.textContent = message;
+    if (!response.ok && response.status !== 401) throw new Error("Logout failed");
+  } catch {
+    const status = $("accountStatus");
+    if (status) status.textContent = "Could not log out. Try again.";
+    return;
+  }
+  accountRequest++;
+  discardFinderReturn();
+  acceptAccount(null);
+  loadQuestionFinderAccess();
 }
 
 function applyAccessState() {
@@ -451,38 +419,58 @@ function refreshAccessControlledContent() {
   renderPastPaperArchive("pastPaperArchive9618", "caie-as-a-level-9618");
   renderSyllabusChecklists();
   applyAccessState();
-  loadQuestionFinderAccess();
+}
+
+function acceptAccount(user, access) {
+  const changed = state.auth.user?.id !== user?.id || state.auth.purchased !== Boolean(user?.purchased);
+  if (changed && practiceAccountScope !== null) {
+    resetPracticeAccountView();
+    unlockedQuestionsRequest++;
+    state.questionAccess = null;
+    renderUnlockedQuestions([]);
+    resetQuestionFinderResults();
+  }
+  state.auth = { loggedIn: Boolean(user?.id), purchased: Boolean(user?.purchased), user: user || null };
+  practiceAccountScope = user?.id ? `user:${user.id}` : "guest";
+  if (changed) refreshAccessControlledContent();
+  else applyAccessState();
+  if (access) renderQuestionFinderAccess(access);
+  if (state.auth.loggedIn) loadUnlockedQuestions();
 }
 
 async function syncAuthStateFromServer() {
+  if (!window.location.protocol.startsWith("http")) return;
+  const request = ++accountRequest;
   try {
-    const response = await fetch("/api/auth/session", {
+    const response = await fetch("/api/auth/bootstrap", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({}),
       signal: window.AbortSignal?.timeout(8000)
     });
-    if (!response.ok) {
-      state.auth = { loggedIn: false, purchased: false, user: null };
-      if (response.status === 401) practiceAccountScope = "guest";
-      saveAccessState();
-      refreshAccessControlledContent();
-      return;
-    }
-    const data = await response.json();
-    practiceAccountScope = data.user?.id ? `user:${data.user.id}` : null;
-    state.auth = {
-      ...state.auth,
-      loggedIn: true,
-      purchased: Boolean(data.user.purchased),
-      user: data.user
-    };
-    saveAccessState();
-    refreshAccessControlledContent();
-    loadQuestionFinderAccess();
+    if (!response.ok) throw new Error("Account verification failed");
+    const { user, access } = await response.json();
+    if (request !== accountRequest) return;
+    if (!user) discardFinderReturn();
+    acceptAccount(user, access);
   } catch {
-    updateAccountUi();
+    if (request !== accountRequest) return;
+    acceptAccount(null);
+    const status = $("accountStatus");
+    if (status) status.textContent = "Could not verify account";
   }
+}
+
+function refreshAccountOnReturn() {
+  if (accountRefresh) return accountRefresh;
+  const checking = syncAuthStateFromServer();
+  practiceAccountReady = accountRefresh = checking;
+  if (state.auth.loggedIn) document.body.classList.add("is-revalidating-account");
+  checking.finally(() => {
+    accountRefresh = undefined;
+    document.body.classList.remove("is-revalidating-account");
+  });
+  return checking;
 }
 
 function updateAccountUi() {
@@ -988,8 +976,14 @@ renderKnowledgeSearchResults("");
 renderQuestionFinderResults("");
 renderQuestionFinderSuggestions();
 renderSidebarNav();
-practiceAccountReady = syncAuthStateFromServer();
-loadQuestionFinderAccess();
+refreshAccountOnReturn().then(restoreFinderReturn);
+window.addEventListener("pageshow", event => {
+  if (event.persisted) refreshAccountOnReturn();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refreshAccountOnReturn();
+});
+window.addEventListener("focus", refreshAccountOnReturn);
 document.querySelectorAll(".nav-toggle[data-href]").forEach((toggle) => {
   toggle.addEventListener("click", handleNavToggleClick);
 });
@@ -1286,24 +1280,23 @@ function exactQuestionFinderId(value) {
 }
 
 async function findExactQuestion(questionId) {
-  try {
-    const { question } = await questionApi("/api/question-viewer", { questionId });
-    if (!question) return { matches: [] };
-    const scope = question.assessmentScopes?.find(part => part.scopeId === questionId || part.questionId === questionId);
-    return { matches: [{
-      ...question, viewerQuestionId: questionId, isExact: true,
-      ...(scope?.prompt && { excerpt: scope.prompt, matchedReference: scope.printedReference, matchedMarks: scope.marks })
-    }] };
-
-  } catch (error) {
-    // An exact lookup can establish a trial result through the normal search
-    // route. Anonymous users can see the summary and log in to open it.
-    if (![401, 403].includes(error.status)) throw error;
-    const [syllabus, , , component] = questionId.split("-");
-    const syllabusId = syllabus === "9618" ? advancedSyllabusId : defaultSyllabusId;
-    const payload = await findQuestionMatchesFromApi(questionId, [syllabusId], [Number(component[0])]);
-    return { ...payload, matches: (payload.matches || []).map(match => ({ ...match, viewerQuestionId: questionId })) };
+  if (state.auth.loggedIn) {
+    try {
+      const { question } = await questionApi("/api/question-viewer", { questionId });
+      if (!question) return { matches: [] };
+      const scope = question.assessmentScopes?.find(part => part.scopeId === questionId || part.questionId === questionId);
+      return { matches: [{
+        ...question, viewerQuestionId: questionId, isExact: true,
+        ...(scope?.prompt && { excerpt: scope.prompt, matchedReference: scope.printedReference, matchedMarks: scope.marks })
+      }] };
+    } catch (error) {
+      if (![401, 403].includes(error.status)) throw error;
+    }
   }
+  const [syllabus, , , component] = questionId.split("-");
+  const syllabusId = syllabus === "9618" ? advancedSyllabusId : defaultSyllabusId;
+  const payload = await findQuestionMatchesFromApi(questionId, [syllabusId], [Number(component[0])]);
+  return { ...payload, matches: (payload.matches || []).map(match => ({ ...match, viewerQuestionId: questionId })) };
 }
 
 function setQuestionFinderLoading(isLoading) {
@@ -1373,6 +1366,8 @@ async function renderQuestionFinderResults(query) {
 
   let payload;
   try {
+    await practiceAccountReady;
+    if (request !== questionFinderRequest) return [];
     payload = exact
       ? await findExactQuestion(exact)
       : await findQuestionMatchesFromApi(trimmed, syllabusIds, paperNumber ? [paperNumber] : undefined);
@@ -1387,8 +1382,15 @@ async function renderQuestionFinderResults(query) {
 
   if (request !== questionFinderRequest) return [];
   setQuestionFinderLoading(false);
+  return displayFinderResults(payload, { exact, trimmed, paperNumber, syllabusIds });
+}
+
+function displayFinderResults(payload, { exact, trimmed, paperNumber, syllabusIds }) {
+  const status = $("questionFinderStatus");
+  const resultsContainer = $("questionFinderResults");
   const matches = sortQuestionMatches((payload.matches || []).filter(match => exact || match.assessmentStatus !== withdrawnStatus));
-  if (payload.access) renderQuestionFinderAccess(payload.access);
+  if (payload.access) applyFinderAccess(payload.access);
+  if (payload.trialConsumed) loadUnlockedQuestions();
   state.questionMatches = matches;
   const scopeNotice = exact && matches.length ? useExactQuestionFinderScope(exact) : "";
   if (matches.length) {
@@ -1578,8 +1580,16 @@ async function loadQuestionFinderAccess() {
       body: JSON.stringify({})
     });
     if (!response.ok) return;
-    renderQuestionFinderAccess(await response.json());
+    applyFinderAccess(await response.json());
   } catch {}
+}
+
+function applyFinderAccess(access) {
+  if (state.auth.loggedIn && !access.loggedIn) {
+    accountRequest++;
+    discardFinderReturn();
+    acceptAccount(null, access);
+  } else renderQuestionFinderAccess(access);
 }
 
 function renderQuestionFinderAccess(access) {
@@ -1596,8 +1606,8 @@ function renderQuestionFinderAccess(access) {
   section?.classList.toggle("is-search-locked", searchLocked);
 
   if (!access.loggedIn) {
-    if (title) title.textContent = "Sign in to start";
-    if (detail) detail.textContent = "Two successful searches are included. Additional access is not currently available.";
+    if (title) title.textContent = "Search as a guest";
+    if (detail) detail.textContent = "Log in or sign up to open questions. Two successful searches are included.";
   } else if (access.purchased) {
     if (title) title.textContent = "Full Question Finder access";
     if (detail) detail.textContent = "Unlimited syllabus searches, previews, and answer practice.";
@@ -1606,11 +1616,162 @@ function renderQuestionFinderAccess(access) {
     if (detail) detail.textContent = "A search is counted only when at least one question is shown.";
   } else {
     if (title) title.textContent = "Free searches complete";
-    if (detail) detail.textContent = "Additional access is not currently available.";
+    if (detail) detail.textContent = "You can still open questions from your two searches.";
+    const unlocked = $("questionFinderUnlocked");
+    if (unlocked && bar && !bar.dataset.openedHistory) {
+      unlocked.open = true;
+      bar.dataset.openedHistory = "true";
+    }
   }
 
   if (loginLink) loginLink.hidden = Boolean(access.loggedIn);
+  if (!access.loggedIn && bar) delete bar.dataset.openedHistory;
   updateQuestionFinderControls();
+}
+
+async function loadUnlockedQuestions() {
+  if (!state.auth.user?.id) return;
+  const request = ++unlockedQuestionsRequest;
+  try {
+    const response = await fetch("/api/question-finder/unlocked", { cache: "no-store" });
+    if (request !== unlockedQuestionsRequest) return;
+    if (response.status === 401) {
+      renderUnlockedQuestions([]);
+      return;
+    }
+    if (response.ok) {
+      const payload = await response.json();
+      if (request === unlockedQuestionsRequest) renderUnlockedQuestions(payload.matches || []);
+    }
+  } catch {}
+}
+
+function renderUnlockedQuestions(matches) {
+  const panel = $("questionFinderUnlocked");
+  const list = $("questionFinderUnlockedList");
+  if (!panel || !list) return;
+  panel.hidden = !matches.length;
+  if (!matches.length && !state.questionAccess?.loggedIn) panel.open = false;
+  const count = $("questionFinderUnlockedCount");
+  if (count) count.textContent = matches.length ? ` · ${matches.length}` : "";
+  list.innerHTML = matches.map(match => `
+    <li>
+      <div><strong>${escapeHtml(match.source || match.id)}</strong><p>${escapeHtml(questionCardSummary(match))}</p></div>
+      <button class="question-practice-button" type="button" data-question-practice-id="${escapeHtml(match.id)}"
+        aria-label="${escapeHtml(`Open ${match.source || match.id}`)}">Open</button>
+    </li>
+  `).join("");
+}
+
+function rootFinderQuestionId(scopeId) {
+  return String(scopeId || "").match(/^(?:0478|9618)-[MSW]\d{2}-QP-[1-4][1-3]-Q[1-9]\d*/)?.[0] || "";
+}
+
+function saveFinderReturn(scopeId) {
+  const questionId = rootFinderQuestionId(scopeId);
+  const input = $("questionFinderInput");
+  const query = input?.value.trim() || scopeId;
+  if (!questionId || exactQuestionFinderId(scopeId) !== scopeId || query.length > 500) return;
+  const intent = {
+    version: 1, createdAt: Date.now(), returnTo: finderReturnPath,
+    query, syllabusIds: selectedQuestionSyllabusIds(), paper: $("questionFinderPaper")?.value || "",
+    questionId, scopeId, cardTop: practiceReturnTop,
+  };
+  try {
+    sessionStorage.setItem(finderReturnKey, JSON.stringify(intent));
+  } catch {}
+}
+
+function discardFinderReturn() {
+  try {
+    sessionStorage.removeItem(finderReturnKey);
+  } catch {}
+}
+
+function readFinderReturn() {
+  let intent;
+  try {
+    intent = JSON.parse(sessionStorage.getItem(finderReturnKey) || "null");
+  } catch {}
+  discardFinderReturn();
+  if (!intent || intent.version !== 1 || intent.returnTo !== finderReturnPath ||
+      typeof intent.query !== "string" || !intent.query.trim() || intent.query.length > 500 ||
+      !Array.isArray(intent.syllabusIds) || !intent.syllabusIds.length ||
+      intent.syllabusIds.some(id => ![defaultSyllabusId, advancedSyllabusId].includes(id)) ||
+      !["", "1", "2", "3", "4"].includes(intent.paper) ||
+      typeof intent.scopeId !== "string" || exactQuestionFinderId(intent.scopeId) !== intent.scopeId ||
+      rootFinderQuestionId(intent.scopeId) !== intent.questionId) return null;
+  const age = typeof intent.createdAt === "number" ? Date.now() - intent.createdAt : NaN;
+  return { ...intent, expired: !Number.isFinite(age) || age < 0 || age >= finderReturnMaxAge };
+}
+
+async function restoreFinderReturn() {
+  if (!state.auth.loggedIn || window.location.hash !== "#question-finder") return;
+  const intent = readFinderReturn();
+  const input = $("questionFinderInput");
+  const status = $("questionFinderStatus");
+  if (!intent || !input || !status) return;
+  input.value = intent.query;
+  document.querySelectorAll(".question-syllabus-input").forEach(choice => {
+    choice.checked = intent.syllabusIds.includes(choice.value);
+  });
+  const picker = $("questionFinderPaper");
+  if (picker) picker.value = intent.paper;
+  updateQuestionFinderPaperOptions();
+  renderQuestionFinderSuggestions();
+  if (intent.expired) {
+    status.textContent = "Your return link expired. Your search is ready to run again.";
+    input.focus({ preventScroll: true });
+    return;
+  }
+
+  resetQuestionFinderResults();
+  const request = questionFinderRequest;
+  const opening = practiceOpenRequest;
+  const returning = () => request === questionFinderRequest && opening === practiceOpenRequest &&
+    window.location.hash === "#question-finder";
+  setQuestionFinderLoading(true);
+  status.textContent = "Restoring your questions…";
+  try {
+    const paperNumber = Number(picker?.value);
+    const payload = await questionApi("/api/question-finder/resume", {
+      query: intent.query, syllabusIds: intent.syllabusIds,
+      paperNumbers: paperNumber ? [paperNumber] : undefined, questionId: intent.scopeId
+    });
+    if (request !== questionFinderRequest) return;
+    setQuestionFinderLoading(false);
+    if (!returning()) {
+      status.textContent = "Your search is ready to run.";
+      return;
+    }
+    const matches = displayFinderResults(payload, {
+      exact: exactQuestionFinderId(intent.query), trimmed: intent.query, paperNumber, syllabusIds: intent.syllabusIds
+    });
+    if (!matches.some(match => match.id === intent.questionId)) {
+      status.textContent = "This question is no longer available from your search.";
+      return;
+    }
+    const trigger = [...$("questionFinderResults").querySelectorAll("[data-question-card]")].find(card =>
+      card.dataset.questionCard === intent.questionId)?.querySelector("[data-question-practice-id]");
+    if (trigger) {
+      const variants = trigger.closest("details");
+      if (variants) variants.open = true;
+      const top = Math.min(Math.max(0, Number(intent.cardTop) || 0), (window.innerHeight || 0) / 2);
+      window.scrollBy?.({ top: trigger.getBoundingClientRect().top - top, behavior: "instant" });
+    }
+    await openPracticeQuestion(intent.scopeId, trigger || input);
+  } catch (error) {
+    if (request !== questionFinderRequest) return;
+    setQuestionFinderLoading(false);
+    if (!returning()) {
+      status.textContent = "Your search is ready to run.";
+      return;
+    }
+    status.textContent = error.status === 402 || error.status === 403
+      ? "This question is outside your unlocked searches. You can still reopen questions from your trial history."
+      : "Could not restore your question. Your search is ready to run again.";
+    input.focus({ preventScroll: true });
+  }
 }
 
 function questionCardSourceText(match) {
@@ -1623,7 +1784,7 @@ function questionCardTitle(match) {
   const leaf = match.matchedReference;
   if (!leaf) return question;
   if (leaf.startsWith("(")) return `${question}${leaf}`;
-  return /^d+/.test(leaf) ? `Q${leaf}` : leaf;
+  return /^\d+/.test(leaf) ? `Q${leaf}` : leaf;
 }
 
 function questionCardSummary(match) {
@@ -2182,7 +2343,7 @@ function questionResultMarkup(match) {
             ${!withdrawn && Number.isFinite(match.matchedMarks) ? `<span>${match.matchedMarks} mark${match.matchedMarks === 1 ? "" : "s"}</span>` : ""}
           </div>
         </div>
-        <button class="question-practice-button" type="button" data-question-practice-id="${escapeHtml(match.viewerQuestionId || match.matchedScopeId || match.id)}">${withdrawn ? "View official notice" : completed ? "Review" : "Open question"}</button>
+        <button class="question-practice-button" type="button" data-question-practice-id="${escapeHtml(match.viewerQuestionId || match.selectedScopeId || match.matchedScopeId || match.id)}">${withdrawn ? "View official notice" : completed ? "Review" : "Open question"}</button>
       </div>
       ${questionPdfUrl ? `<button class="question-preview-button" type="button" data-question-preview-pdf-url="${escapeHtml(questionPdfUrl)}"><span>Open original question paper</span></button>` : ""}
     </article>
@@ -2192,7 +2353,10 @@ function questionResultMarkup(match) {
 async function handleQuestionPracticeClick(event) {
   const button = event.target.closest("[data-question-practice-id]");
   if (!button) return;
-  const questionId = button.dataset.questionPracticeId;
+  await openPracticeQuestion(button.dataset.questionPracticeId, button);
+}
+
+async function openPracticeQuestion(questionId, trigger, { expired = false } = {}) {
   const request = ++practiceOpenRequest;
   const modal = $("practiceModal");
   if (!modal) return;
@@ -2211,27 +2375,63 @@ async function handleQuestionPracticeClick(event) {
       $(id).hidden = true;
     }
     $("practiceAnswerFields").disabled = true;
-    showModalLayer("practiceModal", "practice-modal-open", $("practiceTitle"), button);
+    showPracticeAuthGate(false);
+    showModalLayer("practiceModal", "practice-modal-open", $("practiceTitle"), trigger);
   }
   setPracticeStatus("Loading the question…");
   try {
-    const cached = state.questionMatches.find(match =>
-      (match.viewerQuestionId || match.id) === questionId && Array.isArray(match.assessmentScopes));
-    const [question] = await Promise.all([
-      cached || questionApi("/api/question-viewer", { questionId }).then(payload => payload.question),
-      practiceAccountReady
-    ]);
+    await practiceAccountReady;
+    if (request !== practiceOpenRequest) return;
+    if (!state.auth.loggedIn) {
+      promptForPracticeAccount(questionId, trigger, expired);
+      return;
+    }
+    const { question } = await questionApi("/api/question-viewer", { questionId });
     if (!question) throw new Error("The question could not be loaded.");
     if (request === practiceOpenRequest) {
       openPracticeModal(question);
       $("practiceTitle").focus({ preventScroll: true });
     }
   } catch (error) {
-    if (request === practiceOpenRequest) setPracticeStatus(error.message || "The question could not be loaded.", true);
+    if (request !== practiceOpenRequest) return;
+    if (error.status === 401) {
+      accountRequest++;
+      discardFinderReturn();
+      acceptAccount(null, { loggedIn: false, purchased: false, canSearch: false });
+      await openPracticeQuestion(questionId, trigger?.isConnected ? trigger : $("questionFinderInput"), { expired: true });
+      return;
+    }
+    const message = error.status === 403
+      ? "This question is outside your unlocked searches. Try a search or reopen a question from your trial history."
+      : error.message || "The question could not be loaded.";
+    setPracticeStatus(message, true);
   }
 }
 
+function showPracticeAuthGate(visible) {
+  const gate = $("practiceAuthGate");
+  const layout = $("practiceWorkArea");
+  if (gate) {
+    gate.hidden = !visible;
+    gate.closest(".practice-dialog")?.classList.toggle("is-auth-gate", visible);
+  }
+  if (layout) layout.hidden = visible;
+  if (!visible) practiceAuthQuestionId = "";
+}
+
+function promptForPracticeAccount(questionId, trigger, expired = false) {
+  practiceAuthQuestionId = questionId;
+  practiceReturnTop = trigger?.getBoundingClientRect().top ?? 0;
+  $("practiceTitle").textContent = "Log in to practise";
+  $("practiceAuthMessage").textContent = expired
+    ? "Your session ended. Log in to pick up this question."
+    : "Log in or create an account to open this question. We’ll bring you back to your search.";
+  showPracticeAuthGate(true);
+  $("practiceTitle").focus({ preventScroll: true });
+}
+
 function openPracticeModal(question) {
+  showPracticeAuthGate(false);
   practiceRequest++;
   showFullPracticeQuestion = false;
   state.activePracticeQuestion = question;
@@ -2256,11 +2456,33 @@ function openPracticeModal(question) {
 
 function closePracticeModal() {
   if (!hideModalLayer("practiceModal", "practice-modal-open")) return;
+  showPracticeAuthGate(false);
   practiceRequest++;
   practiceOpenRequest++;
   state.activePracticeQuestion = null;
   state.activePracticeParts = [];
   state.activePracticePartIndex = 0;
+}
+
+function resetPracticeAccountView() {
+  if (modalLayers.some(layer => layer.id === "practiceModal")) {
+    if (modalLayers.at(-1).id === "questionImageModal") closeQuestionImageModal();
+    if (modalLayers.at(-1).id === "paperModal") closePaperModal();
+    closePracticeModal();
+  }
+  practiceRequest++;
+  practiceOpenRequest++;
+  practiceReviewRequest++;
+  state.activePracticeQuestion = null;
+  state.activePracticeParts = [];
+  state.activePracticePartIndex = 0;
+  const answer = $("practiceAnswer");
+  if (answer) answer.value = "";
+  for (const id of ["practiceCanonicalContent", "practiceSchemeContent", "practiceRelatedContent", "practiceFeedback",
+    "practiceStructuredFields", "keywordInputGrid", "practiceTemplate", "practiceQuestionText", "practicePartList"]) {
+    const element = $(id);
+    if (element) element.replaceChildren?.();
+  }
 }
 
 function practicePartsForQuestion(question) {
@@ -2641,6 +2863,7 @@ async function submitPracticeAnswer(event) {
 }
 
 async function requestPracticeReview(task) {
+  await practiceAccountReady;
   const question = state.activePracticeQuestion;
   const part = activePracticePart();
   if (!question || !part?.scopeId) return;

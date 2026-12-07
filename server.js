@@ -43,6 +43,7 @@ const syllabusPaperConfigs = {
 };
 const questionFinderTrialLimit = 2;
 const questionFinderResultLimit = 100;
+const questionFinderIdPattern = /^(?:0478|9618)-[MSW]\d{2}-QP-[1-4][1-3]-Q[1-9]\d*(?:-[A-Z0-9]+)*$/;
 const sessionCookieName = "paperlens_session";
 const sessionMaxAgeSeconds = 60 * 60 * 24 * 7;
 const runtimeEnvironment = resolveRuntimeEnvironment(process.env);
@@ -117,6 +118,22 @@ async function handleRequest(req, res) {
       const user = await optionalAuthenticatedUser(req);
       if (user) assertTrustedOrigin(req);
       sendJson(res, await questionFinderAccess(user));
+      return;
+    }
+
+    if (url.pathname === "/api/question-finder/unlocked" && req.method === "GET") {
+      markAccountResponse(res);
+      const user = await requireAuthenticatedUser(req);
+      sendJson(res, await unlockedQuestionFinder(user));
+      return;
+    }
+
+    if (url.pathname === "/api/question-finder/resume" && req.method === "POST") {
+      markAccountResponse(res);
+      const user = await requireAuthenticatedUser(req);
+      assertTrustedOrigin(req);
+      const body = await readJsonBody(req);
+      sendJson(res, await resumeQuestionFinder(body, user));
       return;
     }
 
@@ -207,6 +224,19 @@ async function handleRequest(req, res) {
       const result = await loginUser(body);
       await setSessionCookie(res, result.user.id, req);
       sendJson(res, result);
+      return;
+    }
+
+    if (url.pathname === "/api/auth/bootstrap" && req.method === "POST") {
+      markAccountResponse(res);
+      const user = await optionalAuthenticatedUser(req);
+      if (user) assertTrustedOrigin(req);
+      const access = await questionFinderAccess(user);
+      const account = user ? publicUser(user) : null;
+      sendJson(res, {
+        user: account && { id: account.id, username: account.username, purchased: access.purchased },
+        access
+      });
       return;
     }
 
@@ -533,7 +563,7 @@ async function questionFinderAccess(user = null) {
   };
 }
 
-async function searchQuestionFinder(body = {}, user = null) {
+function questionFinderSelection(body) {
   const query = String(body.query || "").trim();
   const syllabusIds = normaliseSyllabusIds(body.syllabusIds);
   if (!query) throwHttpError("Enter a knowledge point.", 400);
@@ -544,63 +574,150 @@ async function searchQuestionFinder(body = {}, user = null) {
   if (body.paperNumbers !== undefined && !syllabusIds.includes("caie-as-a-level-9618") &&
       paperNumbers.some(number => number > 2)) throwHttpError("Papers 3 and 4 require AS & A Level 9618.", 400);
   const questionId = canonicalQuestionIdentifier(query);
-  const exact = /^(?:0478|9618)-[MSW]\d{2}-QP-[1-4][1-3]-Q[1-9]\d*(?:-[A-Z0-9]+)*$/.test(questionId);
+  const exact = questionFinderIdPattern.test(questionId);
+  const lookup = exact ? questionId : query;
+  return { query, lookup, syllabusIds, paperNumbers, exact, key: questionFinderSearchKey(lookup, syllabusIds, paperNumbers) };
+}
+
+async function questionFinderResults({ lookup, syllabusIds, paperNumbers, exact }) {
   const rag = await ragIndex();
   const found = rag
-    ? await findCanonicalMatches(rag, exact ? questionId : query, syllabusIds, paperNumbers, exact)
-    : findLegacyFinderMatches(exact ? questionId : query, syllabusIds, paperNumbers, exact);
-  const { matches } = found;
-  if (rag && (matches.length || found.recommendations.length)) {
+    ? await findCanonicalMatches(rag, lookup, syllabusIds, paperNumbers, exact)
+    : findLegacyFinderMatches(lookup, syllabusIds, paperNumbers, exact);
+  if (rag && (found.matches.length || found.recommendations.length)) {
     const candidate = await localPhaseBCandidate();
     if (candidate) {
-      for (const match of [...matches, ...found.recommendations]) {
+      for (const match of [...found.matches, ...found.recommendations]) {
         match.sectionKeys = candidate.sectionKeysFor(match.id, match.selectedScopeId || match.matchedScopeId);
       }
     }
   }
+  return found;
+}
 
-  if (matches.length === 1 && matches[0].assessmentStatus === "WITHDRAWN_BY_SCHEME") {
-    return { ...found, trialConsumed: false, searchId: null, access: await questionFinderAccess(user) };
-  }
+function finderResultsPayload(found, access, searchId = null, trialConsumed = false) {
+  return { ...found, trialConsumed, searchId, access };
+}
 
-  if (!user) {
-    return {
-      ...found,
-      trialConsumed: false,
-      searchId: null,
-      access: await questionFinderAccess(null)
-    };
+function recordFinderSearch(found, { key, query, syllabusIds }, userId) {
+  return questionSearchStore.recordQuestionSearchWithQuota({
+    userId,
+    key,
+    query: normaliseSearchText(query),
+    syllabusIds,
+    questionIds: found.matches.map((match) => match.id),
+    resultCount: found.matches.length,
+    trialLimit: questionFinderTrialLimit
+  });
+}
+
+async function searchQuestionFinder(body = {}, user = null) {
+  const selection = questionFinderSelection(body);
+  const found = await questionFinderResults(selection);
+  if (!user || !found.matches.length ||
+      (found.matches.length === 1 && found.matches[0].assessmentStatus === "WITHDRAWN_BY_SCHEME")) {
+    return finderResultsPayload(found, await questionFinderAccess(user));
   }
 
   const dbUser = await userStore.findUserById(user.id);
   if (!dbUser) throwHttpError("Log in to use your two free Question Finder searches.", 401);
+  const recorded = await recordFinderSearch(found, selection, dbUser.id);
+  return finderResultsPayload(found, await questionFinderAccess(dbUser), recorded.search.id, recorded.trialConsumed);
+}
 
-  const key = questionFinderSearchKey(exact ? questionId : query, syllabusIds, paperNumbers);
-  if (!matches.length) {
-    return {
-      ...found,
-      trialConsumed: false,
-      searchId: null,
-      access: await questionFinderAccessForUser(dbUser)
-    };
+function trialQuestionIds(searches) {
+  return [...new Set(searches.filter(search => search.source === questionSearchStore.TRIAL_SEARCH_SOURCE)
+    .flatMap(search => search.questionIds || []).map(canonicalQuestionIdentifier))];
+}
+
+function finderMatchInSelection(match, { syllabusIds, paperNumbers }) {
+  return syllabusIds.includes(match.syllabusId) && paperNumbers.includes(match.paperNumber);
+}
+
+function historyQuestion(index, id) {
+  if (!questionFinderIdPattern.test(id)) return null;
+  const summary = index.getQuestionSummary(id);
+  return summary && summary.scopeId === summary.questionId && !summary.withdrawn ? summaryMatch(summary) : null;
+}
+
+async function unlockedQuestionFinder(user) {
+  const [searches, access] = await Promise.all([questionFinderSearches(user), questionFinderAccess(user)]);
+  const ids = trialQuestionIds(searches.slice().reverse());
+  if (!ids.length) return { matches: [], access };
+  const index = await ragIndex();
+  if (!index) throwHttpError("The verified question index is temporarily unavailable.", 503);
+  const matches = ids.flatMap(id => {
+    const match = historyQuestion(index, id);
+    if (!match) return [];
+    const { syllabusId, paper, paperNumber, ref, source, question } = match;
+    return [{ id, syllabusId, paper, paperNumber, ref, source, question: String(question || "").slice(0, 240) }];
+  });
+  return { matches, access };
+}
+
+async function finderReplayAccess(user) {
+  const [searches, access] = await Promise.all([questionFinderSearches(user), questionFinderAccess(user)]);
+  return { searches, access, unlocked: new Set(trialQuestionIds(searches)) };
+}
+
+async function restoreSavedFinderSearch(saved, selection, targetMatch, { access, unlocked }) {
+  const index = await ragIndex();
+  const ids = [...new Set((saved.questionIds || []).map(canonicalQuestionIdentifier))];
+  const matches = ids.flatMap(id => {
+    if (!access.purchased && !unlocked.has(id)) return [];
+    const match = id === targetMatch.id ? targetMatch : historyQuestion(index, id);
+    return match && match.assessmentStatus !== "WITHDRAWN_BY_SCHEME" && finderMatchInSelection(match, selection) ? [match] : [];
+  });
+  if (!matches.some(match => match.id === targetMatch.id)) {
+    throwHttpError("That question is no longer available in this saved search.", 403);
   }
 
-  const recorded = await questionSearchStore.recordQuestionSearchWithQuota({
-    userId: dbUser.id,
-    key,
-    query: normaliseSearchText(query),
-    syllabusIds,
-    questionIds: matches.map((match) => match.id),
-    resultCount: matches.length,
-    trialLimit: questionFinderTrialLimit
-  });
+  const candidate = await localPhaseBCandidate();
+  if (candidate) {
+    for (const match of matches) match.sectionKeys = candidate.sectionKeysFor(match.id, match.selectedScopeId);
+  }
+  return finderResultsPayload({ matches, recommendations: [], truncated: false }, access, saved.id);
+}
 
-  return {
-    ...found,
-    trialConsumed: recorded.trialConsumed,
-    searchId: recorded.search?.id || null,
-    access: await questionFinderAccessForUser(dbUser)
-  };
+async function resumeQuestionFinder(body, user) {
+  const selection = questionFinderSelection(body);
+  const scopeId = canonicalQuestionIdentifier(body.questionId || "");
+  if (!questionFinderIdPattern.test(scopeId)) throwHttpError("Choose a question from your original search.", 400);
+  if (selection.exact && selection.lookup !== scopeId) {
+    throwHttpError("That question or part does not match your original search.", 403);
+  }
+
+  const target = await canonicalQuestion(scopeId, true);
+  const targetMatch = scopedCatalogueQuestion(target);
+  if (!finderMatchInSelection(targetMatch, selection)) {
+    throwHttpError("That question is no longer available in this search.", 403);
+  }
+
+  const replay = await finderReplayAccess(user);
+  const { searches, access, unlocked } = replay;
+  const saved = searches.find(search => search.key === selection.key);
+  if (saved) return restoreSavedFinderSearch(saved, selection, targetMatch, replay);
+
+  const found = await questionFinderResults(selection);
+  const targetId = targetMatch.id;
+  const selected = found.matches.find(match => canonicalQuestionIdentifier(match.id) === targetId);
+  if (!selected) throwHttpError("That question is no longer available in this search.", 403);
+  Object.assign(selected, targetMatch);
+  if (access.purchased) return finderResultsPayload(found, access);
+  if (target.withdrawn || unlocked.has(targetId)) {
+    const entitled = match => match.id === targetId || unlocked.has(canonicalQuestionIdentifier(match.id));
+    return finderResultsPayload({
+      matches: found.matches.filter(entitled),
+      recommendations: found.recommendations.filter(entitled),
+      truncated: false
+    }, access);
+  }
+
+  const recorded = await recordFinderSearch(found, selection, user.id);
+  if (!recorded.search.createdNew) {
+    return restoreSavedFinderSearch(recorded.search, selection, targetMatch, await finderReplayAccess(user));
+  }
+  return finderResultsPayload(found, await questionFinderAccess(user), recorded.search.id, recorded.trialConsumed);
 }
 
 async function assertQuestionPdfAccess(body = {}, user) {
@@ -610,11 +727,7 @@ async function assertQuestionPdfAccess(body = {}, user) {
   if (access.hasPaidEntitlement) return;
 
   const requestedIds = Array.isArray(body.questionIds) ? body.questionIds.map(canonicalQuestionIdentifier) : [];
-  const allowedIds = new Set(
-    (await questionFinderSearches(user))
-      .filter((search) => search.source === questionSearchStore.TRIAL_SEARCH_SOURCE)
-      .flatMap((search) => search.questionIds || []).map(canonicalQuestionIdentifier)
-  );
+  const allowedIds = new Set(trialQuestionIds(await questionFinderSearches(user)));
   if (!requestedIds.length || requestedIds.some((id) => !allowedIds.has(id))) {
     throwHttpError("These questions are not part of one of your free searches.", 403);
   }
@@ -625,11 +738,7 @@ async function assertQuestionPreviewAccess(questionId, user) {
     trialLimit: questionFinderTrialLimit
   });
   if (access.hasPaidEntitlement) return;
-  const allowedIds = new Set(
-    (await questionFinderSearches(user))
-      .filter((search) => search.source === questionSearchStore.TRIAL_SEARCH_SOURCE)
-      .flatMap((search) => search.questionIds || []).map(canonicalQuestionIdentifier)
-  );
+  const allowedIds = new Set(trialQuestionIds(await questionFinderSearches(user)));
   if (!allowedIds.has(canonicalQuestionIdentifier(questionId))) throwHttpError("This question is not part of one of your free searches.", 403);
 }
 
@@ -735,18 +844,24 @@ function summaryMatch(summary, score, detail = {}) {
   };
 }
 
+function scopedCatalogueQuestion(result) {
+  const match = catalogueQuestion(result.record);
+  const scope = result.record.content.subQuestionStructure.find(item => item.questionId === result.scopeId);
+  return {
+    ...match,
+    selectedScopeId: result.scopeId,
+    sourceReferences: scopedSourceReferences(result.record, result.scopeId),
+    ...(scope?.prompt && { excerpt: scope.prompt, matchedReference: scope.printedReference, matchedMarks: scope.marks })
+  };
+}
+
 async function findCanonicalMatches(index, query, syllabusIds, paperNumbers, exact) {
   if (!paperNumbers.length) return { matches: [], recommendations: [], truncated: false };
   if (exact) {
     const result = index.getQuestion(query);
     if (!result) return { matches: [], recommendations: [], truncated: false };
-    const match = catalogueQuestion(result.record);
-    const selected = result.record.content.subQuestionStructure.find(scope => scope.questionId === result.scopeId);
-    const matches = syllabusIds.includes(match.syllabusId) && paperNumbers.includes(match.paperNumber)
-      ? [{ ...match, selectedScopeId: result.scopeId, isExact: true,
-        sourceReferences: scopedSourceReferences(result.record, result.scopeId),
-        ...(selected?.prompt && { excerpt: selected.prompt, matchedReference: selected.printedReference, matchedMarks: selected.marks }) }]
-      : [];
+    const match = scopedCatalogueQuestion(result);
+    const matches = finderMatchInSelection(match, { syllabusIds, paperNumbers }) ? [{ ...match, isExact: true }] : [];
     return { matches, recommendations: [], truncated: false };
   }
   const { matches, recommendations, truncated } = await index.searchDiscovery(query, {
@@ -899,23 +1014,6 @@ function normaliseStringList(value) {
 async function questionFinderSearches(user) {
   if (!user?.id) return [];
   return questionSearchStore.listQuestionSearches(user.id);
-}
-
-async function questionFinderAccessForUser(user) {
-  const state = await getQuestionFinderAccessState(user.id, {
-    trialLimit: questionFinderTrialLimit
-  });
-  return {
-    loggedIn: true,
-    purchased: state.hasPaidEntitlement,
-    hasPaidEntitlement: state.hasPaidEntitlement,
-    trialLimit: questionFinderTrialLimit,
-    used: state.trialUsed,
-    trialUsed: state.trialUsed,
-    remaining: state.hasPaidEntitlement ? null : state.trialRemaining,
-    trialRemaining: state.trialRemaining,
-    canSearch: state.canSearch
-  };
 }
 
 function normaliseSyllabusIds(value) {
@@ -1412,11 +1510,13 @@ async function enforceRemoteRateLimit(req, config) {
 function rateLimitConfig(pathname) {
   if (pathname.startsWith("/api/auth/")) return { name: "auth", limit: 30, windowMs: 60_000 };
   if (pathname.startsWith("/api/billing/")) return { name: "billing", limit: 60, windowMs: 60_000 };
-  if (pathname === "/api/question-search") return { name: "question-search", limit: 30, windowMs: 60_000 };
+  if (["/api/question-search", "/api/question-finder/resume"].includes(pathname)) {
+    return { name: "question-search", limit: 30, windowMs: 60_000 };
+  }
   if (["/api/grade-answer", "/api/explain-question"].includes(pathname)) {
     return { name: "grounded-ai-review", limit: 12, windowMs: 60_000 };
   }
-  if (["/api/question-viewer", "/api/similar-questions"].includes(pathname)) {
+  if (["/api/question-viewer", "/api/similar-questions", "/api/question-finder/unlocked"].includes(pathname)) {
     return { name: "question-viewer", limit: 60, windowMs: 60_000 };
   }
   return null;
@@ -1554,6 +1654,11 @@ function readJsonBody(req) {
       }
     });
   });
+}
+
+function markAccountResponse(res) {
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("Vary", "Cookie");
 }
 
 function sendJson(res, payload, status = 200) {

@@ -44,6 +44,8 @@ const element = () => {
 
 const sectionKey = "caie-igcse-0478:paper2:7.3";
 const requests = [];
+const sessionValues = new Map();
+const returnKey = "paperlensFinderReturnV1";
 let sectionResponse = { ok: true, json: async () => ({
   schemaVersion: 1,
   sections: { [sectionKey]: [{ questionId: "0478-M24-QP-22-Q8", scopeId: "0478-M24-QP-22-Q8" }] },
@@ -63,8 +65,19 @@ const context = {
     setItem() {},
     removeItem() {}
   },
+  sessionStorage: {
+    getItem: key => sessionValues.get(key) ?? null,
+    setItem: (key, value) => sessionValues.set(key, value),
+    removeItem: key => sessionValues.delete(key),
+  },
   fetch: async (url) => {
     requests.push(url);
+    if (url === "/api/auth/bootstrap") {
+      return { ok: true, json: async () => ({
+        user: null,
+        access: { loggedIn: false, purchased: false, remaining: 0, canSearch: false },
+      }) };
+    }
     return url === "/api/question-sections" ? sectionResponse : { ok: false, json: async () => ({}) };
   },
   getComputedStyle: () => ({ getPropertyValue: () => "0" }),
@@ -116,6 +129,10 @@ async function verifyLazyQuestionSections() {
   assert.equal(requests.some((url) => url.includes("/assets/question-index.json")), false,
     "startup should skip the frozen browser index");
   assert.equal(requests.includes("/api/question-sections"), false, "startup should skip section links");
+  await vm.runInContext("practiceAccountReady", context);
+  assert.equal(requests.filter(url => url === "/api/auth/bootstrap").length, 1);
+  assert.equal(requests.includes("/api/auth/session"), false, "guest initialization avoids protected session checks");
+  assert.equal(requests.includes("/api/question-finder/unlocked"), false, "never read history as a visitor");
 
   const renderSectionQuestionResults = vm.runInContext("renderSectionQuestionResults", context);
   const sectionBank = (key) => {
@@ -145,7 +162,32 @@ async function verifyLazyQuestionSections() {
   assert.match(unavailable.results.innerHTML, /Section links are unavailable/);
 }
 
-verifyLazyQuestionSections().catch((error) => {
+async function verifyFinderReturn() {
+  const read = vm.runInContext("readFinderReturn", context);
+  const title = vm.runInContext("questionCardTitle", context);
+  assert.equal(title({ id: "9618-S22-QP-41-Q3", matchedReference: "3(b)" }), "Q3(b)");
+  const intent = {
+    version: 1, returnTo: "/index.html#question-finder", createdAt: Date.now(), query: "circular queue",
+    syllabusIds: ["caie-as-a-level-9618"], paper: "4",
+    questionId: "9618-S22-QP-41-Q3", scopeId: "9618-S22-QP-41-Q3-B", cardTop: 200,
+  };
+  const supply = overrides => sessionValues.set(returnKey, JSON.stringify({ ...intent, ...overrides }));
+  supply({});
+  assert.equal(read().scopeId, intent.scopeId);
+  assert.equal(sessionValues.has(returnKey), false, "read only once");
+  assert.equal(read(), null);
+  supply({ createdAt: Date.now() - 11 * 60 * 1000 });
+  assert.equal(read().expired, true);
+  supply({ returnTo: "https://external.example/" });
+  assert.equal(read(), null);
+  supply({ scopeId: "9618-S22-QP-41-Q30-B" });
+  assert.equal(read(), null, "a different question's scope must be rejected");
+  supply({});
+  await vm.runInContext("syncAuthStateFromServer()", context);
+  assert.equal(read(), null, "returning to the site while still a guest abandons the auth continuation");
+}
+
+verifyLazyQuestionSections().then(verifyFinderReturn).catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });

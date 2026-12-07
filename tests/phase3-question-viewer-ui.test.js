@@ -16,6 +16,7 @@ function bootBrowser(respond = () => ({})) {
     disabled: false, open: false, isConnected: true,
     classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
     addEventListener() {}, append() {}, remove() {}, focus() {}, setAttribute() {}, removeAttribute() {},
+    replaceChildren() { this.innerHTML = ""; this.textContent = ""; },
     querySelector: () => null, querySelectorAll: () => [], closest: () => null, scrollIntoView() {},
     getBoundingClientRect: () => ({ top: 0, height: 0 })
   });
@@ -123,9 +124,8 @@ test("9618 has distinct theory and practical panels, correct syllabus coverage a
 
 test("finder sends selected paper filter, hides withdrawals in discovery and allows exact lookup", async () => {
   const available = gradedQuestion();
-  const browser = bootBrowser(url => {
-    if (url === "/api/question-search") return { matches: [available, withdrawn] };
-    if (url === "/api/question-viewer") return { question: withdrawn };
+  const browser = bootBrowser((url, body) => {
+    if (url === "/api/question-search") return { matches: body.query === withdrawn.id ? [withdrawn] : [available, withdrawn] };
     return {};
   });
   browser.getElementById("questionFinderPaper").value = "3";
@@ -137,7 +137,10 @@ test("finder sends selected paper filter, hides withdrawals in discovery and all
   assert.doesNotMatch(browser.getElementById("questionFinderResults").innerHTML, /WITHDRAWN|0478-S23/);
 
   await browser.run('renderQuestionFinderResults("0478-s23-qp-22-q5")');
-  assert.deepEqual(browser.requests.find(row => row.url === "/api/question-viewer").body, { questionId: withdrawn.id });
+  assert.deepEqual(browser.requests.filter(row => row.url === "/api/question-search").at(-1).body, {
+    query: withdrawn.id, syllabusIds: ["caie-igcse-0478"], paperNumbers: [2]
+  });
+  assert.equal(browser.requests.some(row => row.url === "/api/question-viewer"), false);
   assert.match(browser.getElementById("questionFinderResults").innerHTML, /Withdrawn · not assessed/);
 });
 
@@ -146,8 +149,7 @@ test("finder keeps only successful history, shows truncation and switches to a m
   const browser = bootBrowser((url, body) => {
     if (url === "/api/question-search") return body.query === "class"
       ? { matches: [question], truncated: true }
-      : { matches: [] };
-    if (url === "/api/question-viewer") return { question: withdrawn };
+      : { matches: body.query === withdrawn.id ? [withdrawn] : [] };
     return {};
   });
 
@@ -161,8 +163,8 @@ test("finder keeps only successful history, shows truncation and switches to a m
 
   browser.getElementById("questionFinderPaper").value = "4";
   await browser.run('renderQuestionFinderResults("0478/22/M/J/23 Q5")');
-  const request = browser.requests.find(entry => entry.url === "/api/question-viewer");
-  assert.equal(request.body.questionId, withdrawn.id);
+  const request = browser.requests.filter(entry => entry.url === "/api/question-search").at(-1);
+  assert.equal(request.body.query, withdrawn.id);
   assert.equal(browser.getElementById("questionFinderPaper").value, "2");
   assert.match(browser.getElementById("questionFinderStatus").textContent, /Search scope changed to 0478 · Paper 2/);
 });
@@ -181,6 +183,7 @@ test("historical exact lookup establishes the trial through search and opens the
   question.selectedScopeId = second;
   let found = false;
   const browser = bootBrowser(url => {
+    if (url === "/api/auth/bootstrap") return { user: { id: "verified-student", username: "Local test" } };
     if (url === "/api/question-search") {
       found = true;
       return { matches: [{ id: root, syllabusId: question.syllabusId, source: question.source }] };
@@ -199,6 +202,37 @@ test("historical exact lookup establishes the trial through search and opens the
   assert.match(browser.getElementById("practiceCanonicalContent").innerHTML, /Trace through the loop\./);
   assert.equal(browser.getElementById("practiceQuestionText").hidden, true);
   assert.equal(browser.getElementById("practiceQuestionText").textContent, "");
+});
+
+test("restored result cards reopen the official selected leaf", () => {
+  const browser = bootBrowser();
+  browser.context.match = { ...gradedQuestion(), selectedScopeId: "9618-S21-QP-31-Q3-A" };
+  assert.match(browser.run("questionResultMarkup(match)"), /data-question-practice-id="9618-S21-QP-31-Q3-A"/);
+});
+
+test("a late return response cannot open practice after the learner navigates away", async () => {
+  let finishReturn;
+  const result = new Promise(resolve => { finishReturn = resolve; });
+  const browser = bootBrowser(url => {
+    if (url === "/api/auth/bootstrap") return { user: { id: "verified-student" } };
+    if (url === "/api/question-finder/resume") return result;
+    return {};
+  });
+  await browser.run("practiceAccountReady");
+  const question = gradedQuestion();
+  browser.context.location.hash = "#question-finder";
+  browser.context.sessionStorage.setItem("paperlensFinderReturnV1", JSON.stringify({
+    version: 1, createdAt: Date.now(), returnTo: "/index.html#question-finder",
+    query: "trace table", syllabusIds: [question.syllabusId], paper: "3", questionId: question.id, scopeId: question.id + "-A"
+  }));
+  const resuming = browser.run("restoreFinderReturn()");
+  assert(browser.requests.some(({ url }) => url === "/api/question-finder/resume"));
+  browser.context.location.hash = "#as-a-level-9618";
+  finishReturn({ matches: [question] });
+  await resuming;
+  assert.equal(browser.requests.some(({ url }) => url === "/api/question-viewer"), false);
+  assert.equal(browser.run("questionFinderLoading"), false);
+  assert.equal(browser.run("state.activePracticeQuestion"), null);
 });
 
 test("canonical viewer preserves the ordered code, native tables, drawings, PDF pages and official rubric", () => {
@@ -301,7 +335,7 @@ test("the workbench waits for account identity before enabling draft entry", asy
   let confirmSession;
   const session = new Promise(resolve => { confirmSession = resolve; });
   const browser = bootBrowser(url => {
-    if (url === "/api/auth/session") return session;
+    if (url === "/api/auth/bootstrap") return session;
     if (url === "/api/question-viewer") return { question };
     return {};
   });
@@ -373,7 +407,7 @@ test("completion is account-bound and requires every gradable part", async () =>
   question.assessmentScopes.push(second, {
     ...first, questionId: question.id + "-C", printedReference: "(c)", gradingStatus: "VISUAL_MARK_SCHEME_REQUIRED"
   });
-  const browser = bootBrowser((url, body) => url === "/api/auth/session"
+  const browser = bootBrowser((url, body) => url === "/api/auth/bootstrap"
     ? { user: { id: "test-first", username: "Local test" } }
     : {
       status: "VERIFIED_SOURCE_REFERENCES", scopeId: body?.scopeId,
@@ -392,6 +426,45 @@ test("completion is account-bound and requires every gradable part", async () =>
   assert.equal(browser.run("isQuestionCompleted(question.id)"), true);
   assert.equal(browser.run('practiceAccountScope = "user:test-second"; isQuestionCompleted(question.id)'), false);
   assert.equal(browser.run('practiceAccountScope = "user:test-first"; isQuestionCompleted(question.id)'), true);
+});
+
+test("an expired viewer request opens a fresh sign-in gate for the same question", async () => {
+  const question = gradedQuestion();
+  const browser = bootBrowser(url => {
+    if (url === "/api/auth/bootstrap") return { user: { id: "expired-student" } };
+    if (url === "/api/question-viewer") return { httpStatus: 401 };
+    return {};
+  });
+  await browser.run("practiceAccountReady");
+  browser.context.question = question;
+  browser.context.trigger = browser.getElementById("questionFinderInput");
+  await browser.run("openPracticeQuestion(question.id, trigger)");
+  assert.equal(browser.getElementById("practiceModal").hidden, false);
+  assert.equal(browser.getElementById("practiceAuthGate").hidden, false);
+  assert.match(browser.getElementById("practiceAuthMessage").textContent, /Your session ended/);
+  assert.equal(browser.run("practiceAuthQuestionId"), question.id);
+  assert.equal(browser.run("practiceAccountScope"), "guest");
+});
+
+test("changing accounts closes the previous practice view and clears its displayed answer", async () => {
+  const question = gradedQuestion();
+  const browser = bootBrowser(url => {
+    if (url === "/api/auth/bootstrap") return { user: { id: "first-learner" } };
+    if (url === "/api/question-viewer") return { question };
+    return {};
+  });
+  await browser.run("practiceAccountReady");
+  browser.context.question = question;
+  browser.context.trigger = browser.getElementById("questionFinderInput");
+  await browser.run("openPracticeQuestion(question.id, trigger)");
+  browser.getElementById("practiceAnswer").value = "First account only.";
+  browser.getElementById("practiceFeedback").innerHTML = "Private feedback";
+  browser.run('acceptAccount({ id: "second-learner" });');
+  assert.equal(browser.getElementById("practiceModal").hidden, true);
+  assert.equal(browser.getElementById("practiceAnswer").value, "");
+  assert.equal(browser.getElementById("practiceFeedback").innerHTML, "");
+  assert.equal(browser.run("state.activePracticeQuestion"), null);
+  assert.equal(browser.run("practiceAccountScope"), "user:second-learner");
 });
 
 test("keyword checking preserves the positions of omitted answers", async () => {

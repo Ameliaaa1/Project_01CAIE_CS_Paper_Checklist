@@ -11,6 +11,7 @@ const WITHDRAWN = require("../data/human-gate2-withdrawal-review.json");
 const NORMAL = "9618-S23-QP-41-Q1";
 const VISUAL = "9618-S21-QP-31-Q3";
 const OTHER = "9618-S24-QP-42-Q9";
+const LOCKED = "9618-S26-QP-21-Q2";
 const SYLLABUS = "caie-as-a-level-9618";
 const MS_POINTS = "Award one mark for an appropriate declaration.";
 const nodeId = "native-print";
@@ -66,9 +67,9 @@ function record(questionId, { withdrawn = false, visual = false } = {}) {
   };
 }
 
-function fakeIndex() {
+function fakeIndex(onDiscovery) {
   const rows = [record(NORMAL), record(VISUAL, { visual: true }),
-    record(OTHER), record(WITHDRAWN.questionId, { withdrawn: true })];
+    record(OTHER), record(LOCKED), record(WITHDRAWN.questionId, { withdrawn: true })];
   return {
     getQuestion(id) {
       for (const row of rows) {
@@ -76,6 +77,16 @@ function fakeIndex() {
         if (scope) return { record: row, scopeId: scope.questionId, withdrawn: row.identity.questionId === WITHDRAWN.questionId };
       }
       return null;
+    },
+    getQuestionSummary(id) {
+      const question = this.getQuestion(id);
+      if (!question) return null;
+      const { record, scopeId, withdrawn } = question;
+      return {
+        questionId: record.identity.questionId, scopeId, withdrawn,
+        identity: record.identity, questionText: record.content.questionText, sourceReferences: record.sourceReferences,
+        assessmentStatus: withdrawn ? "WITHDRAWN_BY_SCHEME" : "ASSESSABLE"
+      };
     },
     search(query, { filters, limit, excludeQuestionId }) {
       return rows.filter(row => row.identity.questionId !== WITHDRAWN.questionId &&
@@ -92,6 +103,10 @@ function fakeIndex() {
         }));
     },
     searchDiscovery(query, options) {
+      onDiscovery();
+      if (query === "other only") {
+        return { matches: this.search(query, { ...options, excludeQuestionId: NORMAL }), recommendations: [], truncated: false };
+      }
       if (query === "zz-no-such-study-topic-418") return { matches: [], recommendations: [], truncated: false };
       return { matches: this.search(query, options), recommendations: [], truncated: false };
     },
@@ -107,6 +122,7 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
   const originalEnv = { ...process.env };
   const calls = [];
   let fabricated = false;
+  let discoveryCalls = 0;
   process.env.DATA_DIR = dataDir;
   process.env.PAPERLENS_RAG_INDEX_DIR = dataDir;
   process.env.OPENAI_API_KEY = "test-only";
@@ -116,7 +132,7 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
 
   const loader = require("../src/retrieval/productionRagIndex");
   const realLoader = loader.loadProductionRagIndex;
-  loader.loadProductionRagIndex = async () => fakeIndex();
+  loader.loadProductionRagIndex = async () => fakeIndex(() => { discoveryCalls++; });
   const handleRequest = require("../server");
   loader.loadProductionRagIndex = realLoader;
   const server = http.createServer(handleRequest);
@@ -153,8 +169,19 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     });
     return { response, body: await response.json() };
   }
+  async function unlocked() {
+    const response = await originalFetch(base + "/api/question-finder/unlocked", { headers: { Cookie: cookie } });
+    return { response, body: await response.json() };
+  }
   await t.test("health, signup and access control", async () => {
     assert.equal((await originalFetch(`${base}/api/health`)).status, 200);
+    const visitor = await post("auth/bootstrap", {}, { authenticated: false });
+    assert.equal(visitor.response.status, 200);
+    assert.equal(visitor.body.user, null);
+    assert.equal(visitor.body.access.loggedIn, false);
+    assert.equal(visitor.response.headers.get("cache-control"), "private, no-store");
+    assert.equal((await post("auth/session", {}, { authenticated: false })).response.status, 401);
+    assert.equal((await unlocked()).response.status, 401);
     assert.equal((await post("question-viewer", { questionId: NORMAL }, { authenticated: false })).response.status, 401);
     const signup = await post("auth/signup", {
       email: "grounded@example.test", password: "Password123", firstName: "Grounded", lastName: "Test"
@@ -261,5 +288,115 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     const viewer = await post("question-viewer", { questionId: VISUAL });
     assert.equal(viewer.body.question.assessmentScopes[0].gradingStatus, "VISUAL_MARK_SCHEME_REQUIRED");
     assert.equal(calls.length, before);
+  });
+  await t.test("guest continuation charges one verified first search and restores stored grants without re-searching", async () => {
+    const selection = { query: "class", syllabusIds: [SYLLABUS], paperNumbers: [4], questionId: NORMAL + "-A" };
+    const guest = await post("question-finder/resume", selection, { authenticated: false });
+    assert.equal(guest.response.status, 401);
+    const signup = await post("auth/signup", {
+      email: "continuation@example.test", password: "Password123", firstName: "Resume", lastName: "Test"
+    }, { authenticated: false });
+    assert.equal(signup.response.status, 201);
+    cookie = signup.response.headers.get("set-cookie").split(";")[0];
+    const resumeCookie = cookie;
+    const session = await post("auth/bootstrap", {});
+    assert.equal(session.response.status, 200);
+    assert.equal(session.body.user.id, signup.body.user.id);
+    assert.equal(session.body.user.email, undefined);
+    assert.equal(session.body.access.used, 0);
+    assert.equal(session.response.headers.get("vary"), "Cookie");
+    assert.equal((await post("auth/bootstrap", {}, { origin: "https://other.example" })).response.status, 403);
+    assert.deepEqual((await unlocked()).body.matches, []);
+
+    const rejected = await post("question-finder/resume", { ...selection, query: "other only" });
+    assert.equal(rejected.response.status, 403, "candidate root must be in the actual search results");
+    const wrongScope = await post("question-finder/resume", { ...selection, query: NORMAL + "-A", questionId: NORMAL });
+    assert.equal(wrongScope.response.status, 403, "another part of the same parent cannot replace an exact query");
+    const crossOrigin = await post("question-finder/resume", selection, { origin: "https://other.example" });
+    assert.equal(crossOrigin.response.status, 403);
+    assert.equal((await post("auth/bootstrap", {})).body.access.used, 0);
+
+    const concurrent = await Promise.all([post("question-finder/resume", selection), post("question-finder/resume", selection)]);
+    assert(concurrent.every(result => result.response.status === 200));
+    assert.equal(concurrent.filter(result => result.body.trialConsumed).length, 1);
+    assert.equal(concurrent[0].body.searchId, concurrent[1].body.searchId);
+    assert.deepEqual(concurrent[0].body.matches.map(match => match.id), [NORMAL, OTHER]);
+    assert.equal(concurrent[0].body.matches[0].selectedScopeId, NORMAL + "-A");
+    assert.deepEqual(concurrent[0].body.matches[0].sourceReferences.questionPaper.pages, [3]);
+    assert.equal((await post("question-viewer", { questionId: NORMAL + "-A" })).response.status, 200);
+
+    const second = await post("question-search", { ...selection, paperNumbers: [3] });
+    assert.equal(second.body.access.used, 2);
+    assert.equal(second.body.access.canSearch, false);
+    const beforeReplay = discoveryCalls;
+    const replay = await post("question-finder/resume", selection);
+    assert.equal(replay.response.status, 200);
+    assert.equal(replay.body.trialConsumed, false);
+    assert.equal(replay.body.searchId, concurrent[0].body.searchId);
+    assert.equal(replay.body.access.used, 2);
+    assert.equal(discoveryCalls, beforeReplay, "restoring a saved search must not re-rank");
+    const exhausted = await post("question-finder/resume", { ...selection, query: "arrays", questionId: LOCKED, paperNumbers: [2] });
+    assert.equal(exhausted.response.status, 402);
+    assert.equal((await post("question-viewer", { questionId: LOCKED })).response.status, 403);
+
+    const usersPath = path.join(dataDir, "users.json");
+    const users = JSON.parse(fs.readFileSync(usersPath, "utf8"));
+    const owned = users.users.find(user => user.id === session.body.user.id);
+    owned.questionFinderSearches[0].questionIds.push("9618-S26-QP-21-Q7", WITHDRAWN.questionId, OTHER);
+    fs.writeFileSync(usersPath, JSON.stringify(users));
+    const history = await unlocked();
+    assert.equal(history.response.headers.get("cache-control"), "private, no-store");
+    assert.deepEqual(history.body.matches.map(match => match.id), [VISUAL, NORMAL, OTHER]);
+    assert.deepEqual(history.body.access.remaining, 0);
+    assert.equal(history.body.matches[0].sourceReferences, undefined, "history contains a minimal summary only");
+
+    const alternate = await post("auth/signup", {
+      email: "other-account@example.test", password: "Password123", firstName: "Other", lastName: "Test"
+    }, { authenticated: false });
+    assert.equal(alternate.response.status, 201);
+    cookie = alternate.response.headers.get("set-cookie").split(";")[0];
+    assert.deepEqual((await unlocked()).body.matches, []);
+    assert.equal((await post("question-viewer", { questionId: NORMAL + "-A" })).response.status, 403);
+    cookie = resumeCookie;
+    assert.equal((await post("auth/logout", {})).response.status, 200);
+    const revoked = await post("auth/bootstrap", {});
+    assert.equal(revoked.response.status, 200);
+    assert.equal(revoked.body.user, null);
+    assert.equal((await post("auth/session", {})).response.status, 401);
+    assert.equal((await unlocked()).response.status, 401);
+  });
+  await t.test("resume reuses persisted race winners and returns only previously unlocked siblings for a new key", async () => {
+    const signup = await post("auth/signup", {
+      email: "concurrent@example.test", password: "Password123", firstName: "Same key", lastName: "Test"
+    }, { authenticated: false });
+    assert.equal(signup.response.status, 201);
+    cookie = signup.response.headers.get("set-cookie").split(";")[0];
+    const selection = { query: "class", syllabusIds: [SYLLABUS], paperNumbers: [4], questionId: NORMAL + "-A" };
+
+    const store = require("../src/server/questionSearches");
+    const record = store.recordQuestionSearchWithQuota;
+    store.recordQuestionSearchWithQuota = async options => {
+      // Another request saves a narrower result set under this key between
+      // the resume read and its quota transaction.
+      assert.deepEqual(options.questionIds, [NORMAL, OTHER]);
+      await record({ ...options, questionIds: [NORMAL], resultCount: 1 });
+      return record(options);
+    };
+    try {
+      const raced = await post("question-finder/resume", selection);
+      assert.equal(raced.response.status, 200);
+      assert.equal(raced.body.trialConsumed, false);
+      assert.equal(raced.body.access.used, 1);
+      assert.deepEqual(raced.body.matches.map(match => match.id), [NORMAL]);
+    } finally {
+      store.recordQuestionSearchWithQuota = record;
+    }
+    const fromAnotherSearch = await post("question-finder/resume", { ...selection, query: "a second topic" });
+    assert.equal(fromAnotherSearch.response.status, 200);
+    assert.equal(fromAnotherSearch.body.trialConsumed, false);
+    assert.equal(fromAnotherSearch.body.access.used, 1);
+    assert.deepEqual(fromAnotherSearch.body.matches.map(match => match.id), [NORMAL]);
+    assert.equal((await post("question-viewer", { questionId: OTHER })).response.status, 403);
+    assert.deepEqual((await unlocked()).body.matches.map(match => match.id), [NORMAL]);
   });
 });

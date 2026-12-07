@@ -16,32 +16,34 @@
     <main class="auth-shell">
       <aside class="auth-aside">
         <div class="auth-topline">
-          <a class="brand" href="index.html">
-            <span class="brand-mark">CS</span>
+          <a class="brand" href="/index.html">
+            <span class="brand-mark" aria-hidden="true">CS</span>
             <span>PaperLens</span>
           </a>
-          <a class="home-link" href="index.html">Home</a>
+          <a class="home-link" href="/index.html">Home</a>
         </div>
         <div class="auth-copy">
-          <h1>Create your study account.</h1>
-          <p>Start with your email, then add your name and a secure password to save access to PaperLens.</p>
+          <p class="auth-aside-title">Make time for practice.</p>
+          <p>Create a study account to unlock Cambridge Computer Science questions and revisit them later.</p>
         </div>
       </aside>
 
-      <section class="auth-main" aria-label="Sign up">
+      <section class="auth-main" aria-labelledby="authTitle">
         <div class="auth-card">
-          <h2>Sign up</h2>
+          <h1 id="authTitle">Create an account</h1>
+          <ol class="auth-progress" aria-label="Sign up steps">
+            <li aria-current="step">Email</li>
+            <li>Name</li>
+            <li>Password</li>
+          </ol>
 
-          <form id="signupForm">
-            <div class="auth-step" id="emailStep">
-              <label>
-                Email
-                <input id="signupEmail" name="email" type="email" autocomplete="email" required />
-              </label>
-              <button class="auth-button" type="button" id="checkEmailButton">Continue</button>
-            </div>
+          <form class="auth-form" method="post" id="signupForm">
+            <fieldset class="auth-step" id="emailStep">
+              <label for="signupEmail">Email</label>
+              <input id="signupEmail" name="email" type="email" autocomplete="username" required />
+            </fieldset>
 
-            <div class="auth-step" id="nameStep" hidden>
+            <fieldset class="auth-step" id="nameStep" hidden disabled>
               <div class="name-grid">
                 <label>
                   First name
@@ -52,31 +54,29 @@
                   <input id="lastNameInput" name="lastName" type="text" autocomplete="family-name" required />
                 </label>
               </div>
-              <div class="auth-actions">
-                <button class="auth-button secondary" type="button" data-back-to="emailStep">Back</button>
-                <button class="auth-button" type="button" id="nameContinueButton">Continue</button>
-              </div>
-            </div>
+            </fieldset>
 
-            <div class="auth-step" id="passwordStep" hidden>
-              <label>
-                Password
-                <input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="8" required />
-              </label>
-              <div class="password-rules" id="passwordRules" aria-live="polite">
-                <span class="password-rule" data-rule="length">8 characters</span>
-                <span class="password-rule" data-rule="letter">one letter</span>
-                <span class="password-rule" data-rule="number">one number</span>
+            <fieldset class="auth-step" id="passwordStep" hidden disabled>
+              <label for="signupPassword">Password</label>
+              <div class="password-control">
+                <input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="8"
+                  aria-describedby="passwordRules" required />
+                <button type="button" id="passwordVisibility" aria-controls="signupPassword" aria-label="Show password">Show</button>
               </div>
-              <div class="auth-actions">
-                <button class="auth-button secondary" type="button" data-back-to="nameStep">Back</button>
-                <button class="auth-button" type="submit">Create account</button>
-              </div>
+              <ul class="password-rules" id="passwordRules" aria-label="Password requirements">
+                <li class="password-rule" data-rule="length">8+ characters <span class="password-rule-state" hidden></span></li>
+                <li class="password-rule" data-rule="letter">A letter <span class="password-rule-state" hidden></span></li>
+                <li class="password-rule" data-rule="number">A number <span class="password-rule-state" hidden></span></li>
+              </ul>
+            </fieldset>
+            <div class="auth-actions">
+              <button class="auth-button secondary" type="button" id="authBack" hidden>Back</button>
+              <button class="auth-button" type="submit" id="authSubmit">Continue</button>
             </div>
           </form>
 
-          <p class="auth-message" id="authMessage" aria-live="polite"></p>
-          <p class="auth-switch">Already registered? <a href="login.html">Log in</a></p>
+          <p class="auth-message" id="authMessage" role="status"></p>
+          <p class="auth-switch">Already have an account? <a href="/login.html">Log in</a></p>
         </div>
       </section>
     </main>

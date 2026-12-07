@@ -16,45 +16,50 @@
     <main class="auth-shell">
       <aside class="auth-aside">
         <div class="auth-topline">
-          <a class="brand" href="index.html">
-            <span class="brand-mark">CS</span>
+          <a class="brand" href="/index.html">
+            <span class="brand-mark" aria-hidden="true">CS</span>
             <span>PaperLens</span>
           </a>
-          <a class="home-link" href="index.html">Home</a>
+          <a class="home-link" href="/index.html">Home</a>
         </div>
         <div class="auth-copy">
-          <h1>Welcome back.</h1>
-          <p>Log in with your email and password to continue your CAIE Computer Science checklist work.</p>
+          <p class="auth-aside-title">Pick up where you left off.</p>
+          <p>Return to the Cambridge Computer Science questions you’ve been practising.</p>
         </div>
       </aside>
 
-      <section class="auth-main" aria-label="Log in">
+      <section class="auth-main" aria-labelledby="authTitle">
         <div class="auth-card">
-          <h2>Log in</h2>
-          <p>Enter your email first. If the account exists, you can continue with your password.</p>
+          <h1 id="authTitle">Log in</h1>
+          <ol class="auth-progress" aria-label="Log in steps">
+            <li aria-current="step">Email</li>
+            <li>Password</li>
+          </ol>
 
-          <form class="auth-form" id="loginForm">
-            <div class="auth-step" id="loginEmailStep">
-              <label>
-                Email
-                <input id="loginEmail" name="email" type="email" autocomplete="email" required />
-              </label>
-              <button class="auth-button" type="button" id="checkLoginEmailButton">Continue</button>
-            </div>
-            <div class="auth-step" id="loginPasswordStep" hidden>
-              <label>
-                Password
+          <form class="auth-form" method="post" id="loginForm">
+            <fieldset class="auth-step" id="loginEmailStep">
+              <label for="loginEmail">Email</label>
+              <input id="loginEmail" name="email" type="email" autocomplete="username" required />
+            </fieldset>
+            <fieldset class="auth-step" id="loginPasswordStep" hidden disabled>
+              <label for="loginPassword">Password</label>
+              <div class="password-control">
                 <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
-              </label>
-              <div class="auth-actions">
-                <button class="auth-button secondary" type="button" data-back-to="loginEmailStep">Back</button>
-                <button class="auth-button" type="submit">Log in</button>
+                <button type="button" id="passwordVisibility" aria-controls="loginPassword" aria-label="Show password">Show</button>
               </div>
+              <details class="auth-help">
+                <summary>Forgot your password?</summary>
+                <p>Password reset emails are currently unavailable. Check for a saved password in your browser or password manager.</p>
+              </details>
+            </fieldset>
+            <div class="auth-actions">
+              <button class="auth-button secondary" type="button" id="authBack" hidden>Back</button>
+              <button class="auth-button" type="submit" id="authSubmit">Continue</button>
             </div>
           </form>
 
-          <p class="auth-message" id="authMessage" aria-live="polite"></p>
-          <p class="auth-switch">New to PaperLens? <a href="signup.html">Sign up</a></p>
+          <p class="auth-message" id="authMessage" role="status"></p>
+          <p class="auth-switch">New to PaperLens? <a href="/signup.html">Sign up</a></p>
         </div>
       </section>
     </main>

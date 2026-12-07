@@ -280,15 +280,13 @@ async function recordQuestionSearchWithQuota({
     }
   }
 
+  const purchased = await hasPaidEntitlement(userId);
   const db = readUsersDb();
   const user = db.users.find((candidate) => candidate.id === userId);
   if (!user) throw httpError("Question search user not found.", 404, "SEARCH_USER_NOT_FOUND");
   const searches = Array.isArray(user.questionFinderSearches) ? user.questionFinderSearches : [];
-  const trialSearches = searches.filter((candidate) =>
-    candidate.source === TRIAL_SEARCH_SOURCE
-  );
+  const trialSearches = searches.filter(candidate => (candidate.source || TRIAL_SEARCH_SOURCE) === TRIAL_SEARCH_SOURCE);
   const existing = searches.find((candidate) => candidate.key === key);
-  const purchased = await hasPaidEntitlement(userId);
   if (existing) {
     return {
       search: { ...existing, createdNew: false },

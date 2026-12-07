@@ -1055,6 +1055,45 @@ details p {
   cursor: pointer;
 }
 
+.is-revalidating-account :is(.question-unlocked, .practice-modal) {
+  visibility: hidden;
+}
+
+.question-unlocked {
+  margin-block-start: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.question-unlocked > summary {
+  padding: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.question-unlocked ul {
+  margin: 0;
+  padding: 0 1rem;
+  list-style: none;
+}
+
+.question-unlocked li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: .875rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.question-unlocked p {
+  margin: .25rem 0 0;
+  color: var(--muted);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
 .question-result-variants,
 .question-finder-recommendations {
   padding: 12px;
@@ -1467,6 +1506,47 @@ details p {
   border-radius: 8px;
   background: #fbfaf4;
   box-shadow: 0 28px 90px rgba(0, 0, 0, 0.28);
+}
+
+.practice-dialog.is-auth-gate {
+  width: min(32rem, 100%);
+  height: auto;
+  min-height: 0;
+}
+
+.practice-dialog.is-auth-gate .practice-header-controls,
+.practice-layout[hidden],
+.practice-auth-gate[hidden] {
+  display: none;
+}
+
+.practice-auth-gate {
+  padding: 1.25rem;
+}
+
+.practice-auth-gate p {
+  margin: 0;
+  max-width: 38ch;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.practice-auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-block: 1rem;
+}
+
+.practice-auth-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.practice-back-to-results {
+  min-height: 44px;
 }
 
 .practice-header {
