@@ -913,4 +913,244 @@ function buildCandidateRenderingFlow(entry, question, geometry = null) {
   };
 }
 
-module.exports = { buildCandidateRenderingFlow };
+function sourceTokens(page) {
+  const tokens = new Map();
+  for (const item of page.items || []) {
+    const id = itemId({ ...item, page: page.pageNumber });
+    const bbox = bounds(item.bboxTopLeft);
+    tokens.set(id, tokens.has(id) || !bbox || item.sourceGeometryVerified !== true || item.regionType !== "content"
+      ? null : { ...item, bbox, id });
+  }
+  return tokens;
+}
+
+const codeCharacters = text => String(text ?? "").replace(/\s+/g, "");
+const asciiCodeCommand = /^(?:DECLARE|CONSTANT|TYPE|ENDTYPE|PROCEDURE|ENDPROCEDURE|FUNCTION|ENDFUNCTION|FOR|NEXT|WHILE|ENDWHILE|REPEAT|UNTIL|IF|ELSE|ENDIF|CASE|ENDCASE|RETURN|CALL|INPUT|OUTPUT|OPENFILE|READFILE|WRITEFILE|CLOSEFILE)\b/;
+const printedCodeNumber = /^\s*((?:\d|O)\d)\s+(\S[\s\S]*)$/;
+const verticalMidpoint = box => (box.yMin + box.yMax) / 2;
+const recordField = /^DECLARE\s+[A-Za-z_][A-Za-z_0-9, ]*:\s*\S/i;
+const recordEnd = /^ENDTYPE\s*$/i;
+const glyphWidth = token => (token.bbox.xMax - token.bbox.xMin) / [...token.text].length;
+
+function provePrintedRow(line, tokens, parts = null, nativeRecordBody = false) {
+  if (!line.bbox || !tokens.length || !tokens.every(token => token && inSameLine(line.bbox, token.bbox))) return null;
+  const ordered = [...tokens].sort((a, b) => a.bbox.xMin - b.bbox.xMin);
+  const nativeText = codeCharacters(ordered.map(token => token.text).join(""));
+  const shown = codeCharacters(line.text);
+  if (shown !== nativeText && !(line.sourceDrawingId && shown.replace("←", "") === nativeText)) return null;
+  const widths = ordered.filter(token => /[A-Za-z0-9]/.test(token.text)).map(glyphWidth).sort((a, b) => a - b);
+  const width = widths[Math.floor(widths.length / 2)] || null;
+  const fits = (token, tolerance) => token.text.length && Math.abs(glyphWidth(token) - width) <= width * tolerance;
+  // A previously certified DECLARE/ENDTYPE body may use an embedded font
+  // whose monospace flag is missing on some spans. Require measured glyph
+  // pitch there; ordinary text and response fragments still need the flag.
+  const measuredRecord = nativeRecordBody && width && ordered.every(token => token.font
+    && token.font === ordered[0].font && fits(token, .04));
+  if (!measuredRecord && !ordered.every(token => token.monospace === true)) return null;
+  const ordinary = width ? ordered.filter(token => fits(token, .16)) : ordered;
+  const rail = combinedBounds(ordinary.map(token => token.bbox));
+  if (!rail) return null;
+  return {
+    ...line,
+    ...(parts && { parts }),
+    sourceSpanIds: ordered.map(token => token.id),
+    rail,
+    width,
+  };
+}
+
+function sourceBoundRows(component, tokens) {
+  if (!component?.bbox || !tokens || component.scope === "sharedContext" || component.scope === "preRelease") return null;
+  const source = item => (item.sourceSpanIds || []).map(id => tokens.get(id));
+  if (component.type === "text" && !component.boxedValue) {
+    const row = provePrintedRow({
+      text: component.text, bbox: component.bbox, ...(component.runs && { runs: component.runs }),
+    }, source(component));
+    return row ? [row] : null;
+  }
+  if (component.type === "inlineResponse") {
+    const parts = component.parts || [];
+    const answers = parts.filter(part => part.type === "response");
+    if (!answers.length || !parts.every((part, index) => part.bbox && part.page === component.page
+      && part.leafId === component.leafId && part.scope === component.scope
+      && inSameLine(part.bbox, component.bbox)
+      && (!index || part.bbox.xMin >= parts[index - 1].bbox.xMax - 1)
+      && (part.type === "text" && !part.boxedValue || part.type === "response"
+        && inlineResponseTypes.has(part.responseType) && part.purpose !== "working_space"
+        && part.areaId?.startsWith(`${component.leafId}::`)))) return null;
+    const fragments = parts.filter(part => part.type === "text");
+    if (!fragments.length || fragments.some(part => !provePrintedRow(part, source(part)))) return null;
+    const row = provePrintedRow({
+      text: fragments.map(part => part.text).join(" "), bbox: component.bbox,
+    }, fragments.flatMap(source), parts);
+    return row ? [row] : null;
+  }
+  if (component.type !== "code" || !component.lines?.length) return null;
+  const all = source(component);
+  if (all.some(token => !token)) return null;
+  const taken = new Set();
+  const rows = [];
+  const nativeRecordBody = component.lines.every(line => {
+    const text = line.text.trimStart();
+    return recordField.test(text) || recordEnd.test(text);
+  });
+  for (const line of component.lines) {
+    if (!isWithin(line.bbox, component.bbox)) return null;
+    const matches = all.filter(token => inSameLine(line.bbox, token.bbox));
+    if (matches.some(token => taken.has(token.id))) return null;
+    const row = provePrintedRow(line, matches, null, nativeRecordBody);
+    if (!row) return null;
+    for (const token of matches) taken.add(token.id);
+    rows.push(row);
+  }
+  return taken.size === all.length ? rows : null;
+}
+
+function numberedCode(rows) {
+  const numbers = rows.map(row => Number(row.text.match(printedCodeNumber)?.[1].replace(/^O/, "0")));
+  return numbers.every((number, index) => Number.isInteger(number) && (index === 0 || number === numbers[index - 1] + 1));
+}
+
+function presentationCodeBoundary(row) {
+  const routine = routineBoundary(row);
+  if (routine) return routine;
+  if (/^TYPE\s+[A-Za-z_]\w*\s*$/i.test(row.text)) return { kind: "TYPE", close: false };
+  return recordEnd.test(row.text) ? { kind: "TYPE", close: true } : null;
+}
+
+function codeSpanPitch(rows, routine) {
+  const gaps = rows.slice(1).map((row, index) => verticalMidpoint(row.rail) - verticalMidpoint(rows[index].rail));
+  const spaced = (gaps, allowDoublePitch) => gaps.some(pitch => pitch >= 6 && pitch <= 30 && gaps.every(gap =>
+    sameCodePitch(pitch, gap) || allowDoublePitch && sameCodePitch(2 * pitch, gap)));
+  if (spaced(gaps, routine)) return true;
+  if (routine !== "FUNCTION") return false;
+  // A continued function signature can use its own line pitch. Test the short
+  // signature and the body separately, and bind their seam to the body pitch.
+  const returns = rows.slice(1, 5).findIndex(row => /(?:^|\))\s*RETURNS\s+[A-Za-z_]\w*\s*$/i.test(row.text));
+  if (returns < 0 || !rows.slice(1, returns + 2).every(row => row.rail.xMin > rows[0].rail.xMin)) return false;
+  const signature = gaps.slice(0, returns + 1);
+  const body = gaps.slice(returns + 1);
+  return body.length >= 3 && spaced(signature, false) && spaced(body, false);
+}
+
+function joinSourceBoundCode(group, questionId) {
+  const rows = group.flatMap(({ rows }) => rows);
+  const responseAreaIds = rows.flatMap(row => (row.parts || []).filter(part => part.type === "response").map(part => part.areaId));
+  if (group.length < 2 || new Set(responseAreaIds).size !== responseAreaIds.length) return null;
+  const spanIds = rows.flatMap(row => row.sourceSpanIds);
+  if (new Set(spanIds).size !== spanIds.length) return null;
+
+  const opening = presentationCodeBoundary(rows[0]);
+  const closing = presentationCodeBoundary(rows.at(-1));
+  const body = rows.slice(1, -1);
+  const complete = opening && !opening.close && closing?.close && opening.kind === closing.kind
+    && !body.some(presentationCodeBoundary);
+  if (!complete && rows.some(presentationCodeBoundary)) return null;
+  const declaration = complete && opening.kind === "TYPE" && body.length && !responseAreaIds.length
+    && body.every(row => recordField.test(row.text.trimStart()));
+  if (!declaration && !responseAreaIds.length) return null;
+  const routine = complete && opening.kind !== "TYPE" ? opening.kind : null;
+  const numbered = numberedCode(rows);
+  const commands = rows.filter(row => asciiCodeCommand.test(row.text.replace(printedCodeNumber, "$2").trimStart()));
+  if (!declaration && !routine && !numbered && (commands.length < 2 || !group.some(({ component }) => component.type === "code"))) return null;
+  if (!codeSpanPitch(rows, routine)) return null;
+
+  const widths = rows.map(row => row.width).filter(width => width >= 3 && width <= 14).sort((a, b) => a - b);
+  const width = widths[Math.floor(widths.length / 2)];
+  if (!width || widths.some(item => Math.abs(item - width) > width * .16)) return null;
+  const rail = Math.min(...rows.map(row => row.rail.xMin));
+  const positions = rows.map(row => (row.rail.xMin - rail) / width);
+  if (positions.some(position => Math.abs(position - Math.round(position)) > .33)) return null;
+  const lines = rows.map(({ rail, width, ...row }, index) => ({
+    ...row, indentColumns: Math.round(positions[index]),
+  }));
+  const { component } = group[0];
+  return {
+    type: "code", page: component.page, leafId: component.leafId,
+    ...(component.scope && { scope: component.scope }),
+    bbox: combinedBounds(group.map(row => row.component.bbox)),
+    anchorId: `${questionId}::CODE_FLOW::${spanIds[0]}`,
+    sourceSpanIds: spanIds,
+    text: lines.map(line => " ".repeat(line.indentColumns) + line.text.trimStart()).join("\n"),
+    lines,
+  };
+}
+
+function deriveQuestionCode(components, pages, questionId) {
+  const native = new Map();
+  const changes = [];
+  const ordinary = new Set();
+  const result = [];
+  let group = [];
+  function flush() {
+    if (!group.length) return;
+    const joined = joinSourceBoundCode(group, questionId);
+    if (joined) {
+      const first = group[0];
+      result.push(joined);
+      const proseIndices = [];
+      for (const { component } of group) {
+        if (component.type === "text") ordinary.add(component);
+      }
+      const text = components.flatMap((component, index) => component.type === "text" && component.bbox
+        && sameFlowOwner(component, joined) && !ordinary.has(component) && !component.boxedValue
+        && component.sourceSpanIds?.some(id => {
+          const token = native.get(component.page)?.get(id);
+          return token && token.monospace !== true;
+        })
+        ? [{ component, index }] : []);
+      const proseRail = Math.min(...text.map(({ component }) => component.bbox.xMin));
+      const oldRail = Math.min(...group.filter(({ component }) => component.type === "text").map(({ component }) => component.bbox.xMin));
+      if (oldRail <= proseRail - 9) {
+        for (const { component, index } of text) {
+          if (component.indentRatio && Math.abs(component.bbox.xMin - proseRail) <= 2) proseIndices.push(index);
+        }
+      }
+      changes.push({
+        anchorId: joined.anchorId, page: joined.page, leafId: joined.leafId,
+        firstComponentIndex: first.index, lastComponentIndex: group.at(-1).index,
+        rowCount: joined.lines.length, sourceSpanCount: joined.sourceSpanIds.length, proseIndices,
+        responseAreaIds: joined.lines.flatMap(line => (line.parts || []).filter(part => part.type === "response").map(part => part.areaId)),
+      });
+    } else {
+      result.push(...group.map(item => item.component));
+    }
+    group = [];
+  }
+  for (const [index, component] of components.entries()) {
+    if (pages.has(component.page) && !native.has(component.page)) {
+      native.set(component.page, sourceTokens(pages.get(component.page)));
+    }
+    const rows = sourceBoundRows(component, native.get(component.page));
+    const previous = group.at(-1);
+    if (previous) {
+      const left = previous.rows.at(-1);
+      const right = rows?.[0];
+      const gap = right && verticalMidpoint(right.rail) - verticalMidpoint(left.rail);
+      const nextBoundary = right && presentationCodeBoundary(right);
+      if (!rows || !sameFlowOwner(previous.component, component) || gap < 6 || gap > 60
+        || presentationCodeBoundary(left)?.close || nextBoundary && !nextBoundary.close) flush();
+    }
+    if (rows) group.push({ component, index, rows });
+    else result.push(component);
+  }
+  flush();
+
+  const leftAligned = new Set(changes.flatMap(change => change.proseIndices.map(index => components[index])));
+  return {
+    components: result.map(component => {
+      if (!leftAligned.has(component)) return component;
+      const { indentRatio, ...prose } = component;
+      return prose;
+    }),
+    changes,
+  };
+}
+
+function deriveCandidatePresentationCodeFlow(renderedFlow, geometry, questionId) {
+  const pages = new Map((geometry?.pages || []).map(page => [page.pageNumber, page]));
+  const { components, changes } = deriveQuestionCode(renderedFlow.question, pages, questionId);
+  return { renderedFlow: changes.length ? { ...renderedFlow, question: components } : renderedFlow, changes };
+}
+
+module.exports = { buildCandidateRenderingFlow, deriveCandidatePresentationCodeFlow };

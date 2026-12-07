@@ -215,6 +215,51 @@ test("builder rejects gate rejection, changed frozen R6 records, evidence and Ph
   assert.deepEqual(await readdir(path.join(root, "generated")), ["production-question-index.json"]);
 });
 
+test("Finder requires evidence for a multiword topic and accepts attested inflections", () => {
+  const record = (questionId, questionText) => ({
+    identity: { questionId },
+    content: { questionText, markSchemeText: "", subQuestionStructure: [{ marks: 1 }] },
+  });
+  const index = buildHybridRetriever([
+    record("both", "Explain the iterative binary search algorithm."),
+    record("inflected", "Describe binary searching."),
+    record("only-search", "Search for the value. Explain the search."),
+    record("only-binary", "Convert the binary number."),
+    record("gates", "Describe the logic gates."),
+    record("gate", "Describe the logic gate."),
+  ]);
+  const ids = result => result.hits.map(hit => hit.questionId);
+  for (const query of ["binary search", "binary searching", "binary search to find"]) {
+    assert.deepEqual(new Set(ids(index.discover(query))), new Set(["both", "inflected"]));
+  }
+  assert.deepEqual(ids(index.discover("binary search algorithm")), ["both"]);
+  for (const query of ["logic gate", "logic gates"]) {
+    assert.deepEqual(new Set(ids(index.discover(query))), new Set(["gate", "gates"]));
+  }
+  assert(index.search("binary search").some(hit => hit.questionId === "only-search"));
+});
+
+test("Finder places distinctively supported three-term topics ahead of weaker overlap", () => {
+  const record = (questionId, component, questionText) => ({
+    identity: { questionId, component },
+    content: { questionText, markSchemeText: "", subQuestionStructure: [{ marks: 1 }] },
+  });
+  const index = buildHybridRetriever([
+    record("array", "11", "Complete the binary search. Trace each step of the binary search."),
+    record("array-fixed", "11", "Describe a binary search over the values."),
+    record("node", "22", "Traverse the binary tree using the left and right pointers."),
+  ]);
+  for (const query of ["binary search tree", "binary search trees"]) {
+    const discovery = index.discover(query);
+    assert.deepEqual(discovery.hits.map(hit => hit.questionId), ["node"]);
+    assert.deepEqual(discovery.relatedHits.map(hit => hit.questionId), ["array", "array-fixed"]);
+    const paperOne = index.discover(query, { filters: { paperNumber: 1 } });
+    assert.deepEqual(paperOne.hits.map(hit => hit.questionId), ["array", "array-fixed"]);
+    assert.deepEqual(paperOne.relatedHits, []);
+  }
+  assert.equal(index.search("binary search tree")[0].questionId, "array");
+});
+
 test("provider materializes distinct vectors and falls back to verified sparse search", async t => {
   const { root } = await fixture(t);
   let batchCalls = 0;
@@ -233,6 +278,15 @@ test("provider materializes distinct vectors and falls back to verified sparse s
   const result = await dense.search("binary search");
   assert.equal(result[0].questionId, "Q-1");
   assert.equal(result[0].rankingSource, "LOCAL_AND_PROVIDER_HYBRID");
+  const discovery = await dense.searchDiscovery("binary search");
+  assert.equal(discovery.matches[0].questionId, "Q-1");
+  assert.equal(discovery.matches[0].rankingSource, "LOCAL_SPARSE");
+  assert.deepEqual(discovery.recommendations, [], "orthogonal provider-only candidates must stay out");
+  const recognizedCalls = batchCalls;
+  const noisy = await dense.searchDiscovery("zz-no-such-study-topic-418");
+  assert.deepEqual(noisy, { matches: [], recommendations: [], truncated: false, totalMatches: 0 });
+  assert.equal(batchCalls, recognizedCalls, "unknown queries must not call the provider");
+
   const fallback = await loadProductionRagIndex({ directory: build.directory, baselinePath,
     embeddingProvider: { ...provider, embed: async () => { throw new Error("Unavailable"); } } });
   assert.deepEqual(await fallback.search("binary search"), await localOnly.search("binary search"));

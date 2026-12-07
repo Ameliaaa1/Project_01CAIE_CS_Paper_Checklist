@@ -62,7 +62,7 @@
     "verify:live-openai": "node scripts/verify-live-openai-grounding.js",
     "verify:env": "node scripts/verify-phase3-env.js",
     "verify:staging": "node scripts/run-phase3-staging-verification.js",
-    "test:phase3": "node --test tests/phase3-env-verification.test.js tests/phase3-grounded-server.test.js tests/phase3-staging-http.test.js tests/phase3-staging-verification.test.js tests/phase3-live-openai-grounding.test.js tests/phase3-production-rag-index.test.js tests/phase3-question-viewer-ui.test.js tests/ephemeral-database-target.test.js",
+    "test:phase3": "node --test tests/phase3-env-verification.test.js tests/phase3-grounded-server.test.js tests/phase3-staging-http.test.js tests/phase3-staging-verification.test.js tests/phase3-live-openai-grounding.test.js tests/phase3-production-rag-index.test.js tests/phase3-question-viewer-ui.test.js tests/ephemeral-database-target.test.js tests/question-section-index.test.js",
     "test:phase2": "node --test tests/phase2-*.test.js && python3 -B tests/test_phase2_mark_scheme_source.py && python3 -B tests/test_phase2_r6_review.py"
   },
   "engines": {

@@ -977,13 +977,29 @@ details p {
   color: #fff;
 }
 
-.topic-suggestion-row {
+.question-finder-hint,
+.question-finder-topics > span {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.question-finder-topics > span {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.topic-suggestion-row,
+.question-history-row {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
 }
 
-.topic-suggestion-row button {
+.topic-suggestion-row button,
+.question-history-chip button {
   min-height: 30px;
   border: 1px solid rgba(53, 109, 190, 0.24);
   border-radius: 8px;
@@ -996,9 +1012,68 @@ details p {
   cursor: pointer;
 }
 
-.topic-suggestion-row button:disabled {
+.question-finder-search [data-question-suggestion]:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.question-history-chip {
+  display: inline-flex;
+  max-width: 100%;
+  border: 1px solid #cbd8d7;
+  border-radius: 8px;
+  background: #f5f8f7;
+}
+
+.question-history-chip button {
+  border: 0;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+
+.question-history-chip [data-question-history-remove] {
+  flex-shrink: 0;
+  border-left: 1px solid #cbd8d7;
+  border-radius: 0 8px 8px 0;
+  font-size: 17px;
+}
+
+.question-finder-reset,
+.question-finder-results-link {
+  flex-shrink: 0;
+  color: var(--forest);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.question-finder-reset {
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.question-result-variants,
+.question-finder-recommendations {
+  padding: 12px;
+  border: 1px solid #cbd8d7;
+  border-radius: 8px;
+}
+
+.question-result-variants > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.question-result-variants .question-result-card {
+  margin-top: 10px;
+}
+
+.question-finder-recommendations h3,
+.question-finder-recommendations p {
+  margin: 0 0 8px;
 }
 
 .question-builder-summary {
@@ -3405,6 +3480,15 @@ footer {
   border-radius: 6px;
   padding: 8px 10px;
   line-height: 1.55;
+}
+
+.practice-code code {
+  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.practice-code-row .practice-printed-blank {
+  margin-inline: .35ch;
 }
 
 .practice-code-row {

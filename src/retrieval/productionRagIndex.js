@@ -4,7 +4,7 @@ const { createHash } = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { inflateRawSync } = require("node:zlib");
-const { buildHybridRetriever, matches, validateFilters, CONFIG } = require("./hybridRetriever");
+const { buildHybridRetriever, matches, tokenize, validateFilters, CONFIG } = require("./hybridRetriever");
 const { normalizeRetrievalText } = require("./inputQuality");
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -16,6 +16,7 @@ const WITHDRAWN = "WITHDRAWN_BY_SCHEME";
 const SHA256 = /^[0-9a-f]{64}$/;
 const ASSET_PATH = /^crops\/[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*\.png$/i;
 const REQUIRED_INDEX_FILES = ["catalogue.json", "records.deflate", "vectors.local.json"];
+const MIN_DENSE_RECOMMENDATION_COSINE = 0.55;
 
 function digest(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -232,25 +233,34 @@ async function loadProductionRagIndex({
       .map(row => getQuestionSummary(row.identity.questionId));
   }
 
+  async function denseMatches(normalized, filters, excluded) {
+    const [embedding] = await embeddingProvider.embed([normalized]);
+    const queryVector = normalizeEmbedding(embedding, dense.dimension);
+    return dense.documents.filter((item, index) =>
+      !excluded.has(item.questionId) && matches(localSearchDocument(catalogue[index]), filters))
+      .map(({ questionId, vector }) => ({ questionId,
+        score: vector.reduce((value, component, index) => value + component * queryVector[index], 0) }))
+      .sort(hitOrder);
+  }
+
+  function excludedQuestions(excludeQuestionId, includeWithdrawn) {
+    const excluded = includeWithdrawn ? new Set() : new Set(withdrawnQuestions);
+    if (excludeQuestionId) excluded.add(scopes.get(excludeQuestionId)?.row.identity.questionId ?? excludeQuestionId);
+    return excluded;
+  }
+
   async function search(query, {
     filters = {}, limit = 10, algorithm = "hybrid", excludeQuestionId, includeWithdrawn = false,
   } = {}) {
     const normalized = normalizeRetrievalText(query);
-    const excluded = includeWithdrawn ? new Set() : new Set(withdrawnQuestions);
-    if (excludeQuestionId) excluded.add(scopes.get(excludeQuestionId)?.row.identity.questionId ?? excludeQuestionId);
+    const excluded = excludedQuestions(excludeQuestionId, includeWithdrawn);
     // Run the verified local algorithm even if the optional provider is unavailable.
     const localHits = local.search(normalized, { filters, limit, algorithm, excludeQuestionIds: excluded });
     let hits = localHits;
     let rankingSource = "LOCAL_SPARSE";
     if (dense && normalized && algorithm === "hybrid") {
       try {
-        const [embedding] = await embeddingProvider.embed([normalized]);
-        const queryVector = normalizeEmbedding(embedding, dense.dimension);
-        const denseHits = dense.documents.filter((item, index) =>
-          !excluded.has(item.questionId) && matches(localSearchDocument(catalogue[index]), filters))
-          .map(({ questionId, vector }) => ({ questionId,
-            score: vector.reduce((value, component, index) => value + component * queryVector[index], 0) }))
-          .sort(hitOrder).slice(0, limit);
+        const denseHits = (await denseMatches(normalized, filters, excluded)).slice(0, limit);
         hits = fuseRanks(localHits, denseHits, limit);
         rankingSource = "LOCAL_AND_PROVIDER_HYBRID";
       } catch {
@@ -260,7 +270,66 @@ async function loadProductionRagIndex({
     return hits.map(hit => ({ ...hit, rankingSource, summary: getQuestionSummary(hit.questionId) }));
   }
 
-  return { manifest, directory, getQuestion, getQuestionSummary, getQuestionAsset, listQuestions, search };
+  function discoveryResult(hit, terms) {
+    const question = getQuestion(hit.questionId);
+    const candidates = question.record.content.subQuestionStructure
+      .filter(scope => scope.prompt && !scopes.get(scope.questionId)?.scope.withdrawn)
+      .map(scope => {
+        const prompt = normalizeRetrievalText(scope.prompt);
+        const tokens = new Set(tokenize(prompt));
+        const score = terms.filter(term => tokens.has(term)).length;
+        return { scope, prompt, score };
+      })
+      .filter(item => item.score > 0)
+      .sort((left, right) => right.score - left.score ||
+        Number(right.scope.kind === "LEAF") - Number(left.scope.kind === "LEAF"));
+    const choice = candidates[0];
+    const scopeDetails = choice && {
+      excerpt: choice.prompt.slice(0, 420),
+      matchedScopeId: choice.scope.questionId,
+      matchedReference: choice.scope.printedReference,
+      matchedPages: choice.scope.physicalPages,
+      matchedMarks: choice.scope.marks,
+    };
+    return { ...hit, summary: getQuestionSummary(hit.questionId), ...scopeDetails };
+  }
+
+  async function searchDiscovery(query, {
+    filters = {}, limit = 10, algorithm = "hybrid", excludeQuestionId, includeWithdrawn = false,
+    includeRecommendations = true
+  } = {}) {
+    const normalized = normalizeRetrievalText(query);
+    const excluded = excludedQuestions(excludeQuestionId, includeWithdrawn);
+    const { hits, relatedHits = [], total, queryRecognized } = local.discover(normalized, {
+      filters, limit, algorithm, excludeQuestionIds: excluded
+    });
+    const terms = [...new Set(tokenize(normalized))];
+    const recommendations = includeRecommendations ? relatedHits.map((hit, index) => discoveryResult({
+      ...hit, rank: index + 1, rankingSource: "LOCAL_SPARSE_RECOMMENDATION"
+    }, terms)) : [];
+    const recommendationLimit = Math.min(8, limit);
+    if (includeRecommendations && dense && queryRecognized && algorithm === "hybrid" &&
+        total < limit && recommendations.length < recommendationLimit) {
+      try {
+        const lexical = new Set([...hits, ...relatedHits].map(hit => hit.questionId));
+        const supplemental = (await denseMatches(normalized, filters, excluded))
+          .filter(hit => hit.score >= MIN_DENSE_RECOMMENDATION_COSINE && !lexical.has(hit.questionId));
+        const firstRank = recommendations.length + 1;
+        recommendations.push(...supplemental.slice(0, recommendationLimit - recommendations.length)
+          .map((hit, i) => discoveryResult({ ...hit, rank: firstRank + i, rankingSource: "PROVIDER_DENSE_RECOMMENDATION" }, terms)));
+      } catch {
+        // Provider failures leave the verified lexical results available.
+      }
+    }
+    return {
+      matches: hits.map(hit => discoveryResult({ ...hit, rankingSource: "LOCAL_SPARSE" }, terms)),
+      recommendations,
+      truncated: total > hits.length,
+      totalMatches: total
+    };
+  }
+
+  return { manifest, directory, getQuestion, getQuestionSummary, getQuestionAsset, listQuestions, search, searchDiscovery };
 }
 
 module.exports = {

@@ -9,6 +9,9 @@ const IDENTITY_FILTERS = new Set(["syllabusCode", "syllabusId", "year", "session
 const COLLECTION_FILTERS = new Set(["paperNumbers", "syllabusIds"]);
 const INDEX_FORMAT = "PAPERLENS_LOCAL_SPARSE_INDEX_1";
 const CONFIG = Object.freeze({ k1: 1.2, b: 0.75, fusionConstant: 60 });
+const DISCOVERY_FILLER = new Set(["about", "and", "any", "can", "find", "no", "or", "s", "such"]);
+const MIN_DISCOVERY_COSINE = 0.025;
+const MIN_SINGLE_TERM_COSINE = 0.04;
 
 function tokenize(value) {
   return (String(value || "").normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}_]+/gu) || [])
@@ -31,6 +34,20 @@ function matches(record, filters) {
     if (!IDENTITY_FILTERS.has(key)) throw new Error(`Unknown retrieval filter: ${key}`);
     return record.identity[key] === value;
   });
+}
+
+function topicWordBase(term, vocabulary) {
+  // Confine this to common English inflections with a corpus-attested base.
+  if (term.length < 5) return term;
+  const ending = term.match(/^(.{3,}?)(ies|ied|ing|ed|es|s)$/u);
+  if (!ending) return term;
+  const [, stem, suffix] = ending;
+  const variants = {
+    ies: [stem + "y"], ied: [stem + "y"],
+    ing: [stem, stem + "e"], ed: [stem, stem + "e"],
+    es: [stem, stem + "e"], s: [stem],
+  }[suffix];
+  return variants.find(variant => vocabulary.has(variant)) || term;
 }
 
 function ranked(items) {
@@ -84,15 +101,65 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
     doc.norm = norm(doc.vector);
   }
 
-  function search(query, { filters = {}, limit = 10, algorithm = "hybrid", excludeQuestionIds } = {}) {
+  const topicWordForms = new Map();
+  for (const term of df.keys()) {
+    const base = topicWordBase(term, df);
+    const forms = topicWordForms.get(base) || [];
+    forms.push(term);
+    topicWordForms.set(base, forms);
+  }
+
+  function distinctiveTopicTerm(terms) {
+    const evidence = terms.map(term => {
+      const base = topicWordBase(term, df);
+      const forms = topicWordForms.get(base) || [term];
+      const frequency = Math.max(...forms.map(form => df.get(form) || 0));
+      return { term, forms, frequency };
+    }).sort((left, right) => left.frequency - right.frequency);
+    const [candidate, next] = evidence;
+    // Prioritize an attested term only if it occurs in no more than half
+    // as many records as either of the other terms.
+    return candidate.frequency > 0 && candidate.frequency * 2 <= next.frequency ? candidate : null;
+  }
+
+  function rank(query, { filters = {}, limit = 10, algorithm = "hybrid", excludeQuestionIds } = {}, discovery = false) {
     if (!METHODS.has(algorithm) || !Number.isInteger(limit) || limit < 1 || limit > 100) {
       throw new Error("Unknown retrieval method or invalid result limit");
     }
     validateFilters(filters);
     const queryTerms = frequencies(query);
+    const meaningfulTerms = discovery ? [...queryTerms.keys()].filter(term =>
+      !DISCOVERY_FILLER.has(term) && /\p{L}/u.test(term)) : [];
+    const compactTopic = meaningfulTerms.length === 2 || meaningfulTerms.length === 3;
+    const topicAliases = new Map();
+    if (meaningfulTerms.length === 2) {
+      const [first, second] = meaningfulTerms.map(term => topicWordBase(term, df));
+      if (first !== second) {
+        for (const [index, base] of [first, second].entries()) {
+          const term = meaningfulTerms[index];
+          topicAliases.set(term, (topicWordForms.get(base) || []).filter(form => form !== term));
+        }
+      }
+    }
+    const distinctiveTerm = meaningfulTerms.length === 3 ? distinctiveTopicTerm(meaningfulTerms) : null;
+    if (distinctiveTerm) {
+      topicAliases.set(distinctiveTerm.term, distinctiveTerm.forms.filter(form => form !== distinctiveTerm.term));
+    }
+    // In a longer query, a term seen in only one document is weak evidence
+    // of syllabus vocabulary because it may be an incidental name or literal.
+    const minimumDocumentFrequency = meaningfulTerms.length >= 4 ? 2 : 1;
+    const queryRecognized = !discovery || (meaningfulTerms.length > 0 &&
+      meaningfulTerms.filter(term =>
+        (df.get(term) || 0) >= minimumDocumentFrequency || topicAliases.get(term)?.length).length >=
+        Math.ceil(meaningfulTerms.length * 2 / 3));
+    if (!queryRecognized) return { hits: [], total: 0, queryRecognized };
+    const minimumOverlap = Math.ceil(meaningfulTerms.length / 4);
     const vector = new Map([...queryTerms].map(([term, tf]) => [term, Math.log1p(tf) * vectorWeight(term)]));
     const queryNorm = norm(vector);
-    if (!queryNorm) return [];
+    if (!queryNorm) return { hits: [], total: 0, queryRecognized };
+    const termInDocument = (doc, term) => doc.terms.has(term) ? term
+      : topicAliases.get(term)?.find(form => doc.terms.has(form));
+    const distinctiveMatches = new Set();
     const scored = [];
     for (const doc of documents) {
       if (excludeQuestionIds?.has(doc.questionId) || !matches(doc.record, filters)) continue;
@@ -100,12 +167,22 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
       let dot = 0;
       const lengthWeight = CONFIG.k1 * (1 - CONFIG.b + CONFIG.b * doc.length / average);
       for (const [term, count] of queryTerms) {
-        const tf = doc.terms.get(term);
-        if (!tf) continue;
-        bm25 += bm25Weight(term) * (tf * (CONFIG.k1 + 1) / (tf + lengthWeight)) * Math.log1p(count);
-        dot += vector.get(term) * doc.vector.get(term);
+        const matchedTerm = termInDocument(doc, term);
+        if (!matchedTerm) continue;
+        const tf = doc.terms.get(matchedTerm);
+        bm25 += bm25Weight(matchedTerm) * (tf * (CONFIG.k1 + 1) / (tf + lengthWeight)) * Math.log1p(count);
+        dot += vector.get(term) * doc.vector.get(matchedTerm);
       }
-      if (bm25 && dot) scored.push({ questionId: doc.questionId, bm25, vector: dot / (doc.norm * queryNorm) });
+      if (!bm25 || !dot) continue;
+      const cosine = dot / (doc.norm * queryNorm);
+      if (discovery) {
+        const overlap = meaningfulTerms.filter(term => termInDocument(doc, term)).length;
+        // A single shared term cannot establish a compact multiword topic.
+        if (!overlap || (compactTopic && overlap < 2) || cosine < MIN_DISCOVERY_COSINE ||
+            (overlap < minimumOverlap && cosine < MIN_SINGLE_TERM_COSINE)) continue;
+        if (distinctiveTerm && termInDocument(doc, distinctiveTerm.term)) distinctiveMatches.add(doc.questionId);
+      }
+      scored.push({ questionId: doc.questionId, bm25, vector: cosine });
     }
 
     let results;
@@ -120,7 +197,25 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
     } else {
       results = scored.map(row => ({ questionId: row.questionId, score: row[algorithm] }));
     }
-    return ranked(results).slice(0, limit).map((row, index) => ({ ...row, rank: index + 1 }));
+    const ordered = ranked(results);
+    // Put weaker overlap in suggestions when the selected scope contains
+    // options that also attest the more distinctive topic term.
+    const primary = distinctiveMatches.size ? ordered.filter(row => distinctiveMatches.has(row.questionId)) : ordered;
+    const related = distinctiveMatches.size ? ordered.filter(row => !distinctiveMatches.has(row.questionId)) : [];
+    return {
+      hits: primary.slice(0, limit).map((row, index) => ({ ...row, rank: index + 1 })),
+      relatedHits: related.slice(0, Math.min(8, limit)),
+      total: primary.length,
+      queryRecognized,
+    };
+  }
+
+  function search(query, options) {
+    return rank(query, options).hits;
+  }
+
+  function discover(query, options) {
+    return rank(query, options, true);
   }
 
   function saveIndex() {
@@ -132,7 +227,7 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
     };
   }
 
-  return { search, saveIndex };
+  return { search, discover, saveIndex };
 }
 
 module.exports = { buildHybridRetriever, tokenize, validateFilters, matches, CONFIG };

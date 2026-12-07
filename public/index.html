@@ -165,21 +165,24 @@
               />
               <button id="questionFinderSubmit" type="submit">Search</button>
             </div>
-            <div class="topic-suggestion-row" aria-label="Suggested searches">
-              <button type="button" data-question-suggestion="lossless compression">lossless</button>
-              <button type="button" data-question-suggestion="data storage">data storage</button>
-              <button type="button" data-question-suggestion="two's complement">two's complement</button>
-              <button type="button" data-question-suggestion="SQL query">SQL</button>
-              <button type="button" data-question-suggestion="trace table">trace table</button>
-              <button type="button" data-question-suggestion="logic gates">logic gates</button>
+            <p class="question-finder-hint">For an exact question, enter 0478/11/M/J/25 Q1 or 0478-S25-QP-11-Q1.</p>
+            <div class="question-finder-topics">
+              <span>Suggested topics</span>
+              <div class="topic-suggestion-row"></div>
             </div>
+            <div id="questionFinderHistory" class="question-finder-topics" hidden>
+              <span>Recent searches</span>
+              <div class="question-history-row"></div>
+            </div>
+            <a id="questionFinderResultsLink" class="question-finder-results-link" href="#questionFinderStatus" hidden>View results ↓</a>
           </form>
 
-          <div class="question-builder-panel" aria-live="polite">
+          <div class="question-builder-panel">
             <div class="question-builder-summary">
               <div>
-                <span id="questionFinderStatus">Search a topic to find exam questions.</span>
+                <span id="questionFinderStatus" role="status">Search a topic or question ID in the selected papers.</span>
               </div>
+              <button type="button" id="questionFinderResetScope" class="question-finder-reset" hidden>Clear filters</button>
             </div>
             <div class="question-results" id="questionFinderResults"></div>
           </div>

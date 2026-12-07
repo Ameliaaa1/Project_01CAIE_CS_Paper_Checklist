@@ -78,7 +78,7 @@ const syllabusDisplayGroups = [
 
 const accessStorageKey = "paperlensAccess";
 const practiceProgressStorageKey = "paperlensPracticeProgressV2";
-const questionSuggestionHistoryStorageKey = "paperlensQuestionSearchHistoryV1";
+const questionSuggestionHistoryStorageKey = "paperlensSuccessfulQuestionSearchHistoryV2";
 const syllabusPaperConfigs = {
   "caie-igcse-0478": {
     subjectCode: "0478",
@@ -111,8 +111,9 @@ const state = {
 };
 
 const $ = (id) => document.getElementById(id);
-let browserPastPaperQuestionBank = [];
+let sectionQuestionIndexRequest;
 let questionFinderRequest = 0;
+let questionFinderLoading = false;
 let practiceRequest = 0;
 let practiceReviewRequest = 0;
 let practiceOpenRequest = 0;
@@ -151,18 +152,22 @@ $("questionFinderSearch")?.addEventListener("submit", async (event) => {
   event.preventDefault();
   await renderQuestionFinderResults($("questionFinderInput")?.value || "");
 });
-$("questionFinderInput")?.addEventListener("input", (event) => {
-  if (!event.target.value.trim()) renderQuestionFinderResults("");
-});
+$("questionFinderInput")?.addEventListener("input", () => resetQuestionFinderResults());
 [...document.querySelectorAll(".question-syllabus-input"), $("questionFinderPaper")].filter(Boolean).forEach((input) => {
   input.addEventListener("change", () => {
-    questionFinderRequest++;
-    state.questionMatches = [];
-    const results = $("questionFinderResults");
-    if (results) results.innerHTML = '<p class="question-empty-state">Search the selected papers.</p>';
-    if ($("questionFinderStatus")) $("questionFinderStatus").textContent = "Search the selected papers.";
+    updateQuestionFinderPaperOptions();
+    resetQuestionFinderResults();
     renderQuestionFinderSuggestions();
   });
+});
+$("questionFinderResetScope")?.addEventListener("click", () => {
+  document.querySelectorAll(".question-syllabus-input").forEach(input => { input.checked = true; });
+  const paper = $("questionFinderPaper");
+  if (paper) paper.value = "";
+  updateQuestionFinderPaperOptions();
+  resetQuestionFinderResults();
+  renderQuestionFinderSuggestions();
+  $("questionFinderInput")?.focus();
 });
 $("pastPaper9618Filter")?.addEventListener("change", () => renderPastPaperArchive("pastPaperArchive9618", advancedSyllabusId));
 $("questionImageCloseButton")?.addEventListener("click", closeQuestionImageModal);
@@ -214,17 +219,23 @@ $("practiceModal")?.addEventListener("click", (event) => {
 });
 document.addEventListener("click", handleQuestionPreviewClick);
 document.addEventListener("click", handleQuestionPracticeClick);
-document.addEventListener("click", handleExamQuestionMoreClick);
+document.addEventListener("toggle", handleSectionQuestionToggle, true);
+document.addEventListener("click", handleSectionQuestionClick);
 document.addEventListener("keydown", handleModalKeys);
-document.querySelector(".topic-suggestion-row")?.addEventListener("click", async (event) => {
-  const button = event.target.closest("[data-question-suggestion]");
-  if (button) {
-    const input = $("questionFinderInput");
-    if (!input) return;
-    input.value = button.dataset.questionSuggestion;
-    input.focus();
-    await renderQuestionFinderResults(input.value);
+$("questionFinderSearch")?.addEventListener("click", async (event) => {
+  const remove = event.target.closest("[data-question-history-remove]");
+  if (remove) {
+    writeQuestionSearchHistory(loadQuestionSearchHistory().filter(query => query !== remove.dataset.questionHistoryRemove));
+    renderQuestionFinderSuggestions();
+    ($("questionFinderHistory")?.querySelector("[data-question-history-remove]") || $("questionFinderInput"))?.focus();
+    return;
   }
+  const button = event.target.closest("[data-question-suggestion]");
+  const input = $("questionFinderInput");
+  if (!button || !input || button.disabled) return;
+  input.value = button.dataset.questionSuggestion;
+  input.focus();
+  await renderQuestionFinderResults(input.value);
 });
 
 async function analyzeMaterials() {
@@ -554,92 +565,79 @@ function paperDownloadTargetForSection(section) {
 }
 
 function sectionExamQuestions(section, syllabusId = defaultSyllabusId, paperKey = "") {
-  const hits = questionSearchIndex()
-    .filter((hit) => (hit.syllabusId || defaultSyllabusId) === syllabusId && hit.section === section.code
-      && (!paperKey || paperParts(hit.paper)?.component[0] === paperKey.slice(-1))
-      && hit.assessmentStatus !== withdrawnStatus)
-    .map((hit) => ({ ...hit, question: exactQuestionTextForHit(hit) }));
-  const groups = hits.map((hit) => ({
-    title: hit.knowledge,
-    answer: hit.answer,
-    hits: [hit],
-    patterns: mergePastPaperHits([hit], hit.knowledge, hit.answer, section)
-  }));
-
-  if (!groups.length) return "";
-  const hiddenGroups = groups.slice(3);
-
-  const groupMarkup = (group, isHidden = false) => `
-    <article class="exam-question-group${isHidden ? " is-hidden" : ""}">
-      <div class="exam-pattern-list">
-        ${group.patterns
-          .map(
-            (pattern) => `
-            <article class="exam-pattern">
-              <div class="exam-pattern-head">
-                <span class="pattern-meta">
-                  <a class="knowledge-tag" href="#${sectionId(section.code, syllabusId, paperKey)}">${escapeHtml(pattern.knowledge)}</a>
-                  ${pattern.sources
-                    .map((source) => paperSourceTag(source, section))
-                    .join("")}
-                </span>
-              </div>
-              ${examQuestionMarkup(pattern.question, pattern.answer)}
-              ${examSourcePreviewMarkup(pattern)}
-            </article>
-          `
-          )
-          .join("")}
-      </div>
-    </article>
-  `;
-
+  const key = [syllabusId, paperKey, section.code].join(":");
   return `
-    <div class="section-exam-bank">
-      <h5>Exam question pastpaper</h5>
-      ${groups.map((group, index) => groupMarkup(group, index >= 3)).join("")}
-      ${
-        hiddenGroups.length
-          ? `<button class="exam-question-more-button" type="button" data-exam-more-button>
-              Show 5 more exam questions (${hiddenGroups.length} hidden)
-            </button>`
-          : ""
-      }
-    </div>
+    <details class="section-exam-bank" data-section-question-index="${escapeHtml(key)}">
+      <summary>Past-paper questions</summary>
+      <div data-section-question-results aria-live="polite"></div>
+    </details>
   `;
 }
 
-function examSourcePreviewMarkup(pattern) {
-  const questionId = pattern.questionIds?.[0];
-  if (!questionId) return "";
-  const question = questionSearchIndex().find((candidate) => candidate.id === questionId);
-  const answerPdfUrl = paperPdfUrlForQuestion(question, "ms");
-  if (!answerPdfUrl) return "";
-  return `
-    <div class="exam-original-previews">
-      <button class="question-preview-button" type="button" data-question-preview-pdf-url="${escapeHtml(answerPdfUrl)}">
-        <span>Open original mark scheme</span>
-      </button>
-    </div>
-  `;
-}
-
-function handleExamQuestionMoreClick(event) {
-  const button = event.target.closest("[data-exam-more-button]");
-  if (!button) return;
-
-  const bank = button.closest(".section-exam-bank");
-  if (!bank) return;
-
-  const hiddenGroups = [...bank.querySelectorAll(".exam-question-group.is-hidden")];
-  hiddenGroups.slice(0, 5).forEach((group) => group.classList.remove("is-hidden"));
-
-  const remaining = bank.querySelectorAll(".exam-question-group.is-hidden").length;
-  if (!remaining) {
-    button.remove();
-    return;
+function handleSectionQuestionToggle(event) {
+  const bank = event.target;
+  if (bank.matches?.("details[data-section-question-index]") && bank.open) {
+    renderSectionQuestionResults(bank);
   }
-  button.textContent = `Show 5 more exam questions (${remaining} hidden)`;
+}
+
+function loadSectionQuestionIndex() {
+  sectionQuestionIndexRequest ??= (async () => {
+    const response = await fetch("/api/question-sections");
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error("Section question index request failed.");
+    const data = await response.json();
+    if (data.schemaVersion !== 1 || !data.sections || Array.isArray(data.sections) || typeof data.sections !== "object") {
+      throw new Error("Section question index response is invalid.");
+    }
+    return data.available === false ? null : data.sections;
+  })().catch((error) => {
+    sectionQuestionIndexRequest = undefined;
+    throw error;
+  });
+  return sectionQuestionIndexRequest;
+}
+
+async function renderSectionQuestionResults(bank) {
+  const results = bank.querySelector("[data-section-question-results]");
+  if (!results || ["loading", "loaded"].includes(bank.dataset.sectionQuestionState)) return;
+
+  bank.dataset.sectionQuestionState = "loading";
+  results.textContent = "Loading past-paper questions…";
+  const fallback = '<a href="#question-finder">Search in Question Finder</a>';
+  try {
+    const sections = await loadSectionQuestionIndex();
+    const matches = sections?.[bank.dataset.sectionQuestionIndex];
+    bank.dataset.sectionQuestionState = "loaded";
+    if (!Array.isArray(matches) || !matches.length) {
+      results.innerHTML = `<p>${sections ? "No mapped questions for this section yet." : "Section links are unavailable."} ${fallback}</p>`;
+      return;
+    }
+    results.innerHTML = `
+      <ul class="key-checklist">
+        ${matches.map(({ scopeId }) => `<li><a href="#question-finder" data-section-question-scope="${escapeHtml(scopeId)}">${escapeHtml(scopeId)}</a></li>`).join("")}
+      </ul>
+    `;
+  } catch {
+    bank.dataset.sectionQuestionState = "error";
+    results.innerHTML = `<p>Could not load section links. ${fallback}</p>
+      <button class="exam-question-more-button" type="button" data-section-question-retry>Try again</button>`;
+  }
+}
+
+function handleSectionQuestionClick(event) {
+  const retry = event.target.closest("[data-section-question-retry]");
+  const bank = retry?.closest("details[data-section-question-index]");
+  if (bank) renderSectionQuestionResults(bank);
+
+  const link = event.target.closest("[data-section-question-scope]");
+  const input = link && $("questionFinderInput");
+  if (!input) return;
+  event.preventDefault();
+  scrollToAnchorTarget("#question-finder");
+  input.value = link.dataset.sectionQuestionScope;
+  input.focus({ preventScroll: true });
+  renderQuestionFinderResults(input.value);
 }
 
 function examQuestionMarkup(question, answer = "") {
@@ -992,7 +990,6 @@ renderQuestionFinderSuggestions();
 renderSidebarNav();
 practiceAccountReady = syncAuthStateFromServer();
 loadQuestionFinderAccess();
-loadBrowserQuestionIndex();
 document.querySelectorAll(".nav-toggle[data-href]").forEach((toggle) => {
   toggle.addEventListener("click", handleNavToggleClick);
 });
@@ -1005,34 +1002,9 @@ window.addEventListener("hashchange", () => {
   if (window.location.hash) scrollToAnchorTarget(window.location.hash, { behavior: "auto", updateHistory: false });
 });
 
-async function loadBrowserQuestionIndex() {
-  try {
-    const response = await fetch(`/assets/question-index.json?v=practice-modes-22`, { cache: "no-store" });
-    if (!response.ok) throw new Error(`Production question index returned HTTP ${response.status}.`);
-    const data = await response.json();
-    if (data.dataSource !== "PRODUCTION_CANONICAL" || !Array.isArray(data.entries) || !data.entries.length) {
-      throw new Error("Production canonical question index is invalid or empty.");
-    }
-
-    browserPastPaperQuestionBank = data.entries;
-    renderSyllabusChecklists();
-    renderQuestionFinderSuggestions();
-    // The index is consumed by legacy archive and checklist views. Finder
-    // requests use the server's current assessment status and quota policy.
-  } catch (error) {
-    console.error("Production question index could not be loaded.", error);
-    const status = $("questionFinderStatus");
-    if (status) status.textContent = "Production question data is currently unavailable.";
-  }
-}
-
-function exactQuestionTextForHit(hit) {
-  return hit.question || "";
-}
-
 function handleAnchorClick(event) {
   const link = event.target.closest('a[href^="#"]');
-  if (!link || link.classList.contains("paper-source-tag")) return;
+  if (event.defaultPrevented || !link || link.classList.contains("paper-source-tag")) return;
 
   const target = targetFromHash(link.hash);
   if (!target) return;
@@ -1296,45 +1268,16 @@ function findKnowledgeMatches(query) {
     .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
 }
 
-function questionSearchIndex() {
-  return browserPastPaperQuestionBank.map((hit, index) => {
-    const section = syllabusSectionByCode(hit.section);
-    const sectionTitle = section ? `${section.code} ${section.title}` : hit.section;
-    const chapter = syllabusChapterForSection(hit.section);
-    const chapterTitle = chapter ? `${chapter.chapter}. ${chapter.title}` : "";
-    const topic = topicForQuestion(hit, section, chapter);
-    const source = hit.ref ? `${hit.paper} ${hit.ref}` : hit.paper;
-    const searchBody = [
-      hit.knowledge,
-      hit.question,
-      hit.answer,
-      sectionTitle,
-      chapterTitle,
-      topic.keywords.join(" ")
-    ].join(" ");
-
-    return {
-      ...hit,
-      syllabusId: hit.syllabusId || paperParts(hit.paper)?.syllabusId || defaultSyllabusId,
-      id: questionId(hit, index),
-      index,
-      source,
-      sectionTitle,
-      chapterTitle,
-      paperLabel: hit.paper,
-      qpTarget: paperChipIdFromPaper(hit.paper, "qp"),
-      msTarget: paperChipIdFromPaper(hit.paper, "ms"),
-      topicSummary: topic.summary,
-      tags: topic.keywords,
-      searchText: normaliseSearchText(searchBody),
-      tokens: searchTokens(searchBody)
-    };
-  });
-}
-
 function exactQuestionFinderId(value) {
   const id = value.toUpperCase();
   if (/^(?:0478|9618)-[MSW]\d{2}-QP-[1-4][1-3]-Q[1-9]\d*(?:-[A-Z0-9]+)*$/.test(id)) return id;
+  const slash = id.match(/^(0478|9618)\/([1-4][1-3])\/(F\/M|M\/J|O\/N)\/(?:20)?(\d{2})\s+(Q[1-9]\d*)((?:\s*\([A-Z0-9]+\)|-[A-Z0-9]+)*)$/);
+  if (slash) {
+    const [, syllabus, component, season, year, question, rawPath] = slash;
+    const session = { "F/M": "M", "M/J": "S", "O/N": "W" }[season];
+    const leafPath = rawPath.replace(/\s*\(([A-Z0-9]+)\)/g, "-$1");
+    return `${syllabus}-${session}${year}-QP-${component}-${question}${leafPath}`;
+  }
   const historical = id.match(/^(0478|9618)-20(\d{2})-(FM|MJ|ON)-([1-4][1-3])-(Q[1-9]\d*(?:-[A-Z0-9]+)*)$/);
   if (!historical) return "";
   const [, syllabus, year, season, component, question] = historical;
@@ -1346,7 +1289,12 @@ async function findExactQuestion(questionId) {
   try {
     const { question } = await questionApi("/api/question-viewer", { questionId });
     if (!question) return { matches: [] };
-    return { matches: [{ ...question, viewerQuestionId: questionId }] };
+    const scope = question.assessmentScopes?.find(part => part.scopeId === questionId || part.questionId === questionId);
+    return { matches: [{
+      ...question, viewerQuestionId: questionId, isExact: true,
+      ...(scope?.prompt && { excerpt: scope.prompt, matchedReference: scope.printedReference, matchedMarks: scope.marks })
+    }] };
+
   } catch (error) {
     // An exact lookup can establish a trial result through the normal search
     // route. Anonymous users can see the summary and log in to open it.
@@ -1358,18 +1306,60 @@ async function findExactQuestion(questionId) {
   }
 }
 
+function setQuestionFinderLoading(isLoading) {
+  questionFinderLoading = isLoading;
+  $("questionFinderResults")?.setAttribute("aria-busy", String(isLoading));
+  updateQuestionFinderControls();
+}
+
+function resetQuestionFinderResults() {
+  questionFinderRequest++;
+  state.questionMatches = [];
+  setQuestionFinderLoading(false);
+  const status = $("questionFinderStatus");
+  const results = $("questionFinderResults");
+  if (status) status.textContent = "Search a topic or question ID in the selected papers.";
+  if (results) results.innerHTML = "";
+  const reset = $("questionFinderResetScope");
+  if (reset) reset.hidden = true;
+  const resultsLink = $("questionFinderResultsLink");
+  if (resultsLink) resultsLink.hidden = true;
+}
+
+function updateQuestionFinderPaperOptions() {
+  const paper = $("questionFinderPaper");
+  if (!paper) return;
+  const selected = selectedQuestionSyllabusIds();
+  const igcseOnly = selected.length === 1 && selected[0] === defaultSyllabusId;
+  for (const option of Array.from(paper.options || [])) {
+    if (Number(option.value) < 3) continue;
+    option.hidden = igcseOnly;
+    option.disabled = igcseOnly;
+  }
+  if (igcseOnly && Number(paper.value) >= 3) paper.value = "";
+}
+
+function useExactQuestionFinderScope(questionId) {
+  const [syllabus, , , component] = questionId.split("-");
+  const syllabusId = syllabus === "9618" ? advancedSyllabusId : defaultSyllabusId;
+  const paperNumber = component[0];
+  const picker = $("questionFinderPaper");
+  const selected = selectedQuestionSyllabusIds();
+  if (selected.includes(syllabusId) && (!picker?.value || picker.value === paperNumber)) return "";
+  document.querySelectorAll(".question-syllabus-input").forEach(input => { input.checked = input.value === syllabusId; });
+  updateQuestionFinderPaperOptions();
+  if (picker) picker.value = paperNumber;
+  return ` Search scope changed to ${syllabus} · Paper ${paperNumber} for this question ID.`;
+}
+
 async function renderQuestionFinderResults(query) {
   const resultsContainer = $("questionFinderResults");
   const status = $("questionFinderStatus");
   if (!resultsContainer || !status) return [];
-  const request = ++questionFinderRequest;
+  resetQuestionFinderResults();
+  const request = questionFinderRequest;
   const trimmed = query.trim();
-  if (!trimmed) {
-    state.questionMatches = [];
-    status.textContent = "Search a topic to find exam questions.";
-    resultsContainer.innerHTML = '<p class="question-empty-state">Try: SQL, data storage, trace table, lossless compression.</p>';
-    return [];
-  }
+  if (!trimmed) return [];
 
   const exact = exactQuestionFinderId(trimmed);
   const syllabusIds = selectedQuestionSyllabusIds();
@@ -1377,21 +1367,18 @@ async function renderQuestionFinderResults(query) {
     status.textContent = "Select at least one syllabus.";
     return [];
   }
-  saveQuestionSearchHistory(trimmed);
-  renderQuestionFinderSuggestions();
+  const paperNumber = Number($("questionFinderPaper")?.value);
+  setQuestionFinderLoading(true);
+  status.textContent = "Searching exam questions…";
 
   let payload;
   try {
-    if (exact) {
-      payload = await findExactQuestion(exact);
-    } else {
-      const paperNumber = Number($("questionFinderPaper")?.value);
-      payload = await findQuestionMatchesFromApi(trimmed, syllabusIds, paperNumber ? [paperNumber] : undefined);
-    }
+    payload = exact
+      ? await findExactQuestion(exact)
+      : await findQuestionMatchesFromApi(trimmed, syllabusIds, paperNumber ? [paperNumber] : undefined);
   } catch (error) {
     if (request === questionFinderRequest) {
-      state.questionMatches = [];
-      resultsContainer.innerHTML = "";
+      setQuestionFinderLoading(false);
       status.textContent = error.status ? error.message : "The question service is unavailable. Try again shortly.";
       if (error.status) await loadQuestionFinderAccess();
     }
@@ -1399,19 +1386,53 @@ async function renderQuestionFinderResults(query) {
   }
 
   if (request !== questionFinderRequest) return [];
-  const matches = sortQuestionMatches((payload.matches || []).filter((match) => exact || match.assessmentStatus !== withdrawnStatus));
+  setQuestionFinderLoading(false);
+  const matches = sortQuestionMatches((payload.matches || []).filter(match => exact || match.assessmentStatus !== withdrawnStatus));
   if (payload.access) renderQuestionFinderAccess(payload.access);
   state.questionMatches = matches;
-  const exactCount = matches.filter((match) => match.isExact).length;
+  const scopeNotice = exact && matches.length ? useExactQuestionFinderScope(exact) : "";
+  if (matches.length) {
+    saveQuestionSearchHistory(trimmed);
+    renderQuestionFinderSuggestions();
+  }
+
   status.textContent = matches.length
-    ? `${matches.length} matching question${matches.length === 1 ? "" : "s"} found${exactCount ? `, ${exactCount} exact` : ""}.`
-    : "No related exam questions found.";
+    ? `${payload.truncated ? "Showing the first " : ""}${matches.length} matching question${matches.length === 1 ? "" : "s"}${payload.truncated ? ". Narrow your topic or choose a paper to see more specific matches" : ""}.${scopeNotice}`
+    : "No matching exam questions found.";
+  const reset = $("questionFinderResetScope");
+  if (reset) reset.hidden = Boolean(matches.length) || (!paperNumber && syllabusIds.length === 2);
+  const resultsLink = $("questionFinderResultsLink");
+  if (resultsLink) resultsLink.hidden = false;
 
   resultsContainer.innerHTML = matches.length
-    ? matches.map(questionResultMarkup).join("")
-    : '<p class="question-empty-state">No matches yet. Try a wider term or another paper.</p>';
-
+    ? questionFinderResultGroups(matches)
+    : '<p class="question-empty-state">Try a more specific syllabus term, a question ID, or a different paper.</p>';
+  if (payload.recommendations?.length) {
+    resultsContainer.insertAdjacentHTML("beforeend", `<section class="question-finder-recommendations">
+      <h3>Related suggestions</h3>
+      <p>These questions share similar language and may cover a different topic.</p>
+      <ul>${payload.recommendations.map(match => `<li><strong>${escapeHtml(match.source || match.id)}</strong> — ${escapeHtml(questionCardSummary(match))}</li>`).join("")}</ul>
+    </section>`);
+  }
   return matches;
+}
+
+function questionFinderResultGroups(matches) {
+  const groups = new Map();
+  for (const match of matches) {
+    const exam = match.id.match(/^((?:0478|9618)-[MSW]\d{2}-QP-[1-4])([1-3])-(Q[1-9]\d*)$/);
+    const text = cleanQuestionText(match.question || "").trim();
+    const groupKey = exam && text.length >= 120 ? `${exam[1]}-${exam[3]}:${text}` : match.id;
+    const group = groups.get(groupKey) || [];
+    group.push(match);
+    groups.set(groupKey, group);
+  }
+  return [...groups.values()].map(([first, ...variants]) => questionResultMarkup(first) + (variants.length
+    ? `<details class="question-result-variants">
+        <summary>${variants.length} more parallel paper variant${variants.length === 1 ? "" : "s"}</summary>
+        ${variants.map(questionResultMarkup).join("")}
+      </details>`
+    : "")).join("");
 }
 
 function practiceUserScope() {
@@ -1498,104 +1519,54 @@ function selectedQuestionSyllabusIds() {
 
 function renderQuestionFinderSuggestions() {
   const row = document.querySelector(".topic-suggestion-row");
-  if (!row) return;
+  const history = $("questionFinderHistory");
+  const selected = selectedQuestionSyllabusIds();
+  const topics = selected.length === 1 && selected[0] === advancedSyllabusId
+    ? ["floating point", "binary search", "logic gates", "SQL", "stack", "pseudocode"]
+    : ["lossless compression", "two's complement", "SQL", "trace table", "logic gates", "binary numbers"];
+  const button = query => `<button type="button" data-question-suggestion="${escapeHtml(query)}">${escapeHtml(query)}</button>`;
+  if (row) row.innerHTML = topics.map(button).join("");
 
-  const suggestions = questionFinderSuggestions();
-  row.innerHTML = suggestions
-    .map((suggestion) => {
-      const label = suggestionLabel(suggestion);
-      return `<button type="button" data-question-suggestion="${escapeHtml(suggestion)}">${escapeHtml(label)}</button>`;
-    })
-    .join("");
-
-  const searchLocked = Boolean(state.questionAccess?.loggedIn && !state.questionAccess.canSearch);
-  row.querySelectorAll("button").forEach((button) => {
-    button.disabled = searchLocked;
-  });
-}
-
-function questionFinderSuggestions() {
-  const history = loadQuestionSearchHistory();
-  const selected = new Set(selectedQuestionSyllabusIds());
-  const counts = new Map();
-  const stopWords = new Set([
-    "answer",
-    "answers",
-    "computer",
-    "computers",
-    "data",
-    "describe",
-    "explain",
-    "give",
-    "identify",
-    "input",
-    "output",
-    "past-paper",
-    "program",
-    "programming",
-    "question",
-    "state",
-    "storage",
-    "system",
-    "systems",
-    "table",
-    "tables",
-    "types",
-    "using"
-  ]);
-
-  const addTerm = (term, weight = 1) => {
-    const cleaned = cleanSuggestionTerm(term);
-    if (!cleaned || stopWords.has(cleaned.toLowerCase())) return;
-    const key = cleaned.toLowerCase();
-    const existing = counts.get(key) || { term: cleaned, count: 0 };
-    existing.count += weight;
-    counts.set(key, existing);
-  };
-
-  questionSearchIndex().forEach((entry) => {
-    if (selected.size && !selected.has(entry.syllabusId)) return;
-    addTerm(entry.knowledge, 4);
-    (entry.tags || []).forEach((tag) => {
-      addTerm(tag);
-    });
-  });
-
-  const popular = [...counts.values()]
-    .sort((a, b) => b.count - a.count || a.term.localeCompare(b.term))
-    .map((item) => item.term);
-  const fallback = ["SQL query", "trace table", "lossless compression", "two's complement", "logic gates", "binary"];
-  return uniqueValues([...history, ...popular, ...fallback]).slice(0, 8);
+  if (history) {
+    const queries = loadQuestionSearchHistory();
+    history.hidden = queries.length === 0;
+    const row = history.querySelector(".question-history-row");
+    if (row) row.innerHTML = queries.map(query => `<span class="question-history-chip">
+      ${button(query)}
+      <button type="button" data-question-history-remove="${escapeHtml(query)}" aria-label="Remove ${escapeHtml(query)} from recent searches">×</button>
+    </span>`).join("");
+  }
+  updateQuestionFinderControls();
 }
 
 function loadQuestionSearchHistory() {
   try {
     const saved = JSON.parse(localStorage.getItem(questionSuggestionHistoryStorageKey) || "[]");
-    return Array.isArray(saved) ? saved.map((value) => String(value || "").trim()).filter(Boolean).slice(0, 4) : [];
+    return Array.isArray(saved) ? saved.filter(query => typeof query === "string" && query.trim()).slice(0, 6) : [];
   } catch {
     return [];
   }
 }
 
-function saveQuestionSearchHistory(query) {
-  const value = String(query || "").trim();
-  if (!value) return;
-  const history = uniqueValues([value, ...loadQuestionSearchHistory()]).slice(0, 6);
+function writeQuestionSearchHistory(history) {
   try {
     localStorage.setItem(questionSuggestionHistoryStorageKey, JSON.stringify(history));
   } catch {}
 }
 
-function suggestionLabel(suggestion) {
-  const value = String(suggestion || "").trim();
-  return value.toLowerCase() === "sql query" ? "SQL" : value;
+function saveQuestionSearchHistory(query) {
+  const value = query.trim();
+  if (!value) return;
+  const history = loadQuestionSearchHistory().filter(saved => saved.toLowerCase() !== value.toLowerCase());
+  writeQuestionSearchHistory([value, ...history].slice(0, 6));
 }
 
-function cleanSuggestionTerm(term) {
-  return String(term || "")
-    .replace(/\s+-\s+past-paper question$/i, "")
-    .replace(/\s+/g, " ")
-    .trim();
+function updateQuestionFinderControls() {
+  const access = state.questionAccess;
+  const disabled = questionFinderLoading || Boolean(access?.loggedIn && !access.canSearch);
+  const searchButton = $("questionFinderSubmit");
+  if (searchButton) searchButton.disabled = disabled;
+  document.querySelectorAll("[data-question-suggestion]").forEach(button => { button.disabled = disabled; });
 }
 
 async function loadQuestionFinderAccess() {
@@ -1618,7 +1589,6 @@ function renderQuestionFinderAccess(access) {
   const detail = $("questionFinderAccessDetail");
   const loginLink = $("questionFinderLoginLink");
   const section = $("question-finder");
-  const searchButton = $("questionFinderSubmit");
   const searchLocked = Boolean(access.loggedIn && !access.canSearch);
 
   bar?.classList.toggle("has-full-access", Boolean(access.purchased));
@@ -1640,30 +1610,20 @@ function renderQuestionFinderAccess(access) {
   }
 
   if (loginLink) loginLink.hidden = Boolean(access.loggedIn);
-  if (searchButton) searchButton.disabled = searchLocked;
-  document.querySelectorAll("[data-question-suggestion]").forEach((button) => {
-    button.disabled = searchLocked;
-  });
-}
-
-function uniqueValues(values) {
-  return [...new Set(values.map((value) => String(value || "").trim()).filter(Boolean))];
+  updateQuestionFinderControls();
 }
 
 function questionCardSourceText(match) {
   const partPrompt = Array.isArray(match.parts) && match.parts.length ? match.parts[0].prompt : "";
-  return cleanQuestionText(partPrompt || match.question || match.knowledge || "");
+  return cleanQuestionText(match.excerpt || partPrompt || match.question || match.knowledge || "");
 }
 
 function questionCardTitle(match) {
-  const text = questionCardSourceText(match)
-    .replace(/^\d+\s+/, "")
-    .replace(/\[[0-9]+\]\s*$/g, "")
-    .trim();
-  if (!text) return match.knowledge || "Past-paper question";
-  if (text.length <= 96) return text;
-  const trimmed = text.slice(0, 93).replace(/\s+\S*$/, "").trim();
-  return `${trimmed || text.slice(0, 93).trim()}...`;
+  const question = match.ref || match.id.split("-").find(part => /^Q[0-9]+$/.test(part)) || match.id;
+  const leaf = match.matchedReference;
+  if (!leaf) return question;
+  if (leaf.startsWith("(")) return `${question}${leaf}`;
+  return /^d+/.test(leaf) ? `Q${leaf}` : leaf;
 }
 
 function questionCardSummary(match) {
@@ -1705,6 +1665,7 @@ function questionRichText(text, runs) {
     if (run.bold) html = `<strong>${html}</strong>`;
     if (run.italic) html = `<em>${html}</em>`;
     if (run.underline) html = `<u>${html}</u>`;
+    if (run.code) html = `<code>${html}</code>`;
     return html;
   }).join("");
 }
@@ -1842,23 +1803,26 @@ function nativeTableMarkup(rows, cellBody, { scrollLabel } = {}) {
   }).join("")}</tbody></table></div>`;
 }
 
-function practiceCodeMarkup(lines, text = "", slotInput = null) {
+function practiceCodeMarkup(lines, text = "", slotInput = null, renderBoundPart = null) {
   if (!lines?.length) return text ? `<pre class="practice-code"><code>${escapeHtml(text)}</code></pre>` : "";
   return `<pre class="practice-code" tabindex="0" role="region" aria-label="Printed code"><code>${lines.map(line => {
     const source = String(line.text ?? "");
     const printLabel = /^\d+$/.test(String(line.printedLineNumber ?? ""))
       ? source.match(/^\s*((?:\d|O)\d)\s+(.*)$/) : null;
-    const hasIndent = Number.isFinite(line.indentPdfPoints) || Number.isInteger(line.indentLevel);
-    const indentation = Number.isInteger(line.indentLevel)
-      ? `${Math.min(40, Math.max(0, line.indentLevel) * 2)}ch`
-      : `${Math.min(144, Math.max(0, Number(line.indentPdfPoints) || 0))}pt`;
+    const columns = Number.isInteger(line.indentColumns) ? line.indentColumns
+      : Number.isInteger(line.indentLevel) ? 2 * line.indentLevel : null;
+    const hasIndent = Number.isFinite(line.indentPdfPoints) || columns !== null;
+    const indentation = columns === null
+      ? `${Math.min(144, Math.max(0, Number(line.indentPdfPoints) || 0))}pt`
+      : `${Math.max(0, columns)}ch`;
     const body = printLabel ? printLabel[2] : hasIndent ? source.trimStart() : source;
     const slots = new Map((line.slotIds || []).filter(id => /^PSEUDOCODE_SLOT_\d+$/.test(id))
       .map(id => [id.replace(/^PSEUDOCODE_SLOT_(\d+)$/, "[BLANK_$1]"), id]));
     const parts = body.split(/(\[BLANK_\d+\])/);
-    const html = parts.map(part => slots.has(part) && parts.filter(value => value === part).length === 1
-      ? slotInput?.(slots.get(part)) || '<span class="practice-code-slot" aria-label="Printed answer blank">…</span>'
-      : escapeHtml(part)).join("");
+    const html = renderBoundPart && line.parts?.length ? line.parts.map(renderBoundPart).join("")
+      : parts.map(part => slots.has(part) && parts.filter(value => value === part).length === 1
+        ? slotInput?.(slots.get(part)) || '<span class="practice-code-slot" aria-label="Printed answer blank">…</span>'
+        : parts.length === 1 ? questionRichText(part, line.runs) : escapeHtml(part)).join("");
     return `<span class="practice-code-row">${printLabel ? `<span class="practice-code-number">${escapeHtml(printLabel[1])}</span>` : ""}<span style="padding-inline-start:${indentation}">${html}</span></span>`;
   }).join("")}</code></pre>`;
 }
@@ -1986,7 +1950,8 @@ function canonicalQuestionMarkup(question, { scope = null, fullQuestion = true }
         return `<ul>${(item.items || []).map(row => `<li>${questionRichText(row.text, row.runs)}</li>`).join("")}</ul>`;
       case "code":
         return practiceCodeMarkup(item.lines, item.text, editable
-          ? id => addField("blank", [item.nodeId || scopeId, id], null, "practice-inline-input practice-code-slot") : null);
+          ? id => addField("blank", [item.nodeId || scopeId, id], null, "practice-inline-input practice-code-slot") : null,
+        part => render(part, true, editable));
       case "codeEditor":
         return practiceCodeMarkup(node?.orderedLines, node?.text, editable && node?.nodeId
           ? id => addField("blank", [node.nodeId, id], null, "practice-inline-input practice-code-slot") : null);
@@ -2184,8 +2149,18 @@ function practiceCitationsMarkup(citations) {
   }).join("")}</ul></section>`;
 }
 
+function questionResultSections(sectionKeys) {
+  return (sectionKeys || []).flatMap(key => {
+    const [syllabusId, paperKey, code] = key.split(":");
+    const group = syllabusChecklists[syllabusId]?.papers?.[paperKey]?.find(chapter =>
+      chapter.sections?.some(section => section.code === code));
+    const section = group?.sections?.find(item => item.code === code);
+    return section?.title ? [section.title] : [];
+  }).filter((title, index, titles) => titles.indexOf(title) === index);
+}
+
 function questionResultMarkup(match) {
-  const questionPdfUrl = paperPdfUrlForQuestion(match, "qp");
+  const questionPdfUrl = safeOfficialPdfUrl(match.selectedSourceReferences?.questionPaper) || paperPdfUrlForQuestion(match, "qp");
   const withdrawn = match.assessmentStatus === withdrawnStatus;
   const completed = !withdrawn && isQuestionCompleted(match.id);
   const title = questionCardTitle(match);
@@ -2195,18 +2170,19 @@ function questionResultMarkup(match) {
       <div class="question-card-head">
         <div class="question-card-title">
           <div class="question-title-line">
-            <strong>${highlightSearchTerm(escapeHtml(title), $("questionFinderInput")?.value || "")}</strong>
+            <strong>${escapeHtml(title)}</strong>
             ${completed ? '<span class="question-complete-badge">Done</span>' : ""}
             ${withdrawn ? '<span class="question-withdrawn-badge">Withdrawn · not assessed</span>' : ""}
           </div>
-          <p class="question-card-prompt">${escapeHtml(withdrawn ? match.officialNotice || "Withdrawn by the official mark scheme." : summary)}</p>
+          <p class="question-card-prompt">${withdrawn ? escapeHtml(match.officialNotice || "Withdrawn by the official mark scheme.") : highlightSearchTerm(escapeHtml(summary), $("questionFinderInput")?.value || "")}</p>
           <div class="question-meta-row">
             <span>${escapeHtml(match.source || match.id)}</span>
             ${match.paperNumber ? `<span>Paper ${escapeHtml(match.paperNumber)}</span>` : ""}
-            ${match.sectionTitle && match.sectionTitle !== "unknown" ? `<span>${escapeHtml(match.sectionTitle)}</span>` : ""}
+            ${questionResultSections(match.sectionKeys).map(title => `<span>${escapeHtml(title)}</span>`).join("")}
+            ${!withdrawn && Number.isFinite(match.matchedMarks) ? `<span>${match.matchedMarks} mark${match.matchedMarks === 1 ? "" : "s"}</span>` : ""}
           </div>
         </div>
-        <button class="question-practice-button" type="button" data-question-practice-id="${escapeHtml(match.viewerQuestionId || match.id)}">${withdrawn ? "View official notice" : completed ? "Review" : "Open question"}</button>
+        <button class="question-practice-button" type="button" data-question-practice-id="${escapeHtml(match.viewerQuestionId || match.matchedScopeId || match.id)}">${withdrawn ? "View official notice" : completed ? "Review" : "Open question"}</button>
       </div>
       ${questionPdfUrl ? `<button class="question-preview-button" type="button" data-question-preview-pdf-url="${escapeHtml(questionPdfUrl)}"><span>Open original question paper</span></button>` : ""}
     </article>

@@ -333,7 +333,7 @@ function buildEntry(question, nextQuestion, paper, markSchemePaper, entriesByRef
   };
 }
 
-async function buildPaperCandidate(root, { paper, scheme, record }) {
+async function buildPaperCandidate(root, { paper, scheme, record }, { derivePresentation } = {}) {
   const qp = await verifiedPdf(root, paper);
   const ms = await verifiedPdf(root, scheme);
   const questions = sliceQuestionPaper(qp.geometry, { paperId: record.paperId });
@@ -369,7 +369,9 @@ async function buildPaperCandidate(root, { paper, scheme, record }) {
       || question.pageStart !== expected.pageStart || question.pageEnd !== expected.pageEnd) {
       throw new Error(`Candidate Formal IR or page boundary drift: ${question.id}`);
     }
-    return buildEntry(question, questions[index + 1], questionPaper, markSchemePaper, byReference, nativeById, ir, qp.geometry);
+    const result = buildEntry(question, questions[index + 1], questionPaper, markSchemePaper, byReference, nativeById, ir, qp.geometry);
+    if (derivePresentation) result.presentation = derivePresentation(result.entry, qp.geometry);
+    return result;
   });
   return { papers: [questionPaper, markSchemePaper], markSchemeEntries, pairing: { questionPaperId: questionPaper.id, markSchemeId: markSchemePaper.id },
     results, sourcePdf: qp.file, sourcePdfSha256: paper.fileHash };
@@ -508,4 +510,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
-module.exports = { requireAllPassingReport, buildPaperCandidate };
+module.exports = { requireAllPassingReport, verifiedInventory, buildPaperCandidate };

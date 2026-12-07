@@ -91,6 +91,10 @@ function fakeIndex() {
           }
         }));
     },
+    searchDiscovery(query, options) {
+      if (query === "zz-no-such-study-topic-418") return { matches: [], recommendations: [], truncated: false };
+      return { matches: this.search(query, options), recommendations: [], truncated: false };
+    },
     getQuestionAsset({ questionId, nodeId: requested }) {
       return questionId === NORMAL && requested === nodeId ? { bytes: fixturePng, contentType: "image/png" } : null;
     }
@@ -162,6 +166,18 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
   });
   await t.test("A2 filter, two trials, exact withdrawn lookup and default exclusion", async () => {
     const selected = { query: "class", syllabusIds: [SYLLABUS], paperNumbers: [4] };
+    const empty = await post("question-search", { ...selected, query: "zz-no-such-study-topic-418" });
+    assert.deepEqual(empty.body.matches, []);
+    assert.deepEqual(empty.body.recommendations, []);
+    assert.equal(empty.body.trialConsumed, false);
+    assert.equal(empty.body.access.used, 0);
+    process.env.PAPERLENS_UI_CANDIDATE_DIR = dataDir;
+    try {
+      const rejected = await post("question-search", selected);
+      assert.equal(rejected.response.status, 503, "an invalid viewer candidate fails before charging for search");
+    } finally {
+      delete process.env.PAPERLENS_UI_CANDIDATE_DIR;
+    }
     const first = await post("question-search", selected);
     assert.deepEqual(first.body.matches.map(q => q.id), [NORMAL, OTHER]);
     assert.equal(first.body.access.used, 1);
@@ -188,6 +204,12 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     const question = viewer.body.question;
     assert.equal(question.renderingContract.structures[0].nodeId, nodeId);
     assert.equal(question.assessmentScopes[0].marks, 15);
+    const leafViewer = await post("question-viewer", { questionId: NORMAL + "-A" });
+    assert.deepEqual(leafViewer.body.question.sourceReferences.questionPaper.pages, [2, 3]);
+    assert.deepEqual(leafViewer.body.question.selectedSourceReferences.questionPaper.pages, [3]);
+    const exactLeaf = await post("question-search", { query: NORMAL + "-A", syllabusIds: [SYLLABUS],
+      paperNumbers: [4] }, { authenticated: false });
+    assert.deepEqual(exactLeaf.body.matches[0].sourceReferences.questionPaper.pages, [3]);
     for (const [type, page] of [["qp", 3], ["ms", 8]]) {
       const url = new URL("/api/question-preview", base);
       url.search = new URLSearchParams({ id: NORMAL + "-A", type }).toString();

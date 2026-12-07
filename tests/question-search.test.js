@@ -67,6 +67,30 @@ const server = http.createServer(handleRequest);
     assert.equal(repeat.data.trialConsumed, false, "repeat search should not consume another trial");
     assert.equal(repeat.data.access.used, 1);
 
+    const empty = await postJson(baseUrl, "/api/question-search", {
+      query: "zz-no-such-study-topic-418",
+      syllabusIds: ["caie-igcse-0478"]
+    }, cookie);
+    assert.equal(empty.response.status, 200);
+    assert.deepEqual(empty.data.matches, []);
+    assert.deepEqual(empty.data.recommendations, []);
+    assert.equal(empty.data.access.used, 1, "irrelevant searches do not consume access");
+
+    const invalidPaper = await postJson(baseUrl, "/api/question-search", {
+      query: "database", syllabusIds: ["caie-igcse-0478"], paperNumbers: [3]
+    }, cookie);
+    assert.equal(invalidPaper.response.status, 400, "0478 has only Paper 1 and Paper 2");
+
+    const exactIds = await Promise.all(["0478/22/F/M/24 Q8", "0478-M24-QP-22-Q8"].map(query => postJson(baseUrl, "/api/question-search", {
+      query, syllabusIds: ["caie-igcse-0478"], paperNumbers: [2]
+    })));
+    for (const exact of exactIds) {
+      assert.equal(exact.response.status, 200);
+      assert.equal(exact.data.matches[0]?.isExact, true);
+      assert.equal(exact.data.trialConsumed, false);
+    }
+    assert.equal(exactIds[0].data.matches[0].id, exactIds[1].data.matches[0].id);
+
     const unsupportedSyllabus = await postJson(baseUrl, "/api/question-search", {
       query: "coefficient expansion",
       syllabusIds: ["caie-as-a-level-9709"]

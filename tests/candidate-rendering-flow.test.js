@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { buildCandidateRenderingFlow } = require("../src/ingestion/candidateRenderingFlow");
+const { buildCandidateRenderingFlow, deriveCandidatePresentationCodeFlow } = require("../src/ingestion/candidateRenderingFlow");
 const { renderCandidate } = require("../scripts/build-human-gate1-r2");
 
 const box = (xMin, yMin, xMax, yMax) => ({ xMin, yMin, xMax, yMax });
@@ -400,3 +400,118 @@ assert(!sideFlow(sideEntry, { ...sidePage, drawings: sidePage.drawings.slice(0, 
 assert(!sideFlow({ ...sideEntry, structures: sideEntry.structures.map(table => ({
   ...table, ownerQuestionId: "another-owner",
 })) }).some(item => item.type === "scalarGroup"), "the boxes and native table must have the same canonical owner");
+
+const binding = { leafId: "question-A", page: 3, scope: "leaf" };
+const inlineRoutine = sourceCodeFixture([
+  ["FUNCTION Compute()", 60, 10],
+  ["IF X =", 61, 23, 83], ["THEN", 61, 23, 160],
+  ["RETURN", 62, 36, 96],
+  ["ENDIF", 63, 62, 83],
+  ["ENDFUNCTION", 64, 88],
+  ["Write the function.", 65, 101, 95],
+]);
+const inlineText = index => ({
+  ...binding, type: "text", text: inlineRoutine.rows[index].text, bbox: inlineRoutine.rows[index].bbox,
+  sourceSpanIds: inlineRoutine.rows[index].sourceTrace.map(id),
+});
+const inlineBlank = (label, bbox) => ({
+  ...binding, type: "response", areaId: `${binding.leafId}::${label}`, responseType: "answer_line", bbox,
+});
+const firstBlank = inlineBlank("first-slot", box(128, 23, 155, 34));
+const secondBlank = inlineBlank("second-slot", box(140, 36, 185, 47));
+const baselineFlow = { version: 1, preRelease: [], question: [
+  inlineText(0),
+  { ...binding, type: "inlineResponse", bbox: box(83, 23, 186, 34), parts: [inlineText(1), firstBlank, inlineText(2)] },
+  { ...binding, type: "inlineResponse", bbox: box(96, 36, 185, 47), parts: [inlineText(3), secondBlank] },
+  inlineText(4),
+  { ...binding, type: "code", bbox: inlineRoutine.rows[5].bbox, text: inlineRoutine.rows[5].text,
+    lines: [inlineRoutine.rows[5]], sourceSpanIds: inlineRoutine.rows[5].sourceTrace.map(id) },
+  { ...inlineText(6), indentRatio: .05 },
+] };
+const baselineBytes = JSON.stringify(baselineFlow);
+const fixturePages = items => ({ pages: [{ pageNumber: 3, items }] });
+const inlineGeometry = fixturePages(inlineRoutine.items.map(item => item.blockIndex === 65 ? { ...item, monospace: false } : item));
+const joined = deriveCandidatePresentationCodeFlow(baselineFlow, inlineGeometry, "question");
+assert.equal(JSON.stringify(baselineFlow), baselineBytes, "building a separate display flow never changes canonical data");
+assert.deepEqual(joined.renderedFlow.question.map(item => item.type), ["code", "text"]);
+const [restoredCode, restoredProse] = joined.renderedFlow.question;
+assert.deepEqual(restoredCode.lines.map(line => line.indentColumns), [0, 2, 4, 2, 0]);
+assert.deepEqual(restoredCode.lines[1].parts, baselineFlow.question[1].parts, "reuses both printed text fragments and exact original input ownership");
+assert.deepEqual(restoredCode.sourceSpanIds, inlineRoutine.items.slice(0, 6).map(id));
+assert.deepEqual(joined.changes[0].responseAreaIds, [firstBlank.areaId, secondBlank.areaId]);
+assert.deepEqual(joined.changes[0].proseIndices, [5]);
+assert.equal(restoredProse.indentRatio, undefined);
+assert.equal(restoredProse.text, baselineFlow.question[5].text);
+
+const unproved = fixturePages(inlineRoutine.items.map(item => item.blockIndex === 61 ? { ...item, sourceGeometryVerified: false } : item));
+assert.equal(deriveCandidatePresentationCodeFlow(baselineFlow, unproved, "question").renderedFlow, baselineFlow,
+  "an unverified printed row prevents reinterpreting a split routine");
+const wrongOwner = structuredClone(baselineFlow);
+wrongOwner.question[2].parts[1].leafId = "question-B";
+assert.equal(deriveCandidatePresentationCodeFlow(wrongOwner, inlineGeometry, "question").renderedFlow, wrongOwner,
+  "a neighboring leaf cannot contribute a response area");
+const wideGap = structuredClone(baselineFlow);
+wideGap.question[4].bbox = box(70, 110, 148, 121);
+assert.equal(deriveCandidatePresentationCodeFlow(wideGap, inlineGeometry, "question").renderedFlow, wideGap,
+  "a displaced closing line cannot be attached without matching PDF evidence");
+
+const twoPitches = sourceCodeFixture([
+  ["FUNCTION Compute(Count: INTEGER)", 60, 10],
+  ["RETURNS INTEGER", 60, 20, 83],
+  ["IF X =", 61, 47, 83], ["THEN", 61, 47, 160],
+  ["RETURN", 62, 74, 96],
+  ["ENDIF", 63, 101, 83],
+  ["ENDFUNCTION", 64, 128],
+]);
+const genuineText = (fixture, index) => ({
+  ...binding, type: "text", text: fixture.rows[index].text, bbox: fixture.rows[index].bbox,
+  sourceSpanIds: fixture.rows[index].sourceTrace.map(id),
+});
+const twoPitchesBlank = inlineBlank("first-slot", box(128, 47, 155, 58));
+const twoPitchesFlow = { version: 1, preRelease: [], question: [
+  genuineText(twoPitches, 0), genuineText(twoPitches, 1),
+  { ...binding, type: "inlineResponse", bbox: box(83, 47, 186, 58),
+    parts: [genuineText(twoPitches, 2), twoPitchesBlank, genuineText(twoPitches, 3)] },
+  ...[4, 5, 6].map(index => genuineText(twoPitches, index)),
+] };
+const twoPitchesResult = deriveCandidatePresentationCodeFlow(twoPitchesFlow, fixturePages(twoPitches.items), "question");
+assert.equal(twoPitchesResult.changes[0].rowCount, 6, "the verified continuation can use a separate pitch from the body");
+assert.deepEqual(twoPitchesResult.changes[0].responseAreaIds, [twoPitchesBlank.areaId]);
+const unrelatedContinuation = structuredClone(twoPitchesFlow);
+unrelatedContinuation.question[1].text = "DECLARE Y: INTEGER";
+const otherContinuation = fixturePages(twoPitches.items.map(item => item.lineIndex === 1
+  ? { ...item, text: unrelatedContinuation.question[1].text } : item));
+assert.equal(deriveCandidatePresentationCodeFlow(unrelatedContinuation, otherContinuation, "question").renderedFlow, unrelatedContinuation,
+  "an unrelated irregular line is not a separate signature pitch");
+
+const recordDeclaration = sourceCodeFixture([
+  ["TYPE Student", 50, 10],
+  ["DECLARE Name: STRING", 51, 23, 83],
+  ["DECLARE Age: INTEGER", 51, 36, 83],
+  ["ENDTYPE", 51, 49],
+]);
+const recordBody = recordDeclaration.rows.slice(1);
+const declarationFlow = { version: 1, preRelease: [], question: [
+  genuineText(recordDeclaration, 0),
+  { ...binding, type: "code", bbox: box(70, 23, 220, 60),
+    text: recordBody.map(row => row.text).join("\n"), lines: recordBody,
+    sourceSpanIds: recordBody.flatMap(row => row.sourceTrace.map(id)) },
+] };
+const declarationResult = deriveCandidatePresentationCodeFlow(declarationFlow, fixturePages(recordDeclaration.items), "question");
+assert.deepEqual(declarationResult.renderedFlow.question[0].lines.map(line => line.indentColumns), [0, 2, 2, 0]);
+assert.equal(declarationResult.renderedFlow.question.length, 1);
+assert.deepEqual(declarationResult.changes[0].responseAreaIds, []);
+const embeddedRecord = fixturePages(recordDeclaration.items.map(item => ({
+  ...item, monospace: item.lineIndex === 0,
+})));
+assert.equal(deriveCandidatePresentationCodeFlow(declarationFlow, embeddedRecord, "question").renderedFlow.question.length, 1,
+  "the canonical record body can prove the pitch of an embedded font from the original geometry");
+const inconsistentRecordPitch = fixturePages(recordDeclaration.items.map(item => item.lineIndex === 2
+  ? { ...item, monospace: false, bboxTopLeft: { ...item.bbox, xMax: item.bbox.xMax - 30 } } : item));
+assert.equal(deriveCandidatePresentationCodeFlow(declarationFlow, inconsistentRecordPitch, "question").renderedFlow, declarationFlow,
+  "misaligned glyph width cannot substitute for missing native font evidence");
+const interruptedType = structuredClone(declarationFlow);
+interruptedType.question[1].lines[2].text = "ENDPROCEDURE";
+const otherClosing = fixturePages(recordDeclaration.items.map(item => item.lineIndex === 3 ? { ...item, text: "ENDPROCEDURE" } : item));
+assert.equal(deriveCandidatePresentationCodeFlow(interruptedType, otherClosing, "question").renderedFlow, interruptedType,
+  "a different closing role cannot be bound to TYPE");

@@ -141,6 +141,32 @@ test("finder sends selected paper filter, hides withdrawals in discovery and all
   assert.match(browser.getElementById("questionFinderResults").innerHTML, /Withdrawn · not assessed/);
 });
 
+test("finder keeps only successful history, shows truncation and switches to a matching exact scope", async () => {
+  const question = gradedQuestion();
+  const browser = bootBrowser((url, body) => {
+    if (url === "/api/question-search") return body.query === "class"
+      ? { matches: [question], truncated: true }
+      : { matches: [] };
+    if (url === "/api/question-viewer") return { question: withdrawn };
+    return {};
+  });
+
+  browser.getElementById("questionFinderInput").value = "zz-no-such-study-topic-418";
+  await browser.run('renderQuestionFinderResults("zz-no-such-study-topic-418")');
+  assert.match(browser.getElementById("questionFinderStatus").textContent, /No matching/);
+  assert.equal(browser.run("loadQuestionSearchHistory().length"), 0);
+  await browser.run('renderQuestionFinderResults("class")');
+  assert.match(browser.getElementById("questionFinderStatus").textContent, /Showing the first 1/);
+  assert.equal(browser.run("loadQuestionSearchHistory().join()"), "class");
+
+  browser.getElementById("questionFinderPaper").value = "4";
+  await browser.run('renderQuestionFinderResults("0478/22/M/J/23 Q5")');
+  const request = browser.requests.find(entry => entry.url === "/api/question-viewer");
+  assert.equal(request.body.questionId, withdrawn.id);
+  assert.equal(browser.getElementById("questionFinderPaper").value, "2");
+  assert.match(browser.getElementById("questionFinderStatus").textContent, /Search scope changed to 0478 · Paper 2/);
+});
+
 test("historical exact lookup establishes the trial through search and opens the selected leaf", async () => {
   const question = gradedQuestion();
   const root = question.id;
@@ -197,6 +223,46 @@ test("canonical viewer preserves the ordered code, native tables, drawings, PDF 
   assert.match(official, /Official scoring figure · PDF p. 5/);
   assert.match(official, /Score each correct line\./);
   assert.doesNotMatch(official, /Duplicate from inside/);
+});
+
+test("the source-bound code view keeps the original editable response keys and indentation", () => {
+  const question = gradedQuestion();
+  const scopeId = question.id + "-A";
+  const binding = { leafId: scopeId, scope: "leaf", page: 4 };
+  const blank = name => ({ ...binding, type: "response", responseType: "answer_line", areaId: scopeId + "::" + name });
+  const firstBlank = blank("first");
+  const secondBlank = blank("second");
+  const print = text => ({ ...binding, type: "text", text });
+  const browser = bootBrowser();
+  browser.context.question = question;
+  browser.context.scope = { scopeId, gradingStatus: "BOUND" };
+  browser.context.baseline = [
+    { ...binding, type: "inlineResponse", parts: [print("IF Count = "), firstBlank, print(" THEN")] },
+    { ...binding, type: "inlineResponse", parts: [print("RETURN "), secondBlank] }
+  ];
+  browser.run("question.renderingContract.renderedFlow.question.push(...baseline)");
+  browser.run("canonicalQuestionMarkup(question, { scope, fullQuestion: false })");
+  const originalKeys = browser.run("JSON.stringify([...practiceSourceFields.keys()])");
+  const sameRows = browser.run(`
+    question.renderingContract.renderedFlow.question = [{
+      ...baseline[0], type: "code",
+      lines: [
+        { text: "FUNCTION Example()", indentColumns: 0 },
+        { text: "IF Count = THEN", indentColumns: 2, parts: baseline[0].parts },
+        { text: "RETURN", indentColumns: 4, parts: baseline[1].parts },
+        { text: "ENDFUNCTION", indentColumns: 0 }
+      ]
+    }];
+    canonicalQuestionMarkup(question, { scope, fullQuestion: false });
+  `);
+  assert.equal(browser.run("JSON.stringify([...practiceSourceFields.keys()])"), originalKeys);
+  assert.equal((sameRows.match(/class="practice-code"/g) || []).length, 1);
+  assert.equal((sameRows.match(/data-practice-field=/g) || []).length, 2);
+  assert.match(sameRows, /padding-inline-start:2ch"><span>IF Count = <\/span><input[^>]*><span> THEN<\/span>/);
+  assert.match(sameRows, /padding-inline-start:4ch"><span>RETURN <\/span><input/);
+  assert.doesNotMatch(sameRows, /practice-flow-inline/);
+  assert.equal(browser.run('questionRichText("Use a form()", [{ text: "Use a " }, { text: "form()", code: true }])'),
+    "Use a <code>form()</code>");
 });
 
 test("current-part view retains first-child group context without exposing sibling inputs", () => {
