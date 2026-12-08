@@ -8,6 +8,10 @@ const {
   ASSET_PATH, BASELINE_RELATIVE_PATH, REQUIRED_INDEX_FILES, SHA256, WITHDRAWN, loadProductionRagIndex,
 } = require("../src/retrieval/productionRagIndex");
 
+const {
+  loadPhaseBRelease, PHASE_B_RELEASE_DIRECTORY, PHASE_B_RELEASE_FILES, PHASE_B_RELEASE_SHA256, PHASE_B_BENCHMARK_PATH,
+} = require("../src/retrieval/phaseBCandidate");
+
 const ROOT = path.resolve(__dirname, "..");
 const INDEX_DIRECTORY = "generated/production-rag-index";
 const MANIFEST = `${INDEX_DIRECTORY}/manifest.json`;
@@ -85,7 +89,10 @@ function verifyFigureBindings(index) {
   }
 }
 
-async function verifyProductionDeploymentBundle({ root = ROOT } = {}) {
+async function verifyProductionDeploymentBundle({ root = ROOT, phaseBMode = "disabled" } = {}) {
+  if (!["enabled", "disabled"].includes(phaseBMode)) {
+    throw new Error("PAPERLENS_PHASE_B_OVERLAY must be enabled or disabled");
+  }
   root = await fs.realpath(root);
   const { checkFile, listIndexFiles } = deploymentFileChecks(root);
   const runtimeFiles = {};
@@ -131,6 +138,21 @@ async function verifyProductionDeploymentBundle({ root = ROOT } = {}) {
     throw new Error("Bound withdrawal ledger differs from the deployment index");
   }
 
+  let phaseBOverlay = { mode: phaseBMode };
+  if (phaseBMode === "enabled") {
+    for (const name of PHASE_B_RELEASE_FILES) {
+      const file = path.join(PHASE_B_RELEASE_DIRECTORY, name);
+      runtimeFiles[file] = await checkFile(file, name === "manifest.json" ? { sha256: PHASE_B_RELEASE_SHA256 } : null);
+    }
+    runtimeFiles[PHASE_B_BENCHMARK_PATH] = await checkFile(PHASE_B_BENCHMARK_PATH);
+    const candidate = await loadPhaseBRelease({ root, index });
+    phaseBOverlay = {
+      mode: phaseBMode,
+      manifestSha256: PHASE_B_RELEASE_SHA256,
+      fileCount: PHASE_B_RELEASE_FILES.length,
+      sectionCount: Object.keys(candidate.sections).length,
+    };
+  }
   const coreAssetBytes = Object.values(runtimeFiles).reduce((sum, file) => sum + file.bytes, indexBytes);
   if (coreAssetBytes > CORE_ASSET_LIMIT_BYTES) {
     throw new Error(`Core deployment assets exceed the standard Node.js function limit: ${coreAssetBytes} bytes`);
@@ -141,6 +163,7 @@ async function verifyProductionDeploymentBundle({ root = ROOT } = {}) {
       ...index.manifest.summary,
       path: INDEX_DIRECTORY, sha256: manifestBytes.sha256, fileCount: actualFiles.length, bytes: indexBytes,
     },
+    phaseBOverlay,
     runtimeFiles,
     coreAssetBytes,
     standardFunctionLimitBytes: CORE_ASSET_LIMIT_BYTES,
@@ -151,8 +174,9 @@ async function verifyProductionDeploymentBundle({ root = ROOT } = {}) {
 
 if (require.main === module) {
   (async () => {
-    const { values } = parseArgs({ options: { repo: { type: "string" } } });
-    console.log(JSON.stringify(await verifyProductionDeploymentBundle({ root: values.repo || ROOT }), null, 2));
+    const { values } = parseArgs({ options: { repo: { type: "string" }, "phase-b": { type: "boolean" } } });
+    const phaseBMode = values["phase-b"] ? "enabled" : process.env.PAPERLENS_PHASE_B_OVERLAY;
+    console.log(JSON.stringify(await verifyProductionDeploymentBundle({ root: values.repo || ROOT, phaseBMode }), null, 2));
   })().catch(error => {
     console.error(`Deployment bundle preflight failed: ${error.message}\n${PREBUILT_INSTRUCTIONS}`);
     process.exitCode = 1;

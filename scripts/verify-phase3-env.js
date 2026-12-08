@@ -192,12 +192,12 @@ async function verifyIndexCrops(index) {
 async function verifyBundleChecks(env, root, verifyBundle, verifyIndex) {
   const checks = [];
   try {
-    const bundle = await verifyBundle({ root });
+    const bundle = await verifyBundle({ root, phaseBMode: env.PAPERLENS_PHASE_B_OVERLAY });
     if (bundle.status !== "PASS_PRODUCTION_DEPLOYMENT_BUNDLE_PREFLIGHT") throw new Error();
     checks.push(result("DEPLOY_BUNDLE", "PASS"));
   } catch (error) {
     checks.push(result("DEPLOY_BUNDLE", error?.code === "ENOENT" ? "MISSING" : "INVALID",
-      "Build the approved production RAG index and run npm run verify:deploy-bundle."));
+      "Verify the approved RAG index and any enabled Phase B overlay with npm run verify:deploy-bundle."));
   }
 
   if (isSet(env.PAPERLENS_RAG_INDEX_DIR) &&

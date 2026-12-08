@@ -310,6 +310,9 @@ test("deployment preflight binds all index assets, enforces portable permissions
   assert.equal(result.status, "PASS_PRODUCTION_DEPLOYMENT_BUNDLE_PREFLIGHT");
   assert.equal(result.index.sha256, before[0].sha256);
   assert.equal(result.index.fileCount, indexFiles.length);
+  assert.deepEqual(result.phaseBOverlay, { mode: "disabled" });
+  await assert.rejects(verifyProductionDeploymentBundle({ root, phaseBMode: "enabled" }), /phase-b-overlay/);
+  await assert.rejects(verifyProductionDeploymentBundle({ root, phaseBMode: "unexpected" }), /must be enabled or disabled/);
   const indexBytes = (await Promise.all(indexFiles.map(async file => (await stat(file)).size)))
     .reduce((sum, bytes) => sum + bytes, 0);
   assert.equal(result.index.bytes, indexBytes);

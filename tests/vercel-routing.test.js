@@ -38,7 +38,12 @@ assert.doesNotMatch(includeFiles, /(^|[,{}])app\.js($|[,{}])/, "serverless bundl
 
 assert.deepEqual(includeFiles.slice(1, -1).split(",").sort(), [
   "data/human-gate2-withdrawal-review.json",
+  "data/phase2-retrieval-benchmark.json",
   "data/phase2-v1-r6-golden-baseline.json",
+  "generated/phase-b-overlay/manifest.json",
+  "generated/phase-b-overlay/presentation-audit.json",
+  "generated/phase-b-overlay/presentation.json",
+  "generated/phase-b-overlay/question-sections.json",
   "generated/production-question-index.json",
   "generated/production-rag-index/**",
   "public/assets/paperlens-data.js"

@@ -158,6 +158,22 @@ test("production preflight validates the HTTPS origin and known runtime without 
   assert.equal(status(conflict, "RUNTIME_ENVIRONMENT"), "INVALID");
 });
 
+test("environment preflight passes the Phase B overlay setting to bundle validation", async () => {
+  const observed = [];
+  const verifyBundle = async ({ phaseBMode }) => {
+    observed.push(phaseBMode);
+    if (phaseBMode === "enabled") throw Object.assign(new Error("missing fixture overlay"), { code: "ENOENT" });
+    if (phaseBMode !== "disabled") throw new Error("invalid fixture mode");
+    return approvedBundle();
+  };
+  for (const [mode, expected] of [["enabled", "MISSING"], ["disabled", "PASS"], ["bad", "INVALID"]]) {
+    const report = await verify({ PAPERLENS_PHASE_B_OVERLAY: mode }, { verifyBundle });
+    assert.equal(status(report, "DEPLOY_BUNDLE"), expected);
+    verifyReportShape(report);
+  }
+  assert.deepEqual(observed, ["enabled", "disabled", "bad"]);
+});
+
 test("bundle and alternate index failures are classified without exposing thrown messages or paths", async () => {
   const report = await verify({ PAPERLENS_RAG_INDEX_DIR: "/tmp/" + token }, {
     verifyBundle: async () => { throw Object.assign(new Error(apiKey), { code: "ENOENT" }); },

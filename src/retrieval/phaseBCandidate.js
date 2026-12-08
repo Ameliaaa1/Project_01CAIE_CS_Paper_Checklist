@@ -7,9 +7,13 @@ const { isDeepStrictEqual } = require("node:util");
 
 const FORMAT = "PAPERLENS_LOCAL_PRESENTATION_AND_SECTIONS_1";
 const SHA256 = /^[a-f0-9]{64}$/;
-const CURRICULUM = require.resolve("../../public/assets/paperlens-data");
-const BENCHMARK = path.join(__dirname, "../../data/phase2-retrieval-benchmark.json");
+const ROOT = path.resolve(__dirname, "../..");
+const CURRICULUM = "public/assets/paperlens-data.js";
+const BENCHMARK = "data/phase2-retrieval-benchmark.json";
+const PHASE_B_RELEASE_DIRECTORY = "generated/phase-b-overlay";
+const PHASE_B_RELEASE_SHA256 = "cfb14a9f4da7f51c9edf4afad135681524f92ee6026fcbb9025dbdb3d1a96879";
 const PACKAGE_FILES = ["presentation.json", "presentation-audit.json", "question-sections.json"];
+const PHASE_B_RELEASE_FILES = ["manifest.json", ...PACKAGE_FILES];
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const jsonDigest = value => digest(JSON.stringify(value));
 
@@ -105,7 +109,7 @@ function* boundChapterRecords(sectionIndex, index) {
   }
 }
 
-async function loadPhaseBCandidate({ directory, manifestSha256, index }) {
+async function loadPhaseBCandidate({ directory, manifestSha256, index, root = ROOT }) {
   if (!directory || !SHA256.test(manifestSha256 || "")) throw new Error("Local candidate requires a pinned manifest SHA-256");
   directory = await fs.realpath(directory);
   const manifestPath = path.join(directory, "manifest.json");
@@ -116,15 +120,16 @@ async function loadPhaseBCandidate({ directory, manifestSha256, index }) {
   if (manifest.format !== FORMAT || !isDeepStrictEqual(manifest.frozenSource, index.manifest.source) ||
       manifest.questionCount !== index.manifest.summary.questions) throw new Error("Local candidate does not bind frozen RAG source");
 
+  const curriculum = path.join(root, CURRICULUM);
   const [presentation, audit, sectionIndex, curriculumBytes, benchmarkBytes] = await Promise.all([
     ...PACKAGE_FILES.map(name => readBoundJson(directory, name, manifest.files?.[name])),
-    fs.readFile(CURRICULUM), fs.readFile(BENCHMARK),
+    fs.readFile(curriculum), fs.readFile(path.join(root, BENCHMARK)),
   ]);
   const rows = assertPresentationRows(presentation, audit, index, manifest.presentationCount);
   assertSectionSource(sectionIndex, index, curriculumBytes, benchmarkBytes);
   const { buildQuestionSectionIndex, sectionIndexProjection } = require("./questionSectionIndex");
   const expectedSections = buildQuestionSectionIndex(
-    boundChapterRecords(sectionIndex, index), JSON.parse(benchmarkBytes), require(CURRICULUM).syllabusChecklists, sectionIndex.source);
+    boundChapterRecords(sectionIndex, index), JSON.parse(benchmarkBytes), require(curriculum).syllabusChecklists, sectionIndex.source);
   if (!isDeepStrictEqual(sectionIndex, expectedSections)) {
     throw new Error("Candidate chapter mappings differ from their frozen source evidence");
   }
@@ -146,4 +151,17 @@ async function loadPhaseBCandidate({ directory, manifestSha256, index }) {
   };
 }
 
-module.exports = { FORMAT, digest, jsonDigest, presentationBinding, loadPhaseBCandidate };
+async function loadPhaseBRelease({ root = ROOT, directory = path.join(root, PHASE_B_RELEASE_DIRECTORY), index }) {
+  if (await fs.realpath(directory) !== directory) throw new Error("Phase B overlay directory is not direct");
+  const files = await fs.readdir(directory, { withFileTypes: true });
+  if (files.length !== PHASE_B_RELEASE_FILES.length ||
+      files.some(file => !file.isFile() || !PHASE_B_RELEASE_FILES.includes(file.name))) {
+    throw new Error("Phase B overlay does not contain the exact release file inventory");
+  }
+  return loadPhaseBCandidate({ directory, manifestSha256: PHASE_B_RELEASE_SHA256, index, root });
+}
+
+module.exports = {
+  FORMAT, digest, jsonDigest, presentationBinding, loadPhaseBCandidate, loadPhaseBRelease,
+  PHASE_B_RELEASE_DIRECTORY, PHASE_B_RELEASE_FILES, PHASE_B_RELEASE_SHA256, PHASE_B_BENCHMARK_PATH: BENCHMARK,
+};

@@ -9,7 +9,7 @@ const sessionStore = require("./src/server/sessions");
 const purchaseStore = require("./src/server/purchases");
 const questionSearchStore = require("./src/server/questionSearches");
 const { loadProductionRagIndex, loadEmbeddingProvider } = require("./src/retrieval/productionRagIndex");
-const { loadPhaseBCandidate } = require("./src/retrieval/phaseBCandidate");
+const { loadPhaseBCandidate, loadPhaseBRelease } = require("./src/retrieval/phaseBCandidate");
 const { resolveEvidence, reviewQuestion, VISUAL_REQUIRED } = require("./src/retrieval/groundedQuestionReview");
 const { requestGroundedOpenAI } = require("./src/server/groundedQuestionProvider");
 const { questionId: withdrawnQuestionId } = require("./data/human-gate2-withdrawal-review.json");
@@ -54,6 +54,7 @@ const ragIndexDirectory = path.resolve(process.env.PAPERLENS_RAG_INDEX_DIR || pa
 const ragBaselinePath = path.join(rootDir, "data/phase2-v1-r6-golden-baseline.json");
 let ragIndexPromise;
 let localCandidatePromise;
+let bundledOverlayPromise;
 const openaiGradingModel = process.env.OPENAI_GRADING_MODEL || "gpt-4.1-mini";
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || "127.0.0.1";
@@ -139,7 +140,7 @@ async function handleRequest(req, res) {
     }
 
     if (url.pathname === "/api/question-sections" && req.method === "GET") {
-      const candidate = await localPhaseBCandidate();
+      const candidate = await phaseBCandidate();
       sendJson(res, { schemaVersion: 1, available: Boolean(candidate), sections: candidate?.sections || {} });
       return;
     }
@@ -586,7 +587,7 @@ async function questionFinderResults({ lookup, syllabusIds, paperNumbers, exact 
     ? await findCanonicalMatches(rag, lookup, syllabusIds, paperNumbers, exact)
     : findLegacyFinderMatches(lookup, syllabusIds, paperNumbers, exact);
   if (rag && (found.matches.length || found.recommendations.length)) {
-    const candidate = await localPhaseBCandidate();
+    const candidate = await phaseBCandidate();
     if (candidate) {
       for (const match of [...found.matches, ...found.recommendations]) {
         match.sectionKeys = candidate.sectionKeysFor(match.id, match.selectedScopeId || match.matchedScopeId);
@@ -673,7 +674,7 @@ async function restoreSavedFinderSearch(saved, selection, targetMatch, { access,
     throwHttpError("That question is no longer available in this saved search.", 403);
   }
 
-  const candidate = await localPhaseBCandidate();
+  const candidate = await phaseBCandidate();
   if (candidate) {
     for (const match of matches) match.sectionKeys = candidate.sectionKeysFor(match.id, match.selectedScopeId);
   }
@@ -787,7 +788,17 @@ async function canonicalQuestion(id, required = false) {
   return match ?? null;
 }
 
-async function localPhaseBCandidate() {
+async function phaseBCandidate() {
+  const mode = process.env.PAPERLENS_PHASE_B_OVERLAY;
+  if (mode === "enabled") {
+    bundledOverlayPromise ??= loadBundledPhaseBOverlay().catch(error => {
+      bundledOverlayPromise = undefined;
+      throw error;
+    });
+    return bundledOverlayPromise;
+  }
+  if (mode !== undefined) return null;
+
   const directory = process.env.PAPERLENS_UI_CANDIDATE_DIR;
   if (isProduction || !directory) return null;
   if (!localCandidatePromise) {
@@ -799,6 +810,16 @@ async function localPhaseBCandidate() {
     });
   }
   return localCandidatePromise;
+}
+
+async function loadBundledPhaseBOverlay() {
+  const index = await ragIndex();
+  try {
+    if (index) return await loadPhaseBRelease({ index });
+  } catch {
+    console.warn("Phase B bundled overlay unavailable. Using frozen question presentation.");
+  }
+  return null;
 }
 
 function paperCatalogueLabel({ syllabusCode, component, session, year }) {
@@ -909,7 +930,7 @@ async function viewCanonicalQuestion(questionId, user) {
   const question = catalogueQuestion(record);
   if (!withdrawn) await assertQuestionPreviewAccess(question.id, user);
   const [root, ...leaves] = record.content.subQuestionStructure;
-  const presentationCandidate = await localPhaseBCandidate();
+  const presentationCandidate = await phaseBCandidate();
   const structures = root.semanticNodes.map(node => node.visualAsset && node.assetSha256
     ? { ...node, visualAssetUrl: figureURL(question.id, node.nodeId) }
     : node);
