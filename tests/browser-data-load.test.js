@@ -46,6 +46,11 @@ const sectionKey = "caie-igcse-0478:paper2:7.3";
 const requests = [];
 const sessionValues = new Map();
 const returnKey = "paperlensFinderReturnV1";
+const noteAsset = "/assets/phase-d-notes-v1.json";
+const notes = require("../public/assets/phase-d-notes-v1.json");
+let notesResponse = notes;
+let bootstrapFails = false;
+const localValues = new Map();
 let sectionResponse = { ok: true, json: async () => ({
   schemaVersion: 1,
   sections: { [sectionKey]: [{ questionId: "0478-M24-QP-22-Q8", scopeId: "0478-M24-QP-22-Q8" }] },
@@ -59,11 +64,9 @@ const context = {
   Blob,
   NodeFilter: { SHOW_TEXT: 4 },
   localStorage: {
-    getItem() {
-      return null;
-    },
-    setItem() {},
-    removeItem() {}
+    getItem: key => localValues.get(key) ?? null,
+    setItem: (key, value) => localValues.set(key, value),
+    removeItem: key => localValues.delete(key),
   },
   sessionStorage: {
     getItem: key => sessionValues.get(key) ?? null,
@@ -72,7 +75,9 @@ const context = {
   },
   fetch: async (url) => {
     requests.push(url);
+    if (url === noteAsset) return { ok: true, json: async () => notesResponse };
     if (url === "/api/auth/bootstrap") {
+      if (bootstrapFails) return { ok: false, status: 503 };
       return { ok: true, json: async () => ({
         user: null,
         access: { loggedIn: false, purchased: false, remaining: 0, canSearch: false },
@@ -187,7 +192,90 @@ async function verifyFinderReturn() {
   assert.equal(read(), null, "returning to the site while still a guest abandons the auth continuation");
 }
 
-verifyLazyQuestionSections().then(verifyFinderReturn).catch((error) => {
+async function verifyRevisionNotes() {
+  assert.equal(requests.includes(noteAsset), false, "notes load on first use");
+  const populate = vm.runInContext("populateRevisionNotes", context);
+  const expected = vm.runInContext("[...syllabusChecklistIndex.sections]", context);
+  assert.equal(expected.length, 75);
+  assert.equal(vm.runInContext("syllabusChecklistIndex.allItems.size", context), 366);
+  assert.deepEqual(Object.keys(notes.sections).sort(), Array.from(expected).sort());
+  assert.deepEqual(Object.values(notes.sections).reduce((counts, note) => {
+    counts[note.coverage]++;
+    return counts;
+  }, { PERSONAL: 0, REFERENCE: 0, PENDING: 0 }), { PERSONAL: 10, REFERENCE: 35, PENDING: 30 });
+
+  function panel(key) {
+    const content = element();
+    return { content, node: { dataset: { notesSection: key, notesTopic: "Topic" }, querySelector: () => content } };
+  }
+  const first = panel("caie-igcse-0478:paper1:1.2");
+  const pending = panel("caie-as-a-level-9618:paper4:9618-19.1");
+  await Promise.all([populate(first.node), populate(pending.node)]);
+  assert.equal(requests.filter(url => url === noteAsset).length, 1);
+  assert.match(first.content.innerHTML, /<mark>/);
+  assert.match(first.content.innerHTML, /Mark-scheme keywords/);
+  assert.match(first.content.innerHTML, /note-formula/);
+  assert.match(first.content.innerHTML, /Common mistakes/);
+  assert.match(pending.content.innerHTML, /Section notes are pending.*syntax only/);
+  assert.doesNotMatch(pending.content.innerHTML, /<table|notes-key-points/);
+  assert.match(notes.sections["caie-as-a-level-9618:paper1:9618-3.3"].official, /^3\.1 /);
+  assert.match(notes.sections["caie-as-a-level-9618:paper1:9618-3.2"].official, /^4\.2 /);
+  const logic = panel("caie-as-a-level-9618:paper1:official-as-3.2");
+  await populate(logic.node);
+  assert.match(logic.content.innerHTML, /3\.2 Logic gates/);
+  assert.match(logic.content.innerHTML, /XOR/);
+  assert.equal(vm.runInContext('markNoteKeywords("I/O and Unicode <example>", ["I/O"])', context),
+    "<mark>I/O</mark> and Unicode &lt;example&gt;");
+  vm.runInContext("revisionNotesRequest = undefined", context);
+  notesResponse = { ...notes, supplements: undefined };
+  const retry = panel("caie-as-a-level-9618:paper1:official-as-3.2");
+  await populate(retry.node);
+  assert.match(retry.content.innerHTML, /Try again/);
+  notesResponse = notes;
+  await populate(retry.node);
+  assert.match(retry.content.innerHTML, /3\.2 Logic gates/);
+  assert.equal(requests.filter(url => url === noteAsset).length, 3);
+}
+
+async function verifyChecklistProgress() {
+  const run = script => vm.runInContext(script, context);
+  const id = run('syllabusChecklistIndex.groups.get("caie-igcse-0478:paper1:1.2")[0]');
+  const second = run('syllabusChecklistIndex.groups.get("caie-igcse-0478:paper1:1.2")[1]');
+  const stale = run('syllabusItemId("caie-igcse-0478:paper1:1.2", "Superseded syllabus statement")');
+  localValues.set("paperlensChecklistProgress:v1:guest:" + stale, "1");
+  localValues.set("paperlensChecklistProgress:v1:guest:" + id, "1");
+  run("loadedChecklistOwner = undefined; confirmedChecklistOwner = 'guest'");
+  assert.equal(run("syllabusProgressItems().size"), 1);
+  assert.equal(run('syllabusProgressCount("caie-igcse-0478:paper1:1.2").done'), 1);
+  assert.equal(run('syllabusProgressCount("caie-igcse-0478:paper1").done'), 1);
+  run("confirmedChecklistOwner = 'user:student-a'");
+  assert.equal(run("syllabusProgressItems().size"), 0);
+  localValues.set("paperlensChecklistProgress:v1:user:student-a:" + second, "1");
+  context.tick = { checked: true, dataset: { syllabusItem: id }, matches: () => true, closest: () => null };
+  run("handleSyllabusChecklistChange({ target: tick })");
+  assert.equal(localValues.get("paperlensChecklistProgress:v1:user:student-a:" + id), "1");
+  assert.equal(localValues.get("paperlensChecklistProgress:v1:user:student-a:" + second), "1",
+    "another tab's item remains saved");
+  run("confirmedChecklistOwner = 'user:student-b'");
+  assert.equal(run("syllabusProgressItems().size"), 0);
+  run("confirmedChecklistOwner = 'guest'");
+  assert.equal(run("syllabusProgressItems().size"), 1);
+  assert.notEqual(
+    run('syllabusItemId("caie-as-a-level-9618:paper3:9618-19.1", "Shared wording")'),
+    run('syllabusItemId("caie-as-a-level-9618:paper4:9618-19.1", "Shared wording")')
+  );
+
+  bootstrapFails = true;
+  await run("syncAuthStateFromServer()");
+  assert.equal(run("confirmedChecklistOwner"), null);
+  context.tick.dataset.syllabusItem = second;
+  context.tick.checked = true;
+  run("handleSyllabusChecklistChange({ target: tick })");
+  assert.equal(localValues.has("paperlensChecklistProgress:v1:guest:" + second), false,
+    "a temporary account verification failure cannot write to guest progress");
+}
+
+verifyLazyQuestionSections().then(verifyFinderReturn).then(verifyRevisionNotes).then(verifyChecklistProgress).catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });

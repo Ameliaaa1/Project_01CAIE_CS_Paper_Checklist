@@ -1,0 +1,3818 @@
+{
+  "version": 1,
+  "sources": {
+    "0478-syllabus": {
+      "title": "Cambridge 0478 syllabus 2026–2028"
+    },
+    "0478-znotes": {
+      "title": "ZNotes 0478 Theory · topic reference"
+    },
+    "0478-watson": {
+      "title": "Watson and Williams · 0478 student book (2nd ed.)"
+    },
+    "0478-marshall": {
+      "title": "Marshall Cavendish · 0478 student book"
+    },
+    "0478-ms": {
+      "title": "Cambridge 0478 mark scheme"
+    },
+    "9618-syllabus": {
+      "title": "Cambridge 9618 syllabus 2026 v2"
+    },
+    "9618-pseudocode": {
+      "title": "Cambridge 9618 Pseudocode Guide for Teachers (2026)"
+    },
+    "9618-znotes": {
+      "title": "ZNotes 9618 Theory · topic reference"
+    },
+    "9618-ms": {
+      "title": "Cambridge 9618 mark scheme"
+    },
+    "9618-ch02": {
+      "title": "Personal exam notes · Communication"
+    },
+    "9618-ch03": {
+      "title": "Personal exam notes · Hardware"
+    },
+    "9618-ch04": {
+      "title": "Personal exam notes · Processor fundamentals"
+    },
+    "9618-ch05": {
+      "title": "Personal exam notes · System software"
+    }
+  },
+  "sections": {
+    "caie-igcse-0478:paper1:1.1": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF pp. 11–12"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 2–4"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 14–36"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 11–30"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-M25-QP-12-MS · Q1(b) · PDF p. 5"
+        }
+      ],
+      "points": [
+        {
+          "text": "A digit’s place value depends on its base. In binary, work from the right using powers of two.",
+          "keywords": [
+            "place value",
+            "powers of two"
+          ]
+        },
+        {
+          "text": "Convert binary to hexadecimal in four-bit groups. Add leading zeroes only to complete a group.",
+          "keywords": [
+            "hexadecimal",
+            "four-bit groups"
+          ]
+        },
+        {
+          "text": "In 8-bit two’s complement, the leading bit has weight −128. The remaining seven weights stay positive.",
+          "keywords": [
+            "−128"
+          ]
+        },
+        {
+          "text": "For a logical shift, discard bits beyond the fixed width and fill newly empty positions with zero.",
+          "keywords": [
+            "logical shift",
+            "fixed width"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Binary addition",
+          "focus": "Show any carries and keep the requested width.",
+          "keywords": "sum, carry, overflow"
+        },
+        {
+          "topic": "Hexadecimal",
+          "focus": "Use a compact equivalent of the same binary data.",
+          "keywords": "one hex digit per nibble, leading zeroes"
+        },
+        {
+          "topic": "Signed conversion",
+          "focus": "Find the weighted sum with a negative leading weight.",
+          "keywords": "two’s complement, −128 to 127"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Worked conversion",
+          "kind": "formula",
+          "text": "1011 0110₂ = B6₁₆ = 128 + 32 + 16 + 4 + 2 = 182₁₀"
+        }
+      ],
+      "pitfalls": [
+        "A carry beyond the most significant position is lost in a fixed-width unsigned result. For signed values, a carry alone does not establish overflow."
+      ],
+      "query": "binary number conversion"
+    },
+    "caie-igcse-0478:paper1:1.2": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF pp. 12–13"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 4–6"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 37–43"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 11–30"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-W23-QP-11-MS · Q5(d) · PDF p. 7"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S23-QP-11-MS · Q2(a) · PDF p. 5"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S24-QP-13-MS · Q2(a) · PDF p. 4"
+        }
+      ],
+      "points": [
+        {
+          "text": "A character set gives each character an identifying number. Unicode covers many scripts and symbols, while basic ASCII has 128 code positions.",
+          "keywords": [
+            "character set",
+            "Unicode",
+            "ASCII"
+          ]
+        },
+        {
+          "text": "A recording samples the amplitude of a waveform. The sample rate controls how often the measurement is taken.",
+          "keywords": [
+            "amplitude",
+            "sample rate"
+          ]
+        },
+        {
+          "text": "Sample resolution is the number of bits in a stored measurement. More bits give finer amplitude steps and, with the other settings fixed, a larger file.",
+          "keywords": [
+            "Sample resolution",
+            "larger file"
+          ]
+        },
+        {
+          "text": "Each bitmap pixel stores a colour value. Pixel dimensions determine how many pixels are recorded, while colour depth determines the bits per pixel.",
+          "keywords": [
+            "bitmap",
+            "Pixel dimensions",
+            "colour depth"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Text",
+          "focus": "Compare ASCII repertoire with Unicode across languages and symbols.",
+          "keywords": "character set, code point, encoding"
+        },
+        {
+          "topic": "Sound",
+          "focus": "Explain what changes when a recording uses more samples or more bits per sample.",
+          "keywords": "samples per second, bits per sample, fidelity, file size"
+        },
+        {
+          "topic": "Bitmap image",
+          "focus": "Link spatial detail to pixel dimensions and available colours to colour depth.",
+          "keywords": "pixel, resolution, bits per pixel"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Audio sample count",
+          "kind": "formula",
+          "text": "48 000 samples/s × 3 s = 144 000 samples per channel"
+        },
+        {
+          "label": "Possible colour values",
+          "kind": "formula",
+          "text": "4 bits per pixel can represent up to 2⁴ = 16 different colour values."
+        }
+      ],
+      "pitfalls": [
+        "In sound, sample rate is measured in samples per second. Sample resolution is measured in bits per sample.",
+        "Unicode specifies characters and code points. Avoid assuming every Unicode encoding stores each character in the same number of bytes."
+      ],
+      "query": "sample rate colour depth"
+    },
+    "caie-igcse-0478:paper1:1.3": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF pp. 13–14"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 5–7"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 44–56"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 11–30"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S23-QP-12-MS · Q3(b)(ii) · PDF p. 5"
+        }
+      ],
+      "points": [
+        {
+          "text": "Convert bits into bytes before moving through binary storage units. Each step from bytes up to KiB, MiB and GiB divides by 1024.",
+          "keywords": [
+            "bits into bytes",
+            "KiB"
+          ]
+        },
+        {
+          "text": "Lossless compression can reconstruct the original data exactly. Run-length encoding records the value and size of each adjacent run.",
+          "keywords": [
+            "Lossless compression",
+            "adjacent run"
+          ]
+        },
+        {
+          "text": "Lossy compression gives up some information to save space. The original is not exactly recoverable.",
+          "keywords": [
+            "Lossy compression",
+            "not exactly recoverable"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Lossless",
+          "focus": "Choose when text, program code or measurements must remain faithful.",
+          "keywords": "exact reconstruction, pattern, count"
+        },
+        {
+          "topic": "Lossy",
+          "focus": "Accept reduced detail where that trade-off is appropriate.",
+          "keywords": "data discarded, smaller transfer, quality trade-off"
+        },
+        {
+          "topic": "File size",
+          "focus": "Calculate raw payload before allowing for a file header or compression.",
+          "keywords": "pixels × depth, sample rate × resolution × time"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Bitmap payload",
+          "kind": "formula",
+          "text": "640 × 480 × 8 bits = 2 457 600 bits = 307 200 bytes = 300 KiB"
+        },
+        {
+          "label": "Raw sound size",
+          "kind": "formula",
+          "text": "bits = sample rate × sample resolution × seconds × channels"
+        },
+        {
+          "label": "Run-length example",
+          "kind": "formula",
+          "text": "AAABCCCCC → (A, 3) (B, 1) (C, 5)"
+        }
+      ],
+      "pitfalls": [
+        "A byte is 8 bits. Multiplying by 8 when the question asks for bytes reverses the conversion.",
+        "Running the same symbol value again later does not make it part of an earlier RLE run."
+      ],
+      "query": "lossless compression file size"
+    },
+    "caie-igcse-0478:paper1:2.1": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 14"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 7–8"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 57–65"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 31–42"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S23-QP-11-MS · Q2(c)(ii) · PDF p. 5"
+        }
+      ],
+      "points": [
+        {
+          "text": "Split the message into packets. The header lets routers identify the destination, and sequence information lets the receiver rebuild the message.",
+          "keywords": [
+            "packets",
+            "sequence information"
+          ]
+        },
+        {
+          "text": "Serial and parallel describe how bits travel. Simplex, half-duplex and full-duplex describe which directions can carry data at a given time.",
+          "keywords": [
+            "Serial",
+            "parallel",
+            "full-duplex"
+          ]
+        },
+        {
+          "text": "USB gives a common connection for many peripherals. Match a benefit to the scenario, such as plugging in a supported device without restarting.",
+          "keywords": [
+            "USB",
+            "common connection"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Packet switching",
+          "focus": "Plan for different routes and possible out-of-order arrivals.",
+          "keywords": "header, destination, sequence number"
+        },
+        {
+          "topic": "Serial and parallel",
+          "focus": "Relate distance, wire count and timing to the choice.",
+          "keywords": "one bit after another, several simultaneous bits, skew"
+        },
+        {
+          "topic": "Direction",
+          "focus": "Choose whether communication is one-way, alternating or simultaneous.",
+          "keywords": "simplex, half-duplex, full-duplex"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "Parallel transfer and full-duplex are different properties. One describes bit lines and the other describes direction."
+      ],
+      "query": "packet switching transmission"
+    },
+    "caie-igcse-0478:paper1:2.2": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 15"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 7–8"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 66–74"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 31–42"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-W21-QP-13-MS · Q9 · PDF p. 7"
+        }
+      ],
+      "points": [
+        {
+          "text": "Use the agreed odd or even rule to decide the parity bit. On reception, count all the bits in that group, including the parity bit.",
+          "keywords": [
+            "parity bit",
+            "odd or even"
+          ]
+        },
+        {
+          "text": "A checksum gives both ends a value to compare. An echo check instead returns the received data to the original sender.",
+          "keywords": [
+            "checksum",
+            "echo check"
+          ]
+        },
+        {
+          "text": "A check digit tests whether keyed-in identifiers fit an arithmetic rule. With ARQ, a bad or missing acknowledgement leads to another transmission.",
+          "keywords": [
+            "check digit",
+            "ARQ",
+            "acknowledgement"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Parity",
+          "focus": "Test the count of ones and state what errors might go undetected.",
+          "keywords": "odd, even, parity bit"
+        },
+        {
+          "topic": "Checksum and echo",
+          "focus": "Identify what travels back or gets recalculated.",
+          "keywords": "compare, recompute, resend"
+        },
+        {
+          "topic": "ARQ",
+          "focus": "Show how the sender responds to failure or no response.",
+          "keywords": "acknowledgement, timeout, retransmission"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Odd parity example",
+          "kind": "formula",
+          "text": "Data 1011010 contains four 1s. Add parity bit 1 to make the total five."
+        }
+      ],
+      "pitfalls": [
+        "An even number of flipped bits in one simple parity group can leave parity unchanged. No check proves that data is error-free."
+      ],
+      "query": "parity check checksum"
+    },
+    "caie-igcse-0478:paper1:2.3": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 15"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF p. 8"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 75–86"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 31–42"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S25-QP-11-MS · Q6(b) · PDF p. 10"
+        }
+      ],
+      "points": [
+        {
+          "text": "Encryption uses a key to turn readable plaintext into ciphertext. A receiver needs the right key to recover the message.",
+          "keywords": [
+            "plaintext",
+            "ciphertext"
+          ]
+        },
+        {
+          "text": "Symmetric encryption uses a shared secret key. Plan how authorised parties obtain that key securely.",
+          "keywords": [
+            "shared secret key"
+          ]
+        },
+        {
+          "text": "For public-key confidentiality, encrypt with the recipient’s public key and decrypt with their corresponding private key.",
+          "keywords": [
+            "public key",
+            "private key"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Symmetric",
+          "focus": "Explain the trade-off of using one shared secret.",
+          "keywords": "same secret key, secure distribution"
+        },
+        {
+          "topic": "Asymmetric",
+          "focus": "Trace who owns each key when sending a private message.",
+          "keywords": "recipient, public key, matching private key"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "The public key is designed to be shared. The recipient’s private key is kept secret.",
+        "Encryption protects intelligibility when intercepted. It does not stop interception itself."
+      ],
+      "query": "symmetric asymmetric encryption"
+    },
+    "caie-igcse-0478:paper1:3.1": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 16"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 8–10, 14"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 87–99"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 43–68"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-W24-QP-11-MS · Q5(d) · PDF p. 9"
+        }
+      ],
+      "points": [
+        {
+          "text": "The program counter points to the next instruction. Copy its address to MAR, read memory into MDR and load the instruction into CIR.",
+          "keywords": [
+            "program counter",
+            "MAR",
+            "MDR",
+            "CIR"
+          ]
+        },
+        {
+          "text": "The control unit decodes the opcode and coordinates execution. The ALU handles arithmetic and logic, and an accumulator can hold a result.",
+          "keywords": [
+            "control unit",
+            "opcode",
+            "ALU",
+            "accumulator"
+          ]
+        },
+        {
+          "text": "Clock frequency, core count and cache can all affect performance. Tie the benefit to the workload and where delays occur.",
+          "keywords": [
+            "core count",
+            "cache"
+          ]
+        },
+        {
+          "text": "An embedded system is built into a product to perform a defined function, such as regulating a heater.",
+          "keywords": [
+            "embedded system",
+            "defined function"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Address bus",
+          "focus": "Carry the address used for a memory access.",
+          "keywords": "address, memory location"
+        },
+        {
+          "topic": "Data bus",
+          "focus": "Carry instruction or data values.",
+          "keywords": "value, read, write"
+        },
+        {
+          "topic": "Control bus",
+          "focus": "Carry signals that coordinate operations.",
+          "keywords": "timing, read/write control"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Fetch order to rehearse",
+          "kind": "formula",
+          "text": "PC → MAR · memory[MAR] → MDR · MDR → CIR · update PC · decode · execute"
+        }
+      ],
+      "pitfalls": [
+        "A faster clock does not establish that every program will take proportionally less time. State the factor affecting the given workload."
+      ],
+      "query": "fetch decode execute registers"
+    },
+    "caie-igcse-0478:paper1:3.2": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 17"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 10–12"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 100–130"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 43–68"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S21-QP-12-MS · Q5(a) · PDF p. 6"
+        }
+      ],
+      "points": [
+        {
+          "text": "An input device captures data, while an output device presents information or acts on the surroundings.",
+          "keywords": [
+            "input device",
+            "output device"
+          ]
+        },
+        {
+          "text": "A sensor measures a physical property. Where the reading is analogue and the processor needs digital input, use an ADC.",
+          "keywords": [
+            "sensor",
+            "analogue",
+            "ADC"
+          ]
+        },
+        {
+          "text": "Choose a scanner for the source of the data. OCR derives text from printed characters and OMR detects whether designated positions are marked.",
+          "keywords": [
+            "OCR",
+            "OMR"
+          ]
+        },
+        {
+          "text": "When comparing devices, connect the mechanism to the intended job. A laser printer’s toner process and an inkjet’s liquid ink suit different use patterns.",
+          "keywords": [
+            "laser printer",
+            "inkjet"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Input",
+          "focus": "Name both the device and the property or data it captures.",
+          "keywords": "temperature, pH, barcode, printed characters"
+        },
+        {
+          "topic": "Output",
+          "focus": "Decide whether the task needs information displayed or a physical action.",
+          "keywords": "display, actuator, motor, valve"
+        },
+        {
+          "topic": "ADC/DAC",
+          "focus": "Choose the direction of conversion from the signals in the question.",
+          "keywords": "analogue to digital, digital to analogue"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "A sensor measures the environment. The actuator makes the change.",
+        "Use the exact measured property when naming a sensor, such as moisture rather than an unspecified environmental reading."
+      ],
+      "query": "sensors input output devices"
+    },
+    "caie-igcse-0478:paper1:3.3": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 18"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 12–14"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 131–144"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 43–68"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S25-QP-11-MS · Q7(d)(i) · PDF p. 11"
+        }
+      ],
+      "points": [
+        {
+          "text": "RAM holds working instructions and data while powered. ROM keeps information such as startup instructions without power.",
+          "keywords": [
+            "RAM",
+            "ROM"
+          ]
+        },
+        {
+          "text": "An HDD reads magnetically organised storage. An optical drive uses light, and solid-state flash keeps data electronically.",
+          "keywords": [
+            "HDD",
+            "optical",
+            "flash"
+          ]
+        },
+        {
+          "text": "Virtual memory moves pages between RAM and secondary storage when memory is tight. The extra capacity usually costs speed.",
+          "keywords": [
+            "Virtual memory",
+            "pages"
+          ]
+        },
+        {
+          "text": "Cloud storage leaves the stored data on remote systems. Internet availability, provider control and access from different devices affect the choice.",
+          "keywords": [
+            "Cloud storage",
+            "remote systems"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Magnetic",
+          "focus": "Think about capacity, per-unit cost and moving parts.",
+          "keywords": "platters, tracks, sectors"
+        },
+        {
+          "topic": "Optical",
+          "focus": "Think about removable media and its read mechanism.",
+          "keywords": "laser, pits, lands"
+        },
+        {
+          "topic": "Solid-state",
+          "focus": "Think about shock resistance, speed and power use.",
+          "keywords": "flash, no moving parts, non-volatile"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "An SSD used as secondary storage does not become RAM because it is fast."
+      ],
+      "query": "primary secondary storage flash memory"
+    },
+    "caie-igcse-0478:paper1:3.4": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 19"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 14–15"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 145–158"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 43–68"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-W22-QP-13-MS · Q8(a) · PDF p. 13"
+        }
+      ],
+      "points": [
+        {
+          "text": "A network interface connects a device to a network. Its MAC address identifies the interface on a local link.",
+          "keywords": [
+            "network interface",
+            "MAC address"
+          ]
+        },
+        {
+          "text": "An IP address identifies where to send network traffic. It can stay fixed or be allocated for a limited period.",
+          "keywords": [
+            "IP address",
+            "fixed"
+          ]
+        },
+        {
+          "text": "A router forwards packets between networks. In a home router, address assignment is a separate service from routing.",
+          "keywords": [
+            "router",
+            "forwards packets"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "MAC address",
+          "focus": "Identify the interface involved in local delivery.",
+          "keywords": "network interface, hardware identifier, hexadecimal"
+        },
+        {
+          "topic": "IP address",
+          "focus": "Explain the logical address used when routing traffic.",
+          "keywords": "static, dynamic, IPv4, IPv6"
+        },
+        {
+          "topic": "Router",
+          "focus": "Use destination information to decide the next path.",
+          "keywords": "packet, next hop, networks"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "An IP address can change when a device joins a different network. Do not treat it as the permanent label of a network interface."
+      ],
+      "query": "MAC address IP address router"
+    },
+    "caie-igcse-0478:paper1:4.1": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF pp. 19–20"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 15–19"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 159–176"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 69–76"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S24-QP-13-MS · Q9(a) · PDF p. 11"
+        }
+      ],
+      "points": [
+        {
+          "text": "Application software completes a task for the user. System software manages the platform on which applications run.",
+          "keywords": [
+            "Application software",
+            "System software"
+          ]
+        },
+        {
+          "text": "An interrupt requests attention from the processor. Save the current state, execute the relevant service routine, then restore the state when appropriate.",
+          "keywords": [
+            "interrupt",
+            "current state",
+            "service routine"
+          ]
+        },
+        {
+          "text": "A buffer absorbs short-term differences in data rates. A utility helps maintain or protect the system, such as making backups.",
+          "keywords": [
+            "buffer",
+            "utility"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Operating system",
+          "focus": "Tie each responsibility to a specific resource or user action.",
+          "keywords": "memory, files, peripherals, processes"
+        },
+        {
+          "topic": "Utility",
+          "focus": "Describe a maintenance or protection task.",
+          "keywords": "backup, compression, malware scan"
+        },
+        {
+          "topic": "Interrupt",
+          "focus": "Name what happens to the running task before, during and after service.",
+          "keywords": "priority, save state, ISR, restore"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "A buffer is temporary storage. An interrupt is a signal requesting attention."
+      ],
+      "query": "operating system interrupts"
+    },
+    "caie-igcse-0478:paper1:4.2": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF pp. 20–21"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 18–19"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 177–191"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 69–76"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S22-QP-11-MS · Q6(a)(i) · PDF p. 7"
+        }
+      ],
+      "points": [
+        {
+          "text": "Programming languages trade portability and ease of reading for how directly they express processor operations. Assembly labels machine operations with mnemonics.",
+          "keywords": [
+            "portability",
+            "mnemonics"
+          ]
+        },
+        {
+          "text": "Both compilers and interpreters translate high-level code and can report errors. A compiler can produce a program to run later, while an interpreter works during execution.",
+          "keywords": [
+            "compilers",
+            "interpreters",
+            "during execution"
+          ]
+        },
+        {
+          "text": "An IDE brings editing, running and debugging into one place. Use examples such as syntax checks, breakpoints and stepping.",
+          "keywords": [
+            "IDE",
+            "breakpoints",
+            "stepping"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Assembler",
+          "focus": "Convert assembly instructions for a particular architecture.",
+          "keywords": "mnemonic, operand, machine code"
+        },
+        {
+          "topic": "Compiler",
+          "focus": "Explain when translation happens and what is produced.",
+          "keywords": "whole program, executable, later run"
+        },
+        {
+          "topic": "Interpreter",
+          "focus": "Explain the link between translation, running and finding errors.",
+          "keywords": "translates during execution, tests, error location"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "The assembler is the translator. Assembly is the language it reads.",
+        "A debugger’s breakpoint pauses a running program. Syntax colouring only highlights text."
+      ],
+      "query": "compiler interpreter programming language"
+    },
+    "caie-igcse-0478:paper1:5.1": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF pp. 21–22"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 19–20"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 192–197"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 77–92"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-M24-QP-12-MS · Q4 · PDF p. 8"
+        }
+      ],
+      "points": [
+        {
+          "text": "The internet connects networks. The World Wide Web uses that infrastructure to request and present linked resources.",
+          "keywords": [
+            "internet",
+            "World Wide Web"
+          ]
+        },
+        {
+          "text": "DNS resolves a host name. The browser then uses the resulting IP address to request the resource from the server.",
+          "keywords": [
+            "DNS",
+            "host name",
+            "IP address"
+          ]
+        },
+        {
+          "text": "HTML describes page structure and the browser renders it. HTTP describes the exchange, while HTTPS adds TLS protection in transit.",
+          "keywords": [
+            "HTML",
+            "HTTPS",
+            "TLS"
+          ]
+        },
+        {
+          "text": "Cookies help a site keep state between requests. A session cookie usually ends with the browsing session, while a persistent one has an expiry.",
+          "keywords": [
+            "Cookies",
+            "expiry"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "URL",
+          "focus": "Identify where to find the requested resource.",
+          "keywords": "scheme, host, path"
+        },
+        {
+          "topic": "DNS",
+          "focus": "Resolve the host before the browser makes the web request.",
+          "keywords": "domain name, IP address"
+        },
+        {
+          "topic": "Web server and browser",
+          "focus": "Distinguish serving content from interpreting and displaying it.",
+          "keywords": "request, response, rendering"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "DNS does not fetch a web page. It resolves the host name so the browser can reach the server."
+      ],
+      "query": "web browser DNS HTTPS"
+    },
+    "caie-igcse-0478:paper1:5.2": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 22"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF p. 20"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 198–200"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 77–92"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-W24-QP-11-MS · Q8 · PDF p. 12"
+        }
+      ],
+      "points": [
+        {
+          "text": "Digital currency is represented electronically. Cryptocurrency is a kind of digital currency that uses cryptographic mechanisms to record and verify transactions.",
+          "keywords": [
+            "Digital currency",
+            "Cryptocurrency",
+            "cryptographic mechanisms"
+          ]
+        },
+        {
+          "text": "A blockchain can hold batches of checked transactions. Each new block refers to the earlier block through a hash, and ledger copies are held across a network.",
+          "keywords": [
+            "blockchain",
+            "hash",
+            "ledger copies"
+          ]
+        },
+        {
+          "text": "Changing old content changes its hash. Checking the links and agreeing which updates to accept helps expose tampering.",
+          "keywords": [
+            "hash",
+            "expose tampering"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Digital currency",
+          "focus": "Describe the electronic transfer of value.",
+          "keywords": "electronic record, payment"
+        },
+        {
+          "topic": "Distributed ledger",
+          "focus": "Explain where copies of transaction records are held.",
+          "keywords": "network, shared ledger, validation"
+        },
+        {
+          "topic": "Block linkage",
+          "focus": "Explain why editing old data changes the evidence used by later blocks.",
+          "keywords": "previous block hash, chain, tamper evidence"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "Avoid saying every digital currency needs a blockchain. The blockchain example is one implementation."
+      ],
+      "query": "digital currency blockchain"
+    },
+    "caie-igcse-0478:paper1:5.3": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF pp. 22–23"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 20–22"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 201–228"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 77–92"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S21-QP-11-MS · Q4 · PDF p. 6"
+        }
+      ],
+      "points": [
+        {
+          "text": "Phishing uses a deceptive message to persuade a person to act. Pharming redirects a visitor to a false site, including when they enter the intended address.",
+          "keywords": [
+            "Phishing",
+            "Pharming"
+          ]
+        },
+        {
+          "text": "Match protective measures to threats. Filters and updates help limit malware, while multi-factor authentication limits the impact of a stolen password.",
+          "keywords": [
+            "malware",
+            "multi-factor authentication"
+          ]
+        },
+        {
+          "text": "A denial-of-service attack overloads a service so legitimate users cannot use it. A distributed attack uses many sources.",
+          "keywords": [
+            "denial-of-service",
+            "distributed"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Social engineering",
+          "focus": "Explain the human action that the deception seeks.",
+          "keywords": "impersonation, urgency, request for credentials"
+        },
+        {
+          "topic": "Protect an account",
+          "focus": "Reduce exposure and require another factor for sign-in.",
+          "keywords": "strong unique password, multi-factor authentication"
+        },
+        {
+          "topic": "Limit system harm",
+          "focus": "Choose a control that detects, limits or recovers from the given threat.",
+          "keywords": "updates, firewall, anti-malware, backups"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "Phishing and pharming can both lead to a fake site. Explain how the victim is taken there to show the difference.",
+        "An authentication step verifies identity. It does not automatically give every verified user every permission."
+      ],
+      "query": "phishing pharming cybersecurity"
+    },
+    "caie-igcse-0478:paper1:6.1": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 23"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF p. 22"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 229–241"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 93–102"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-W23-QP-12-MS · Q11(a) · PDF p. 9"
+        }
+      ],
+      "points": [
+        {
+          "text": "A sensor measures the environment. The controller compares the reading with stored rules or thresholds and decides whether to change an output.",
+          "keywords": [
+            "sensor",
+            "controller",
+            "thresholds"
+          ]
+        },
+        {
+          "text": "The actuator carries out a physical change. A control system can measure the effect on a later reading and adjust the next decision.",
+          "keywords": [
+            "actuator",
+            "control system"
+          ]
+        },
+        {
+          "text": "Automated systems can respond quickly and repeatedly. Assess sensor faults, maintenance, cost and the effect of lost oversight in the scenario.",
+          "keywords": [
+            "sensor faults",
+            "maintenance"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Measurement",
+          "focus": "State the physical quantity that can be sampled.",
+          "keywords": "temperature, flow, light, moisture"
+        },
+        {
+          "topic": "Decision",
+          "focus": "Explain where readings are compared with the desired state.",
+          "keywords": "microprocessor, threshold, stored rule"
+        },
+        {
+          "topic": "Action",
+          "focus": "Identify what changes in the physical surroundings.",
+          "keywords": "actuator, motor, heater, valve"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Temperature-control cycle",
+          "kind": "formula",
+          "text": "Measure room temperature → compare with target → switch heater as needed → measure again"
+        }
+      ],
+      "pitfalls": [
+        "Monitoring may report observations or warnings without acting on the environment. Automatic control adjusts an output."
+      ],
+      "query": "automated system sensor actuator"
+    },
+    "caie-igcse-0478:paper1:6.2": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 24"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF p. 22"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 242–252"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 93–102"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-M23-QP-12-MS · Q6(b) · PDF p. 9"
+        }
+      ],
+      "points": [
+        {
+          "text": "Robotics covers the design, construction and operation of robots. A robot can be programmed and can act in its surroundings.",
+          "keywords": [
+            "Robotics",
+            "programmed"
+          ]
+        },
+        {
+          "text": "A robot can use sensors for feedback and motors or other actuators for movement or manipulation.",
+          "keywords": [
+            "sensors",
+            "feedback",
+            "actuators"
+          ]
+        },
+        {
+          "text": "Evaluate a use case. Repetitive, precise or hazardous tasks can suit robots, while setup, changeover and handling unexpected situations can be expensive.",
+          "keywords": [
+            "hazardous tasks",
+            "setup"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Industrial robot",
+          "focus": "Connect consistent operation to an assembly or handling job.",
+          "keywords": "repeatability, precision, programmed sequence"
+        },
+        {
+          "topic": "Service or exploration robot",
+          "focus": "Connect sensors and mobility to travel through an environment.",
+          "keywords": "feedback, location, remote monitoring"
+        },
+        {
+          "topic": "Limitations",
+          "focus": "Explain a real trade-off or a task a human handles better.",
+          "keywords": "setup cost, maintenance, changing conditions"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "Calling a machine automatic does not explain its design as a robot. Identify its programming and interaction with the physical world."
+      ],
+      "query": "robotics programmable robot"
+    },
+    "caie-igcse-0478:paper1:6.3": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 24"
+        },
+        {
+          "id": "0478-znotes",
+          "locator": "PDF pp. 22–23"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 253–264"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 93–102"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S23-QP-12-MS · Q9(a) · PDF p. 10"
+        }
+      ],
+      "points": [
+        {
+          "text": "An expert system keeps specialist facts and rules. Its inference engine applies the rules to information provided about the present case.",
+          "keywords": [
+            "expert system",
+            "inference engine"
+          ]
+        },
+        {
+          "text": "A user interface gathers observations and returns conclusions. An explanation facility may show how the rules led to the result.",
+          "keywords": [
+            "user interface",
+            "explanation facility"
+          ]
+        },
+        {
+          "text": "In machine learning, training data influences the model’s behaviour. New cases can be classified using what the model learned from examples.",
+          "keywords": [
+            "machine learning",
+            "training data"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Rule-based reasoning",
+          "focus": "Follow the path from observations to a conditional rule and conclusion.",
+          "keywords": "knowledge base, rule base, inference engine"
+        },
+        {
+          "topic": "Machine learning",
+          "focus": "Explain the role of examples in developing the model.",
+          "keywords": "training data, pattern, prediction"
+        },
+        {
+          "topic": "Limitations",
+          "focus": "Connect poor evidence or missing cases to unreliable output.",
+          "keywords": "biased data, unrepresented case, human review"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "The knowledge base stores information. The inference engine uses it. These are separate roles."
+      ],
+      "query": "expert system machine learning"
+    },
+    "caie-igcse-0478:paper2:7.1": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 25"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 270–283"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 103–120"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-M24-QP-22-MS · Q1 · PDF p. 4"
+        }
+      ],
+      "points": [
+        {
+          "text": "Analysis identifies the problem, requirements, inputs and outputs. Design plans the solution and its tests before coding.",
+          "keywords": [
+            "Analysis",
+            "Design",
+            "requirements"
+          ]
+        },
+        {
+          "text": "Break the system into parts with distinct jobs. Use abstraction to keep relevant details and leave out information that does not affect the solution.",
+          "keywords": [
+            "abstraction",
+            "distinct jobs"
+          ]
+        },
+        {
+          "text": "Structure diagrams show the parts of the solution. Flowcharts show control flow, and pseudocode expresses the steps in a language-independent way.",
+          "keywords": [
+            "Structure diagrams",
+            "Flowcharts",
+            "pseudocode"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Analysis and design",
+          "focus": "Separate identifying requirements from choosing how to meet them.",
+          "keywords": "inputs, outputs, requirements, algorithm"
+        },
+        {
+          "topic": "Coding",
+          "focus": "Translate the planned operations into an implementable solution.",
+          "keywords": "implementation, variables, structures"
+        },
+        {
+          "topic": "Testing",
+          "focus": "Compare actual behaviour with expectations and investigate differences.",
+          "keywords": "test data, expected result, actual result"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "Decomposition splits a problem into parts. Abstraction decides which details those parts need."
+      ],
+      "query": "program development decomposition"
+    },
+    "caie-igcse-0478:paper2:7.2": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 26"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 284–293"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 103–120"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-W25-QP-22-MS · Q3 · PDF p. 9"
+        }
+      ],
+      "points": [
+        {
+          "text": "A validation check tests whether an entered value meets an acceptance rule. Verification compares with a trusted original or with a second entry.",
+          "keywords": [
+            "validation",
+            "Verification"
+          ]
+        },
+        {
+          "text": "Use nearby values on both sides of a permitted edge. Extreme test data consists of the smallest or largest accepted value itself.",
+          "keywords": [
+            "Extreme test data",
+            "accepted value"
+          ]
+        },
+        {
+          "text": "Linear search checks items sequentially. Bubble sort compares neighbours and swaps out-of-order pairs in repeated passes.",
+          "keywords": [
+            "Linear search",
+            "Bubble sort",
+            "neighbours"
+          ]
+        },
+        {
+          "text": "Increment a counter per matching item and add measured values to a total. When finding the mean, use the number of valid values and handle an empty set.",
+          "keywords": [
+            "counter",
+            "total",
+            "mean"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Validation",
+          "focus": "Choose a test for the rule in the problem.",
+          "keywords": "range, type, length, presence, format, check digit"
+        },
+        {
+          "topic": "Verification",
+          "focus": "Confirm the data was copied or typed accurately.",
+          "keywords": "double entry, visual check, match source"
+        },
+        {
+          "topic": "Test data",
+          "focus": "State the input and the expected accept or reject result.",
+          "keywords": "normal, abnormal, extreme, boundary"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Boundary test example",
+          "kind": "formula",
+          "text": "With integer ages 11–16 inclusive, test 10 (reject), 11 (accept), 16 (accept), 17 (reject)."
+        }
+      ],
+      "pitfalls": [
+        "A value can meet all validation rules and still be factually wrong."
+      ],
+      "query": "validation boundary test data"
+    },
+    "caie-igcse-0478:paper2:7.3": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF pp. 25–26, 33"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 294–305"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 103–120"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S19-QP-23-MS · Q3 · PDF p. 7"
+        }
+      ],
+      "points": [
+        {
+          "text": "Dry-run the algorithm in execution order. Record each relevant input, variable update, prompt and output in the specified columns.",
+          "keywords": [
+            "Dry-run",
+            "execution order",
+            "variable update"
+          ]
+        },
+        {
+          "text": "A loop with its condition checked first may make no passes. Follow the actual comparison and update at the boundary.",
+          "keywords": [
+            "condition checked first",
+            "boundary"
+          ]
+        },
+        {
+          "text": "When debugging, find the first step where the observed result differs from the expected result. Fix the condition, update, initial value or index responsible.",
+          "keywords": [
+            "debugging",
+            "expected result"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Track variables",
+          "focus": "Write the new value after an assignment.",
+          "keywords": "initial value, assignment, changed cell"
+        },
+        {
+          "topic": "Follow branching",
+          "focus": "Write outputs only for the path actually taken.",
+          "keywords": "true/false, selected branch, output order"
+        },
+        {
+          "topic": "Explain or fix",
+          "focus": "State the algorithm’s purpose and identify a concrete correction.",
+          "keywords": "logic error, off-by-one, expected outcome"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Trace one update per pass",
+          "kind": "pseudocode",
+          "text": "Total ← 0\nFOR Item ← 1 TO 3\n  Total ← Total + Item\nNEXT Item\nOUTPUT Total"
+        }
+      ],
+      "pitfalls": [
+        "Do not collapse repeated loop passes into one trace row if the table expects each change.",
+        "An incorrect upper bound can fail only on the last item. Include a test that reaches that edge."
+      ],
+      "query": "trace table algorithm errors"
+    },
+    "caie-igcse-0478:paper2:8.1": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF pp. 27–29, 35–48"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 314–340"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 121–136"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S24-QP-22-MS · Q5 · PDF p. 6"
+        }
+      ],
+      "points": [
+        {
+          "text": "Declare variables with suitable types and use constants for named values that should remain fixed. Assignment changes a value. Comparison checks a relationship.",
+          "keywords": [
+            "constants",
+            "Assignment",
+            "Comparison"
+          ]
+        },
+        {
+          "text": "Use IF or CASE to select a path. A FOR loop suits a known repeat count, WHILE checks before the body and REPEAT checks at the end.",
+          "keywords": [
+            "FOR",
+            "WHILE",
+            "REPEAT"
+          ]
+        },
+        {
+          "text": "A function returns a value for use in an expression. A procedure is called for its action. Pass required inputs with parameters and choose a useful variable scope.",
+          "keywords": [
+            "function",
+            "procedure",
+            "parameters",
+            "scope"
+          ]
+        },
+        {
+          "text": "For string routines, confirm the indexing convention and use length rather than final position where the operation expects a count.",
+          "keywords": [
+            "indexing convention",
+            "length"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Selection",
+          "focus": "Write a precise Boolean condition for each path.",
+          "keywords": "IF, CASE, AND, OR, NOT"
+        },
+        {
+          "topic": "Iteration",
+          "focus": "Choose the construct that fits the exit condition.",
+          "keywords": "count-controlled, pre-condition, post-condition"
+        },
+        {
+          "topic": "Subprogram",
+          "focus": "Choose between performing an action and returning a value.",
+          "keywords": "procedure, CALL, function, RETURN"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Pre-condition loop",
+          "kind": "pseudocode",
+          "text": "INPUT Score\nWHILE Score < 0 OR Score > 100 DO\n  INPUT Score\nENDWHILE\nOUTPUT Score"
+        }
+      ],
+      "pitfalls": [
+        "The question may permit pseudocode or specific languages in the 15-mark scenario. Other coding solutions in Paper 2 require pseudocode under the 2026–2028 specification.",
+        "In a post-test loop the body runs at least once."
+      ],
+      "query": "pseudocode condition loops"
+    },
+    "caie-igcse-0478:paper2:8.2": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF pp. 29, 39–40"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 341–344"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 121–136"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S22-QP-22-MS · Q3(a) · PDF p. 9"
+        }
+      ],
+      "points": [
+        {
+          "text": "An array groups elements of one type under a name. A one-dimensional array needs one index and a two-dimensional array needs two.",
+          "keywords": [
+            "one index",
+            "two-dimensional array"
+          ]
+        },
+        {
+          "text": "Omit any unused phantom elements. If an array is declared from 1 through 5, its last valid index is 5.",
+          "keywords": [
+            "last valid index"
+          ]
+        },
+        {
+          "text": "With a grid, keep row and column limits separate. Nested loops let you visit every row and every column in a chosen order.",
+          "keywords": [
+            "row and column",
+            "Nested loops"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "One dimension",
+          "focus": "Select exactly one element by applying its index to the array name.",
+          "keywords": "identifier, element, index"
+        },
+        {
+          "topic": "Two dimensions",
+          "focus": "Identify which dimension each index belongs to.",
+          "keywords": "row, column, bounds"
+        },
+        {
+          "topic": "Traverse",
+          "focus": "Use independent loop counters with the declared limits.",
+          "keywords": "nested loops, index order"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Visit a small grid",
+          "kind": "pseudocode",
+          "text": "DECLARE Board : ARRAY[1:3, 1:4] OF INTEGER\nFOR Row ← 1 TO 3\n  FOR Column ← 1 TO 4\n    Board[Row, Column] ← 0\n  NEXT Column\nNEXT Row"
+        }
+      ],
+      "pitfalls": [
+        "For an array from 0 through 4, the element count is five, not four. Use the actual lower and upper bounds."
+      ],
+      "query": "two dimensional arrays"
+    },
+    "caie-igcse-0478:paper2:8.3": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF pp. 29, 48"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 345–350"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 121–136"
+        }
+      ],
+      "points": [
+        {
+          "text": "A file keeps information after the program ends. Open it in the required mode before transferring any data.",
+          "keywords": [
+            "file",
+            "required mode"
+          ]
+        },
+        {
+          "text": "READFILE places the next item or line into a variable. WRITEFILE sends a value or line to the file.",
+          "keywords": [
+            "READFILE",
+            "WRITEFILE"
+          ]
+        },
+        {
+          "text": "Close the file when finished. Under the 0478 exam convention, opening for WRITE replaces any existing contents.",
+          "keywords": [
+            "Close the file",
+            "WRITE"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Read",
+          "focus": "Open with READ and use a destination variable of the right type.",
+          "keywords": "OPENFILE, READFILE, variable"
+        },
+        {
+          "topic": "Write",
+          "focus": "Open with WRITE and transfer the intended data.",
+          "keywords": "WRITEFILE, output, replace"
+        },
+        {
+          "topic": "Close",
+          "focus": "End file access when all transfers are complete.",
+          "keywords": "CLOSEFILE, file identifier"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Read one saved line",
+          "kind": "pseudocode",
+          "text": "DECLARE Message : STRING\nOPENFILE \"progress.txt\" FOR READ\nREADFILE \"progress.txt\", Message\nCLOSEFILE \"progress.txt\"\nOUTPUT Message"
+        }
+      ],
+      "pitfalls": [
+        "Keep the filename consistent across open, read or write, and close. Writing in READ mode is invalid."
+      ],
+      "query": "file handling read write"
+    },
+    "caie-igcse-0478:paper2:9": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF p. 30"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 351–367"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 137–150"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-S24-QP-22-MS · Q10(c) · PDF p. 11"
+        }
+      ],
+      "points": [
+        {
+          "text": "In a single table, each row is a record and each column is a field. Choose a primary key value that uniquely identifies each record.",
+          "keywords": [
+            "record",
+            "field",
+            "primary key"
+          ]
+        },
+        {
+          "text": "SELECT lists the fields or aggregate values to show. FROM names the table and WHERE decides which records qualify.",
+          "keywords": [
+            "SELECT",
+            "FROM",
+            "WHERE"
+          ]
+        },
+        {
+          "text": "ORDER BY changes the order of rows. SUM adds selected values, while COUNT reports how many records or values meet the query.",
+          "keywords": [
+            "ORDER BY",
+            "SUM",
+            "COUNT"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Structure",
+          "focus": "Choose field types and a record identifier from the scenario.",
+          "keywords": "text, integer, real, date/time, primary key"
+        },
+        {
+          "topic": "Filter",
+          "focus": "Write the condition for inclusion without returning unnecessary columns.",
+          "keywords": "SELECT, FROM, WHERE"
+        },
+        {
+          "topic": "Summarise",
+          "focus": "Distinguish a number of occurrences from the total of values.",
+          "keywords": "COUNT, SUM, ORDER BY"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Sum the qualifying records",
+          "kind": "pseudocode",
+          "text": "SELECT SUM(Points)\nFROM Results\nWHERE Team = \"Gold\";"
+        }
+      ],
+      "pitfalls": [
+        "Filtering decides which records appear. Sorting changes their order."
+      ],
+      "query": "SQL SELECT single table"
+    },
+    "caie-igcse-0478:paper2:10": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "0478-syllabus",
+          "locator": "PDF pp. 31, 34"
+        },
+        {
+          "id": "0478-watson",
+          "locator": "PDF pp. 368–385"
+        },
+        {
+          "id": "0478-marshall",
+          "locator": "PDF pp. 151–163"
+        },
+        {
+          "id": "0478-ms",
+          "locator": "0478-W23-QP-23-MS · Q6(a) · PDF p. 7"
+        }
+      ],
+      "points": [
+        {
+          "text": "AND outputs 1 when both inputs are 1. OR outputs 1 when either or both inputs are 1. XOR outputs 1 when exactly one input is 1.",
+          "keywords": [
+            "AND",
+            "OR",
+            "XOR",
+            "exactly one"
+          ]
+        },
+        {
+          "text": "NOT inverts one input. NAND and NOR invert the result of AND and OR respectively.",
+          "keywords": [
+            "NOT",
+            "NAND",
+            "NOR"
+          ]
+        },
+        {
+          "text": "For a circuit with three inputs, list eight distinct combinations and work through gates one at a time. Add a working column for each intermediate signal.",
+          "keywords": [
+            "eight distinct combinations",
+            "intermediate signal"
+          ]
+        },
+        {
+          "text": "Follow the expected expression or problem statement when drawing. The syllabus asks for the given circuit without simplifying it.",
+          "keywords": [
+            "without simplifying"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Choose a gate",
+          "focus": "Translate the condition into its Boolean operation.",
+          "keywords": "AND, OR, NOT, NAND, NOR, XOR"
+        },
+        {
+          "topic": "Trace a circuit",
+          "focus": "Carry each gate’s output to the next gate as an input.",
+          "keywords": "intermediate values, binary combinations"
+        },
+        {
+          "topic": "Compose an expression",
+          "focus": "Use parentheses to preserve the grouping of conditions.",
+          "keywords": "grouping, inversion, trace"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Worked gate calculation",
+          "kind": "formula",
+          "text": "For X = (A XOR B) AND NOT C, use A = 1, B = 0, C = 0. Then X = 1 AND 1 = 1."
+        }
+      ],
+      "pitfalls": [
+        "OR includes the case in which both inputs are 1. XOR does not."
+      ],
+      "query": "logic gates truth tables"
+    },
+    "caie-as-a-level-9618:paper1:9618-1.1": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · §1.1 · PDF p. 14"
+        },
+        {
+          "id": "9618-znotes",
+          "locator": "PDF pp. 2–3 · Data Representation"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/11 M/J/21 · Q1(c)(ii–iii) · PDF p. 3"
+        }
+      ],
+      "points": [
+        {
+          "text": "Group binary digits in fours from the right to convert to hexadecimal. For BCD, first separate the denary digits and encode each digit in its own four-bit group.",
+          "keywords": [
+            "hexadecimal",
+            "BCD"
+          ]
+        },
+        {
+          "text": "In an n-bit two’s complement value, the leftmost bit has negative place weight. To obtain a negative encoding, write the positive magnitude at the stated width, invert the bits and add one.",
+          "keywords": [
+            "two’s complement",
+            "invert"
+          ]
+        },
+        {
+          "text": "Keep binary and decimal prefixes separate. A mebibyte has 2²⁰ bytes and a megabyte has 10⁶ bytes.",
+          "keywords": [
+            "mebibyte",
+            "megabyte"
+          ]
+        },
+        {
+          "text": "A character set assigns characters code points. Unicode covers far more scripts and symbols than ASCII, and the encoding determines how those code points become bytes.",
+          "keywords": [
+            "code points",
+            "Unicode",
+            "ASCII"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Hexadecimal / BCD",
+          "focus": "Identify whether each four-bit group represents a hexadecimal digit or one denary digit.",
+          "keywords": "nibble · base 16 · decimal digit"
+        },
+        {
+          "topic": "Signed arithmetic",
+          "focus": "Show the operand conversion and binary working, then give the answer at the specified width.",
+          "keywords": "two’s complement · carry · overflow"
+        },
+        {
+          "topic": "Character sets",
+          "focus": "Link wider character coverage to the choice of encoding.",
+          "keywords": "ASCII · extended ASCII · Unicode"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Range of a signed n-bit value",
+          "kind": "formula",
+          "text": "−2⁽ⁿ⁻¹⁾ to 2⁽ⁿ⁻¹⁾ − 1\n8 bits: −128 to 127"
+        },
+        {
+          "label": "The same value in two representations",
+          "kind": "formula",
+          "text": "59 denary = 0011 1011 unsigned binary\n59 denary = 0101 1001 in BCD"
+        }
+      ],
+      "pitfalls": [
+        "For signed addition, a carry out alone does not prove signed overflow. With equal-sign operands, a different-sign result signals overflow.",
+        "Choose the bit width before converting a signed number."
+      ],
+      "query": "two's complement"
+    },
+    "caie-as-a-level-9618:paper1:9618-1.2": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · §1.2 · PDF p. 15"
+        },
+        {
+          "id": "9618-znotes",
+          "locator": "PDF pp. 3–4 · Graphics and Sound"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/11 M/J/21 · Q1(a)(i–ii) · PDF p. 3"
+        }
+      ],
+      "points": [
+        {
+          "text": "A bitmap records each pixel’s colour. Its file header carries information a program needs to interpret the grid, such as image dimensions and colour depth.",
+          "keywords": [
+            "pixel",
+            "file header",
+            "colour depth"
+          ]
+        },
+        {
+          "text": "A vector graphic holds a drawing list of objects and properties. Redrawing scaled objects avoids the enlarged pixel blocks that a bitmap can show.",
+          "keywords": [
+            "drawing list",
+            "objects",
+            "bitmap"
+          ]
+        },
+        {
+          "text": "Sampling rate controls how often a sound wave is measured. Sampling resolution controls the granularity of each stored amplitude measurement.",
+          "keywords": [
+            "Sampling rate",
+            "Sampling resolution",
+            "amplitude"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Bitmap",
+          "focus": "Compare pixel count and colour depth when estimating storage or explaining image quality.",
+          "keywords": "resolution · pixels · bits per pixel"
+        },
+        {
+          "topic": "Vector",
+          "focus": "Relate a logo or shape diagram to stored geometry and scalable rendering.",
+          "keywords": "drawing object · property · coordinate"
+        },
+        {
+          "topic": "Sampled sound",
+          "focus": "Distinguish closer measurements in time from finer amplitude measurement.",
+          "keywords": "samples per second · bits per sample"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Uncompressed bitmap payload",
+          "kind": "formula",
+          "text": "bits = width × height × bits per pixel\n300 × 200 × 16 = 960,000 bits\n960,000 ÷ 8 = 120,000 bytes"
+        },
+        {
+          "label": "Uncompressed sampled sound",
+          "kind": "formula",
+          "text": "bits = samples per second × bits per sample × seconds × channels"
+        }
+      ],
+      "pitfalls": [
+        "Use image dimensions rather than display size in the bitmap estimate.",
+        "Divide by eight for bytes. Use 1,024 bytes per KiB and 1,048,576 bytes per MiB when binary prefixes are requested."
+      ],
+      "query": "bitmap file size"
+    },
+    "caie-as-a-level-9618:paper1:9618-1.3": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · §1.3 · PDF p. 15"
+        },
+        {
+          "id": "9618-znotes",
+          "locator": "PDF p. 4 · Compression"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/11 M/J/21 · Q1(b) · PDF p. 3"
+        }
+      ],
+      "points": [
+        {
+          "text": "Choose lossless compression when every original value must be recovered, as for program source or a file containing exact measurements.",
+          "keywords": [
+            "lossless compression",
+            "original value"
+          ]
+        },
+        {
+          "text": "Lossy compression can reduce storage by discarding or approximating information. The suitability depends on which details the user can afford to lose.",
+          "keywords": [
+            "Lossy compression",
+            "discarding"
+          ]
+        },
+        {
+          "text": "Run-length encoding describes each consecutive run with a value and a count. Runs can represent character sequences or strings of equal-colour pixels.",
+          "keywords": [
+            "Run-length encoding",
+            "consecutive",
+            "count"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Exact restoration",
+          "focus": "Explain why decompression must reproduce the original data for the stated use.",
+          "keywords": "reversible · restore exactly"
+        },
+        {
+          "topic": "Quality trade-off",
+          "focus": "Identify which detail is sacrificed and relate smaller files to transfer or storage.",
+          "keywords": "irreversible · fidelity · transfer time"
+        },
+        {
+          "topic": "RLE",
+          "focus": "Read adjacent equal values in order and compare the stored representation sizes.",
+          "keywords": "run count · run value · storage overhead"
+        }
+      ],
+      "examples": [
+        {
+          "label": "A run-length example",
+          "kind": "formula",
+          "text": "ZZZZZPPT → (Z, 5), (P, 2), (T, 1)\nAssuming one byte per value and count: 8 bytes → 6 bytes"
+        }
+      ],
+      "pitfalls": [
+        "Identical values separated by another value form different runs.",
+        "A file with many short runs can grow under RLE because the counts take space."
+      ],
+      "query": "lossless compression"
+    },
+    "caie-as-a-level-9618:paper1:9618-2.1": {
+      "coverage": "PERSONAL",
+      "sources": [
+        {
+          "id": "9618-ch02",
+          "locator": "M01–M06 and M08 · topics 01–37 and 39–41"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "Oct/Nov 2025 · 9618/12 · Q5(c) · official MS PDF p. 7"
+        },
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · 2.1 Networks, including the internet"
+        }
+      ],
+      "points": [
+        {
+          "text": "A LAN joins devices at a site and can share printers or files. A WAN connects sites across a wider area, often using a provider’s links.",
+          "keywords": [
+            "LAN",
+            "WAN"
+          ]
+        },
+        {
+          "text": "Client–server networks give an administrator a central place to set permissions and back up files. Peer-to-peer devices can share directly, but each peer must manage its own availability and permissions.",
+          "keywords": [
+            "client and server roles",
+            "peer-to-peer",
+            "permissions"
+          ]
+        },
+        {
+          "text": "A thin client relies on a server for most application processing. A thick client can carry out more of that work locally and may remain useful during a connection failure.",
+          "keywords": [
+            "thin client",
+            "thick client"
+          ]
+        },
+        {
+          "text": "In a star, devices connect to a central switch. A faulty device cable normally isolates one device; a failed central switch can interrupt the whole local network. Mesh links offer alternative routes at a higher cost.",
+          "keywords": [
+            "star topology",
+            "switch",
+            "mesh"
+          ]
+        },
+        {
+          "text": "Use a switch to forward frames within a LAN and a router to forward IP traffic between networks. A wireless access point provides the radio link into the LAN.",
+          "keywords": [
+            "destination MAC",
+            "routing",
+            "wireless access point"
+          ]
+        },
+        {
+          "text": "An IPv4 address contains four decimal values from 0 to 255. IPv6 uses hexadecimal groups. Subnetting separates the network part from the host part and keeps local traffic within a smaller network.",
+          "keywords": [
+            "IPv4",
+            "IPv6",
+            "network ID",
+            "host ID"
+          ]
+        },
+        {
+          "text": "Streaming can begin after buffering part of the media. If the flow of data is slower than playback for long enough, the buffer empties and playback stalls.",
+          "keywords": [
+            "buffer",
+            "bit rate",
+            "streaming"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Wired or wireless",
+          "focus": "Compare stability and installation with the need to move around. Fibre is useful when distance or electrical interference matters.",
+          "keywords": "mobility, cabling cost, attenuation, interference"
+        },
+        {
+          "topic": "Public or private cloud",
+          "focus": "A public cloud service can scale across shared provider infrastructure. A private cloud can give one organisation tighter control of its environment.",
+          "keywords": "scalability, control, connectivity, ongoing cost"
+        },
+        {
+          "topic": "Ethernet contention",
+          "focus": "For a shared half-duplex segment, describe listening, detecting a collision and waiting before another attempt.",
+          "keywords": "carrier sense, collision detection, random backoff"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Separate an IPv4 address into subnet and host parts",
+          "kind": "formula",
+          "text": "Address: 192.0.2.147\nMask:    255.255.255.192 (/26)\nNetwork address = address AND mask = 192.0.2.128\nHost part = address AND inverse mask = 0.0.0.19"
+        }
+      ],
+      "pitfalls": [
+        "A Wi-Fi access point and router may be in the same box. Name the role needed in the question.",
+        "Public cloud infrastructure can hold private data. Specify who can access the data and how it is protected.",
+        "Splitting an address range into subnets cannot create extra addresses in the original range."
+      ],
+      "query": "client server network",
+      "official": "2.1 Networks, including the internet"
+    },
+    "caie-as-a-level-9618:paper1:9618-2.2": {
+      "coverage": "PERSONAL",
+      "sources": [
+        {
+          "id": "9618-ch02",
+          "locator": "M02, M05 and M07 · client–server, internet/Web and URL/DNS (topics 03, 28–31, 38)"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "Oct/Nov 2025 · 9618/11 · Q7(c) · official MS PDF p. 11"
+        },
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · 2.1 Internet and web topics"
+        }
+      ],
+      "points": [
+        {
+          "text": "The internet is the network infrastructure. The Web is a service for retrieving and following links between resources over it.",
+          "keywords": [
+            "internet",
+            "Web"
+          ]
+        },
+        {
+          "text": "A URL can identify a scheme, a host and a path. Use the host name for name resolution and the path to tell the server which resource to serve.",
+          "keywords": [
+            "URL",
+            "host",
+            "resource path"
+          ]
+        },
+        {
+          "text": "If a usable mapping is absent from the cache, resolve the host through DNS. The browser uses the returned IP address to connect to the host and request the resource.",
+          "keywords": [
+            "DNS",
+            "IP address",
+            "cache"
+          ]
+        },
+        {
+          "text": "The browser acts as the client. It interprets the server’s response and renders the page. A DNS response supplies address information, while the web server sends the actual content.",
+          "keywords": [
+            "client",
+            "web server",
+            "response"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Name resolution",
+          "focus": "Know what is cached and what to do when there is no valid result.",
+          "keywords": "host name, DNS lookup, IP address"
+        },
+        {
+          "topic": "Resource retrieval",
+          "focus": "Separate identifying the destination from asking it for the page.",
+          "keywords": "connection, resource request, server response"
+        },
+        {
+          "topic": "Rendering",
+          "focus": "Describe what the browser does after it receives the resource.",
+          "keywords": "parse, render, display"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "Send the host name to DNS. The full path belongs in the request for the resource.",
+        "Avoid saying DNS sends the webpage or that a name always refers to exactly one permanent server."
+      ],
+      "query": "domain name system",
+      "official": "2.1 Internet and web topics"
+    },
+    "caie-as-a-level-9618:paper1:9618-3.1": {
+      "coverage": "PERSONAL",
+      "sources": [
+        {
+          "id": "9618-ch04",
+          "locator": "M01, M03 and M04 · topics 01–06 and 13–16"
+        },
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · 4.1 Processor and stored-program fundamentals"
+        }
+      ],
+      "points": [
+        {
+          "text": "The stored-program model keeps instructions and data in memory so the processor can fetch and execute the next instruction.",
+          "keywords": [
+            "stored-program concept",
+            "memory"
+          ]
+        },
+        {
+          "text": "The control unit interprets instructions and issues control signals. The ALU performs arithmetic and logic. Clock ticks synchronise processor operations.",
+          "keywords": [
+            "control unit",
+            "ALU",
+            "system clock"
+          ]
+        },
+        {
+          "text": "Registers hold values needed during execution. The PC tracks the address of the next instruction and the CIR holds the instruction being processed.",
+          "keywords": [
+            "PC",
+            "CIR",
+            "register"
+          ]
+        },
+        {
+          "text": "An opcode selects the operation. An operand supplies the value, register or memory reference to use, as specified by the addressing mode.",
+          "keywords": [
+            "opcode",
+            "operand",
+            "addressing mode"
+          ]
+        },
+        {
+          "text": "An interrupt requests attention. After the current instruction, the processor may preserve its state, run the appropriate service routine and restore the interrupted program.",
+          "keywords": [
+            "interrupt",
+            "ISR",
+            "processor state"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Fetch",
+          "focus": "Use the PC to identify where to read the instruction and update it for the next fetch.",
+          "keywords": "PC, instruction address"
+        },
+        {
+          "topic": "Decode",
+          "focus": "Determine the requested operation and how to obtain any operands.",
+          "keywords": "CU, opcode, addressing mode"
+        },
+        {
+          "topic": "Execute",
+          "focus": "Perform the requested action and record the result or any status changes.",
+          "keywords": "ALU, accumulator, flags"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "An instruction’s address and the instruction held at that address serve different roles.",
+        "Explain what the hardware does. Listing component names alone cannot describe execution."
+      ],
+      "query": "processor instruction set",
+      "official": "4.1 Processor and stored-program fundamentals"
+    },
+    "caie-as-a-level-9618:paper1:9618-3.2": {
+      "coverage": "PERSONAL",
+      "sources": [
+        {
+          "id": "9618-ch04",
+          "locator": "M04–M08 · topics 16–27 · assembly and related bit manipulation"
+        },
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · 4.2 Assembly language and 4.3 Bit manipulation"
+        }
+      ],
+      "points": [
+        {
+          "text": "Assembly expresses instructions using mnemonics and operands. An assembler generates the machine code for the target instruction set.",
+          "keywords": [
+            "mnemonic",
+            "operand",
+            "machine code"
+          ]
+        },
+        {
+          "text": "In a two-pass assembler, first record label addresses in a symbol table. Use that table when encoding instructions that refer to those labels.",
+          "keywords": [
+            "first pass",
+            "second pass",
+            "symbol table"
+          ]
+        },
+        {
+          "text": "A direct operand names the location containing the value. An indirect operand names a location containing another address. For indexed access, add the index register value to the supplied base.",
+          "keywords": [
+            "direct",
+            "indirect",
+            "indexed"
+          ]
+        },
+        {
+          "text": "Trace the accumulator, index register and memory after each instruction. A conditional jump changes which instruction is executed next according to the condition in the given instruction table.",
+          "keywords": [
+            "ACC",
+            "IX",
+            "conditional jump"
+          ]
+        },
+        {
+          "text": "In related official topic 4.3, a bit mask selects the positions to test or change. AND with a 0 clears a position, OR with a 1 sets it and XOR with a 1 flips it.",
+          "keywords": [
+            "bit mask",
+            "AND",
+            "OR",
+            "XOR"
+          ]
+        },
+        {
+          "text": "A logical shift fills empty positions with zeroes. In an arithmetic right shift on signed data, repeat the sign bit. A cyclic shift wraps each displaced bit to the other end.",
+          "keywords": [
+            "logical shift",
+            "arithmetic right shift",
+            "cyclic shift"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Immediate",
+          "focus": "The operand supplies the value itself.",
+          "keywords": "literal value, # for a denary immediate in the given instruction format"
+        },
+        {
+          "topic": "Direct / indirect",
+          "focus": "Count memory lookups from operand to value and write the intermediate address where relevant.",
+          "keywords": "address → value, address → pointer → value"
+        },
+        {
+          "topic": "Indexed / relative",
+          "focus": "Use the base specified in the question. Different modes derive the effective address from different information.",
+          "keywords": "IX, base, displacement, effective address"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Clear one bit without disturbing the others",
+          "kind": "formula",
+          "text": "8-bit input:       10110101\nMask for bit 4:    11101111\nInput AND mask:    10100101"
+        }
+      ],
+      "pitfalls": [
+        "Read the supplied opcode and operand conventions before writing hexadecimal, binary or immediate operands.",
+        "A compare can change the condition used by a jump. Do not assume it writes a new data value into ACC.",
+        "Write the intended unchanged bits into the mask as well as the bit you want to change."
+      ],
+      "query": "assembly language",
+      "official": "4.2 Assembly language and 4.3 Bit manipulation"
+    },
+    "caie-as-a-level-9618:paper1:9618-3.3": {
+      "coverage": "PERSONAL",
+      "sources": [
+        {
+          "id": "9618-ch03",
+          "locator": "M01–M06 · topics 01–21 · Cambridge hardware section 3.1"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "May/June 2024 · 9618/12 · Q2(c) · official MS PDF p. 4"
+        },
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · 3.1 Computers and their components"
+        }
+      ],
+      "points": [
+        {
+          "text": "An embedded system runs a dedicated function in a larger device. Explain how the design fits that function, such as giving a controller predictable responses or reducing hardware requirements.",
+          "keywords": [
+            "embedded system",
+            "dedicated function"
+          ]
+        },
+        {
+          "text": "RAM holds data and instructions while they are needed. ROM can retain start-up code or firmware when the power is off. Secondary storage retains larger files for later use.",
+          "keywords": [
+            "RAM",
+            "ROM",
+            "secondary storage"
+          ]
+        },
+        {
+          "text": "DRAM stores bits using charge that needs refreshing. SRAM avoids that refresh while powered and is used where access speed matters, such as cache.",
+          "keywords": [
+            "DRAM",
+            "refresh",
+            "SRAM",
+            "cache"
+          ]
+        },
+        {
+          "text": "PROM is generally programmed once. UV light erases EPROM, whereas EEPROM can be erased electrically so a device can update firmware without removing the chip.",
+          "keywords": [
+            "PROM",
+            "EPROM",
+            "EEPROM",
+            "firmware"
+          ]
+        },
+        {
+          "text": "Magnetic drives position a read/write head over a spinning disk. Flash storage uses solid-state cells, which removes mechanical seek. An optical drive uses a laser to read the disc.",
+          "keywords": [
+            "HDD",
+            "flash",
+            "optical disc"
+          ]
+        },
+        {
+          "text": "Match each peripheral to its role. A microphone creates an electrical signal from sound, a touchscreen senses position and a 3D printer builds a physical object from a digital model in layers.",
+          "keywords": [
+            "microphone",
+            "touchscreen",
+            "3D printer"
+          ]
+        },
+        {
+          "text": "A buffer stores data briefly when producers and consumers work at different rates. It can prevent the processor and peripheral from having to transfer each item at precisely the same time.",
+          "keywords": [
+            "buffer",
+            "rate mismatch"
+          ]
+        },
+        {
+          "text": "A sensor provides a measurement. In a control system, a processor uses that reading to decide whether to send a signal to an actuator. The outcome can influence the next measurement through feedback.",
+          "keywords": [
+            "sensor",
+            "actuator",
+            "feedback"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Select input and output",
+          "focus": "State what enters the system and what action or information should leave it. Give a reason suitable for the scenario.",
+          "keywords": "measure, convert, display, move"
+        },
+        {
+          "topic": "HDD, SSD or optical",
+          "focus": "Compare the feature that matters in the scenario, such as price per unit of capacity, mechanical durability or access time.",
+          "keywords": "spinning platters, flash memory, laser"
+        },
+        {
+          "topic": "Monitoring or control",
+          "focus": "Monitoring can log data or report a condition. Control uses an output action to change the system being measured.",
+          "keywords": "measurement, comparison, actuator, feedback"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Temperature control with a tolerance band",
+          "kind": "pseudocode",
+          "text": "REPEAT\n    Reading ← ExternalTemperature()\n    IF Reading < 18 THEN\n        CALL EnableHeater()\n    ENDIF\n    IF Reading > 20 THEN\n        CALL DisableHeater()\n    ENDIF\nUNTIL SwitchedOff"
+        }
+      ],
+      "pitfalls": [
+        "Volatility alone cannot distinguish different kinds of ROM. Compare how each can be programmed or erased.",
+        "When justifying use of a sensor, say what it measures and how the reading is used."
+      ],
+      "query": "solid state drive",
+      "official": "3.1 Computers and their components"
+    },
+    "caie-as-a-level-9618:paper1:9618-4.1": {
+      "coverage": "PERSONAL",
+      "sources": [
+        {
+          "id": "9618-ch04",
+          "locator": "M01–M03 · topics 01–08 and 13–15 · Cambridge CPU architecture section 4.1"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "May/June 2025 · 9618/13 · Q2(a)(ii) · official MS PDF p. 5"
+        },
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · 4.1 CPU architecture"
+        }
+      ],
+      "points": [
+        {
+          "text": "Instructions and data share memory in the stored-program model. The control unit chooses a transfer, the address identifies a location and the data lines carry the value.",
+          "keywords": [
+            "Von Neumann",
+            "address bus",
+            "data bus",
+            "control bus"
+          ]
+        },
+        {
+          "text": "The MAR holds the address used for a memory operation. The MDR holds the data moving between memory and the processor. The CIR holds the instruction ready for decoding.",
+          "keywords": [
+            "MAR",
+            "MDR",
+            "CIR"
+          ]
+        },
+        {
+          "text": "The PC points to the next instruction. Save the old PC address for the current fetch before advancing it. Copy the value returned by memory into the CIR.",
+          "keywords": [
+            "PC",
+            "fetch",
+            "decode"
+          ]
+        },
+        {
+          "text": "For an interrupt, save the necessary context, branch to the relevant service routine, then restore the context and continue the interrupted program.",
+          "keywords": [
+            "interrupt",
+            "ISR",
+            "save and restore"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Address bus",
+          "focus": "Select the memory or I/O location involved in the operation.",
+          "keywords": "address, CPU to memory for the fetch"
+        },
+        {
+          "topic": "Data bus",
+          "focus": "Carry the instruction or data value in the direction required by the transfer.",
+          "keywords": "value, bidirectional"
+        },
+        {
+          "topic": "Control bus",
+          "focus": "Specify or coordinate the action expected from the devices involved.",
+          "keywords": "read, write, interrupt"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Trace a fetch in a one-address-per-instruction model",
+          "kind": "formula",
+          "text": "Initial state: PC = 40, memory[40] = next instruction\nCopy 40 to MAR, then advance PC to 41.\nRead memory[MAR] into MDR.\nCopy the instruction held in MDR into CIR."
+        }
+      ],
+      "pitfalls": [
+        "In register transfer notation, reading the address in MAR differs from reading memory at that address.",
+        "Advancing the PC before preserving the fetch address can select the following instruction by mistake."
+      ],
+      "query": "register transfer notation",
+      "official": "4.1 CPU architecture"
+    },
+    "caie-as-a-level-9618:paper1:9618-4.2": {
+      "coverage": "PERSONAL",
+      "sources": [
+        {
+          "id": "9618-ch04",
+          "locator": "M02–M03 · topics 08–15 · performance, interfaces and instruction execution"
+        },
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · 4.1 CPU performance and instruction execution"
+        }
+      ],
+      "points": [
+        {
+          "text": "A higher clock rate allows more ticks per second. The result for a program also depends on the work done per tick, memory waits and other bottlenecks.",
+          "keywords": [
+            "clock rate",
+            "clock cycle",
+            "bottleneck"
+          ]
+        },
+        {
+          "text": "Extra cores can run more tasks at once. One program uses them well only if enough of its work can run independently; coordination and serial steps still take time.",
+          "keywords": [
+            "cores",
+            "parallel work",
+            "serial work"
+          ]
+        },
+        {
+          "text": "Cache keeps recently or frequently used information near the CPU. A hit avoids a longer main-memory access.",
+          "keywords": [
+            "cache",
+            "cache hit",
+            "main memory"
+          ]
+        },
+        {
+          "text": "Data bus width affects the amount transferred at once. With n address bits there are at most 2^n distinct addresses, while word length describes the size of the processor’s normal unit of work.",
+          "keywords": [
+            "data bus width",
+            "address bus width",
+            "word length"
+          ]
+        },
+        {
+          "text": "Select interfaces according to what must be transferred. USB connects peripherals and can provide power, while HDMI carries digital video and audio and VGA carries analogue video.",
+          "keywords": [
+            "USB",
+            "HDMI",
+            "VGA"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Clock or cores",
+          "focus": "Distinguish cycles per second from the number of tasks that can progress in parallel.",
+          "keywords": "Hz, parallel workload, coordination"
+        },
+        {
+          "topic": "Bus width or cache",
+          "focus": "Tie the upgrade to a data-transfer or memory-access delay described in the question.",
+          "keywords": "data per transfer, cache hit, memory latency"
+        },
+        {
+          "topic": "Interrupts",
+          "focus": "Explain that a service routine handles the event so the original program can resume.",
+          "keywords": "interrupt request, save context, return"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Calculate the address range before storage capacity",
+          "kind": "formula",
+          "text": "18 address lines → 2^18 distinct locations = 262 144.\nIf each location holds one byte, capacity is 256 KiB."
+        }
+      ],
+      "pitfalls": [
+        "A doubling of core count does not tell you the speed-up of a program with serial sections.",
+        "Do not infer memory capacity from address count until the size of each addressable location is known."
+      ],
+      "query": "processor clock speed",
+      "official": "4.1 CPU performance and instruction execution"
+    },
+    "caie-as-a-level-9618:paper1:9618-5.1": {
+      "coverage": "PERSONAL",
+      "sources": [
+        {
+          "id": "9618-ch05",
+          "locator": "Official topic 5.1 · M01 · topics 01–06"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "May/June 2023 · 9618/12 · Q5(d)(i) · official MS PDF p. 8"
+        },
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · 5.1 Operating systems"
+        }
+      ],
+      "points": [
+        {
+          "text": "The OS gives programs controlled access to resources and provides an interface for the user. Its management responsibilities have different effects, so give an example of each one requested.",
+          "keywords": [
+            "operating system",
+            "resource management",
+            "user interface"
+          ]
+        },
+        {
+          "text": "Process management decides which process to run and makes the CPU available to different tasks. Memory management allocates separate regions and tracks which parts of RAM are in use.",
+          "keywords": [
+            "scheduling",
+            "context switch",
+            "memory allocation"
+          ]
+        },
+        {
+          "text": "File management groups files into folders, supports common operations and records where each file is stored. Access rights can limit reading or modification.",
+          "keywords": [
+            "directory",
+            "file allocation",
+            "permissions"
+          ]
+        },
+        {
+          "text": "Device management coordinates transfers between peripherals and applications with device drivers. Buffering can help when a peripheral works at a different rate.",
+          "keywords": [
+            "device driver",
+            "buffering",
+            "peripheral"
+          ]
+        },
+        {
+          "text": "Security management can authenticate a user, apply permissions and record activity. These are separate functions that can be explained independently.",
+          "keywords": [
+            "authentication",
+            "access control",
+            "audit log"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Multitasking",
+          "focus": "Give a CPU scheduling action and a separate RAM-management action.",
+          "keywords": "process queue, CPU time, memory protection"
+        },
+        {
+          "topic": "Files and devices",
+          "focus": "Describe concrete work performed by the OS for a file or peripheral in the scenario.",
+          "keywords": "allocate blocks, directory, driver, input/output"
+        },
+        {
+          "topic": "Security",
+          "focus": "Separate identifying the user from controlling access and monitoring activity.",
+          "keywords": "authentication, permissions, audit"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "Two rewordings of choosing the next process are one scheduling idea.",
+        "If a question asks for process and memory management, give independently useful points for both."
+      ],
+      "query": "operating system",
+      "official": "5.1 Operating systems"
+    },
+    "caie-as-a-level-9618:paper1:9618-5.2": {
+      "coverage": "PERSONAL",
+      "sources": [
+        {
+          "id": "9618-ch05",
+          "locator": "Official topic 5.1 · M02–M03 · topics 07–14"
+        },
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · 5.1 Utility software"
+        }
+      ],
+      "points": [
+        {
+          "text": "Formatting prepares a disk for organised storage by setting up a file-system structure. A disk repair tool addresses filesystem problems on a disk already in use.",
+          "keywords": [
+            "formatting",
+            "file system",
+            "disk repair"
+          ]
+        },
+        {
+          "text": "On a mechanical hard drive, defragmentation rearranges pieces of files into fewer groups. This can reduce head movement during a sequential read.",
+          "keywords": [
+            "defragmentation",
+            "mechanical disk",
+            "seek time"
+          ]
+        },
+        {
+          "text": "Compression can reduce the amount sent or stored. A backup provides a separate copy from which lost or damaged data can be restored.",
+          "keywords": [
+            "compression",
+            "backup",
+            "restore"
+          ]
+        },
+        {
+          "text": "A virus checker examines files for evidence of malicious code. A disk repair utility targets storage errors instead.",
+          "keywords": [
+            "virus checker",
+            "malicious code",
+            "disk repair"
+          ]
+        },
+        {
+          "text": "A library supplies tested routines that a developer can call instead of writing them again. A shared dynamic library can be used by more than one program and still needs a compatible library version.",
+          "keywords": [
+            "library routine",
+            "dynamic-link library",
+            "dependency"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Disk maintenance",
+          "focus": "Pair each tool with its purpose and the storage situation.",
+          "keywords": "format, analyse, repair, reorganise"
+        },
+        {
+          "topic": "Data recovery",
+          "focus": "Explain how separate backup copies help after accidental deletion or device failure.",
+          "keywords": "independent copy, schedule, restore"
+        },
+        {
+          "topic": "Reuse",
+          "focus": "Balance development time against dependence on compatible library code.",
+          "keywords": "reuse, testing, shared DLL, compatibility"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "Defragmentation changes file placement on a disk. It does not compress files.",
+        "When asked for two distinct ways to improve performance, choose tools with clearly different mechanisms."
+      ],
+      "query": "utility software",
+      "official": "5.1 Utility software"
+    },
+    "caie-as-a-level-9618:paper1:9618-5.3": {
+      "coverage": "PERSONAL",
+      "sources": [
+        {
+          "id": "9618-ch05",
+          "locator": "Official topic 5.2 · M04–M06 · topics 15–23 · translation and IDE features"
+        },
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · 5.2 Language translators"
+        }
+      ],
+      "points": [
+        {
+          "text": "An assembler translates assembly instructions into machine code for a chosen architecture. A compiler translates a high-level program before the resulting program is run.",
+          "keywords": [
+            "assembler",
+            "compiler",
+            "machine code"
+          ]
+        },
+        {
+          "text": "In the usual exam comparison, an interpreter translates and executes instructions during the run. This can make it easier to test changes while developing.",
+          "keywords": [
+            "interpreter",
+            "execution",
+            "development"
+          ]
+        },
+        {
+          "text": "Some systems compile source into an intermediate form and run it in a virtual machine. Separate the initial translation from the run-time step when explaining this model.",
+          "keywords": [
+            "bytecode",
+            "virtual machine",
+            "run time"
+          ]
+        },
+        {
+          "text": "An IDE helps with writing and checking code. To debug, use a breakpoint to pause, step through instructions and watch a value or expression as the state changes.",
+          "keywords": [
+            "IDE",
+            "breakpoint",
+            "single step",
+            "watch"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Compiler",
+          "focus": "Contrast a translated program that can be reused with the need to translate changed source again.",
+          "keywords": "source program, executable, compile"
+        },
+        {
+          "topic": "Interpreter",
+          "focus": "Connect execution during translation with convenient incremental testing.",
+          "keywords": "translate and run, source, debugging"
+        },
+        {
+          "topic": "Assembler",
+          "focus": "Identify the low-level source representation and its output.",
+          "keywords": "assembly mnemonics, target machine code"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "Name the input and output. Saying a translator changes code does not distinguish the three.",
+        "Highlighting a syntax problem in an IDE cannot tell whether the program’s logic gives the intended answer."
+      ],
+      "query": "compiler and interpreter",
+      "official": "5.2 Language translators"
+    },
+    "caie-as-a-level-9618:paper1:9618-6.1": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · §6.1 · PDF p. 24"
+        },
+        {
+          "id": "9618-znotes",
+          "locator": "PDF pp. 17–18 · Data Security"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/11 M/J/24 · Q5(c)(i) · PDF p. 6"
+        }
+      ],
+      "points": [
+        {
+          "text": "Security protects systems and data from incidents. Privacy concerns who can use or see personal data, while integrity concerns whether data stays correct and consistent.",
+          "keywords": [
+            "Security",
+            "Privacy",
+            "integrity"
+          ]
+        },
+        {
+          "text": "Identify the threat before choosing a control. Phishing draws a user into giving information and pharming redirects a user to a false site.",
+          "keywords": [
+            "Phishing",
+            "pharming"
+          ]
+        },
+        {
+          "text": "A firewall applies network traffic rules. Authentication verifies a claimed identity and access rights limit what an authenticated account can do.",
+          "keywords": [
+            "firewall",
+            "Authentication",
+            "access rights"
+          ]
+        },
+        {
+          "text": "Encryption changes readable data into a form that requires the relevant key to recover. Explicitly relate it to protecting data in the scenario.",
+          "keywords": [
+            "Encryption",
+            "key"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Firewall",
+          "focus": "Explain what traffic is checked and why it is allowed or blocked under a rule.",
+          "keywords": "traffic · packets · rule"
+        },
+        {
+          "topic": "Authentication and permissions",
+          "focus": "Separate an identity check from authorising an operation.",
+          "keywords": "credentials · least privilege · access rights"
+        },
+        {
+          "topic": "Encryption",
+          "focus": "Explain why intercepted data is difficult to understand without the key.",
+          "keywords": "ciphertext · decryption · key"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "A firewall cannot make an authorised user’s choices safe on its own.",
+        "State what the protection actually does before claiming a threat is reduced."
+      ],
+      "query": "firewall"
+    },
+    "caie-as-a-level-9618:paper1:9618-6.2": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · §6.2 · PDF pp. 24–25"
+        },
+        {
+          "id": "9618-znotes",
+          "locator": "PDF pp. 18–19 · Data Integrity"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/12 O/N/22 · Q4(a–b) · PDF p. 5"
+        }
+      ],
+      "points": [
+        {
+          "text": "Validation tests whether an input satisfies a rule. A plausible but incorrect value can still pass a range, length, format or presence check.",
+          "keywords": [
+            "Validation",
+            "range",
+            "format"
+          ]
+        },
+        {
+          "text": "Entry verification compares the entered value with another entry or with the source. This addresses copying mistakes alongside validation.",
+          "keywords": [
+            "verification",
+            "another entry"
+          ]
+        },
+        {
+          "text": "A checksum is calculated from data at both ends of a transmission. A different result indicates that the received data and the originally checked data disagree.",
+          "keywords": [
+            "checksum",
+            "transmission"
+          ]
+        },
+        {
+          "text": "Parity checks the count of 1 bits against an agreed even or odd pattern. Block parity applies a check in two directions to help locate a single changed bit.",
+          "keywords": [
+            "Parity",
+            "Block parity"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Entry rule",
+          "focus": "Name a check that fits the data and specify the limit, allowed pattern or missing input.",
+          "keywords": "reasonable · check digit · format"
+        },
+        {
+          "topic": "Entry verification",
+          "focus": "Describe what is compared and what happens when the values differ.",
+          "keywords": "visual check · double entry · compare"
+        },
+        {
+          "topic": "Transfer check",
+          "focus": "Name the sent check value and explain how the receiver calculates and compares it.",
+          "keywords": "checksum · agreed parity · detect corruption"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Even-parity bit",
+          "kind": "formula",
+          "text": "Data: 1010010 (three 1s)\nAppend 1 to make the total four 1s"
+        }
+      ],
+      "pitfalls": [
+        "Matching check values are evidence of consistency, not proof that no corruption occurred.",
+        "A single parity check can miss an even number of flipped bits."
+      ],
+      "query": "checksum"
+    },
+    "caie-as-a-level-9618:paper1:9618-7.1": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · §7.1 · PDF p. 25"
+        },
+        {
+          "id": "9618-znotes",
+          "locator": "PDF pp. 19–20 · Professional ethics and AI impacts"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/12 O/N/25 · Q2(b) · PDF p. 5"
+        }
+      ],
+      "points": [
+        {
+          "text": "A professional code of conduct gives people common expectations about how to act when technical decisions affect others.",
+          "keywords": [
+            "code of conduct",
+            "expectations"
+          ]
+        },
+        {
+          "text": "Use a specific person, organisation or group in an ethical answer. Explain how an action affects them and how a responsible alternative changes that outcome.",
+          "keywords": [
+            "ethical answer",
+            "responsible alternative"
+          ]
+        },
+        {
+          "text": "For an AI scenario, weigh the application’s intended benefit against an identifiable social, financial or environmental cost.",
+          "keywords": [
+            "AI",
+            "social",
+            "environmental"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Professional conduct",
+          "focus": "Relate a code or a body such as BCS or IEEE to a decision the worker actually faces.",
+          "keywords": "professional responsibility · public interest · accountability"
+        },
+        {
+          "topic": "Consequences",
+          "focus": "Connect each claimed benefit or harm to the particular system and affected stakeholder.",
+          "keywords": "stakeholder · public trust · trade-off"
+        },
+        {
+          "topic": "AI impact",
+          "focus": "Explain a realistic benefit, then how a specific limitation changes who benefits or is at risk.",
+          "keywords": "applications · social impact · economic impact"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "A list of values earns little on its own. Explain what the developer should do and who is affected.",
+        "Separate what an action is permitted to do from whether it is responsible in context."
+      ],
+      "query": "code of conduct"
+    },
+    "caie-as-a-level-9618:paper1:9618-7.2": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · §7.1 · PDF p. 25 · Ownership and licensing"
+        },
+        {
+          "id": "9618-znotes",
+          "locator": "PDF p. 20 · Ownership and Software Licencing"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/11 M/J/22 · Q5(b) · PDF p. 7"
+        }
+      ],
+      "points": [
+        {
+          "text": "Copyright concerns the rights attached to creative work. A software licence specifies what the recipient is allowed to install, use, modify or distribute.",
+          "keywords": [
+            "Copyright",
+            "software licence"
+          ]
+        },
+        {
+          "text": "For an open-source example, name the relevant permission and check its conditions before redistributing a modified version. Open-source code can still be copyrighted.",
+          "keywords": [
+            "open-source",
+            "redistributing"
+          ]
+        },
+        {
+          "text": "Shareware generally allows evaluation under stated limits. A commercial licence may require payment and restrict installations, source access or redistribution.",
+          "keywords": [
+            "Shareware",
+            "commercial licence"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Software freedoms",
+          "focus": "Explain rights to inspect, use, adapt or redistribute where the applicable licence permits.",
+          "keywords": "Free Software Foundation · Open Source Initiative · licence terms"
+        },
+        {
+          "topic": "Shareware",
+          "focus": "Relate an evaluation period or limited features to why the user might choose it.",
+          "keywords": "trial · time limit · evaluate"
+        },
+        {
+          "topic": "Commercial distribution",
+          "focus": "Explain restrictions or organisational support using the given terms.",
+          "keywords": "licence fee · permission · distribution"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "Money, access to source code and permission to share are separate properties.",
+        "Explain which part of a licence answers the scenario instead of assuming every licence of a broad type has identical conditions."
+      ],
+      "query": "software licence"
+    },
+    "caie-as-a-level-9618:paper1:9618-8.1": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · §8.1–8.2 · PDF pp. 25–26"
+        },
+        {
+          "id": "9618-znotes",
+          "locator": "PDF pp. 20–22 · Files, relational modelling and normalisation"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/12 O/N/22 · Q5(a) · PDF p. 5"
+        }
+      ],
+      "points": [
+        {
+          "text": "Choose a candidate key capable of identifying each row, then designate one as primary. A foreign key stores a reference to an existing record in a related table.",
+          "keywords": [
+            "candidate key",
+            "primary",
+            "foreign key"
+          ]
+        },
+        {
+          "text": "Resolve a many-to-many association with a linking table. Keep relationship-specific detail with the keys that identify that relationship.",
+          "keywords": [
+            "many-to-many",
+            "linking table"
+          ]
+        },
+        {
+          "text": "Progress through 1NF, 2NF and 3NF by removing repeating groups, eliminating dependencies on only part of a composite key, and removing dependencies through non-key fields.",
+          "keywords": [
+            "1NF",
+            "2NF",
+            "3NF",
+            "dependencies"
+          ]
+        },
+        {
+          "text": "A DBMS manages operations such as validating constraints, enforcing access rights and backing up data. The data dictionary describes fields and other metadata.",
+          "keywords": [
+            "DBMS",
+            "constraints",
+            "data dictionary"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Primary versus foreign key",
+          "focus": "Identify which field uniquely identifies a row and which field links it to another table.",
+          "keywords": "uniqueness · reference · integrity"
+        },
+        {
+          "topic": "Normalisation",
+          "focus": "Name the dependency or repeating fact and explain exactly where to move it.",
+          "keywords": "atomic · partial dependency · transitive dependency"
+        },
+        {
+          "topic": "DBMS",
+          "focus": "Connect a DBMS feature to a concrete problem in isolated flat files.",
+          "keywords": "data dictionary · schema · access rights"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "A foreign key value can appear in multiple rows of the referencing table.",
+        "Do not claim data is in 3NF just because it has been split into several tables."
+      ],
+      "query": "third normal form"
+    },
+    "caie-as-a-level-9618:paper1:9618-8.2": {
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · §8.2–8.3 · PDF pp. 26–27"
+        },
+        {
+          "id": "9618-znotes",
+          "locator": "PDF pp. 21–23 · Data definition, relationships and queries"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/11 O/N/21 · Q5(c)(i–ii) · PDF p. 7"
+        }
+      ],
+      "points": [
+        {
+          "text": "DDL defines or alters structure, such as a table’s columns and keys. DML retrieves or changes the stored rows.",
+          "keywords": [
+            "DDL",
+            "DML"
+          ]
+        },
+        {
+          "text": "Select the columns the question asks you to return. Use a WHERE clause for row-level conditions and ORDER BY for the requested display order.",
+          "keywords": [
+            "WHERE",
+            "ORDER BY"
+          ]
+        },
+        {
+          "text": "Use a JOIN condition that compares related keys. GROUP BY separates rows into groups so the chosen aggregate is evaluated for each group.",
+          "keywords": [
+            "JOIN",
+            "GROUP BY",
+            "aggregate"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Schema definition",
+          "focus": "Declare field types and keys that fit the stated relationships.",
+          "keywords": "CREATE TABLE · PRIMARY KEY · FOREIGN KEY"
+        },
+        {
+          "topic": "Filtering and ordering",
+          "focus": "Match more than one condition where required and state the requested sort direction.",
+          "keywords": "SELECT · WHERE · ORDER BY"
+        },
+        {
+          "topic": "Summarising results",
+          "focus": "Choose COUNT for a number of rows and SUM for a total of values.",
+          "keywords": "COUNT · SUM · AVG · GROUP BY"
+        }
+      ],
+      "examples": [],
+      "pitfalls": [
+        "WHERE determines which rows enter the query. ORDER BY changes the order of the result.",
+        "Before executing UPDATE or DELETE, confirm whether the question expects a WHERE clause."
+      ],
+      "query": "structured query language"
+    },
+    "caie-as-a-level-9618:paper2:9618-9.1": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper2:9618-9.2": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper2:9618-9.3": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper2:9618-10.1": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper2:9618-10.2": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper2:9618-10.3": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper2:9618-11.1": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper2:9618-11.2": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper2:9618-11.3": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper2:9618-12.1": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper2:9618-12.2": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper3:9618-13.1": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper3:9618-13.2": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper3:9618-13.3": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper3:9618-14.1": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper3:9618-14.2": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper3:9618-15.1": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper3:9618-15.2": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper3:9618-16.1": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper3:9618-16.2": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper3:9618-17.1": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper3:9618-18.1": {
+      "coverage": "PENDING"
+    },
+    "caie-as-a-level-9618:paper3:9618-19.1": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper3:9618-19.2": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper3:9618-20.1": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper3:9618-20.2": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper4:9618-19.1": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper4:9618-19.2": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper4:9618-20.1": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    },
+    "caie-as-a-level-9618:paper4:9618-20.2": {
+      "coverage": "PENDING",
+      "syntaxGuideOnly": true,
+      "sources": [
+        {
+          "id": "9618-pseudocode",
+          "locator": "General syntax reference only"
+        }
+      ]
+    }
+  },
+  "supplements": {
+    "caie-as-a-level-9618:paper1:official-as-3.2": {
+      "title": "Logic gates and logic circuits",
+      "coverage": "REFERENCE",
+      "sources": [
+        {
+          "id": "9618-syllabus",
+          "locator": "2026 v2 · §3.2 · PDF p. 18"
+        },
+        {
+          "id": "9618-znotes",
+          "locator": "PDF pp. 10–11 · Logic Gates and Logic Circuits"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/11 O/N/21 · Q3(b–c) · PDF p. 5"
+        }
+      ],
+      "points": [
+        {
+          "text": "For two inputs, build the rows 00, 01, 10, 11 before evaluating the circuit. A NOT gate takes one input.",
+          "keywords": [
+            "two inputs",
+            "NOT"
+          ]
+        },
+        {
+          "text": "Explain XOR as exactly one active input. NAND and NOR give the inverted results of AND and OR.",
+          "keywords": [
+            "XOR",
+            "NAND",
+            "NOR"
+          ]
+        },
+        {
+          "text": "Trace one intermediate gate at a time and record its result in a working column. Preserve parentheses when you write the circuit as an expression.",
+          "keywords": [
+            "intermediate gate",
+            "working column",
+            "parentheses"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "NOT",
+          "focus": "One-input inversion",
+          "keywords": "0 → 1 · 1 → 0"
+        },
+        {
+          "topic": "AND / NAND",
+          "focus": "Both inputs active, or its inverse",
+          "keywords": "0001 · 1110"
+        },
+        {
+          "topic": "OR / NOR",
+          "focus": "At least one input active, or its inverse",
+          "keywords": "0111 · 1000"
+        },
+        {
+          "topic": "XOR",
+          "focus": "Exactly one active input",
+          "keywords": "0110"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Expression to evaluate row by row",
+          "kind": "formula",
+          "text": "Output = (A AND NOT B) OR C\nWith A = 1, B = 1, C = 0: Output = 0"
+        }
+      ],
+      "pitfalls": [
+        "Use the row order 00, 01, 10, 11 for the two-input sequences above.",
+        "The inversion bubble applies to the signal at its location in the circuit."
+      ],
+      "query": "logic gates truth table",
+      "official": "3.2 Logic gates and logic circuits"
+    }
+  }
+}

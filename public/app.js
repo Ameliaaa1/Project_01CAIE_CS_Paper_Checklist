@@ -114,6 +114,19 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 let sectionQuestionIndexRequest;
+let revisionNotesRequest;
+let revisionNotes;
+let checkedSyllabusItems;
+let loadedChecklistOwner;
+let confirmedChecklistOwner = null;
+const supplementalLogicKey = "caie-as-a-level-9618:paper1:official-as-3.2";
+const syllabusChecklistIndex = syllabusProgressIndex();
+const notesAsset = "/assets/phase-d-notes-v1.json";
+const notesStatus = {
+  PERSONAL: "Based on personal exam notes",
+  REFERENCE: "Based on course references",
+  PENDING: "Notes pending",
+};
 let questionFinderRequest = 0;
 let questionFinderLoading = false;
 let unlockedQuestionsRequest = 0;
@@ -235,6 +248,15 @@ $("practiceModal")?.addEventListener("click", (event) => {
 document.addEventListener("click", handleQuestionPreviewClick);
 document.addEventListener("click", handleQuestionPracticeClick);
 document.addEventListener("toggle", handleSectionQuestionToggle, true);
+document.addEventListener("toggle", handleRevisionNotesToggle, true);
+document.addEventListener("change", handleSyllabusChecklistChange);
+document.addEventListener("click", handleNotesClick);
+window.addEventListener("storage", event => {
+  if (!confirmedChecklistOwner ||
+      (event.key !== null && !event.key.startsWith(syllabusProgressStorageKey(confirmedChecklistOwner)))) return;
+  loadedChecklistOwner = undefined;
+  syncSyllabusProgress();
+});
 document.addEventListener("click", handleSectionQuestionClick);
 document.addEventListener("keydown", handleModalKeys);
 $("questionFinderSearch")?.addEventListener("click", async (event) => {
@@ -334,7 +356,8 @@ function renderSyllabusChecklist(containerId, chapters = [], syllabusId = defaul
   const container = $(containerId);
   if (!container) return;
 
-  container.innerHTML = chapters
+  const paperGroup = syllabusKey(syllabusId, paperKey);
+  container.innerHTML = syllabusProgressMarkup(paperGroup, "Paper checklist progress") + chapters
     .map((chapter) => {
       const sources = revisionSignalSources(syllabusId, paperKey);
       const chapterSignals = chapter.sections.reduce((count, section) => count + revisionSignalsForSection(section, sources), 0);
@@ -345,32 +368,37 @@ function renderSyllabusChecklist(containerId, chapters = [], syllabusId = defaul
           <span>${chapter.chapter}. ${chapter.title}</span>
           ${revisionSignalBadge(chapterSignals, syllabusId)}
         </h3>
-        ${chapterSectionList(chapter, syllabusId, paperKey, sources)}
+        ${syllabusProgressMarkup(syllabusKey(syllabusId, paperKey, "chapter-" + chapter.chapter), chapter.title + " checklist progress")}
+        ${chapterSectionList(chapter, syllabusId, paperKey, sources, locked)}
       </article>
     `;
     })
     .join("");
 }
 
-function chapterSectionList(chapter, syllabusId = defaultSyllabusId, paperKey = "", sources = []) {
+function chapterSectionList(chapter, syllabusId, paperKey, sources, locked) {
+  const supplementaryLogic = syllabusId === advancedSyllabusId && paperKey === "paper1" && String(chapter.chapter) === "3";
   return `
-    <div class="syllabus-section-list">
+    <div class="syllabus-section-list" ${locked ? "inert" : ""}>
       ${chapter.sections
         .map((section) => {
           const signals = revisionSignalsForSection(section, sources);
+          const key = syllabusKey(syllabusId, paperKey, section.code);
           return `
           <section class="syllabus-section" id="${sectionId(section.code, syllabusId, paperKey)}">
             <h4>
               <span>${sectionDisplayTitle(section)}</span>
               ${revisionSignalBadge(signals, syllabusId)}
             </h4>
-            ${sectionChecklist(section)}
-            ${sectionVisual(section)}
+            ${syllabusProgressMarkup(key, section.title + " checklist progress")}
+            ${sectionChecklist(section, key, locked)}
+            ${revisionNotesMarkup(key, section.title)}
             ${sectionExamQuestions(section, syllabusId, paperKey)}
           </section>
         `;
         })
         .join("")}
+      ${supplementaryLogic ? revisionNotesMarkup(supplementalLogicKey, "Logic gates", true) : ""}
     </div>
   `;
 }
@@ -426,7 +454,7 @@ function refreshAccessControlledContent() {
   applyAccessState();
 }
 
-function acceptAccount(user, access) {
+function acceptAccount(user, access, { verified = true } = {}) {
   const changed = state.auth.user?.id !== user?.id || state.auth.purchased !== Boolean(user?.purchased);
   if (changed && practiceAccountScope !== null) {
     resetPracticeAccountView();
@@ -437,8 +465,10 @@ function acceptAccount(user, access) {
   }
   state.auth = { loggedIn: Boolean(user?.id), purchased: Boolean(user?.purchased), user: user || null };
   practiceAccountScope = user?.id ? `user:${user.id}` : "guest";
+  confirmedChecklistOwner = verified ? practiceAccountScope : null;
   if (changed) refreshAccessControlledContent();
   else applyAccessState();
+  syncSyllabusProgress();
   if (access) renderQuestionFinderAccess(access);
   if (state.auth.loggedIn) loadUnlockedQuestions();
 }
@@ -460,7 +490,7 @@ async function syncAuthStateFromServer() {
     acceptAccount(user, access);
   } catch {
     if (request !== accountRequest) return;
-    acceptAccount(null);
+    acceptAccount(null, undefined, { verified: false });
     const status = $("accountStatus");
     if (status) status.textContent = "Could not verify account";
   }
@@ -542,14 +572,267 @@ function sectionId(code, syllabusId = defaultSyllabusId, paperKey = "") {
   return `${checklistIdPrefix(syllabusId, paperKey)}section-${slugPart(code)}`;
 }
 
-function sectionChecklist(section) {
-  if (!section.items?.length) return "";
+function syllabusKey(...parts) {
+  return parts.join(":");
+}
 
-  return `
-    <ul class="key-checklist">
-      ${section.items.map((item) => `<li>${highlightKeywords(item)}</li>`).join("")}
-    </ul>
-  `;
+function syllabusItemId(sectionKey, text) {
+  // Wording and scope are stable under reordering. Revised wording needs a new check.
+  return JSON.stringify([sectionKey, text.normalize("NFC").replace(/\s+/g, " ").trim()]);
+}
+
+function syllabusProgressIndex() {
+  const groups = new Map();
+  const sections = new Set();
+  const allItems = new Set();
+  for (const { syllabusId, papers } of syllabusDisplayGroups) {
+    for (const { paperKey } of papers) {
+      const paperItems = [];
+      for (const chapter of syllabusPapers(syllabusId)[paperKey] || []) {
+        const chapterItems = [];
+        for (const section of chapter.sections) {
+          const key = syllabusKey(syllabusId, paperKey, section.code);
+          const ids = section.items.map(text => syllabusItemId(key, text));
+          groups.set(key, ids);
+          sections.add(key);
+          ids.forEach(id => allItems.add(id));
+          chapterItems.push(...ids);
+        }
+        groups.set(syllabusKey(syllabusId, paperKey, "chapter-" + chapter.chapter), chapterItems);
+        paperItems.push(...chapterItems);
+      }
+      groups.set(syllabusKey(syllabusId, paperKey), paperItems);
+    }
+  }
+  return { groups, sections, allItems };
+}
+
+function syllabusProgressStorageKey(owner, itemId = "") {
+  return "paperlensChecklistProgress:v1:" + owner + ":" + itemId;
+}
+
+function syllabusProgressItems() {
+  const owner = confirmedChecklistOwner;
+  if (!checkedSyllabusItems || loadedChecklistOwner !== owner) {
+    loadedChecklistOwner = owner;
+    checkedSyllabusItems = new Set();
+    if (owner) {
+      try {
+        for (const id of syllabusChecklistIndex.allItems) {
+          if (localStorage.getItem(syllabusProgressStorageKey(owner, id)) === "1") checkedSyllabusItems.add(id);
+        }
+      } catch {}
+    }
+  }
+  return checkedSyllabusItems;
+}
+
+function syllabusProgressCount(key) {
+  const checked = syllabusProgressItems();
+  const items = syllabusChecklistIndex.groups.get(key) || [];
+  return { done: items.filter(id => checked.has(id)).length, total: items.length };
+}
+
+function syllabusProgressMarkup(key, label) {
+  const { done, total } = syllabusProgressCount(key);
+  if (!total) return "";
+  return `<div class="checklist-progress" data-study-progress="${escapeHtml(key)}">
+    <progress value="${done}" max="${total}" aria-label="${escapeHtml(label)}"></progress>
+    <span>${done} / ${total} checked</span>
+  </div>`;
+}
+
+function sectionChecklist(section, key, locked) {
+  if (!section.items?.length) return "";
+  const checked = syllabusProgressItems();
+  return `<ul class="key-checklist syllabus-ticks">
+    ${section.items.map(item => {
+      const id = syllabusItemId(key, item);
+      return `<li><label>
+        <input type="checkbox" data-syllabus-item="${escapeHtml(id)}" ${checked.has(id) ? "checked" : ""}
+          ${locked || !confirmedChecklistOwner ? "disabled" : ""} />
+        <span>${highlightKeywords(escapeHtml(item))}</span>
+      </label></li>`;
+    }).join("")}
+  </ul>`;
+}
+
+function fillSyllabusProgress() {
+  document.querySelectorAll("[data-study-progress]").forEach(node => {
+    const { done, total } = syllabusProgressCount(node.dataset.studyProgress);
+    node.querySelector("progress").value = done;
+    node.querySelector("span").textContent = `${done} / ${total} checked`;
+  });
+}
+
+function syncSyllabusProgress() {
+  const checked = syllabusProgressItems();
+  document.querySelectorAll("input[data-syllabus-item]").forEach(input => {
+    input.checked = checked.has(input.dataset.syllabusItem);
+    input.disabled = !confirmedChecklistOwner || Boolean(input.closest(".syllabus-chapter.is-locked"));
+  });
+  fillSyllabusProgress();
+}
+
+function handleSyllabusChecklistChange(event) {
+  const input = event.target;
+  if (!input.matches?.("input[data-syllabus-item]")) return;
+  const id = input.dataset.syllabusItem;
+  const checked = syllabusProgressItems();
+  if (!confirmedChecklistOwner || accountRefresh || input.disabled || !syllabusChecklistIndex.allItems.has(id) ||
+      input.closest(".syllabus-chapter.is-locked")) {
+    input.checked = checked.has(id);
+    return;
+  }
+  if (input.checked) checked.add(id);
+  else checked.delete(id);
+  try {
+    const key = syllabusProgressStorageKey(confirmedChecklistOwner, id);
+    if (input.checked) localStorage.setItem(key, "1");
+    else localStorage.removeItem(key);
+  } catch {
+    const hint = input.closest(".syllabus-section")?.querySelector(".checklist-progress span");
+    if (hint) hint.setAttribute("title", "Progress is available for this page only while storage is blocked.");
+  }
+  fillSyllabusProgress();
+}
+
+function revisionNotesMarkup(key, title, supplemental = false) {
+  const record = revisionNotes?.sections[key] || revisionNotes?.supplements?.[key];
+  return `<details class="section-notes${supplemental ? " supplementary-notes" : ""}" data-notes-section="${escapeHtml(key)}"
+      data-notes-topic="${escapeHtml(title)}">
+    <summary><span>${supplemental ? "AS logic gates · Cambridge 3.2" : "Revision notes"}</span>
+      <small data-notes-status>${record ? notesStatus[record.coverage] : ""}</small></summary>
+    <div class="notes-content" data-notes-content></div>
+  </details>`;
+}
+
+function markNoteKeywords(text, keywords = []) {
+  const terms = keywords.filter(Boolean).sort((left, right) => right.length - left.length);
+  if (!terms.length) return escapeHtml(text);
+  const pattern = new RegExp(String.raw`(?<![\p{L}\p{N}])(${terms.map(escapeRegExp).join("|")})(?![\p{L}\p{N}])`, "giu");
+  return text.split(pattern).map((part, index) => index % 2 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)).join("");
+}
+
+function noteSourceReferences(record, sources) {
+  if (!record.sources?.length) return "";
+  return `<details class="note-sources"><summary>Sources</summary><ul>${record.sources.map(({ id, locator }) => {
+    const name = sources[id]?.title;
+    return name ? `<li>${escapeHtml(name)} · ${escapeHtml(locator)}</li>` : "";
+  }).join("")}</ul></details>`;
+}
+
+function renderRevisionNote(record, sources) {
+  const official = record.official ? `<p class="note-topic-ref">Cambridge syllabus · ${escapeHtml(record.official)}</p>` : "";
+  if (record.coverage === "PENDING") {
+    return `<p>${record.syntaxGuideOnly
+      ? "Section notes are pending. The supplied pseudocode guide covers syntax only."
+      : "Section notes are pending. Use the syllabus checklist to plan your revision."}</p>${noteSourceReferences(record, sources)}`;
+  }
+  return `${official}
+    <ul class="notes-key-points">${record.points.map(({ text, keywords }) =>
+      `<li>${markNoteKeywords(text, keywords)}</li>`).join("")}</ul>
+    ${record.comparison.length ? `<div class="notes-table-scroll" role="region" aria-label="Exam focus table" tabindex="0">
+      <table><thead><tr><th scope="col">Topic</th><th scope="col">Exam focus</th><th scope="col">Mark-scheme keywords</th></tr></thead>
+      <tbody>${record.comparison.map(({ topic, focus, keywords }) =>
+        `<tr><th scope="row">${escapeHtml(topic)}</th><td>${escapeHtml(focus)}</td><td>${escapeHtml(keywords)}</td></tr>`
+      ).join("")}</tbody></table>
+    </div>` : ""}
+    ${record.examples.map(({ label, kind, text }) => `<div class="note-example"><strong>${escapeHtml(label)}</strong>
+      ${kind === "pseudocode" ? `<pre tabindex="0" aria-label="${escapeHtml(label)}"><code>${escapeHtml(text)}</code></pre>`
+        : `<code class="note-formula">${escapeHtml(text)}</code>`}</div>`).join("")}
+    ${record.pitfalls.length ? `<div class="note-pitfalls"><strong>Common mistakes</strong><ul>
+      ${record.pitfalls.map(text => `<li>${escapeHtml(text)}</li>`).join("")}</ul></div>` : ""}
+    ${noteSourceReferences(record, sources)}`;
+}
+
+function validRevisionNote(record, sources) {
+  const text = value => typeof value === "string" && value.trim().length > 0;
+  if (!Object.hasOwn(notesStatus, record?.coverage) ||
+      (record.sources !== undefined && (!Array.isArray(record.sources) ||
+        !record.sources.every(ref => text(sources[ref?.id]?.title) && text(ref.locator))))) return false;
+  if (record.coverage === "PENDING") {
+    return !["points", "comparison", "examples", "pitfalls"].some(field => Object.hasOwn(record, field));
+  }
+  return text(record.query) && Array.isArray(record.points) && record.points.length > 0 &&
+    record.points.every(point => text(point?.text) && Array.isArray(point.keywords) && point.keywords.every(text)) &&
+    Array.isArray(record.comparison) && record.comparison.every(row => text(row?.topic) && text(row.focus) && text(row.keywords)) &&
+    Array.isArray(record.examples) && record.examples.every(example => text(example?.label) && text(example.text) &&
+      ["formula", "pseudocode"].includes(example.kind)) && Array.isArray(record.pitfalls) && record.pitfalls.every(text);
+}
+
+function loadRevisionNotes() {
+  revisionNotesRequest ??= (async () => {
+    const response = await fetch(notesAsset);
+    if (!response.ok) throw new Error("Notes are unavailable.");
+    const data = await response.json();
+    if (data?.version !== 1 || !data.sections || !data.sources ||
+        Object.keys(data.sections).length !== syllabusChecklistIndex.sections.size ||
+        [...syllabusChecklistIndex.sections].some(key => !validRevisionNote(data.sections[key], data.sources)) ||
+        !validRevisionNote(data.supplements?.[supplementalLogicKey], data.sources)) {
+      throw new Error("Notes do not match this checklist.");
+    }
+    revisionNotes = data;
+    document.querySelectorAll("[data-notes-section]").forEach(panel => {
+      const key = panel.dataset.notesSection;
+      const status = panel.querySelector("[data-notes-status]");
+      const record = data.sections[key] || data.supplements?.[key];
+      if (status && record) status.textContent = notesStatus[record.coverage];
+    });
+    return data;
+  })().catch(error => {
+    revisionNotesRequest = undefined;
+    throw error;
+  });
+  return revisionNotesRequest;
+}
+
+function handleRevisionNotesToggle(event) {
+  const panel = event.target;
+  if (panel.matches?.("details[data-notes-section]") && panel.open) populateRevisionNotes(panel);
+}
+
+async function populateRevisionNotes(panel) {
+  const content = panel.querySelector("[data-notes-content]");
+  if (!content || ["busy", "ready"].includes(panel.dataset.notesState)) return;
+  panel.dataset.notesState = "busy";
+  content.setAttribute("aria-busy", "true");
+  content.textContent = "Loading notes…";
+  try {
+    const { sections, supplements, sources } = await loadRevisionNotes();
+    const key = panel.dataset.notesSection;
+    const record = sections[key] || supplements?.[key];
+    if (!record) throw new Error("Section notes are unavailable.");
+    content.innerHTML = renderRevisionNote(record, sources) + `<button class="note-finder" type="button"
+      data-notes-finder="${escapeHtml(record.query || panel.dataset.notesTopic)}">Find questions for this section</button>`;
+    panel.dataset.notesState = "ready";
+  } catch {
+    panel.dataset.notesState = "error";
+    content.innerHTML = '<p>Notes could not be loaded.</p><button class="note-finder" type="button" data-notes-retry>Try again</button>';
+  } finally {
+    content.removeAttribute("aria-busy");
+  }
+}
+
+function handleNotesClick(event) {
+  const retry = event.target.closest("[data-notes-retry]");
+  if (retry) {
+    populateRevisionNotes(retry.closest("[data-notes-section]"));
+    return;
+  }
+  const button = event.target.closest("[data-notes-finder]");
+  const input = $("questionFinderInput");
+  if (!button || !input) return;
+  const [syllabus, paper] = button.closest("[data-notes-section]").dataset.notesSection.split(":");
+  document.querySelectorAll(".question-syllabus-input").forEach(choice => { choice.checked = choice.value === syllabus; });
+  updateQuestionFinderPaperOptions();
+  const picker = $("questionFinderPaper");
+  if (picker) picker.value = paper.slice(5);
+  input.value = button.dataset.notesFinder;
+  resetQuestionFinderResults();
+  renderQuestionFinderSuggestions();
+  scrollToAnchorTarget("#question-finder");
+  input.focus({ preventScroll: true });
 }
 
 function paperDownloadTargetForSection(section) {
@@ -3479,243 +3762,6 @@ function highlightKeywords(text) {
     const pattern = new RegExp(`\\b(${escapeRegExp(term)})\\b`, "gi");
     return output.replace(pattern, "<mark>$1</mark>");
   }, text);
-}
-
-function sectionVisual(section) {
-  const visuals = {
-    "1.1": `
-      ${tableBlock(["Number system", "Base", "Digits used", "Use"], [
-        ["Denary", "10", "0-9", "normal human number system"],
-        ["Binary", "2", "0 and 1", "used by computers"],
-        ["Hexadecimal", "16", "0-9 and A-F", "shorter representation of binary"]
-      ], "number-system-table")}
-      <div class="worked-example">
-        <h5>Worked example: binary to denary</h5>
-        <div class="place-value-example">
-          <p><strong>Binary:</strong> 10110110</p>
-          <table>
-            <tr><th>128</th><th>64</th><th>32</th><th>16</th><th>8</th><th>4</th><th>2</th><th>1</th></tr>
-            <tr><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
-          </table>
-          <p>= 128 + 32 + 16 + 4 + 2</p>
-          <p>= <strong>182</strong></p>
-        </div>
-      </div>
-    `,
-    "1.2": tableBlock(["Representation", "Exam focus", "Mark-scheme keywords"], [
-      ["Text", "ASCII vs Unicode", "<strong>more characters</strong>, <strong>languages</strong>, <strong>more bits</strong>"],
-      ["Sound", "Sampling and quality", "<strong>sample rate</strong>, <strong>sample resolution</strong>, <strong>larger file size</strong>"],
-      ["Image", "Quality and file size", "<strong>pixels</strong>, <strong>resolution</strong>, <strong>colour depth</strong>"]
-    ]),
-    "1.3": `
-      <div class="formula-grid">
-        <div><strong>Image bits</strong><span>width x height x colour depth</span></div>
-        <div><strong>Sound bits</strong><span>sample rate x sample resolution x duration x channels</span></div>
-        <div><strong>Unit conversion</strong><span>1 byte = 8 bits; 1 KiB = 1024 bytes; 1 MiB = 1024 KiB</span></div>
-      </div>
-      ${tableBlock(["Compression", "Can original be restored?", "Best for"], [
-        ["Lossless", "<strong>Yes</strong>", "text, code, medical/important images, RLE"],
-        ["Lossy", "<strong>No</strong>", "photos, audio, video where quality loss is acceptable"]
-      ])}
-    `,
-    "2.1": flowBlock([
-      ["Data split into packets", "Large data is divided so each packet can be sent, routed and resent if needed."],
-      ["Routers choose routes", "Each packet is forwarded across the network using address information in the packet header."],
-      ["Packets may arrive out of order", "Different routes can take different times, so packet numbers are needed."],
-      ["Receiver reorders packets", "The destination uses packet numbers to rebuild the original data."]
-    ]),
-    "2.2": tableBlock(["Method", "What to remember"], [
-      ["Parity", "odd/even parity bit checks changed bits"],
-      ["Checksum", "calculated value is compared after transmission"],
-      ["Echo check", "receiver sends data back for comparison"],
-      ["ARQ", "uses acknowledgement, timeout and retransmission"]
-    ]),
-    "2.3": tableBlock(["Encryption type", "Key idea", "Exam contrast"], [
-      ["Symmetric", "same key encrypts and decrypts", "fast but key sharing is a risk"],
-      ["Asymmetric", "public/private key pair", "safer key exchange but more complex"]
-    ]),
-    "3.1": flowBlock([
-      ["PC", "Holds the address of the next instruction."],
-      ["MAR", "Sends the address to memory."],
-      ["MDR", "Stores data or instructions moving to/from memory."],
-      ["CIR", "Stores the current instruction."],
-      ["CU", "Decodes and controls execution."],
-      ["ALU/ACC", "Carries out calculations and stores results."]
-    ]),
-    "3.2": tableBlock(["Scenario", "Likely device", "Reason"], [
-      ["Scan product", "barcode / QR scanner", "fast machine-readable input"],
-      ["Measure environment", "sensor", "captures physical data"],
-      ["Create physical model", "3D printer", "produces solid output"]
-    ]),
-    "3.3": tableBlock(["Storage", "Key mechanism", "Typical examples"], [
-      ["Magnetic", "platters, tracks, sectors, electromagnets", "HDD"],
-      ["Optical", "laser reads pits and lands", "CD, DVD, Blu-ray"],
-      ["Solid-state", "NAND/NOR flash memory", "SSD, SD card, USB drive"]
-    ]),
-    "3.4": tableBlock(["Address", "Purpose", "Common mark point"], [
-      ["MAC", "hardware/network interface identity", "usually hexadecimal; manufacturer + serial code"],
-      ["IP", "network location/address", "static or dynamic; IPv4 vs IPv6"]
-    ]),
-    "4.1": tableBlock(["Software", "Purpose", "Examples"], [
-      ["System software", "runs and manages the computer", "OS, utilities"],
-      ["Application software", "helps user complete tasks", "browser, editor, spreadsheet"]
-    ]),
-    "4.2": tableBlock(["Translator", "How it works", "Useful point"], [
-      ["Compiler", "translates whole program before running", "produces executable, errors after compilation"],
-      ["Interpreter", "translates/runs line by line", "easier debugging, slower execution"]
-    ]),
-    "5.1": flowBlock([
-      ["Browser requests URL", "The client asks for a web resource."],
-      ["DNS finds server address", "Domain name is translated to an IP address."],
-      ["HTTP/HTTPS request sent", "HTTPS encrypts the request and response."],
-      ["Server returns files", "HTML, CSS, scripts and media are sent back."],
-      ["Browser renders page", "The page is interpreted and displayed."]
-    ]),
-    "5.2": flowBlock([
-      ["Transaction requested", "A digital transaction is created."],
-      ["Grouped into block", "Transactions are collected together."],
-      ["Network validates", "Participants check that the transaction is valid."],
-      ["Block linked", "The block is added to the previous block."],
-      ["Ledger updated", "Copies of the blockchain record are updated."]
-    ]),
-    "5.3": tableBlock(["Threat", "Protection", "Keyword"], [
-      ["Phishing", "user education, filtering, 2FA", "deception"],
-      ["Malware", "anti-malware and updates", "infection"],
-      ["Unauthorised access", "passwords, access rights, firewall", "authentication"]
-    ]),
-    "6.1": flowBlock([
-      ["Sensor reads data", "Physical values such as temperature or light are captured."],
-      ["Microprocessor compares", "The reading is checked against stored values."],
-      ["Decision made", "The system chooses whether action is needed."],
-      ["Actuator changes output", "A device such as a motor, heater or valve is controlled."]
-    ]),
-    "6.2": tableBlock(["Robot use", "Why suitable"], [
-      ["Manufacturing", "repetitive and precise"],
-      ["Hazardous environments", "reduces human risk"],
-      ["Surgery", "precision and control"]
-    ]),
-    "6.3": flowBlock([
-      ["User answers questions", "Facts are collected from the user."],
-      ["Inference engine applies rules", "Rules are used to reason from the facts."],
-      ["Knowledge base searched", "Stored expert knowledge is checked."],
-      ["System outputs advice", "A recommendation or diagnosis is given."]
-    ]),
-    "7.1": flowBlock([
-      ["Analyse problem", "Identify inputs, outputs and required processing."],
-      ["Decompose", "Break the problem into smaller parts."],
-      ["Design algorithm", "Plan the logic using pseudocode or a flowchart."],
-      ["Code solution", "Implement the algorithm."],
-      ["Test and maintain", "Check with test data and improve if needed."]
-    ]),
-    "7.2": tableBlock(["Test data", "Expected purpose"], [
-      ["Normal", "accepted by the system"],
-      ["Abnormal", "rejected by the system"],
-      ["Boundary/extreme", "tests limits of valid ranges"]
-    ]),
-    "7.3": tableBlock(["Error type", "Meaning"], [
-      ["Syntax", "breaks language rules"],
-      ["Logic", "runs but gives wrong result"],
-      ["Runtime", "fails while executing"]
-    ]),
-    "8.1": `
-      <div class="worked-example">
-        <h5>Pseudocode pattern</h5>
-        <pre>FOR Index <- 1 TO 10
-   IF Scores[Index] >= 50 THEN
-      PassCount <- PassCount + 1
-   ENDIF
-NEXT Index</pre>
-      </div>
-    `,
-    "8.2": tableBlock(["Array", "Use"], [
-      ["1D", "list of values, one index"],
-      ["2D", "table/grid, row and column index"],
-      ["Loop", "read, write, search or total values"]
-    ]),
-    "8.3": flowBlock([
-      ["OPENFILE", "Open the file in the correct mode."],
-      ["READFILE / WRITEFILE", "Read existing data or write new data."],
-      ["Process data", "Use the data in the program."],
-      ["CLOSEFILE", "Close the file after use."]
-    ]),
-    "9": `
-      ${tableBlock(["Area", "What to remember", "Exam trap"], [
-        ["Structure", "database, table, record, field, field name and data type", "record = row; field = column"],
-        ["Field design", "names should be meaningful, unique, short and clear, e.g. StudentID or OrderDate", "avoid vague names such as thing or date"],
-        ["Primary key", "a unique field such as StudentID, BookID or Code", "not just the most important-looking data"],
-        ["Validation", "range, type, length, presence, format or lookup check", "validation does not prove data is true"]
-      ])}
-      ${tableBlock(["Field example", "Suitable data type", "Possible validation"], [
-        ["StudentID", "string or integer", "length / presence check"],
-        ["Mark", "integer", "range check such as 0 to 100"],
-        ["DateOfBirth", "date", "format check"],
-        ["Email", "string", "format / presence check"],
-        ["Member", "Boolean", "true or false"]
-      ])}
-      ${tableBlock(["Database tool", "Purpose"], [
-        ["Search/query", "find records that match criteria"],
-        ["Sort ascending", "A-Z, smallest to largest or oldest to newest"],
-        ["Sort descending", "Z-A, largest to smallest or newest to oldest"],
-        ["Form", "make data entry or editing easier, often using controls such as drop-down lists"],
-        ["Report", "present selected data clearly for viewing or printing"]
-      ])}
-      ${tableBlock(["SQL keyword", "Meaning"], [
-        ["SELECT", "choose fields to display"],
-        ["FROM", "choose the table"],
-        ["WHERE", "filter records using criteria"],
-        ["ORDER BY", "sort the results"],
-        ["ASC / DESC", "ascending / descending order"],
-        ["SUM / COUNT", "total values / count matching records"]
-      ])}
-      ${tableBlock(["Common mistake", "Better exam habit"], [
-        ["Confusing record and field", "state row/record and column/field explicitly"],
-        ["Choosing a non-unique primary key", "justify uniqueness"],
-        ["Using = > instead of >=", "write comparison operators carefully"],
-        ["Selecting every field", "only select fields requested by the question"],
-        ["Assuming validation proves truth", "say it checks whether data is reasonable or allowed"]
-      ])}
-      <div class="worked-example">
-        <h5>SQL pattern</h5>
-        <pre>SELECT Name, Score
-FROM Results
-WHERE Score >= 50
-ORDER BY Score DESCENDING</pre>
-      </div>
-    `,
-    "10": tableBlock(["Gate", "Output is 1 when..."], [
-      ["AND", "both inputs are 1"],
-      ["OR", "at least one input is 1"],
-      ["NOT", "input is 0"],
-      ["XOR/EOR", "inputs are different"],
-      ["NAND/NOR", "inverse of AND / OR"]
-    ])
-  };
-  return visuals[section.code] || "";
-}
-
-function tableBlock(headers, rows, extraClass = "") {
-  return `<div class="knowledge-table-wrap ${extraClass}"><table class="knowledge-table">
-    <thead><tr>${headers.map((header) => `<th>${header}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody>
-  </table></div>`;
-}
-
-function flowBlock(steps) {
-  return `
-    <ol class="flow-strip">
-      ${steps
-        .map((step, index) => {
-          const [title, detail] = Array.isArray(step) ? step : [step, ""];
-          return `
-          <li class="flow-step">
-            <strong>${title}</strong>
-            ${detail ? `<p>${detail}</p>` : ""}
-          </li>
-        `;
-        })
-        .join("")}
-    </ol>
-  `;
 }
 
 function revisionSignalBadge(count, syllabusId) {

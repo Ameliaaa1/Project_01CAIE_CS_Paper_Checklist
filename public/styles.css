@@ -3888,3 +3888,233 @@ footer {
   display: block;
   overflow-wrap: anywhere;
 }
+
+/* Revision notes and locally saved syllabus checks */
+.checklist-progress {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  margin: .5rem 0 .75rem;
+  color: var(--muted);
+  font-size: .8125rem;
+  font-weight: 800;
+}
+
+.checklist-progress progress {
+  width: min(9rem, 48%);
+  height: .5rem;
+  border: 0;
+  border-radius: .3rem;
+  background: #e8eee8;
+  accent-color: var(--forest);
+}
+
+.checklist-progress progress::-webkit-progress-bar {
+  border-radius: inherit;
+  background: #e8eee8;
+}
+
+.checklist-progress progress::-webkit-progress-value {
+  border-radius: inherit;
+  background: var(--forest);
+}
+
+.syllabus-ticks {
+  padding: .25rem .75rem;
+  list-style: none;
+}
+
+.syllabus-ticks li + li {
+  border-top: 1px solid #e5eae6;
+}
+
+.syllabus-ticks label {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 1.2rem minmax(0, 1fr);
+  gap: .625rem;
+  min-height: 2.75rem;
+  padding-block: .625rem;
+  cursor: pointer;
+}
+
+.syllabus-ticks input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: .125rem 0 0;
+  accent-color: var(--forest);
+}
+
+.is-revalidating-account :is(.checklist-progress, .syllabus-ticks input) {
+  visibility: hidden;
+}
+
+.section-notes {
+  min-width: 0;
+  margin-block: .75rem;
+  border: 1px solid #cedbd2;
+  border-radius: .625rem;
+  background: #f7faf6;
+}
+
+.section-notes > summary {
+  padding: .75rem .875rem;
+  color: var(--forest);
+}
+
+.section-notes [data-notes-status] {
+  display: inline-block;
+  margin-inline-start: .5rem;
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.section-notes[open] > summary {
+  border-bottom: 1px solid #cedbd2;
+}
+
+.section-notes .notes-content {
+  display: grid;
+  gap: .875rem;
+  min-width: 0;
+  padding: .875rem;
+  color: #283c32;
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+.notes-content > p,
+.notes-key-points,
+.note-pitfalls ul,
+.note-sources ul {
+  margin: 0;
+}
+
+.notes-key-points,
+.note-pitfalls ul,
+.note-sources ul {
+  padding-inline-start: 1.25rem;
+}
+
+.notes-content li + li {
+  margin-top: .375rem;
+}
+
+.notes-key-points mark {
+  padding: .075rem .3rem;
+  border-radius: .3rem;
+  background: #dcefe4;
+  color: #174c3f;
+  font-weight: 800;
+}
+
+.note-topic-ref {
+  color: var(--muted);
+  font-size: .8125rem;
+  font-weight: 750;
+}
+
+.notes-table-scroll {
+  overflow-x: auto;
+  border: 1px solid #cedbd2;
+  border-radius: .375rem;
+  background: #fff;
+}
+
+.notes-table-scroll table {
+  width: 100%;
+  min-width: 25rem;
+  border-collapse: collapse;
+}
+
+.notes-table-scroll :is(th, td) {
+  padding: .5rem .625rem;
+  border-bottom: 1px solid #dfe6e0;
+  text-align: start;
+  vertical-align: top;
+}
+
+.notes-table-scroll thead th {
+  background: #e5f0e9;
+  color: #244f3f;
+}
+
+.notes-table-scroll tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.note-example {
+  min-width: 0;
+}
+
+.note-example pre,
+.note-formula {
+  display: block;
+  margin: .25rem 0 0;
+  padding: .5rem .625rem;
+  border-radius: .375rem;
+  background: #e9f1ec;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  line-height: 1.5;
+}
+
+.note-example pre {
+  overflow-x: auto;
+}
+
+.note-formula {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-pitfalls {
+  border: 1px solid #ddcfac;
+  border-radius: .375rem;
+  padding: .5rem .625rem;
+  background: #fcf6e6;
+  color: #4d3c20;
+}
+
+.note-sources {
+  color: var(--muted);
+  font-size: .8125rem;
+}
+
+.note-sources ul {
+  margin-top: .375rem;
+}
+
+.note-finder {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border: 1px solid var(--forest);
+  border-radius: .5rem;
+  padding-inline: .75rem;
+  background: #f7faf6;
+  color: var(--forest);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.note-finder:hover {
+  background: #e1efe6;
+}
+
+:is(.section-notes summary, .note-finder, .notes-table-scroll, .note-example pre, .syllabus-ticks input):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .section-notes [data-notes-status]:not(:empty) {
+    display: block;
+    margin-inline-start: 1rem;
+  }
+
+  .syllabus-ticks label {
+    font-size: .875rem;
+  }
+}

@@ -38,6 +38,12 @@ server.listen(0, "127.0.0.1", async () => {
 
     const dataResponse = await fetch(`${baseUrl}/assets/paperlens-data.js`);
     assert.equal(dataResponse.status, 200, "shared browser data should be publicly served");
+    const notes = await fetch(`${baseUrl}/assets/phase-d-notes-v1.json`);
+    assert.equal(notes.status, 200);
+    assert.equal(Object.keys((await notes.json()).sections).length, 75);
+    const privateNotes = await fetch(`${baseUrl}/.local-archive/phase-d-notes/coverage-manifest.json`);
+    assert.equal(privateNotes.status, 403, "original Notes manifest stays outside the public routes");
+
     assert.match(await dataResponse.text(), /PaperLensData/, "shared browser data should assign PaperLensData");
   } finally {
     server.close();

@@ -75,6 +75,7 @@ const publicStaticFiles = new Set([
   "login.html",
   "signup.html",
   "assets/paperlens-data.js",
+  "assets/phase-d-notes-v1.json",
   "assets/question-index.json",
   "app.js",
   "auth.js",
