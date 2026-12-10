@@ -8,7 +8,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": "{public/assets/paperlens-data.js,generated/production-question-index.json,generated/production-rag-index/**,generated/phase-b-overlay/manifest.json,generated/phase-b-overlay/presentation.json,generated/phase-b-overlay/presentation-audit.json,generated/phase-b-overlay/question-sections.json,generated/special-question-overlay/**,data/phase2-retrieval-benchmark.json,data/phase2-v1-r6-golden-baseline.json,data/human-gate2-withdrawal-review.json}",
+      "includeFiles": "{public/assets/paperlens-data.js,generated/{production-question-index.json,production-rag-index/**,phase-b-overlay/*.json,special-question-overlay/**},data/{phase2-{retrieval-benchmark,v1-r6-golden-baseline},human-gate2-withdrawal-review}.json}",
       "excludeFiles": "{public,data}/**"
     }
   },
