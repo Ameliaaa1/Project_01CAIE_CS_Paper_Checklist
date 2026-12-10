@@ -4,66 +4,56 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Log in - PaperLens</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Manrope:wght@400;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/auth.css" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="stylesheet" href="/auth.css?v=exam-route-1" />
   </head>
   <body>
-    <main class="auth-shell">
-      <aside class="auth-aside">
-        <div class="auth-topline">
-          <a class="brand" href="/index.html">
-            <span class="brand-mark" aria-hidden="true">CS</span>
-            <span>PaperLens</span>
-          </a>
-          <a class="home-link" href="/index.html">Home</a>
-        </div>
-        <div class="auth-copy">
-          <p class="auth-aside-title">Pick up where you left off.</p>
-          <p>Return to the Cambridge Computer Science questions you’ve been practising.</p>
-        </div>
-      </aside>
+    <header class="auth-header">
+      <nav class="auth-topline" aria-label="PaperLens">
+        <a class="brand" href="/index.html" aria-label="PaperLens home">
+          <span class="brand-mark" aria-hidden="true">PL</span>
+          <span>PaperLens</span>
+        </a>
+        <a class="home-link" href="/index.html">Back to home</a>
+      </nav>
+    </header>
 
-      <section class="auth-main" aria-labelledby="authTitle">
-        <div class="auth-card">
-          <h1 id="authTitle">Log in</h1>
-          <ol class="auth-progress" aria-label="Log in steps">
-            <li aria-current="step">Email</li>
-            <li>Password</li>
-          </ol>
+    <main class="auth-main" aria-labelledby="authTitle">
+      <div class="auth-card">
+        <h1 id="authTitle">Log in</h1>
+        <p class="auth-context">Open past-paper questions and return to your practice.</p>
+        <ol class="auth-progress" aria-label="Log in steps">
+          <li aria-current="step">Email</li>
+          <li>Password</li>
+        </ol>
 
-          <form class="auth-form" method="post" id="loginForm">
-            <fieldset class="auth-step" id="loginEmailStep">
-              <label for="loginEmail">Email</label>
-              <input id="loginEmail" name="email" type="email" autocomplete="username" required />
-            </fieldset>
-            <fieldset class="auth-step" id="loginPasswordStep" hidden disabled>
-              <label for="loginPassword">Password</label>
-              <div class="password-control">
-                <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
-                <button type="button" id="passwordVisibility" aria-controls="loginPassword" aria-label="Show password">Show</button>
-              </div>
-              <details class="auth-help">
-                <summary>Forgot your password?</summary>
-                <p>Password reset emails are currently unavailable. Check for a saved password in your browser or password manager.</p>
-              </details>
-            </fieldset>
-            <div class="auth-actions">
-              <button class="auth-button secondary" type="button" id="authBack" hidden>Back</button>
-              <button class="auth-button" type="submit" id="authSubmit">Continue</button>
+        <form class="auth-form" method="post" id="loginForm">
+          <fieldset class="auth-step" id="loginEmailStep">
+            <label for="loginEmail">Email address</label>
+            <input id="loginEmail" name="email" type="email" autocomplete="username" required />
+          </fieldset>
+          <fieldset class="auth-step" id="loginPasswordStep" hidden disabled>
+            <label for="loginPassword">Password</label>
+            <div class="password-control">
+              <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
+              <button type="button" id="passwordVisibility" aria-controls="loginPassword" aria-label="Show password">Show</button>
             </div>
-          </form>
+            <details class="auth-help">
+              <summary>Forgot your password?</summary>
+              <p>Password reset emails are currently unavailable. Check for a saved password in your browser or password manager.</p>
+            </details>
+          </fieldset>
+          <div class="auth-actions">
+            <button class="auth-button secondary" type="button" id="authBack" hidden>Back</button>
+            <button class="auth-button" type="submit" id="authSubmit">Continue</button>
+          </div>
+        </form>
 
-          <p class="auth-message" id="authMessage" role="status"></p>
-          <p class="auth-switch">New to PaperLens? <a href="/signup.html">Sign up</a></p>
-        </div>
-      </section>
+        <p class="auth-message" id="authMessage" role="status"></p>
+        <p class="auth-switch">New to PaperLens? <a href="/signup.html">Sign up</a></p>
+      </div>
     </main>
 
-    <script src="/auth.js"></script>
+    <script src="/auth.js?v=exam-route-1"></script>
   </body>
 </html>

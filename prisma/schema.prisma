@@ -35,21 +35,22 @@ enum BillingEventProcessingStatus {
 }
 
 model User {
-  id               String           @id @default(cuid())
-  email            String           @unique
-  firstName        String
-  lastName         String
-  role             UserRole         @default(USER)
-  status           UserStatus       @default(ACTIVE)
-  emailVerifiedAt  DateTime?
-  lastLoginAt      DateTime?
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
-  deletedAt        DateTime?
-  credential       UserCredential?
-  sessions         Session[]
-  purchases        Purchase[]
-  questionSearches QuestionSearch[]
+  id                String             @id @default(cuid())
+  email             String             @unique
+  firstName         String
+  lastName          String
+  role              UserRole           @default(USER)
+  status            UserStatus         @default(ACTIVE)
+  emailVerifiedAt   DateTime?
+  lastLoginAt       DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  deletedAt         DateTime?
+  credential        UserCredential?
+  sessions          Session[]
+  purchases         Purchase[]
+  questionSearches  QuestionSearch[]
+  aiCoachDailyUsage AiCoachDailyUsage?
 
   @@index([status])
   @@index([createdAt])
@@ -149,4 +150,11 @@ model QuestionSearch {
   @@unique([userId, searchKey])
   @@index([userId, createdAt])
   @@index([createdAt])
+}
+
+model AiCoachDailyUsage {
+  userId String   @id
+  day    DateTime @db.Date
+  used   Int      @default(0)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

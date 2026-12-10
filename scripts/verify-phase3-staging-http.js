@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, "..");
 const ENV_KEYS = [
   "VERCEL_ENV", "VERCEL_TARGET_ENV", "PUBLIC_BASE_URL", "OPENAI_API_KEY", "RAG_EMBEDDING_PROVIDER_MODULE",
   "KV_REST_API_URL", "KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN",
-  "BILLING_PROVIDER_ENABLED", "BILLING_ENVIRONMENT", "DATA_DIR", "PAPERLENS_RAG_INDEX_DIR",
+  "BILLING_PROVIDER_ENABLED", "BILLING_ENVIRONMENT", "DATA_DIR", "PAPERLENS_RAG_INDEX_DIR", "PAPERLENS_PUBLIC_BETA_MODE",
 ];
 
 function requireCheck(condition) {
@@ -23,13 +23,17 @@ function requireCheck(condition) {
 
 function renderWithdrawalNotice(browserScript, question) {
   // Exercise the site's exact rendering helpers without initializing unrelated UI or networking.
-  const helperNames = ["escapeHtml", "safeOfficialPdfUrl", "officialPageLinks", "practicePolicyStatus", "practicePolicyMarkup"];
+  const helperNames = ["escapeHtml", "practicePolicyStatus", "practicePolicyMarkup", "officialSchemeMarkup"];
   const definitions = helperNames.map(name =>
     browserScript.match(new RegExp(`^function ${name}\\([^\\n]*\\) \\{[\\s\\S]*?^\\}$`, "m"))?.[0]);
   const statusDeclarations = ["withdrawnStatus", "visualSchemeStatus"].map(name =>
     browserScript.match(new RegExp(`^const ${name} = "[A-Z_]+";$`, "m"))?.[0]);
   requireCheck([...definitions, ...statusDeclarations].every(Boolean));
-  const code = [...statusDeclarations, ...definitions, "practicePolicyMarkup(practicePolicyStatus(question), question);"].join("\n");
+  const code = [
+    ...statusDeclarations, ...definitions,
+    "const status = practicePolicyStatus(question);",
+    'status === withdrawnStatus ? practicePolicyMarkup(status) + officialSchemeMarkup(null, question) : "";',
+  ].join("\n");
   const context = { question: JSON.parse(JSON.stringify(question)) };
   return vm.runInNewContext(code, context, { timeout: 1000, contextCodeGeneration: { strings: false, wasm: false } });
 }
@@ -81,7 +85,7 @@ async function runPhase3StagingHttpSmoke({ signal } = {}) {
     for (const key of ENV_KEYS) delete process.env[key];
     Object.assign(process.env, {
       DATA_DIR: directoryForLocalData, PAPERLENS_RAG_INDEX_DIR: directory,
-      BILLING_PROVIDER_ENABLED: "false", BILLING_ENVIRONMENT: "DISABLED",
+      BILLING_PROVIDER_ENABLED: "false", BILLING_ENVIRONMENT: "DISABLED", PAPERLENS_PUBLIC_BETA_MODE: "false",
     });
     // The client only uses the private listener. Block other application fetches.
     let blockedOutbound = 0;
@@ -198,7 +202,7 @@ async function runPhase3StagingHttpSmoke({ signal } = {}) {
     requireCheck(script.status === 200);
     const notice = renderWithdrawalNotice(script.body, question);
     requireCheck(notice.includes("<strong>Withdrawn · not assessed</strong>") && notice.includes(expected.officialNotice) &&
-      expected.pages.every(page => notice.includes(`href="${officialUrl}#page=${page}"`)));
+      !/<a\b/i.test(notice));
     const withdrawnSuggestions = await api("similar-questions", { questionId: withdrawal.questionId }, cookie);
     requireCheck(Array.isArray(withdrawnSuggestions.body.matches) && withdrawnSuggestions.body.matches.length === 0);
     requireCheck((await api("auth/logout", {}, cookie)).body.ok === true && blockedOutbound === 0);

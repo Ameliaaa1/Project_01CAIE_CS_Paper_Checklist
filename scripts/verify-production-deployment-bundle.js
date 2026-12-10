@@ -12,6 +12,8 @@ const {
   loadPhaseBRelease, PHASE_B_RELEASE_DIRECTORY, PHASE_B_RELEASE_FILES, PHASE_B_RELEASE_SHA256, PHASE_B_BENCHMARK_PATH,
 } = require("../src/retrieval/phaseBCandidate");
 
+const { loadSpecialQuestionOverlay, SPECIAL_OVERLAY_DIRECTORY } = require("../src/retrieval/specialQuestionOverlay");
+
 const ROOT = path.resolve(__dirname, "..");
 const INDEX_DIRECTORY = "generated/production-rag-index";
 const MANIFEST = `${INDEX_DIRECTORY}/manifest.json`;
@@ -89,7 +91,7 @@ function verifyFigureBindings(index) {
   }
 }
 
-async function verifyProductionDeploymentBundle({ root = ROOT, phaseBMode = "disabled" } = {}) {
+async function verifyProductionDeploymentBundle({ root = ROOT, phaseBMode = "disabled", specialOverlaySha256 } = {}) {
   if (!["enabled", "disabled"].includes(phaseBMode)) {
     throw new Error("PAPERLENS_PHASE_B_OVERLAY must be enabled or disabled");
   }
@@ -139,19 +141,41 @@ async function verifyProductionDeploymentBundle({ root = ROOT, phaseBMode = "dis
   }
 
   let phaseBOverlay = { mode: phaseBMode };
+  let phaseBPresentation;
   if (phaseBMode === "enabled") {
     for (const name of PHASE_B_RELEASE_FILES) {
       const file = path.join(PHASE_B_RELEASE_DIRECTORY, name);
       runtimeFiles[file] = await checkFile(file, name === "manifest.json" ? { sha256: PHASE_B_RELEASE_SHA256 } : null);
     }
     runtimeFiles[PHASE_B_BENCHMARK_PATH] = await checkFile(PHASE_B_BENCHMARK_PATH);
-    const candidate = await loadPhaseBRelease({ root, index });
+    phaseBPresentation = await loadPhaseBRelease({ root, index });
     phaseBOverlay = {
       mode: phaseBMode,
       manifestSha256: PHASE_B_RELEASE_SHA256,
       fileCount: PHASE_B_RELEASE_FILES.length,
-      sectionCount: Object.keys(candidate.sections).length,
+      sectionCount: Object.keys(phaseBPresentation.sections).length,
     };
+  }
+  let specialQuestionOverlay;
+  if (specialOverlaySha256 !== undefined) {
+    const file = path.join(SPECIAL_OVERLAY_DIRECTORY, "manifest.json");
+    runtimeFiles[file] = await checkFile(file, { sha256: specialOverlaySha256 });
+    const { manifest } = await loadSpecialQuestionOverlay({
+      directory: path.join(root, SPECIAL_OVERLAY_DIRECTORY), manifestSha256: specialOverlaySha256, index,
+      renderedFlowFor: record => phaseBPresentation?.renderedFlowFor(record) || record.content.subQuestionStructure[0].renderedFlow,
+    });
+    for (const [name, binding] of Object.entries(manifest.files)) {
+      const relative = path.join(SPECIAL_OVERLAY_DIRECTORY, name);
+      runtimeFiles[relative] = await checkFile(relative, binding);
+    }
+    specialQuestionOverlay = { manifestSha256: specialOverlaySha256, questionCount: manifest.questionCount,
+      patchCount: manifest.patchCount, fileCount: Object.keys(manifest.files).length + 1,
+      ...(manifest.practicePatchCount && { practicePatchCount: manifest.practicePatchCount,
+        practiceQuestionCount: manifest.practiceQuestionCount }),
+      ...(manifest.batch1PatchCount && { batch1PatchCount: manifest.batch1PatchCount,
+        batch1QuestionCount: manifest.batch1QuestionCount, batch1BaseSha256: manifest.batch1BaseSha256 }),
+      ...(manifest.batch2PatchCount && { batch2PatchCount: manifest.batch2PatchCount,
+        batch2QuestionCount: manifest.batch2QuestionCount, batch2BaseSha256: manifest.batch2BaseSha256 }) };
   }
   const coreAssetBytes = Object.values(runtimeFiles).reduce((sum, file) => sum + file.bytes, indexBytes);
   if (coreAssetBytes > CORE_ASSET_LIMIT_BYTES) {
@@ -164,6 +188,7 @@ async function verifyProductionDeploymentBundle({ root = ROOT, phaseBMode = "dis
       path: INDEX_DIRECTORY, sha256: manifestBytes.sha256, fileCount: actualFiles.length, bytes: indexBytes,
     },
     phaseBOverlay,
+    ...(specialQuestionOverlay && { specialQuestionOverlay }),
     runtimeFiles,
     coreAssetBytes,
     standardFunctionLimitBytes: CORE_ASSET_LIMIT_BYTES,
@@ -176,7 +201,10 @@ if (require.main === module) {
   (async () => {
     const { values } = parseArgs({ options: { repo: { type: "string" }, "phase-b": { type: "boolean" } } });
     const phaseBMode = values["phase-b"] ? "enabled" : process.env.PAPERLENS_PHASE_B_OVERLAY;
-    console.log(JSON.stringify(await verifyProductionDeploymentBundle({ root: values.repo || ROOT, phaseBMode }), null, 2));
+    const specialOverlaySha256 = process.env.PAPERLENS_SPECIAL_QUESTION_OVERLAY_SHA256;
+    console.log(JSON.stringify(await verifyProductionDeploymentBundle({
+      root: values.repo || ROOT, phaseBMode, specialOverlaySha256,
+    }), null, 2));
   })().catch(error => {
     console.error(`Deployment bundle preflight failed: ${error.message}\n${PREBUILT_INSTRUCTIONS}`);
     process.exitCode = 1;

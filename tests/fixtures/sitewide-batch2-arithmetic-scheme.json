@@ -1,0 +1,1885 @@
+{
+  "0478-S23-QP-11-Q1-D": {
+    "record": {
+      "identity": {
+        "questionId": "0478-S23-QP-11-Q1"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "0478-S23-QP-11-QP",
+          "storageKey": "pastpaper/caie-igcse-0478/2023-May-June/0478_s23_qp_11.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2023-May-June/0478_s23_qp_11.pdf",
+          "pages": [
+            2,
+            3
+          ],
+          "pageStart": 2,
+          "pageEnd": 3,
+          "fileHash": "288a778b0941574c0114a96f4c35d43522474a5ba05a94fc16ad9b32b5536bd9"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "0478-S23-QP-11-Q1-D",
+            "physicalPages": [
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "structures": [
+        {
+          "nodeId": "0478-S23-QP-11-Q1-D::ARITHMETIC_WORKING::3",
+          "nodeType": "SEMANTIC_BLOCK",
+          "projectionRole": "NATIVE_VERTICAL_ARITHMETIC",
+          "semanticBlockType": "BINARY_ARITHMETIC",
+          "ownerQuestionId": "0478-S23-QP-11-Q1-D",
+          "sourceOwning": false,
+          "sourcePageNumbers": [
+            3
+          ],
+          "sourcePdfSha256": "288a778b0941574c0114a96f4c35d43522474a5ba05a94fc16ad9b32b5536bd9",
+          "operandA": "00110011",
+          "operandB": "01100001",
+          "operator": "+",
+          "sourceBbox": {
+            "xMin": 154.4883575439453,
+            "yMin": 462.41571044921875,
+            "xMax": 268.05352783203125,
+            "yMax": 582.1984252929688
+          },
+          "sourceSpanIds": [
+            "3:16:0:0:0",
+            "3:16:0:0:1",
+            "3:16:0:0:2",
+            "3:16:0:0:3",
+            "3:16:0:0:4",
+            "3:16:0:0:5",
+            "3:16:0:0:6",
+            "3:16:0:0:7",
+            "3:19:4:0:0",
+            "3:18:0:0:0",
+            "3:18:0:0:1",
+            "3:18:0:0:2",
+            "3:18:0:0:3",
+            "3:18:0:0:4",
+            "3:18:0:0:5",
+            "3:18:0:0:6",
+            "3:18:0:0:7"
+          ],
+          "sourceDrawingIds": [
+            "3:drawing:25"
+          ],
+          "scoreSourceSpanId": "3:20:1:0:0",
+          "responseBbox": {
+            "xMin": 168.66156005859375,
+            "yMin": 514.3116149902344,
+            "xMax": 268.08154296875,
+            "yMax": 582.1984252929688
+          }
+        }
+      ],
+      "renderedFlow": {
+        "question": [
+          {
+            "type": "arithmetic",
+            "nodeId": "0478-S23-QP-11-Q1-D::ARITHMETIC_WORKING::3",
+            "canonicalOwnerId": "0478-S23-QP-11-Q1-D",
+            "page": 3,
+            "bbox": {
+              "xMin": 154.4883575439453,
+              "yMin": 462.41571044921875,
+              "xMax": 268.05352783203125,
+              "yMax": 582.1984252929688
+            },
+            "scope": "leaf",
+            "leafId": "0478-S23-QP-11-Q1-D"
+          }
+        ]
+      }
+    }
+  },
+  "0478-S25-QP-12-Q1-E": {
+    "record": {
+      "identity": {
+        "questionId": "0478-S25-QP-12-Q1"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "0478-S25-QP-12-QP",
+          "storageKey": "pastpaper/caie-igcse-0478/2025-May-June/0478_s25_qp_12.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-May-June/0478_s25_qp_12.pdf",
+          "pages": [
+            2,
+            3
+          ],
+          "pageStart": 2,
+          "pageEnd": 3,
+          "fileHash": "1e8dfa4e4b3cf5caa95fc3d1523ebd82b88ca9f665196a1872c3d0d8485a4c31"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "0478-S25-QP-12-Q1-E",
+            "physicalPages": [
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "structures": [
+        {
+          "nodeId": "0478-S25-QP-12-Q1-E::ARITHMETIC_WORKING::3",
+          "nodeType": "SEMANTIC_BLOCK",
+          "projectionRole": "NATIVE_VERTICAL_ARITHMETIC",
+          "semanticBlockType": "BINARY_ARITHMETIC",
+          "ownerQuestionId": "0478-S25-QP-12-Q1-E",
+          "sourceOwning": false,
+          "sourcePageNumbers": [
+            3
+          ],
+          "sourcePdfSha256": "1e8dfa4e4b3cf5caa95fc3d1523ebd82b88ca9f665196a1872c3d0d8485a4c31",
+          "operandA": "01100101",
+          "operandB": "01110000",
+          "operator": "+",
+          "sourceBbox": {
+            "xMin": 95.00801086425781,
+            "yMin": 165.4234161376953,
+            "xMax": 207.19155883789062,
+            "yMax": 248.3234100341797
+          },
+          "sourceSpanIds": [
+            "3:7:3:0:0",
+            "3:7:3:0:1",
+            "3:7:3:0:2",
+            "3:7:3:0:3",
+            "3:7:3:0:4",
+            "3:7:3:0:5",
+            "3:7:3:0:6",
+            "3:7:3:0:7",
+            "3:8:2:0:0",
+            "3:8:3:0:0",
+            "3:8:3:0:1",
+            "3:8:3:0:2",
+            "3:8:3:0:3",
+            "3:8:3:0:4",
+            "3:8:3:0:5",
+            "3:8:3:0:6",
+            "3:8:3:0:7"
+          ],
+          "sourceDrawingIds": [
+            "3:drawing:0"
+          ],
+          "scoreSourceSpanId": "3:9:1:0:0",
+          "responseBbox": {
+            "xMin": 117.67559814453125,
+            "yMin": 203.2080078125,
+            "xMax": 208.3845977783203,
+            "yMax": 248.3234100341797
+          }
+        }
+      ],
+      "renderedFlow": {
+        "question": [
+          {
+            "type": "arithmetic",
+            "nodeId": "0478-S25-QP-12-Q1-E::ARITHMETIC_WORKING::3",
+            "canonicalOwnerId": "0478-S25-QP-12-Q1-E",
+            "page": 3,
+            "bbox": {
+              "xMin": 95.00801086425781,
+              "yMin": 165.4234161376953,
+              "xMax": 207.19155883789062,
+              "yMax": 248.3234100341797
+            },
+            "scope": "leaf",
+            "leafId": "0478-S25-QP-12-Q1-E"
+          },
+          {
+            "type": "response",
+            "areaId": "0478-S25-QP-12-Q1-E::structured-response-1",
+            "responseType": "structured_response_area",
+            "leafId": "0478-S25-QP-12-Q1-E",
+            "scope": "leaf",
+            "purpose": null,
+            "label": null,
+            "page": 3,
+            "bbox": {
+              "xMin": 117.67559814453125,
+              "yMin": 203.2080078125,
+              "xMax": 208.3845977783203,
+              "yMax": 248.3234100341797
+            }
+          }
+        ]
+      }
+    }
+  },
+  "0478-W24-QP-13-Q1-D": {
+    "record": {
+      "identity": {
+        "questionId": "0478-W24-QP-13-Q1"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "0478-W24-QP-13-QP",
+          "storageKey": "pastpaper/caie-igcse-0478/2024-Oct-Nov/0478_w24_qp_13.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2024-Oct-Nov/0478_w24_qp_13.pdf",
+          "pages": [
+            2,
+            3
+          ],
+          "pageStart": 2,
+          "pageEnd": 3,
+          "fileHash": "85882ff2d1b06c929a025cc728cc6e52753a855fb61dfd8c9c58ee47a9a897e3"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "0478-W24-QP-13-Q1-D",
+            "physicalPages": [
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "structures": [
+        {
+          "nodeId": "0478-W24-QP-13-Q1-D::ARITHMETIC_WORKING::3",
+          "nodeType": "SEMANTIC_BLOCK",
+          "projectionRole": "NATIVE_VERTICAL_ARITHMETIC",
+          "semanticBlockType": "BINARY_ARITHMETIC",
+          "ownerQuestionId": "0478-W24-QP-13-Q1-D",
+          "sourceOwning": false,
+          "sourcePageNumbers": [
+            3
+          ],
+          "sourcePdfSha256": "85882ff2d1b06c929a025cc728cc6e52753a855fb61dfd8c9c58ee47a9a897e3",
+          "operandA": "11100011",
+          "operandB": "11001100",
+          "operator": "+",
+          "sourceBbox": {
+            "xMin": 132.64410400390625,
+            "yMin": 386.4236755371094,
+            "xMax": 236.16006469726562,
+            "yMax": 480.8236999511719
+          },
+          "sourceSpanIds": [
+            "3:14:2:1:0",
+            "3:14:2:1:1",
+            "3:14:2:1:2",
+            "3:14:2:1:3",
+            "3:14:2:1:4",
+            "3:14:2:1:5",
+            "3:14:2:1:6",
+            "3:14:2:1:7",
+            "3:14:5:0:0",
+            "3:14:5:0:1",
+            "3:14:5:0:2",
+            "3:14:5:0:3",
+            "3:14:5:0:4",
+            "3:14:5:0:5",
+            "3:14:5:0:6",
+            "3:14:5:0:7",
+            "3:14:5:0:8"
+          ],
+          "sourceDrawingIds": [
+            "3:drawing:0"
+          ],
+          "scoreSourceSpanId": "3:15:1:0:0",
+          "responseBbox": {
+            "xMin": 147.43939208984375,
+            "yMin": 425.7926940917969,
+            "xMax": 236.160400390625,
+            "yMax": 480.8236999511719
+          }
+        }
+      ],
+      "renderedFlow": {
+        "question": [
+          {
+            "type": "arithmetic",
+            "nodeId": "0478-W24-QP-13-Q1-D::ARITHMETIC_WORKING::3",
+            "canonicalOwnerId": "0478-W24-QP-13-Q1-D",
+            "page": 3,
+            "bbox": {
+              "xMin": 132.64410400390625,
+              "yMin": 386.4236755371094,
+              "xMax": 236.16006469726562,
+              "yMax": 480.8236999511719
+            },
+            "scope": "leaf",
+            "leafId": "0478-W24-QP-13-Q1-D"
+          }
+        ]
+      }
+    }
+  },
+  "0478-W25-QP-11-Q1-E": {
+    "record": {
+      "identity": {
+        "questionId": "0478-W25-QP-11-Q1"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "0478-W25-QP-11-QP",
+          "storageKey": "pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_11.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_11.pdf",
+          "pages": [
+            2,
+            3
+          ],
+          "pageStart": 2,
+          "pageEnd": 3,
+          "fileHash": "da17c433036c5c4bc7c907f144aca8c0204860fff79a07d9ca5a26fd225c2178"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "0478-W25-QP-11-Q1-E",
+            "physicalPages": [
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "structures": [
+        {
+          "nodeId": "0478-W25-QP-11-Q1-E::ARITHMETIC_WORKING::3",
+          "nodeType": "SEMANTIC_BLOCK",
+          "projectionRole": "NATIVE_VERTICAL_ARITHMETIC",
+          "semanticBlockType": "BINARY_ARITHMETIC",
+          "ownerQuestionId": "0478-W25-QP-11-Q1-E",
+          "sourceOwning": false,
+          "sourcePageNumbers": [
+            3
+          ],
+          "sourcePdfSha256": "da17c433036c5c4bc7c907f144aca8c0204860fff79a07d9ca5a26fd225c2178",
+          "operandA": "01110110",
+          "operandB": "00110000",
+          "operator": "+",
+          "sourceBbox": {
+            "xMin": 95.00799560546875,
+            "yMin": 321.42352294921875,
+            "xMax": 207.19154357910156,
+            "yMax": 391.32354736328125
+          },
+          "sourceSpanIds": [
+            "3:14:3:0:0",
+            "3:14:3:0:1",
+            "3:14:3:0:2",
+            "3:14:3:0:3",
+            "3:14:3:0:4",
+            "3:14:3:0:5",
+            "3:14:3:0:6",
+            "3:14:3:0:7",
+            "3:15:2:0:0",
+            "3:15:3:0:0",
+            "3:15:3:0:1",
+            "3:15:3:0:2",
+            "3:15:3:0:3",
+            "3:15:3:0:4",
+            "3:15:3:0:5",
+            "3:15:3:0:6",
+            "3:15:3:0:7"
+          ],
+          "sourceDrawingIds": [
+            "3:drawing:0"
+          ],
+          "scoreSourceSpanId": "3:16:1:0:0",
+          "responseBbox": {
+            "xMin": 117.67559814453125,
+            "yMin": 359.2079772949219,
+            "xMax": 207.19259643554688,
+            "yMax": 391.32354736328125
+          }
+        }
+      ],
+      "renderedFlow": {
+        "question": [
+          {
+            "type": "arithmetic",
+            "nodeId": "0478-W25-QP-11-Q1-E::ARITHMETIC_WORKING::3",
+            "canonicalOwnerId": "0478-W25-QP-11-Q1-E",
+            "page": 3,
+            "bbox": {
+              "xMin": 95.00799560546875,
+              "yMin": 321.42352294921875,
+              "xMax": 207.19154357910156,
+              "yMax": 391.32354736328125
+            },
+            "scope": "leaf",
+            "leafId": "0478-W25-QP-11-Q1-E"
+          }
+        ]
+      }
+    }
+  },
+  "0478-W25-QP-12-Q2-A": {
+    "record": {
+      "identity": {
+        "questionId": "0478-W25-QP-12-Q2"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "0478-W25-QP-12-QP",
+          "storageKey": "pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_12.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_12.pdf",
+          "pages": [
+            4
+          ],
+          "pageStart": 4,
+          "pageEnd": 4,
+          "fileHash": "6f5b0d0102c5296cee32b3677b79e5e3db9874903536b9961c800667abb7fe70"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "0478-W25-QP-12-Q2-A",
+            "physicalPages": [
+              4
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "structures": [
+        {
+          "nodeId": "0478-W25-QP-12-Q2-A::ARITHMETIC_WORKING::4",
+          "nodeType": "SEMANTIC_BLOCK",
+          "projectionRole": "NATIVE_VERTICAL_ARITHMETIC",
+          "semanticBlockType": "BINARY_ARITHMETIC",
+          "ownerQuestionId": "0478-W25-QP-12-Q2-A",
+          "sourceOwning": false,
+          "sourcePageNumbers": [
+            4
+          ],
+          "sourcePdfSha256": "6f5b0d0102c5296cee32b3677b79e5e3db9874903536b9961c800667abb7fe70",
+          "operandA": "11110101",
+          "operandB": "00111001",
+          "operator": "+",
+          "sourceBbox": {
+            "xMin": 94.99838256835938,
+            "yMin": 136.9232940673828,
+            "xMax": 186.44635009765625,
+            "yMax": 205.8232879638672
+          },
+          "sourceSpanIds": [
+            "4:7:0:0:0",
+            "4:7:1:0:0",
+            "4:7:1:0:1"
+          ],
+          "sourceDrawingIds": [
+            "4:drawing:0"
+          ],
+          "scoreSourceSpanId": "4:8:1:0:0",
+          "responseBbox": {
+            "xMin": 94.99839782714844,
+            "yMin": 175.7080078125,
+            "xMax": 186.46339416503906,
+            "yMax": 205.8232879638672
+          }
+        }
+      ],
+      "renderedFlow": {
+        "question": [
+          {
+            "type": "arithmetic",
+            "nodeId": "0478-W25-QP-12-Q2-A::ARITHMETIC_WORKING::4",
+            "canonicalOwnerId": "0478-W25-QP-12-Q2-A",
+            "page": 4,
+            "bbox": {
+              "xMin": 94.99838256835938,
+              "yMin": 136.9232940673828,
+              "xMax": 186.44635009765625,
+              "yMax": 205.8232879638672
+            },
+            "scope": "leaf",
+            "leafId": "0478-W25-QP-12-Q2-A"
+          }
+        ]
+      }
+    }
+  },
+  "9618-S23-QP-11-Q3-D-V": {
+    "record": {
+      "identity": {
+        "questionId": "9618-S23-QP-11-Q3"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "9618-S23-QP-11-QP",
+          "storageKey": "pastpaper/caie-as-a-level-9618/2023 May June/9618_s23_qp_11.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2023 May June/9618_s23_qp_11.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "pageStart": 8,
+          "pageEnd": 9,
+          "fileHash": "547b5fef50d13125e25642bef9a06c8e96b63e27a742b045043543a87b3c0843"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "9618-S23-QP-11-Q3-D-V",
+            "physicalPages": [
+              9
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "structures": [
+        {
+          "nodeId": "9618-S23-QP-11-Q3-D-V::ARITHMETIC_WORKING::9",
+          "nodeType": "SEMANTIC_BLOCK",
+          "projectionRole": "NATIVE_VERTICAL_ARITHMETIC",
+          "semanticBlockType": "BINARY_ARITHMETIC",
+          "ownerQuestionId": "9618-S23-QP-11-Q3-D-V",
+          "sourceOwning": false,
+          "sourcePageNumbers": [
+            9
+          ],
+          "sourcePdfSha256": "547b5fef50d13125e25642bef9a06c8e96b63e27a742b045043543a87b3c0843",
+          "operandA": "10110000",
+          "operandB": "00011011",
+          "operator": "+",
+          "sourceBbox": {
+            "xMin": 149.0386962890625,
+            "yMin": 355.222900390625,
+            "xMax": 279.6466369628906,
+            "yMax": 462.1307067871094
+          },
+          "sourceSpanIds": [
+            "9:12:0:0:0",
+            "9:12:0:0:1",
+            "9:12:0:0:2",
+            "9:12:0:0:3",
+            "9:12:0:0:4",
+            "9:12:0:0:5",
+            "9:12:0:0:6",
+            "9:12:0:0:7",
+            "9:12:1:0:0",
+            "9:12:1:0:1",
+            "9:12:1:0:2",
+            "9:12:1:0:3",
+            "9:12:1:0:4",
+            "9:12:1:0:5",
+            "9:12:1:0:6",
+            "9:12:1:0:7",
+            "9:12:1:0:8"
+          ],
+          "sourceDrawingIds": [
+            "9:drawing:0"
+          ],
+          "scoreSourceSpanId": "9:14:1:0:0",
+          "responseBbox": {
+            "xMin": 164.4095001220703,
+            "yMin": 410.3622131347656,
+            "xMax": 279.6474914550781,
+            "yMax": 462.1307067871094
+          }
+        }
+      ],
+      "renderedFlow": {
+        "question": [
+          {
+            "type": "arithmetic",
+            "nodeId": "9618-S23-QP-11-Q3-D-V::ARITHMETIC_WORKING::9",
+            "canonicalOwnerId": "9618-S23-QP-11-Q3-D-V",
+            "page": 9,
+            "bbox": {
+              "xMin": 149.0386962890625,
+              "yMin": 355.222900390625,
+              "xMax": 279.6466369628906,
+              "yMax": 462.1307067871094
+            },
+            "scope": "leaf",
+            "leafId": "9618-S23-QP-11-Q3-D-V"
+          }
+        ]
+      }
+    }
+  },
+  "9618-W21-QP-11-Q1-B-I": {
+    "record": {
+      "identity": {
+        "questionId": "9618-W21-QP-11-Q1"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "9618-W21-QP-11-QP",
+          "storageKey": "pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_qp_11.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_qp_11.pdf",
+          "pages": [
+            2
+          ],
+          "pageStart": 2,
+          "pageEnd": 2,
+          "fileHash": "69922d70a5e16ed0716a3e741e4addf2e2723da05d47f03ac9288705aac799f9"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "9618-W21-QP-11-Q1-B-I",
+            "physicalPages": [
+              2
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "structures": [
+        {
+          "nodeId": "9618-W21-QP-11-Q1-B-I::ARITHMETIC_WORKING::2",
+          "nodeType": "SEMANTIC_BLOCK",
+          "projectionRole": "NATIVE_VERTICAL_ARITHMETIC",
+          "semanticBlockType": "BINARY_ARITHMETIC",
+          "ownerQuestionId": "9618-W21-QP-11-Q1-B-I",
+          "sourceOwning": false,
+          "sourcePageNumbers": [
+            2
+          ],
+          "sourcePdfSha256": "69922d70a5e16ed0716a3e741e4addf2e2723da05d47f03ac9288705aac799f9",
+          "operandA": "10101010",
+          "operandB": "00110111",
+          "operator": "+",
+          "sourceBbox": {
+            "xMin": 249.29629516601562,
+            "yMin": 481.23590087890625,
+            "xMax": 345.97015380859375,
+            "yMax": 568.555908203125
+          },
+          "sourceSpanIds": [
+            "2:18:4:0:0",
+            "2:19:4:0:0",
+            "2:19:4:0:1"
+          ],
+          "sourceDrawingIds": [
+            "2:drawing:0"
+          ],
+          "scoreSourceSpanId": "2:20:1:0:0",
+          "responseBbox": {
+            "xMin": 249.289306640625,
+            "yMin": 538.9959106445312,
+            "xMax": 345.96832275390625,
+            "yMax": 568.555908203125
+          }
+        }
+      ],
+      "renderedFlow": {
+        "question": [
+          {
+            "type": "arithmetic",
+            "nodeId": "9618-W21-QP-11-Q1-B-I::ARITHMETIC_WORKING::2",
+            "canonicalOwnerId": "9618-W21-QP-11-Q1-B-I",
+            "page": 2,
+            "bbox": {
+              "xMin": 249.29629516601562,
+              "yMin": 481.23590087890625,
+              "xMax": 345.97015380859375,
+              "yMax": 568.555908203125
+            },
+            "scope": "leaf",
+            "leafId": "9618-W21-QP-11-Q1-B-I"
+          }
+        ]
+      }
+    }
+  },
+  "9618-W21-QP-13-Q1-B-I": {
+    "record": {
+      "identity": {
+        "questionId": "9618-W21-QP-13-Q1"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "9618-W21-QP-13-QP",
+          "storageKey": "pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_qp_13.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_qp_13.pdf",
+          "pages": [
+            2
+          ],
+          "pageStart": 2,
+          "pageEnd": 2,
+          "fileHash": "40ba3b0ec189a43aef2253b9331d037547751aa77a671f175bb41cb1d8ad3584"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "9618-W21-QP-13-Q1-B-I",
+            "physicalPages": [
+              2
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "structures": [
+        {
+          "nodeId": "9618-W21-QP-13-Q1-B-I::ARITHMETIC_WORKING::2",
+          "nodeType": "SEMANTIC_BLOCK",
+          "projectionRole": "NATIVE_VERTICAL_ARITHMETIC",
+          "semanticBlockType": "BINARY_ARITHMETIC",
+          "ownerQuestionId": "9618-W21-QP-13-Q1-B-I",
+          "sourceOwning": false,
+          "sourcePageNumbers": [
+            2
+          ],
+          "sourcePdfSha256": "40ba3b0ec189a43aef2253b9331d037547751aa77a671f175bb41cb1d8ad3584",
+          "operandA": "10101010",
+          "operandB": "00110111",
+          "operator": "+",
+          "sourceBbox": {
+            "xMin": 249.29629516601562,
+            "yMin": 481.23590087890625,
+            "xMax": 345.97015380859375,
+            "yMax": 568.555908203125
+          },
+          "sourceSpanIds": [
+            "2:18:4:0:0",
+            "2:19:4:0:0",
+            "2:19:4:0:1"
+          ],
+          "sourceDrawingIds": [
+            "2:drawing:0"
+          ],
+          "scoreSourceSpanId": "2:20:1:0:0",
+          "responseBbox": {
+            "xMin": 249.289306640625,
+            "yMin": 538.9959106445312,
+            "xMax": 345.96832275390625,
+            "yMax": 568.555908203125
+          }
+        }
+      ],
+      "renderedFlow": {
+        "question": [
+          {
+            "type": "arithmetic",
+            "nodeId": "9618-W21-QP-13-Q1-B-I::ARITHMETIC_WORKING::2",
+            "canonicalOwnerId": "9618-W21-QP-13-Q1-B-I",
+            "page": 2,
+            "bbox": {
+              "xMin": 249.29629516601562,
+              "yMin": 481.23590087890625,
+              "xMax": 345.97015380859375,
+              "yMax": 568.555908203125
+            },
+            "scope": "leaf",
+            "leafId": "9618-W21-QP-13-Q1-B-I"
+          }
+        ]
+      }
+    }
+  },
+  "0478-M23-QP-22-Q11": {
+    "record": {
+      "identity": {
+        "questionId": "0478-M23-QP-22-Q11"
+      },
+      "sourceReferences": {
+        "markScheme": {
+          "paperId": "0478-M23-QP-22-MS",
+          "storageKey": "pastpaper/caie-igcse-0478/2023-March/0478_m23_ms_22.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2023-March/0478_m23_ms_22.pdf",
+          "pages": [
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "pageStart": 12,
+          "pageEnd": 16,
+          "fileHash": "a0bb1979dd3ab28c644bce8c2c85b04b9ca337c504f2f05a6a1f1aea7a450779"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "0478-M23-QP-22-Q11",
+            "physicalPages": [
+              14,
+              15,
+              16
+            ],
+            "markScheme": {
+              "entries": [
+                {
+                  "id": "0478_m_23_22:12:MS_GRID:1:74.300",
+                  "printedReference": "11",
+                  "normalizedReference": "11",
+                  "marks": 15,
+                  "assessmentStatus": "ASSESSED",
+                  "sourcePages": [
+                    12,
+                    13,
+                    14,
+                    15,
+                    16
+                  ],
+                  "parts": [
+                    {
+                      "page": 12,
+                      "regionId": "12:MS_GRID:1",
+                      "bbox": [
+                        59.472,
+                        74.3,
+                        782.548,
+                        456.28
+                      ],
+                      "kind": "PRINTED_QUESTION_ROW",
+                      "referenceCell": {
+                        "bbox": [
+                          59.472,
+                          74.3,
+                          123.38,
+                          456.28
+                        ],
+                        "text": "11",
+                        "lines": [
+                          {
+                            "text": "11",
+                            "bbox": [
+                              85.32,
+                              80.509,
+                              100.653,
+                              92.818
+                            ],
+                            "visibleStartX": 85.32,
+                            "sourceSpans": [
+                              {
+                                "blockIndex": 7,
+                                "lineIndex": 0,
+                                "spanIndex": 0,
+                                "charStart": 0,
+                                "charEnd": 3,
+                                "text": "11 ",
+                                "sourceText": "11 ",
+                                "bbox": [
+                                  85.32,
+                                  80.509,
+                                  100.653,
+                                  92.818
+                                ],
+                                "visibleStartX": 85.32,
+                                "font": "ArialMT",
+                                "flags": 0
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "marksCell": {
+                        "bbox": [
+                          732.94,
+                          74.3,
+                          782.548,
+                          456.28
+                        ],
+                        "text": "15",
+                        "lines": [
+                          {
+                            "text": "15",
+                            "bbox": [
+                              764.74,
+                              80.509,
+                              776.998,
+                              92.818
+                            ],
+                            "visibleStartX": 764.74,
+                            "sourceSpans": [
+                              {
+                                "blockIndex": 11,
+                                "lineIndex": 0,
+                                "spanIndex": 0,
+                                "charStart": 0,
+                                "charEnd": 2,
+                                "text": "15",
+                                "sourceText": "15",
+                                "bbox": [
+                                  764.74,
+                                  80.509,
+                                  776.998,
+                                  92.818
+                                ],
+                                "visibleStartX": 764.74,
+                                "font": "Arial-BoldMT",
+                                "flags": 16
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "answerBbox": [
+                        123.38,
+                        74.3,
+                        732.94,
+                        456.28
+                      ],
+                      "blocks": [
+                        {
+                          "type": "PARAGRAPH",
+                          "lines": [
+                            {
+                              "text": "Read and understand the question before starting to mark any scripts. Read the whole answer before marking a script:",
+                              "bbox": [
+                                128.78,
+                                80.509,
+                                708.649,
+                                92.818
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 7,
+                                  "lineIndex": 1,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 117,
+                                  "text": "Read and understand the question before starting to mark any scripts. Read the whole answer before marking a script: ",
+                                  "sourceText": "Read and understand the question before starting to mark any scripts. Read the whole answer before marking a script: ",
+                                  "bbox": [
+                                    128.78,
+                                    80.509,
+                                    708.649,
+                                    92.818
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            },
+                            {
+                              "text": "Check if each requirement listed below has been met.",
+                              "bbox": [
+                                128.78,
+                                93.229,
+                                399.719,
+                                105.538
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 7,
+                                  "lineIndex": 2,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 55,
+                                  "text": "Check if each requirement listed below has been met.   ",
+                                  "sourceText": "Check if each requirement listed below has been met.   ",
+                                  "bbox": [
+                                    128.78,
+                                    93.229,
+                                    399.719,
+                                    105.538
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            },
+                            {
+                              "text": "Requirements may be met using a suitable built-in function from the programming language used (Python, VB.NET or",
+                              "bbox": [
+                                128.78,
+                                105.829,
+                                703.673,
+                                118.138
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 7,
+                                  "lineIndex": 3,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 113,
+                                  "text": "Requirements may be met using a suitable built-in function from the programming language used (Python, VB.NET or ",
+                                  "sourceText": "Requirements may be met using a suitable built-in function from the programming language used (Python, VB.NET or ",
+                                  "bbox": [
+                                    128.78,
+                                    105.829,
+                                    703.673,
+                                    118.138
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            },
+                            {
+                              "text": "Java)",
+                              "bbox": [
+                                128.78,
+                                118.549,
+                                158.729,
+                                130.858
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 7,
+                                  "lineIndex": 4,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 6,
+                                  "text": "Java) ",
+                                  "sourceText": "Java) ",
+                                  "bbox": [
+                                    128.78,
+                                    118.549,
+                                    158.729,
+                                    130.858
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            },
+                            {
+                              "text": "On script if requirement met add seen, NE if partial attempt, cross if no attempt (see marked scripts).",
+                              "bbox": [
+                                128.78,
+                                131.149,
+                                620.419,
+                                143.458
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 7,
+                                  "lineIndex": 5,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 104,
+                                  "text": "On script if requirement met add seen, NE if partial attempt, cross if no attempt (see marked scripts). ",
+                                  "sourceText": "On script if requirement met add seen, NE if partial attempt, cross if no attempt (see marked scripts). ",
+                                  "bbox": [
+                                    128.78,
+                                    131.149,
+                                    620.419,
+                                    143.458
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            },
+                            {
+                              "text": "Use the tables for A02 and A03 below to award a mark in a suitable band using a best fit approach, then add up the total.",
+                              "bbox": [
+                                128.78,
+                                232.099,
+                                723.409,
+                                244.408
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 3,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 123,
+                                  "text": "Use the tables for A02 and A03 below to award a mark in a suitable band using a best fit approach, then add up the total.  ",
+                                  "sourceText": "Use the tables for A02 and A03 below to award a mark in a suitable band using a best fit approach, then add up the total.  ",
+                                  "bbox": [
+                                    128.78,
+                                    232.099,
+                                    723.409,
+                                    244.408
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ],
+                              "gapBeforePdfPoints": 88.641
+                            },
+                            {
+                              "text": "Marks are available for:  to",
+                              "bbox": [
+                                128.78,
+                                244.819,
+                                573.019,
+                                257.128
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 4,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 26,
+                                  "text": "Marks are available for:  ",
+                                  "sourceText": "Marks are available for:  ",
+                                  "bbox": [
+                                    128.78,
+                                    244.819,
+                                    249.209,
+                                    257.128
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                },
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 13,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 3,
+                                  "text": "to ",
+                                  "sourceText": "to ",
+                                  "bbox": [
+                                    560.83,
+                                    244.819,
+                                    573.019,
+                                    257.128
+                                  ],
+                                  "visibleStartX": 560.83,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ],
+                              "displayText": "Marks are available for:",
+                              "displayExclusions": [
+                                {
+                                  "spanIndex": 1,
+                                  "sourceText": "to ",
+                                  "bbox": [
+                                    560.83,
+                                    244.819,
+                                    573.019,
+                                    257.128
+                                  ],
+                                  "gapPdfPoints": 311.621,
+                                  "reason": "DETACHED_FRAGMENT_AFTER_RUBRIC_HEADING"
+                                }
+                              ]
+                            }
+                          ],
+                          "bbox": [
+                            128.78,
+                            80.509,
+                            723.409,
+                            257.128
+                          ]
+                        },
+                        {
+                          "type": "FIGURE",
+                          "bbox": [
+                            128.73,
+                            143.44,
+                            291.98,
+                            205.84
+                          ],
+                          "sourceImageDigest": "112f9a927ddd000b65f246864e7f49d3"
+                        },
+                        {
+                          "type": "FIGURE",
+                          "bbox": [
+                            436.68,
+                            246.99,
+                            572.79,
+                            266.89
+                          ],
+                          "sourceImageDigest": "3ba6a047b1fe452ba3edc166df45a19c"
+                        },
+                        {
+                          "type": "FIGURE",
+                          "bbox": [
+                            307.63,
+                            247.49,
+                            416.3,
+                            285.84
+                          ],
+                          "sourceImageDigest": "925c9dcc0018ecefd40616b82c009b8d"
+                        },
+                        {
+                          "type": "LIST",
+                          "lines": [
+                            {
+                              "text": "• AO2 (maximum 9 marks)",
+                              "bbox": [
+                                128.78,
+                                257.155,
+                                278.369,
+                                270.635
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 14,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 1,
+                                  "text": "•",
+                                  "sourceText": "•",
+                                  "bbox": [
+                                    128.78,
+                                    257.155,
+                                    133.858,
+                                    270.635
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "SymbolMT",
+                                  "flags": 0
+                                },
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 15,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 23,
+                                  "text": "AO2 (maximum 9 marks)  ",
+                                  "sourceText": "AO2 (maximum 9 marks)  ",
+                                  "bbox": [
+                                    150.02,
+                                    258.259,
+                                    278.369,
+                                    270.568
+                                  ],
+                                  "visibleStartX": 150.02,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ],
+                              "startsItem": true
+                            },
+                            {
+                              "text": "• AO3 (maximum 6 marks)",
+                              "bbox": [
+                                128.78,
+                                270.475,
+                                275.369,
+                                283.955
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 16,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 1,
+                                  "text": "•",
+                                  "sourceText": "•",
+                                  "bbox": [
+                                    128.78,
+                                    270.475,
+                                    133.858,
+                                    283.955
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "SymbolMT",
+                                  "flags": 0
+                                },
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 17,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 22,
+                                  "text": "AO3 (maximum 6 marks) ",
+                                  "sourceText": "AO3 (maximum 6 marks) ",
+                                  "bbox": [
+                                    150.02,
+                                    271.579,
+                                    275.369,
+                                    283.888
+                                  ],
+                                  "visibleStartX": 150.02,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ],
+                              "startsItem": true
+                            }
+                          ],
+                          "bbox": [
+                            128.78,
+                            257.155,
+                            278.369,
+                            283.955
+                          ]
+                        },
+                        {
+                          "type": "FIGURE",
+                          "bbox": [
+                            437.13,
+                            268.04,
+                            571.58,
+                            285.99
+                          ],
+                          "sourceImageDigest": "c39d8c42793750fe515bcf25fbc2650c"
+                        },
+                        {
+                          "type": "PARAGRAPH",
+                          "lines": [
+                            {
+                              "text": "Data Structures required with names as given in the scenario",
+                              "bbox": [
+                                128.78,
+                                296.899,
+                                435.244,
+                                309.208
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 19,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 25,
+                                  "text": "Data Structures required ",
+                                  "sourceText": "Data Structures required ",
+                                  "bbox": [
+                                    128.78,
+                                    296.899,
+                                    260.877,
+                                    309.208
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "Arial-BoldMT",
+                                  "flags": 16
+                                },
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 19,
+                                  "spanIndex": 1,
+                                  "charStart": 0,
+                                  "charEnd": 35,
+                                  "text": "with names as given in the scenario",
+                                  "sourceText": "with names as given in the scenario",
+                                  "bbox": [
+                                    260.9,
+                                    296.899,
+                                    435.244,
+                                    309.208
+                                  ],
+                                  "visibleStartX": 260.9,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            },
+                            {
+                              "text": "Arrays or lists TeamName, TeamPoints",
+                              "bbox": [
+                                128.78,
+                                309.399,
+                                330.524,
+                                321.708
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 20,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 16,
+                                  "text": "Arrays or lists ",
+                                  "sourceText": "Arrays or lists ",
+                                  "bbox": [
+                                    128.78,
+                                    309.399,
+                                    198.509,
+                                    321.708
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                },
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 20,
+                                  "spanIndex": 1,
+                                  "charStart": 0,
+                                  "charEnd": 8,
+                                  "text": "TeamName",
+                                  "sourceText": "TeamName",
+                                  "bbox": [
+                                    198.62,
+                                    310.194,
+                                    251.444,
+                                    321.466
+                                  ],
+                                  "visibleStartX": 198.62,
+                                  "font": "CourierNewPSMT",
+                                  "flags": 12,
+                                  "underline": true
+                                },
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 20,
+                                  "spanIndex": 2,
+                                  "charStart": 0,
+                                  "charEnd": 2,
+                                  "text": ", ",
+                                  "sourceText": ", ",
+                                  "bbox": [
+                                    251.3,
+                                    310.194,
+                                    264.524,
+                                    321.697
+                                  ],
+                                  "visibleStartX": 251.3,
+                                  "font": "CourierNewPS-BoldMT",
+                                  "flags": 28
+                                },
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 20,
+                                  "spanIndex": 3,
+                                  "charStart": 0,
+                                  "charEnd": 10,
+                                  "text": "TeamPoints",
+                                  "sourceText": "TeamPoints",
+                                  "bbox": [
+                                    264.5,
+                                    310.194,
+                                    330.524,
+                                    321.466
+                                  ],
+                                  "visibleStartX": 264.5,
+                                  "font": "CourierNewPSMT",
+                                  "flags": 12,
+                                  "underline": true
+                                }
+                              ]
+                            },
+                            {
+                              "text": "Variables LeagueSize, MatchNo",
+                              "bbox": [
+                                128.78,
+                                323.079,
+                                309.794,
+                                335.388
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 21,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 10,
+                                  "text": "Variables ",
+                                  "sourceText": "Variables ",
+                                  "bbox": [
+                                    128.78,
+                                    323.079,
+                                    177.709,
+                                    335.388
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                },
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 21,
+                                  "spanIndex": 1,
+                                  "charStart": 0,
+                                  "charEnd": 10,
+                                  "text": "LeagueSize",
+                                  "sourceText": "LeagueSize",
+                                  "bbox": [
+                                    177.74,
+                                    323.874,
+                                    243.764,
+                                    335.146
+                                  ],
+                                  "visibleStartX": 177.74,
+                                  "font": "CourierNewPSMT",
+                                  "flags": 12,
+                                  "underline": true
+                                },
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 21,
+                                  "spanIndex": 2,
+                                  "charStart": 0,
+                                  "charEnd": 2,
+                                  "text": ", ",
+                                  "sourceText": ", ",
+                                  "bbox": [
+                                    243.74,
+                                    323.874,
+                                    256.964,
+                                    335.377
+                                  ],
+                                  "visibleStartX": 243.74,
+                                  "font": "CourierNewPS-BoldMT",
+                                  "flags": 28
+                                },
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 21,
+                                  "spanIndex": 3,
+                                  "charStart": 0,
+                                  "charEnd": 8,
+                                  "text": "MatchNo ",
+                                  "sourceText": "MatchNo ",
+                                  "bbox": [
+                                    256.94,
+                                    323.874,
+                                    309.794,
+                                    335.146
+                                  ],
+                                  "visibleStartX": 256.94,
+                                  "font": "CourierNewPSMT",
+                                  "flags": 12,
+                                  "underline": true
+                                }
+                              ]
+                            },
+                            {
+                              "text": "Requirements (techniques)",
+                              "bbox": [
+                                128.78,
+                                349.359,
+                                273.569,
+                                361.668
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 23,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 26,
+                                  "text": "Requirements (techniques) ",
+                                  "sourceText": "Requirements (techniques) ",
+                                  "bbox": [
+                                    128.78,
+                                    349.359,
+                                    273.569,
+                                    361.668
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "Arial-BoldMT",
+                                  "flags": 16
+                                }
+                              ],
+                              "gapBeforePdfPoints": 13.971
+                            },
+                            {
+                              "text": "R1 calculates total points for all matches played by each team (nested iteration, totalling)",
+                              "bbox": [
+                                128.78,
+                                362.079,
+                                567.019,
+                                374.388
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 24,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 3,
+                                  "text": "R1 ",
+                                  "sourceText": "R1 ",
+                                  "bbox": [
+                                    128.78,
+                                    362.079,
+                                    145.889,
+                                    374.388
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "Arial-BoldMT",
+                                  "flags": 16
+                                },
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 24,
+                                  "spanIndex": 1,
+                                  "charStart": 0,
+                                  "charEnd": 90,
+                                  "text": "calculates total points for all matches played by each team (nested iteration, totalling) ",
+                                  "sourceText": "calculates total points for all matches played by each team (nested iteration, totalling) ",
+                                  "bbox": [
+                                    150.02,
+                                    362.079,
+                                    567.019,
+                                    374.388
+                                  ],
+                                  "visibleStartX": 150.02,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            },
+                            {
+                              "text": "R2 counts and outputs, with the team’s name, for each team",
+                              "bbox": [
+                                128.78,
+                                374.679,
+                                429.479,
+                                386.988
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 25,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 3,
+                                  "text": "R2 ",
+                                  "sourceText": "R2 ",
+                                  "bbox": [
+                                    128.78,
+                                    374.679,
+                                    145.889,
+                                    386.988
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "Arial-BoldMT",
+                                  "flags": 16
+                                },
+                                {
+                                  "blockIndex": 8,
+                                  "lineIndex": 25,
+                                  "spanIndex": 1,
+                                  "charStart": 0,
+                                  "charEnd": 56,
+                                  "text": "counts and outputs, with the team’s name, for each team ",
+                                  "sourceText": "counts and outputs, with the team’s name, for each team ",
+                                  "bbox": [
+                                    150.02,
+                                    374.679,
+                                    429.479,
+                                    386.988
+                                  ],
+                                  "visibleStartX": 150.02,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            },
+                            {
+                              "text": "the total number of away wins, home wins, drawn matches and lost matches",
+                              "bbox": [
+                                150.02,
+                                387.399,
+                                527.419,
+                                399.708
+                              ],
+                              "visibleStartX": 150.02,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 9,
+                                  "lineIndex": 0,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 74,
+                                  "text": "the total number of away wins, home wins, drawn matches and lost matches  ",
+                                  "sourceText": "the total number of away wins, home wins, drawn matches and lost matches  ",
+                                  "bbox": [
+                                    150.02,
+                                    387.399,
+                                    527.419,
+                                    399.708
+                                  ],
+                                  "visibleStartX": 150.02,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            },
+                            {
+                              "text": "(nested iteration, counting, output)",
+                              "bbox": [
+                                150.02,
+                                399.999,
+                                320.039,
+                                412.308
+                              ],
+                              "visibleStartX": 150.02,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 9,
+                                  "lineIndex": 1,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 37,
+                                  "text": "(nested iteration, counting, output) ",
+                                  "sourceText": "(nested iteration, counting, output) ",
+                                  "bbox": [
+                                    150.02,
+                                    399.999,
+                                    320.039,
+                                    412.308
+                                  ],
+                                  "visibleStartX": 150.02,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            },
+                            {
+                              "text": "R3 finds and outputs",
+                              "bbox": [
+                                128.78,
+                                412.599,
+                                236.849,
+                                424.908
+                              ],
+                              "visibleStartX": 128.78,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 9,
+                                  "lineIndex": 2,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 3,
+                                  "text": "R3 ",
+                                  "sourceText": "R3 ",
+                                  "bbox": [
+                                    128.78,
+                                    412.599,
+                                    145.889,
+                                    424.908
+                                  ],
+                                  "visibleStartX": 128.78,
+                                  "font": "Arial-BoldMT",
+                                  "flags": 16
+                                },
+                                {
+                                  "blockIndex": 9,
+                                  "lineIndex": 2,
+                                  "spanIndex": 1,
+                                  "charStart": 0,
+                                  "charEnd": 18,
+                                  "text": "finds and outputs ",
+                                  "sourceText": "finds and outputs ",
+                                  "bbox": [
+                                    150.02,
+                                    412.599,
+                                    236.849,
+                                    424.908
+                                  ],
+                                  "visibleStartX": 150.02,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            },
+                            {
+                              "text": "the name of the team with the highest number of points and the name of the team with the lowest number of points.",
+                              "bbox": [
+                                150.02,
+                                425.319,
+                                716.449,
+                                437.628
+                              ],
+                              "visibleStartX": 150.02,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 10,
+                                  "lineIndex": 0,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 115,
+                                  "text": "the name of the team with the highest number of points and the name of the team with the lowest number of points.  ",
+                                  "sourceText": "the name of the team with the highest number of points and the name of the team with the lowest number of points.  ",
+                                  "bbox": [
+                                    150.02,
+                                    425.319,
+                                    716.449,
+                                    437.628
+                                  ],
+                                  "visibleStartX": 150.02,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            },
+                            {
+                              "text": "(output, selection)",
+                              "bbox": [
+                                150.02,
+                                437.949,
+                                240.569,
+                                450.258
+                              ],
+                              "visibleStartX": 150.02,
+                              "sourceSpans": [
+                                {
+                                  "blockIndex": 10,
+                                  "lineIndex": 1,
+                                  "spanIndex": 0,
+                                  "charStart": 0,
+                                  "charEnd": 20,
+                                  "text": "(output, selection) ",
+                                  "sourceText": "(output, selection) ",
+                                  "bbox": [
+                                    150.02,
+                                    437.949,
+                                    240.569,
+                                    450.258
+                                  ],
+                                  "visibleStartX": 150.02,
+                                  "font": "ArialMT",
+                                  "flags": 0
+                                }
+                              ]
+                            }
+                          ],
+                          "bbox": [
+                            128.78,
+                            296.899,
+                            716.449,
+                            450.258
+                          ]
+                        }
+                      ],
+                      "guidance": null
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

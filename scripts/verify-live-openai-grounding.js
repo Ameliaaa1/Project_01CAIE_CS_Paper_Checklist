@@ -38,7 +38,8 @@ const SAMPLES = [
 const ENV_KEYS = [
   "DATABASE_URL", "VERCEL_ENV", "VERCEL_TARGET_ENV", "KV_REST_API_URL", "KV_REST_API_TOKEN",
   "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "RAG_EMBEDDING_PROVIDER_MODULE",
-  "DATA_DIR", "NODE_ENV", "SESSION_SECRET", "OPENAI_API_KEY", "PUBLIC_BASE_URL", "PAPERLENS_RAG_INDEX_DIR"
+  "DATA_DIR", "NODE_ENV", "SESSION_SECRET", "OPENAI_API_KEY", "PUBLIC_BASE_URL", "PAPERLENS_RAG_INDEX_DIR",
+  "PAPERLENS_PUBLIC_BETA_MODE", "PAPERLENS_FREE_AI_DAILY_LIMIT"
 ];
 
 class SmokeFailure extends Error {}
@@ -168,7 +169,8 @@ async function runSmoke({ apiKey = process.env.OPENAI_API_KEY, providerFetch } =
     for (const key of ENV_KEYS) delete process.env[key];
     Object.assign(process.env, {
       NODE_ENV: "test", DATA_DIR: dataDir, SESSION_SECRET: randomBytes(32).toString("hex"),
-      OPENAI_API_KEY: apiKey, PAPERLENS_RAG_INDEX_DIR: directory
+      OPENAI_API_KEY: apiKey, PAPERLENS_RAG_INDEX_DIR: directory,
+      PAPERLENS_PUBLIC_BETA_MODE: "false", PAPERLENS_FREE_AI_DAILY_LIMIT: "10"
     });
     // Direct loopback HTTP uses nativeFetch below; app-originated requests have no
     // network outlet until the exact positive request is armed.

@@ -43,6 +43,19 @@ const element = () => {
 };
 
 const sectionKey = "caie-igcse-0478:paper2:7.3";
+const sectionEndpoint = "/api/question-sections?include=excerpt";
+const sectionMatches = Array.from({ length: 7 }, (_, index) => {
+  const id = "0478-M24-QP-22-Q" + (8 + index);
+  if (index !== 0) return { questionId: id, scopeId: id };
+  return {
+    questionId: id, scopeId: id + "-A-I", excerpt: "8 Trace the <algorithm>.", marks: 1, printedReference: "8(a)(i)",
+    questionPaperPages: [5], markSchemePages: [7],
+    sourceReferences: {
+      questionPaper: { url: "/textbook_syllabus/pastpaper/0478_m24_qp_22.pdf", pages: [5] },
+      markScheme: { url: "/textbook_syllabus/pastpaper/0478_m24_ms_22.pdf", pages: [7] },
+    },
+  };
+});
 const requests = [];
 const sessionValues = new Map();
 const returnKey = "paperlensFinderReturnV1";
@@ -53,7 +66,7 @@ let bootstrapFails = false;
 const localValues = new Map();
 let sectionResponse = { ok: true, json: async () => ({
   schemaVersion: 1,
-  sections: { [sectionKey]: [{ questionId: "0478-M24-QP-22-Q8", scopeId: "0478-M24-QP-22-Q8" }] },
+  sections: { [sectionKey]: sectionMatches },
 }) };
 
 const context = {
@@ -83,7 +96,7 @@ const context = {
         access: { loggedIn: false, purchased: false, remaining: 0, canSearch: false },
       }) };
     }
-    return url === "/api/question-sections" ? sectionResponse : { ok: false, json: async () => ({}) };
+    return url === sectionEndpoint ? sectionResponse : { ok: false, json: async () => ({}) };
   },
   getComputedStyle: () => ({ getPropertyValue: () => "0" }),
   document: {
@@ -133,7 +146,7 @@ assert.ok(context.PaperLensData, "app.js should run after PaperLensData is defin
 async function verifyLazyQuestionSections() {
   assert.equal(requests.some((url) => url.includes("/assets/question-index.json")), false,
     "startup should skip the frozen browser index");
-  assert.equal(requests.includes("/api/question-sections"), false, "startup should skip section links");
+  assert.equal(requests.includes(sectionEndpoint), false, "startup should skip section links");
   await vm.runInContext("practiceAccountReady", context);
   assert.equal(requests.filter(url => url === "/api/auth/bootstrap").length, 1);
   assert.equal(requests.includes("/api/auth/session"), false, "guest initialization avoids protected session checks");
@@ -142,20 +155,54 @@ async function verifyLazyQuestionSections() {
   const renderSectionQuestionResults = vm.runInContext("renderSectionQuestionResults", context);
   const sectionBank = (key) => {
     const results = element();
-    const bank = { dataset: { sectionQuestionIndex: key }, querySelector: () => results };
+    const bank = {
+      dataset: { sectionQuestionIndex: key, sectionTitle: "Trace tables" },
+      querySelector: selector => selector === "[data-section-question-results]" ? results : null,
+    };
     return { bank, results };
   };
 
   const { bank, results } = sectionBank(sectionKey);
   const other = sectionBank("caie-igcse-0478:paper1:3.1");
   await Promise.all([renderSectionQuestionResults(bank), renderSectionQuestionResults(other.bank)]);
-  assert.equal(requests.filter((url) => url === "/api/question-sections").length, 1,
+  assert.equal(requests.filter((url) => url === sectionEndpoint).length, 1,
     "two open sections share one lazy request");
-  assert.match(results.innerHTML, /data-section-question-scope="0478-M24-QP-22-Q8"/);
+  assert.match(results.innerHTML, /data-section-question-scope="0478-M24-QP-22-Q8-A-I"/);
+  assert.match(results.innerHTML, /data-question-practice-id="0478-M24-QP-22-Q8-A-I"/);
+  assert.match(results.innerHTML, /<strong>Q8\(a\)\(i\)<\/strong>/);
+  assert.match(results.innerHTML, /0478\/22\/F\/M\/24 · 1 mark/);
+  assert.doesNotMatch(results.innerHTML, /Question paper p\.|Mark scheme p\./);
+  assert.match(results.innerHTML, /0478_m24_qp_22\.pdf#page=5">Question paper/);
+  assert.match(results.innerHTML, /0478_m24_ms_22\.pdf#page=7">Mark scheme/);
+  assert.match(results.innerHTML, /section-practice-preview">Trace the &lt;algorithm&gt;\./);
+  assert.equal((results.innerHTML.match(/section-practice-preview">Trace tables</g) || []).length, 2);
+  const cardCount = list => Array.from(list.innerHTML.matchAll(/data-section-question-scope=/g)).length;
+  const clickAction = (attribute, list) => {
+    const button = {
+      hasAttribute: name => name === attribute,
+      closest: selector => selector === "[data-section-question-index]" ? bank : list,
+    };
+    vm.runInContext("handleSectionQuestionClick", context)({ target: { closest: () => button } });
+  };
+  assert.equal(cardCount(results), 3, "only the first passive batch is in the DOM");
+  assert.match(results.innerHTML, /data-section-question-more/);
+  clickAction("data-section-question-more", results);
+  assert.equal(cardCount(results), 6);
+  clickAction("data-section-question-more", results);
+  assert.equal(cardCount(results), 7);
+  assert.doesNotMatch(results.innerHTML, /data-section-question-more/);
+
+  const restored = sectionBank(sectionKey);
+  await renderSectionQuestionResults(restored.bank);
+  vm.runInContext("revealSectionPracticeQuestion", context)(restored.results, sectionMatches[4].scopeId);
+  assert.equal(cardCount(restored.results), 6, "a card from a later batch is visible when restored");
+  assert.ok(restored.results.innerHTML.includes(sectionMatches[4].scopeId));
+
+  assert.equal(requests.includes("/api/question-search"), false, "display, expansion and restoration do not search");
   assert.match(other.results.innerHTML, /No mapped questions for this section yet/);
   assert.match(other.results.innerHTML, /href="#question-finder"/);
   await renderSectionQuestionResults(bank);
-  assert.equal(requests.filter((url) => url === "/api/question-sections").length, 1);
+  assert.equal(requests.filter((url) => url === sectionEndpoint).length, 1);
 
   vm.runInContext("sectionQuestionIndexRequest = undefined", context);
   sectionResponse = { ok: false, status: 502 };
@@ -212,12 +259,27 @@ async function verifyRevisionNotes() {
   const pending = panel("caie-as-a-level-9618:paper4:9618-19.1");
   await Promise.all([populate(first.node), populate(pending.node)]);
   assert.equal(requests.filter(url => url === noteAsset).length, 1);
-  assert.match(first.content.innerHTML, /<mark>/);
+  assert.match(first.content.innerHTML, /<strong>/);
+  assert.doesNotMatch(first.content.innerHTML, /<mark>/);
   assert.match(first.content.innerHTML, /Mark-scheme keywords/);
   assert.match(first.content.innerHTML, /note-formula/);
   assert.match(first.content.innerHTML, /Common mistakes/);
+  assert.doesNotMatch(first.content.innerHTML, /note-sources|data-notes-finder/);
   assert.match(pending.content.innerHTML, /Section notes are pending.*syntax only/);
-  assert.doesNotMatch(pending.content.innerHTML, /<table|notes-key-points/);
+  assert.doesNotMatch(pending.content.innerHTML, /<table|notes-key-points|note-sources|data-notes-finder/);
+  const sectionMarkup = vm.runInContext(`chapterSectionList(
+    syllabusPapers(defaultSyllabusId).paper1[0], defaultSyllabusId, "paper1", false
+  )`, context);
+  assert.match(sectionMarkup, /<details class="section-notes"[\s\S]*?<h4>Practice questions<\/h4>[\s\S]*?<\/details>\s*<section class="section-checklist-block"/);
+  assert.match(sectionMarkup, /id="section-1-1" open>/);
+  assert.equal((sectionMarkup.match(/class="syllabus-section"[^>]+ open>/g) || []).length, 1);
+  const locked = flag => vm.runInContext(`chapterSectionList(
+    syllabusPapers(defaultSyllabusId).paper1[1], defaultSyllabusId, "paper1", ${flag}
+  )`, context);
+  assert.doesNotMatch(locked(true), /class="syllabus-section"[^>]+ open>/);
+  assert.match(locked(false), /id="section-2-1">/);
+  assert.doesNotMatch(locked(false), /class="syllabus-section"[^>]+ open>/);
+  assert.doesNotMatch(sectionMarkup, /<mark>|section-finder|data-section-search-results|revision-signals/);
   assert.match(notes.sections["caie-as-a-level-9618:paper1:9618-3.3"].official, /^3\.1 /);
   assert.match(notes.sections["caie-as-a-level-9618:paper1:9618-3.2"].official, /^4\.2 /);
   const logic = panel("caie-as-a-level-9618:paper1:official-as-3.2");
@@ -225,7 +287,9 @@ async function verifyRevisionNotes() {
   assert.match(logic.content.innerHTML, /3\.2 Logic gates/);
   assert.match(logic.content.innerHTML, /XOR/);
   assert.equal(vm.runInContext('markNoteKeywords("I/O and Unicode <example>", ["I/O"])', context),
-    "<mark>I/O</mark> and Unicode &lt;example&gt;");
+    "<strong>I/O</strong> and Unicode &lt;example&gt;");
+  assert.equal(vm.runInContext('syllabusPointMarkup("Binary representation: Explain <conversion>")', context),
+    "<strong>Binary representation:</strong> Explain &lt;conversion&gt;");
   vm.runInContext("revisionNotesRequest = undefined", context);
   notesResponse = { ...notes, supplements: undefined };
   const retry = panel("caie-as-a-level-9618:paper1:official-as-3.2");
@@ -235,6 +299,68 @@ async function verifyRevisionNotes() {
   await populate(retry.node);
   assert.match(retry.content.innerHTML, /3\.2 Logic gates/);
   assert.equal(requests.filter(url => url === noteAsset).length, 3);
+}
+
+async function verifyStudyWorkspaceLoads() {
+  const run = script => vm.runInContext(script, context);
+  const find = { ...element(), dataset: { workspaceView: "find" } };
+  const study = { ...element(), dataset: { workspaceView: "study" }, hidden: true };
+  const otherStudy = { ...element(), dataset: { workspaceView: "study" }, hidden: true };
+  for (const view of [find, study, otherStudy]) view.closest = () => view;
+  const lookup = (view, locked = false, open = true) => {
+    const content = element();
+    const notes = {
+      ...element(), dataset: { notesSection: sectionKey }, querySelector: () => content,
+      open: true, matches: selector => selector === "details[data-notes-section]",
+    };
+    const results = element();
+    const bank = {
+      dataset: { sectionQuestionIndex: sectionKey, sectionTitle: "Trace tables" },
+      querySelector: () => results,
+    };
+    const section = {
+      ...element(), open, matches: selector => selector === "details.syllabus-section",
+      closest: selector => selector === '[data-workspace-view="study"]' ? view : locked ? {} : null,
+      querySelector: selector => selector === "[data-notes-section]" ? notes : bank,
+    };
+    notes.closest = selector => selector === ".syllabus-section" ? section : section.closest(selector);
+    return { section, notes, content, results };
+  };
+  const visible = lookup(study);
+  const locked = lookup(study, true);
+  const closed = lookup(study, false, false);
+  const other = lookup(otherStudy);
+  study.querySelectorAll = () => [visible.section, locked.section];
+  const querySelectorAll = context.document.querySelectorAll;
+  context.document.querySelectorAll = selector =>
+    selector === "[data-workspace-view]" ? [find, study, otherStudy] : [];
+  try {
+    run("revisionNotesRequest = undefined; sectionQuestionIndexRequest = undefined");
+    const before = requests.length;
+    const show = run("showWorkspace");
+    const toggleSection = run("handleSectionQuestionToggle");
+    const toggleNotes = run("handleRevisionNotesToggle");
+    show(find);
+    toggleSection({ target: visible.section });
+    toggleNotes({ target: visible.notes });
+    assert.equal(requests.length, before, "open details in hidden study views cannot load data");
+
+    show(study);
+    toggleSection({ target: other.section });
+    toggleNotes({ target: other.notes });
+    toggleNotes({ target: locked.notes });
+    toggleNotes({ target: closed.notes });
+    await Promise.all([run("revisionNotesRequest"), run("sectionQuestionIndexRequest")]);
+    assert.deepEqual(requests.slice(before), [noteAsset, sectionEndpoint]);
+    assert.equal(visible.notes.dataset.notesState, "ready");
+    assert.ok(visible.results.innerHTML);
+    for (const inactive of [other, locked, closed]) {
+      assert.equal(inactive.notes.dataset.notesState, undefined);
+      assert.equal(inactive.results.innerHTML, undefined);
+    }
+  } finally {
+    context.document.querySelectorAll = querySelectorAll;
+  }
 }
 
 async function verifyChecklistProgress() {
@@ -265,6 +391,49 @@ async function verifyChecklistProgress() {
     run('syllabusItemId("caie-as-a-level-9618:paper4:9618-19.1", "Shared wording")')
   );
 
+  const keys = ["caie-igcse-0478:paper1:1.2", "caie-igcse-0478:paper1:chapter-1", "caie-igcse-0478:paper1"];
+  const units = ["Section", "Chapter", "Paper"];
+  const progressNodes = keys.map((key, index) => {
+    const complete = { hidden: true };
+    const count = {};
+    const progress = {};
+    const classes = new Set();
+    return {
+      key, unit: units[index], complete, count, progress, classes, dataset: { studyProgress: key },
+      querySelector: selector => ({
+        progress, "[data-checklist-count]": count, "[data-checklist-completion]": complete,
+      })[selector],
+      classList: { toggle: (name, active) => active ? classes.add(name) : classes.delete(name) },
+    };
+  });
+  const showProgress = run("syllabusProgressMarkup");
+  const paperItems = run("syllabusChecklistIndex.groups").get(keys.at(-1));
+  const checked = run("syllabusProgressItems()");
+  paperItems.forEach(item => checked.add(item));
+  const querySelectorAll = context.document.querySelectorAll;
+  context.document.querySelectorAll = selector => selector === "[data-study-progress]"
+    ? [...progressNodes, { ...element(), dataset: { studyProgress: "missing" } }] : [];
+  try {
+    run("fillSyllabusProgress()");
+    for (const { key, unit, complete, count, progress, classes } of progressNodes) {
+      assert.match(showProgress(key, unit), new RegExp("is-complete[\\s\\S]+Congratulations![\\s\\S]+" + unit + " checklist complete"));
+      assert.equal(complete.hidden, false);
+      assert.ok(classes.has("is-complete"));
+      assert.equal(progress.value, run("syllabusChecklistIndex.groups").get(key).length);
+      assert.equal(count.textContent, `${progress.value} / ${progress.value} checked`);
+    }
+
+    context.tick.checked = false;
+    run("handleSyllabusChecklistChange({ target: tick })");
+    for (const { key, unit, complete, classes } of progressNodes) {
+      assert.doesNotMatch(showProgress(key, unit), /is-complete/);
+      assert.equal(complete.hidden, true);
+      assert.equal(classes.has("is-complete"), false);
+    }
+  } finally {
+    context.document.querySelectorAll = querySelectorAll;
+  }
+
   bootstrapFails = true;
   await run("syncAuthStateFromServer()");
   assert.equal(run("confirmedChecklistOwner"), null);
@@ -275,7 +444,8 @@ async function verifyChecklistProgress() {
     "a temporary account verification failure cannot write to guest progress");
 }
 
-verifyLazyQuestionSections().then(verifyFinderReturn).then(verifyRevisionNotes).then(verifyChecklistProgress).catch((error) => {
+verifyLazyQuestionSections().then(verifyFinderReturn).then(verifyRevisionNotes)
+  .then(verifyStudyWorkspaceLoads).then(verifyChecklistProgress).catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });

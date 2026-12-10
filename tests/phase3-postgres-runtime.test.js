@@ -11,10 +11,12 @@ requireEphemeralDatabaseTarget();
 process.env.NODE_ENV = "test";
 process.env.SESSION_SECRET = "paperlens-phase3-ephemeral-database-test-only";
 process.env.BILLING_PROVIDER_ENABLED = "false";
+process.env.PAPERLENS_PUBLIC_BETA_MODE = "false";
 
 const handleRequest = require("../server");
 const { disconnectPrisma, getPrisma } = require("../src/server/db");
 const { createSyntheticPurchase } = require("../src/server/purchases");
+const { getAiCoachQuota, reserveAiCoachCall } = require("../src/server/aiCoachQuota");
 const { recordQuestionSearchWithQuota, TRIAL_SEARCH_SOURCE, PAID_SEARCH_SOURCE } = require("../src/server/questionSearches");
 
 function cookie(response) {
@@ -81,6 +83,15 @@ test("PostgreSQL serializes concurrent logins and trial searches and enforces pa
     assert.deepEqual(searches.map(({ response }) => response.status).sort(), [200, 200, 402, 402]);
     assert.equal(searches.filter(({ body }) => body.trialConsumed === true).length, 2);
     assert.equal(await db.questionSearch.count({ where: { userId, source: TRIAL_SEARCH_SOURCE } }), 2);
+
+    const allowance = { env: { PAPERLENS_FREE_AI_DAILY_LIMIT: "2" }, now: new Date("2026-12-10T12:00:00Z") };
+    const quotaAttempts = await Promise.allSettled(Array.from({ length: 5 },
+      () => reserveAiCoachCall(userId, allowance)));
+    assert.equal(quotaAttempts.filter(row => row.status === "fulfilled").length, 2);
+    const declined = quotaAttempts.filter(row => row.status === "rejected");
+    assert.equal(declined.length, 3);
+    assert(declined.every(row => row.reason.code === "AI_COACH_QUOTA_EXHAUSTED"));
+    assert.deepEqual(await getAiCoachQuota(userId, allowance), { used: 2, limit: 2, remaining: 0, unlimited: false, resetsAt: "2026-12-11T00:00:00.000Z" });
 
     await createSyntheticPurchase({ id: `phase3-${randomUUID()}`, userId });
     const access = await post("/api/question-finder/access", {}, session);

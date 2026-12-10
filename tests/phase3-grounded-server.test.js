@@ -11,6 +11,7 @@ const WITHDRAWN = require("../data/human-gate2-withdrawal-review.json");
 const NORMAL = "9618-S23-QP-41-Q1";
 const VISUAL = "9618-S21-QP-31-Q3";
 const OTHER = "9618-S24-QP-42-Q9";
+const OBJECTIVE = "9618-S24-QP-42-Q8";
 const LOCKED = "9618-S26-QP-21-Q2";
 const SYLLABUS = "caie-as-a-level-9618";
 const MS_POINTS = "Award one mark for an appropriate declaration.";
@@ -67,12 +68,27 @@ function record(questionId, { withdrawn = false, visual = false } = {}) {
   };
 }
 
+function objectiveFixture() {
+  const result = record(OBJECTIVE);
+  const [root, leaf] = result.content.subQuestionStructure;
+  root.marks = leaf.marks = 1;
+  leaf.markScheme.entries[0].marks = 1;
+  leaf.prompt = "Tick one option.";
+  leaf.markScheme.entries[0].answerText = ["A"];
+  root.renderedFlow = { question: [{
+    type: "choiceGroup", scope: "leaf", leafId: leaf.questionId, page: 3,
+    selectionLimit: 1, options: [{ text: "A. First choice" }, { text: "B. Second choice" }],
+  }] };
+  return result;
+}
+
 function fakeIndex(onDiscovery) {
   const rows = [record(NORMAL), record(VISUAL, { visual: true }),
     record(OTHER), record(LOCKED), record(WITHDRAWN.questionId, { withdrawn: true })];
+  const objective = objectiveFixture();
   return {
     getQuestion(id) {
-      for (const row of rows) {
+      for (const row of [...rows, objective]) {
         const scope = row.content.subQuestionStructure.find(s => s.questionId === id);
         if (scope) return { record: row, scopeId: scope.questionId, withdrawn: row.identity.questionId === WITHDRAWN.questionId };
       }
@@ -110,6 +126,18 @@ function fakeIndex(onDiscovery) {
       if (query === "zz-no-such-study-topic-418") return { matches: [], recommendations: [], truncated: false };
       return { matches: this.search(query, options), recommendations: [], truncated: false };
     },
+    getSectionQuestion(sectionRows, id) {
+      const row = sectionRows.find(item => item.questionId === id || item.scopeId === id);
+      return row ? this.getQuestion(row.scopeId) : null;
+    },
+    searchSectionDiscovery(query, { sectionRows, filters, limit }) {
+      if (query === "unmapped sibling wording") return { matches: [], recommendations: [], truncated: false };
+      const matched = this.search(query, { filters, limit }).flatMap(hit => {
+        const scoped = this.getSectionQuestion(sectionRows, hit.summary.identity.questionId);
+        return scoped ? [{ scopeId: scoped.scopeId, score: hit.score }] : [];
+      });
+      return { matches: matched, recommendations: [], truncated: false };
+    },
     getQuestionAsset({ questionId, nodeId: requested }) {
       return questionId === NORMAL && requested === nodeId ? { bytes: fixturePng, contentType: "image/png" } : null;
     }
@@ -126,20 +154,37 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
   process.env.DATA_DIR = dataDir;
   process.env.PAPERLENS_RAG_INDEX_DIR = dataDir;
   process.env.OPENAI_API_KEY = "test-only";
+  process.env.PAPERLENS_PUBLIC_BETA_MODE = "false";
+  process.env.PAPERLENS_FREE_AI_DAILY_LIMIT = "10";
   process.env.SESSION_SECRET = "test-grounded-session";
   delete process.env.PUBLIC_BASE_URL;
   delete process.env.DATABASE_URL;
 
+  const chapter = SYLLABUS + ":paper4:9618-19.1";
+  const otherChapter = SYLLABUS + ":paper4:9618-20.1";
+  const verifiedDirectory = path.join(dataDir, "verified-chapter-package");
   const loader = require("../src/retrieval/productionRagIndex");
+  const candidateLoader = require("../src/retrieval/phaseBCandidate");
   const realLoader = loader.loadProductionRagIndex;
+  const realCandidate = candidateLoader.loadPhaseBCandidate;
   loader.loadProductionRagIndex = async () => fakeIndex(() => { discoveryCalls++; });
+  candidateLoader.loadPhaseBCandidate = async options => options.directory === verifiedDirectory ?
+    {
+      sections: {
+        [chapter]: [{ questionId: NORMAL, scopeId: NORMAL + "-A" }],
+        [otherChapter]: [{ questionId: OTHER, scopeId: OTHER + "-A" }]
+      },
+      sectionKeysFor: () => [],
+      renderedFlowFor: record => record.content.subQuestionStructure[0].renderedFlow,
+    } : realCandidate(options);
   const handleRequest = require("../server");
   loader.loadProductionRagIndex = realLoader;
+  candidateLoader.loadPhaseBCandidate = realCandidate;
   const server = http.createServer(handleRequest);
   await new Promise((resolve, reject) => server.listen(0, "127.0.0.1", resolve).once("error", reject));
   t.after(async () => {
     global.fetch = originalFetch;
-    for (const key of ["DATA_DIR", "PAPERLENS_RAG_INDEX_DIR", "OPENAI_API_KEY", "SESSION_SECRET", "PUBLIC_BASE_URL", "DATABASE_URL"]) {
+    for (const key of ["DATA_DIR", "PAPERLENS_RAG_INDEX_DIR", "OPENAI_API_KEY", "SESSION_SECRET", "PUBLIC_BASE_URL", "DATABASE_URL", "PAPERLENS_PUBLIC_BETA_MODE", "PAPERLENS_FREE_AI_DAILY_LIMIT"]) {
       if (originalEnv[key] === undefined) delete process.env[key];
       else process.env[key] = originalEnv[key];
     }
@@ -154,17 +199,25 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     const citation = record.citations.find(item => item.id.startsWith("MS:"));
     const answer = {
       text: "Use an appropriate declaration.", score: 12, maxScore: 999,
-      awardedPoints: ["Declaration"], missedPoints: [], issues: [], improvedAnswer: "DECLARE Value : INTEGER",
+      awardedPoints: ["Declaration"],
+      missedPoints: ["You declared Example, but it also needs to be initialised."],
+      issues: [{ type: "Incomplete logic chain", comment: "Give Example an explicit initial value." }],
+      improvedAnswer: "DECLARE Example : INTEGER\nExample ← 0",
+      nextTimeTip: "After declaring a variable, check whether the instruction also asks you to initialise it.",
       citations: [{ id: citation.id, quote: fabricated ? "made up quote" : citation.text }]
     };
     return new Response(JSON.stringify({ output_text: JSON.stringify(answer) }));
   };
   let cookie = "";
+  let clientAddress;
   const base = `http://127.0.0.1:${server.address().port}`;
   async function post(route, body, { authenticated = true, origin = base } = {}) {
     const response = await originalFetch(`${base}/api/${route}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(authenticated && { Cookie: cookie, Origin: origin }) },
+      headers: {
+        "Content-Type": "application/json", ...(authenticated && { Cookie: cookie, Origin: origin }),
+        ...(clientAddress && { "X-Forwarded-For": clientAddress })
+      },
       body: JSON.stringify(body)
     });
     return { response, body: await response.json() };
@@ -258,6 +311,13 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     assert.equal(grade.body.status, "VERIFIED_SOURCE_REFERENCES");
     assert.equal(grade.body.grading.score, 12);
     assert.equal(grade.body.grading.maxScore, 15);
+    assert.equal(grade.body.gradingMode, "ai_coach");
+    assert.equal(grade.body.quotaConsumed, true);
+    assert.equal(grade.body.aiCoachQuota.used, 1);
+    assert.match(grade.body.grading.nextTimeTip, /initialise it/);
+    assert.match(grade.body.grading.improvedAnswer, /DECLARE Example : INTEGER/);
+    assert.match(grade.body.grading.missedPoints[0], /You declared Example/);
+    assert.equal(grade.body.grading.issues[0].type, "Incomplete logic chain");
     assert.deepEqual(grade.body.citations[0].pages, [8]);
     const payload = calls[0];
     assert.equal(payload.record.officialMaxScore, 15);
@@ -265,7 +325,14 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     assert.doesNotMatch(JSON.stringify(payload), /client substitution/);
     assert.match(payload.prompt, /0478.*9618/);
     assert.equal(payload.store, false);
-    assert.equal((await post("explain-question", { questionId: NORMAL })).body.status, "VERIFIED_SOURCE_REFERENCES");
+    const hint = await post("explain-question", { questionId: NORMAL });
+    assert.equal(hint.body.status, "VERIFIED_SOURCE_REFERENCES");
+    assert.equal(hint.body.aiCoachQuota.used, 2);
+    assert.equal(hint.body.quotaConsumed, true);
+    const localOnly = await post("grade-answer", { questionId: NORMAL, scopeId: NORMAL + "-A",
+      userAnswer: "DECLARE Example : INTEGER", localOnly: true });
+    assert.equal(localOnly.body.status, "INSTANT_CHECK_UNAVAILABLE");
+    assert.equal(calls.length, 2);
     assert.equal((await post("grade-answer", { questionId: NORMAL, userAnswer: "DECLARE Example : INTEGER" })).body.status,
       "SELECT_ASSESSED_LEAF");
     fabricated = true;
@@ -273,6 +340,7 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     assert.equal(unverified.response.status, 502);
     assert.equal(unverified.body.status, "UNVERIFIED_CITATION");
     assert.equal(unverified.body.text, undefined);
+    assert.equal(unverified.body.aiCoachQuota.used, 3);
   });
   await t.test("withdrawn questions and original-figure-only grading never call AI", async () => {
     const before = calls.length;
@@ -285,6 +353,11 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     assert.equal(visual.body.status, "VISUAL_MARK_SCHEME_REQUIRED");
     assert.equal(visual.body.visualEvidence[0].page, 8);
     assert.equal(visual.body.grading, undefined);
+    for (const scopeId of [undefined, VISUAL + "-A"]) {
+      const hint = await post("explain-question", { questionId: VISUAL, scopeId });
+      assert.equal(hint.body.status, "VISUAL_MARK_SCHEME_REQUIRED");
+      assert.equal(hint.body.quotaConsumed, undefined);
+    }
     const viewer = await post("question-viewer", { questionId: VISUAL });
     assert.equal(viewer.body.question.assessmentScopes[0].gradingStatus, "VISUAL_MARK_SCHEME_REQUIRED");
     assert.equal(calls.length, before);
@@ -399,4 +472,133 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     assert.equal((await post("question-viewer", { questionId: OTHER })).response.status, 403);
     assert.deepEqual((await unlocked()).body.matches.map(match => match.id), [NORMAL]);
   });
+
+  await t.test("instant objective grades use official citations even when the account AI quota is exhausted", async () => {
+    clientAddress = "192.0.2.9";
+    const signup = await post("auth/signup", {
+      email: "instant@example.test", password: "Password123", firstName: "Instant", lastName: "Test"
+    }, { authenticated: false });
+    assert.equal(signup.response.status, 201);
+    cookie = signup.response.headers.get("set-cookie").split(";")[0];
+    try {
+      const access = await post("question-search", { query: OBJECTIVE, syllabusIds: [SYLLABUS], paperNumbers: [4] });
+      assert.equal(access.response.status, 200);
+      assert.equal(access.body.trialConsumed, true);
+      process.env.PAPERLENS_FREE_AI_DAILY_LIMIT = "0";
+      const scopeId = OBJECTIVE + "-A";
+      const viewer = await post("question-viewer", { questionId: scopeId });
+      assert.equal(viewer.body.question.assessmentScopes[0].gradingMode, "local_objective");
+      const before = calls.length;
+      for (const [userAnswer, score] of [["A. First choice: ✓", 1], ["B. Second choice: ✓", 0]]) {
+        const { body, response } = await post("grade-answer", { questionId: OBJECTIVE, scopeId, userAnswer, localOnly: true });
+        assert.equal(response.status, 200);
+        assert.equal(body.gradingMode, "local_objective");
+        assert.equal(body.quotaConsumed, false);
+        const { used, limit, remaining, unlimited } = body.aiCoachQuota;
+        assert.deepEqual({ used, limit, remaining, unlimited }, { used: 0, limit: 0, remaining: 0, unlimited: false });
+        assert.equal(body.grading.score, score);
+        assert.equal(body.citations[0].scopeId, scopeId);
+        assert.equal(body.citations[0].quote, "A");
+      }
+      const malformed = await post("grade-answer", {
+        questionId: OBJECTIVE, scopeId, userAnswer: "Unexpected prose", localOnly: true,
+      });
+      assert.equal(malformed.body.status, "INSTANT_CHECK_UNAVAILABLE");
+      const hint = await post("explain-question", { questionId: OBJECTIVE, scopeId });
+      assert.equal(hint.response.status, 429);
+      assert.equal(hint.body.code, "AI_COACH_QUOTA_EXHAUSTED");
+      assert.ok(Number(hint.response.headers.get("retry-after")) > 0);
+      assert.equal(hint.body.aiCoachQuota.used, 0);
+      assert.equal(calls.length, before);
+    } finally {
+      process.env.PAPERLENS_FREE_AI_DAILY_LIMIT = "10";
+      clientAddress = undefined;
+    }
+  });
+
+  await t.test("verified chapter metadata stays passive and scoped search/resume only charge eligible hits", async () => {
+    clientAddress = "192.0.2.10";
+    const subject = { syllabusIds: [SYLLABUS], paperNumbers: [4] };
+    const selection = { ...subject, query: "class", sectionKey: chapter };
+    assert.equal((await post("question-search", selection, { authenticated: false })).response.status, 503);
+    assert.equal((await post("question-search", { ...selection, sectionKey: "invalid" }, { authenticated: false })).response.status, 400);
+    process.env.PAPERLENS_UI_CANDIDATE_DIR = verifiedDirectory;
+    try {
+      const signup = await post("auth/signup", {
+        email: "chapter@example.test", password: "Password123", firstName: "Chapter", lastName: "Test"
+      }, { authenticated: false });
+      assert.equal(signup.response.status, 201);
+      cookie = signup.response.headers.get("set-cookie").split(";")[0];
+
+      const passive = await originalFetch(base + "/api/question-sections");
+      assert.equal(passive.status, 200);
+      const cards = await passive.json();
+      assert.equal(cards.available, true);
+      assert.deepEqual(cards.sections[chapter], [{
+        questionId: NORMAL, scopeId: NORMAL + "-A", marks: 15, printedReference: "1(a)",
+        questionPaperPages: [3], markSchemePages: [8],
+        sourceReferences: {
+          questionPaper: { url: "/textbook_syllabus/pastpaper/example_qp.pdf", pages: [3] },
+          markScheme: { url: "/textbook_syllabus/pastpaper/example_ms.pdf", pages: [8] }
+        }
+      }]);
+      assert.equal((await post("auth/bootstrap", {})).body.access.used, 0);
+
+      const wrongChapter = await post("question-search", { ...selection, sectionKey: SYLLABUS + ":paper4:9618-99.9" });
+      assert.equal(wrongChapter.response.status, 400);
+      for (const body of [
+        { ...selection, query: OTHER + "-A" },
+        { ...selection, query: "unmapped sibling wording" },
+        { ...selection, paperNumbers: [2] },
+        { ...selection, sectionKey: SYLLABUS + ":paper1:9618-3.1", paperNumbers: [1] },
+      ]) {
+        const empty = await post("question-search", body);
+        assert.equal(empty.response.status, 200);
+        assert.equal(empty.body.sectionKey, body.sectionKey);
+        assert.deepEqual(empty.body.matches, []);
+        assert.equal(empty.body.access.used, 0);
+      }
+
+      const guest = await post("question-search", selection, { authenticated: false });
+      assert.equal(guest.response.status, 200);
+      assert.equal(guest.body.trialConsumed, false);
+      assert.equal(guest.body.sectionKey, chapter);
+      assert.deepEqual(guest.body.matches.map(match => [match.id, match.selectedScopeId]), [[NORMAL, NORMAL + "-A"]]);
+      assert.deepEqual(guest.body.matches[0].sourceReferences.markScheme.pages, [8]);
+      const exact = await post("question-search", { ...selection, query: NORMAL }, { authenticated: false });
+      assert.equal(exact.body.matches[0].isExact, true);
+      assert.equal(exact.body.matches[0].selectedScopeId, NORMAL + "-A");
+      const unscoped = await post("question-search", { ...subject, query: selection.query }, { authenticated: false });
+      assert.deepEqual(unscoped.body.matches.map(match => match.id), [NORMAL, OTHER]);
+
+      const wrongIntent = await post("question-finder/resume", { ...selection, questionId: OTHER + "-A" });
+      assert.equal(wrongIntent.response.status, 403);
+      assert.equal((await post("auth/bootstrap", {})).body.access.used, 0);
+      const first = await post("question-finder/resume", { ...selection, questionId: NORMAL + "-A" });
+      assert.equal(first.response.status, 200);
+      assert.equal(first.body.trialConsumed, true);
+      assert.equal(first.body.access.used, 1);
+      assert.equal(first.body.matches[0].selectedScopeId, NORMAL + "-A");
+      assert.equal((await post("question-viewer", { questionId: NORMAL + "-A" })).response.status, 200);
+      assert.equal((await post("question-viewer", { questionId: OTHER + "-A" })).response.status, 403);
+
+      const replay = await post("question-finder/resume", { ...selection, paperNumbers: [3, 4], questionId: NORMAL + "-A" });
+      assert.equal(replay.response.status, 200);
+      assert.equal(replay.body.trialConsumed, false);
+      assert.equal(replay.body.searchId, first.body.searchId);
+      assert.equal(replay.body.access.used, 1);
+      assert.deepEqual(replay.body.matches.map(match => match.selectedScopeId), [NORMAL + "-A"]);
+
+      const next = await post("question-search", { ...selection, sectionKey: otherChapter });
+      assert.equal(next.response.status, 200);
+      assert.equal(next.body.access.used, 2);
+      assert.equal(next.body.trialConsumed, true);
+      assert.notEqual(next.body.searchId, first.body.searchId);
+      assert.deepEqual(next.body.matches.map(match => match.selectedScopeId), [OTHER + "-A"]);
+    } finally {
+      clientAddress = undefined;
+      delete process.env.PAPERLENS_UI_CANDIDATE_DIR;
+    }
+  });
+
 });

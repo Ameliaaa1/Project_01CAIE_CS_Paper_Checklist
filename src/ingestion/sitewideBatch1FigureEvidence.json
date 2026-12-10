@@ -1,0 +1,1864 @@
+[
+  {
+    "questionId": "0478-S24-QP-23-Q1",
+    "scopeId": "0478-S24-QP-23-Q1",
+    "page": 2,
+    "pdfSha256": "27c49939ea66a1a6163b754a75873147521e8ca4caf2fba14817820b06a94877",
+    "role": "figure",
+    "bindings": [
+      {
+        "index": 1,
+        "sha256": "c3b2756680c01bbd4f6b2416c0b20488f3613c8344d1dd4a416998b298e1f891"
+      }
+    ],
+    "bounds": [
+      181.8,
+      82,
+      286,
+      121
+    ],
+    "alt": "Printed flowchart symbol",
+    "minimumDrawings": 10,
+    "nativeLines": [],
+    "nativeDrawingIndexes": [
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "nativeDrawingsSha256": "74481632dd817b2c091ec3ad0ae2286853d3fd146eea47e08d0fb07cbad30d66"
+  },
+  {
+    "questionId": "0478-S24-QP-23-Q1",
+    "scopeId": "0478-S24-QP-23-Q1",
+    "page": 2,
+    "pdfSha256": "27c49939ea66a1a6163b754a75873147521e8ca4caf2fba14817820b06a94877",
+    "role": "choices",
+    "bindings": [
+      {
+        "index": 3,
+        "sha256": "a31e086fcee0b618c31e7d8e985066dbe58b169c78be6d301287789bbbb61921"
+      }
+    ],
+    "bounds": [
+      70,
+      126,
+      301,
+      238
+    ],
+    "choices": [
+      "A represents a subroutine.",
+      "B represents a decision.",
+      "C represents an input/output.",
+      "D represents a terminator."
+    ],
+    "nativeLines": [
+      {
+        "text": "A",
+        "bbox": [
+          72.288,
+          130.869,
+          82.881,
+          146.115
+        ]
+      },
+      {
+        "text": "represents a subroutine.",
+        "bbox": [
+          94.959,
+          130.913,
+          216.63,
+          145.554
+        ]
+      },
+      {
+        "text": "B",
+        "bbox": [
+          72.288,
+          159.877,
+          83.288,
+          175.123
+        ]
+      },
+      {
+        "text": "represents a decision.",
+        "bbox": [
+          94.959,
+          159.921,
+          205.619,
+          174.562
+        ]
+      },
+      {
+        "text": "C",
+        "bbox": [
+          72.288,
+          188.877,
+          83.288,
+          204.123
+        ]
+      },
+      {
+        "text": "represents an input/output.",
+        "bbox": [
+          94.959,
+          188.921,
+          228.873,
+          203.562
+        ]
+      },
+      {
+        "text": "D",
+        "bbox": [
+          72.288,
+          217.877,
+          83.288,
+          233.123
+        ]
+      },
+      {
+        "text": "represents a terminator.",
+        "bbox": [
+          94.959,
+          217.921,
+          214.185,
+          232.562
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "nativeDrawingsSha256": "61077b70153a8ac5081946500f3171747e6b5d1a43cd4da7c3d45a2f958fd412"
+  },
+  {
+    "questionId": "0478-W25-QP-12-Q6",
+    "scopeId": "0478-W25-QP-12-Q6-A",
+    "page": 7,
+    "pdfSha256": "6f5b0d0102c5296cee32b3677b79e5e3db9874903536b9961c800667abb7fe70",
+    "role": "figure",
+    "bindings": [
+      {
+        "index": 3,
+        "sha256": "7d33c9c78cbe691cd71fb778509c27696ec900973b0db094fefb675a99deaf06"
+      },
+      {
+        "index": 4,
+        "sha256": "d3c484193680e88eefc37a01532009d58d535d04323251ca240f6eaeccbe72fd"
+      }
+    ],
+    "bounds": [
+      175,
+      124,
+      436,
+      181
+    ],
+    "alt": "URL with the a, b and c brackets printed below the address",
+    "minimumDrawings": 13,
+    "nativeLines": [
+      {
+        "text": "https://www.cieclothes.com/index.html",
+        "bbox": [
+          178.504,
+          127.695,
+          431.074,
+          142.695
+        ]
+      },
+      {
+        "text": "a",
+        "bbox": [
+          191.404,
+          164.46,
+          199.744,
+          179.46
+        ]
+      },
+      {
+        "text": "b",
+        "bbox": [
+          287.824,
+          164.46,
+          296.164,
+          179.46
+        ]
+      },
+      {
+        "text": "c",
+        "bbox": [
+          394.414,
+          164.46,
+          401.914,
+          179.46
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "nativeDrawingsSha256": "0a30ceb0989635a413803650ac2331bb32d40898670afa6ea9abf8f9d87f4aad"
+  },
+  {
+    "questionId": "0478-W25-QP-12-Q6",
+    "scopeId": "0478-W25-QP-12-Q6-A",
+    "page": 7,
+    "pdfSha256": "6f5b0d0102c5296cee32b3677b79e5e3db9874903536b9961c800667abb7fe70",
+    "role": "url-answers",
+    "bindings": [
+      {
+        "index": 5,
+        "sha256": "a5659b7416a3e6476b27f54dc182971d6336f2ea958756a29e4887abd401198b"
+      }
+    ],
+    "bounds": [
+      88,
+      223,
+      508,
+      240
+    ],
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "nativeLines": [
+      {
+        "text": "a .....................................",
+        "bbox": [
+          90.648,
+          226.773,
+          212.968,
+          237.773
+        ]
+      },
+      {
+        "text": "c ................................",
+        "bbox": [
+          398.351,
+          226.773,
+          504.766,
+          237.773
+        ]
+      },
+      {
+        "text": "b ........................................",
+        "bbox": [
+          234.869,
+          226.773,
+          366.291,
+          237.773
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [],
+    "nativeDrawingsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "questionId": "9618-W23-QP-22-Q7",
+    "scopeId": "9618-W23-QP-22-Q7-A",
+    "page": 14,
+    "pdfSha256": "8e46de8183ecf792adf5dd86a42d8868952822bb56d349918b594a08d720f5f4",
+    "role": "replace-drawing",
+    "bindings": [
+      {
+        "index": 6,
+        "sha256": "014ad9549ffc3eff1c550443dfe1b8b8fe7c5331a28733d828db904d7511396e"
+      },
+      {
+        "index": 7,
+        "sha256": "8396a8dbaff23fec8cb4b83cf7fca470bbf9fcd84fdcdd5b5e1a8c5fc2f7b91f"
+      }
+    ],
+    "bounds": [
+      94,
+      307,
+      501,
+      683
+    ],
+    "label": "Complete the structure chart",
+    "minimumDrawings": 25,
+    "alt": "Structure chart with six module boxes, the printed Module-A label and diamond, and printed arrows",
+    "nativeLines": [
+      {
+        "text": "Module-A()",
+        "bbox": [
+          264.632,
+          325.955,
+          330.632,
+          344.666
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "nativeDrawingsSha256": "e7084fcfddc03a8765328102b62cbc54c3c036370d9f10c195b8cf70a9faccb2"
+  },
+  {
+    "questionId": "9618-W22-QP-32-Q8",
+    "scopeId": "9618-W22-QP-32-Q8-A",
+    "page": 7,
+    "pdfSha256": "16771c5c9910deb8f5d4691fed5df35a75d582016ae2ccd5a2b97733a75519dd",
+    "role": "replace-drawing",
+    "bindings": [
+      {
+        "index": 2,
+        "sha256": "785e19139560d21c75a399f216f63cdf65ba4c2e3ca38024406e74867ee91373"
+      },
+      {
+        "index": 3,
+        "sha256": "8b4f8c883c85a989199070da8238e9d6135567db5f4d43c6da0ec55355bfb5f3"
+      },
+      {
+        "index": 4,
+        "sha256": "517bcb50d03e42abee5e76a1b40e5e85172b3d2daf60fa68ac2981ff03c1a3fd"
+      }
+    ],
+    "bounds": [
+      54,
+      84,
+      542,
+      430.5
+    ],
+    "label": "Draw the SR flip-flop circuit",
+    "minimumDrawings": 7,
+    "alt": "Printed SR flip-flop drawing scaffold with two input label lines on the left and Q outputs on the right",
+    "fields": [
+      {
+        "sourceIndex": 3,
+        "label": "Top input label",
+        "bounds": [
+          56,
+          139,
+          107,
+          157
+        ],
+        "draftKind": "line"
+      },
+      {
+        "sourceIndex": 4,
+        "label": "Bottom input label",
+        "bounds": [
+          56,
+          377,
+          107,
+          395
+        ],
+        "draftKind": "line"
+      }
+    ],
+    "nativeLines": [
+      {
+        "text": ".................",
+        "bbox": [
+          57.828,
+          141.108,
+          109.814,
+          155.749
+        ]
+      },
+      {
+        "text": "Q",
+        "bbox": [
+          520.675,
+          180.499,
+          529.233,
+          195.745
+        ]
+      },
+      {
+        "text": "Q¯",
+        "bbox": [
+          520.677,
+          318.498,
+          529.235,
+          335.229
+        ]
+      },
+      {
+        "text": ".................",
+        "bbox": [
+          57.828,
+          378.693,
+          109.814,
+          393.334
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "nativeDrawingsSha256": "d413de1a3ffa26f1ea43cd29710a3cf57f102ac4dc363442e93f577c76efed55"
+  },
+  {
+    "questionId": "0478-S19-QP-11-Q2",
+    "scopeId": "0478-S19-QP-11-Q2-A",
+    "page": 3,
+    "pdfSha256": "db65ea1db0c868e942b7b36be1e2dafdee1190c24475ec550c9ee9102916799d",
+    "role": "append-drawing",
+    "bindings": [
+      {
+        "index": 6,
+        "sha256": "2f72b6a289c2dc54805958f190a3561e0f99c05708a1f7bd75638e27e2666488"
+      }
+    ],
+    "bounds": [
+      228,
+      193,
+      368,
+      283
+    ],
+    "label": "Draw the single logic gate",
+    "minimumDrawings": 1,
+    "nativeLines": [],
+    "nativeDrawingIndexes": [
+      0
+    ],
+    "nativeDrawingsSha256": "ab96821ead4fe34be8fd14e7f6e730fb034fd723748de760dc81f4a9932f1157"
+  },
+  {
+    "questionId": "0478-S19-QP-11-Q2",
+    "scopeId": "0478-S19-QP-11-Q2-B",
+    "page": 3,
+    "pdfSha256": "db65ea1db0c868e942b7b36be1e2dafdee1190c24475ec550c9ee9102916799d",
+    "role": "append-drawing",
+    "bindings": [
+      {
+        "index": 10,
+        "sha256": "d63403c4d41d9c28caf15bd8af397e2b875459ec0094d2c8048d033ea2d5accb"
+      }
+    ],
+    "bounds": [
+      228,
+      362,
+      368,
+      452
+    ],
+    "label": "Draw the single logic gate",
+    "minimumDrawings": 1,
+    "nativeLines": [],
+    "nativeDrawingIndexes": [
+      1
+    ],
+    "nativeDrawingsSha256": "dad48e8e6d50254916aa0729ab4dbab8b5d8e7f2cf8c3586cd7f196fe4091a33"
+  },
+  {
+    "questionId": "0478-S19-QP-11-Q2",
+    "scopeId": "0478-S19-QP-11-Q2-C",
+    "page": 3,
+    "pdfSha256": "db65ea1db0c868e942b7b36be1e2dafdee1190c24475ec550c9ee9102916799d",
+    "role": "append-drawing",
+    "bindings": [
+      {
+        "index": 14,
+        "sha256": "45da365a392729d9371b32a7f8c659efe3f0e1a7d887c222408df8f647c40a76"
+      }
+    ],
+    "bounds": [
+      228,
+      531,
+      368,
+      621
+    ],
+    "label": "Draw the single logic gate",
+    "minimumDrawings": 1,
+    "nativeLines": [],
+    "nativeDrawingIndexes": [
+      2
+    ],
+    "nativeDrawingsSha256": "adb24b9a76122b25d70e428162a18030ca142d2f59953c345d7e9fc292bc3493"
+  },
+  {
+    "questionId": "0478-W21-QP-11-Q10",
+    "scopeId": "0478-W21-QP-11-Q10-B",
+    "page": 10,
+    "pdfSha256": "4ac43c273823013e7c40b98204bb699c6282a54487ae94a96404e6da70e14ee0",
+    "role": "name-and-drawing",
+    "bindings": [
+      {
+        "index": 8,
+        "sha256": "74e30131d0acfa8af77c06e1ffddc558625c77012ce8176247b78d42c432ce4b"
+      }
+    ],
+    "bounds": [
+      415,
+      673,
+      548,
+      768
+    ],
+    "label": "Draw the logic gate symbol",
+    "minimumDrawings": 1,
+    "nativeLines": [],
+    "nativeDrawingIndexes": [
+      10
+    ],
+    "nativeDrawingsSha256": "5d2cc0e191100c744d2667fe591ed2346c932d267696bcf7964fdfe111000c8f"
+  },
+  {
+    "questionId": "0478-S25-QP-22-Q8",
+    "scopeId": "0478-S25-QP-22-Q8-A",
+    "page": 10,
+    "pdfSha256": "ad07069053223d438fbca7e0b94a8b59cd412000afd2547327f3671630a56acc",
+    "role": "append-drawing",
+    "bindings": [
+      {
+        "index": 2,
+        "sha256": "ac66dc08954e5bd11828e51eef245952e0a90adca84cfc70b9aa83f33f98d129"
+      }
+    ],
+    "bounds": [
+      93,
+      111,
+      251,
+      240
+    ],
+    "label": "Draw the XOR logic gate symbol",
+    "minimumDrawings": 1,
+    "nativeLines": [],
+    "nativeDrawingIndexes": [
+      0
+    ],
+    "nativeDrawingsSha256": "bd3b66f42109cb5ce1aa5e866e11790653cce0586bface8447c0d57f1adb26b9"
+  },
+  {
+    "questionId": "0478-S25-QP-23-Q7",
+    "scopeId": "0478-S25-QP-23-Q7-A",
+    "page": 10,
+    "pdfSha256": "36be017d37e85d983e6f933302954abeabba9437eb0983c1c97b40e3a0981a20",
+    "role": "append-drawing",
+    "bindings": [
+      {
+        "index": 2,
+        "sha256": "c5745918ae519a45b3202703fd9c1fc9b62e9b5763b93d8b5e13dcfdd764f07d"
+      }
+    ],
+    "bounds": [
+      93,
+      111,
+      228,
+      207
+    ],
+    "label": "Draw the NOR logic gate symbol",
+    "minimumDrawings": 1,
+    "nativeLines": [],
+    "nativeDrawingIndexes": [
+      0
+    ],
+    "nativeDrawingsSha256": "2cddbe28c5af2a548db0a7f7a4a02e6fc1f0a2c2ca6cc9ee82992445c75262d0"
+  },
+  {
+    "questionId": "0478-W25-QP-21-Q4",
+    "scopeId": "0478-W25-QP-21-Q4-D",
+    "page": 4,
+    "pdfSha256": "a4ab060e7a150dab44005fdd79a5ef15c47987694095e9666669f5f707e844c9",
+    "role": "split-captions",
+    "bindings": [
+      {
+        "index": 38,
+        "sha256": "f1fdd18e2e4b5290b1bf82f00afbb0ba7eb2c023e2436fffdb0c2b4159ddf0d3"
+      }
+    ],
+    "bounds": [
+      93,
+      650,
+      183,
+      740
+    ],
+    "label": "Draw the NAND logic gate symbol",
+    "minimumDrawings": 1,
+    "nativeLines": [],
+    "nativeDrawingIndexes": [
+      85
+    ],
+    "nativeDrawingsSha256": "2cd0ecfe0594e6741364bdad1834b79c44ed4164c4b51e60a539b0dd59ab650b"
+  },
+  {
+    "questionId": "9618-W21-QP-11-Q3",
+    "scopeId": "9618-W21-QP-11-Q3-C",
+    "page": 5,
+    "pdfSha256": "69922d70a5e16ed0716a3e741e4addf2e2723da05d47f03ac9288705aac799f9",
+    "role": "gate-name",
+    "bindings": [
+      {
+        "index": 13,
+        "sha256": "4d6b519e0d4e407c417b6e56d297a840d7e8f728baa0e4ed194211c352120087"
+      }
+    ],
+    "bounds": [
+      93,
+      98,
+      290,
+      119
+    ],
+    "labels": [
+      "Logic gate"
+    ],
+    "nativeLines": [
+      {
+        "text": "Logic gate: ………………………………",
+        "bbox": [
+          94.959,
+          100.028,
+          288.079,
+          115.78
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [],
+    "nativeDrawingsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "questionId": "9618-W21-QP-11-Q3",
+    "scopeId": "9618-W21-QP-11-Q3-C",
+    "page": 5,
+    "pdfSha256": "69922d70a5e16ed0716a3e741e4addf2e2723da05d47f03ac9288705aac799f9",
+    "role": "append-drawing",
+    "bindings": [
+      {
+        "index": 14,
+        "sha256": "0eb26c76f03ca5804ffe4de63531fe1e7127287a5dd64e77f9fb85a5c552f785"
+      }
+    ],
+    "bounds": [
+      143,
+      119,
+      370,
+      186
+    ],
+    "label": "Draw the logic gate symbol",
+    "minimumDrawings": 0,
+    "nativeLines": [],
+    "nativeDrawingIndexes": [],
+    "nativeDrawingsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "questionId": "9618-W21-QP-13-Q3",
+    "scopeId": "9618-W21-QP-13-Q3-C",
+    "page": 5,
+    "pdfSha256": "40ba3b0ec189a43aef2253b9331d037547751aa77a671f175bb41cb1d8ad3584",
+    "role": "gate-name",
+    "bindings": [
+      {
+        "index": 13,
+        "sha256": "f709e1a22ffbc92b1c09b80ad5dabdd6c570e64fd8532ef62bc41b7790644e6a"
+      }
+    ],
+    "bounds": [
+      93,
+      98,
+      290,
+      119
+    ],
+    "labels": [
+      "Logic gate"
+    ],
+    "nativeLines": [
+      {
+        "text": "Logic gate: ………………………………",
+        "bbox": [
+          94.959,
+          100.028,
+          288.079,
+          115.78
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [],
+    "nativeDrawingsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "questionId": "9618-W21-QP-13-Q3",
+    "scopeId": "9618-W21-QP-13-Q3-C",
+    "page": 5,
+    "pdfSha256": "40ba3b0ec189a43aef2253b9331d037547751aa77a671f175bb41cb1d8ad3584",
+    "role": "append-drawing",
+    "bindings": [
+      {
+        "index": 14,
+        "sha256": "a8dbf953c2116b6e378b97b7908fb545c676f06f80e856e53312ab27c60b1802"
+      }
+    ],
+    "bounds": [
+      143,
+      119,
+      370,
+      186
+    ],
+    "label": "Draw the logic gate symbol",
+    "minimumDrawings": 0,
+    "nativeLines": [],
+    "nativeDrawingIndexes": [],
+    "nativeDrawingsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "questionId": "9618-W21-QP-31-Q9",
+    "scopeId": "9618-W21-QP-31-Q9-A-I",
+    "page": 11,
+    "pdfSha256": "4c5bb33485a256b019d6c5f0184e5dfa65d0c666697cca21176f23a50c4a4614",
+    "role": "figure",
+    "bindings": [
+      {
+        "index": 2,
+        "sha256": "262e652b442827139311d331f2e0725f2d1bb4dfc7a0eedb1bc84058c6517d33"
+      },
+      {
+        "index": 3,
+        "sha256": "e4bf01e9a5a82884f1155daa78a8b43c009c3e2f4fe0d3737e96d3ecd484b127"
+      },
+      {
+        "index": 4,
+        "sha256": "eb99f0e1ab863515f864cfb448baff8158d894cbf30aa913891cce7e21d0b16b"
+      }
+    ],
+    "bounds": [
+      73,
+      78,
+      521,
+      313
+    ],
+    "alt": "Artificial neural network with the input, three hidden, and output layer labels",
+    "minimumDrawings": 35,
+    "nativeLines": [
+      {
+        "text": "Input",
+        "bbox": [
+          100.389,
+          248.321,
+          124.853,
+          262.962
+        ]
+      },
+      {
+        "text": "Layer",
+        "bbox": [
+          98.86,
+          261.521,
+          126.371,
+          276.162
+        ]
+      },
+      {
+        "text": "Hidden",
+        "bbox": [
+          186.453,
+          271.058,
+          221.301,
+          285.699
+        ]
+      },
+      {
+        "text": "Layer 1",
+        "bbox": [
+          185.54,
+          284.258,
+          222.225,
+          298.899
+        ]
+      },
+      {
+        "text": "Hidden",
+        "bbox": [
+          279.018,
+          282.421,
+          313.866,
+          297.062
+        ]
+      },
+      {
+        "text": "Layer 2",
+        "bbox": [
+          278.105,
+          295.621,
+          314.79,
+          310.262
+        ]
+      },
+      {
+        "text": "Hidden",
+        "bbox": [
+          371.583,
+          271.058,
+          406.431,
+          285.699
+        ]
+      },
+      {
+        "text": "Layer 3",
+        "bbox": [
+          370.67,
+          284.258,
+          407.355,
+          298.899
+        ]
+      },
+      {
+        "text": "Output",
+        "bbox": [
+          463.774,
+          215.255,
+          496.796,
+          229.896
+        ]
+      },
+      {
+        "text": "Layer",
+        "bbox": [
+          466.524,
+          228.455,
+          494.035,
+          243.096
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94
+    ],
+    "nativeDrawingsSha256": "4b3496f894eaff599431348d6d52498c6617463361712818191b2c66d529a9e1"
+  },
+  {
+    "questionId": "9618-W21-QP-32-Q9",
+    "scopeId": "9618-W21-QP-32-Q9-A-I",
+    "page": 11,
+    "pdfSha256": "62e4197f425687a37eaaa42b4c3b352d4f7283487926daae63db22eb562c44eb",
+    "role": "figure",
+    "bindings": [
+      {
+        "index": 2,
+        "sha256": "e8dde0ecc7eab45297e54f7948b6674ec45dee7cf0f1fde0788758c6ba7aaed1"
+      },
+      {
+        "index": 3,
+        "sha256": "11ac3a58a7d51bb339b1d8b62579377aedebc556048ea4ed20805848f625dfd1"
+      },
+      {
+        "index": 4,
+        "sha256": "cb0373ed140e0165b12fb1d58ecd467d4ee8d4ade867ce4c4a867c54a36b6149"
+      }
+    ],
+    "bounds": [
+      73,
+      78,
+      521,
+      313
+    ],
+    "alt": "Artificial neural network with the input, three hidden, and output layer labels",
+    "minimumDrawings": 35,
+    "nativeLines": [
+      {
+        "text": "Input",
+        "bbox": [
+          100.389,
+          248.321,
+          124.853,
+          262.962
+        ]
+      },
+      {
+        "text": "Layer",
+        "bbox": [
+          98.86,
+          261.521,
+          126.371,
+          276.162
+        ]
+      },
+      {
+        "text": "Hidden",
+        "bbox": [
+          186.453,
+          271.058,
+          221.301,
+          285.699
+        ]
+      },
+      {
+        "text": "Layer 1",
+        "bbox": [
+          185.54,
+          284.258,
+          222.225,
+          298.899
+        ]
+      },
+      {
+        "text": "Hidden",
+        "bbox": [
+          279.018,
+          282.421,
+          313.866,
+          297.062
+        ]
+      },
+      {
+        "text": "Layer 2",
+        "bbox": [
+          278.105,
+          295.621,
+          314.79,
+          310.262
+        ]
+      },
+      {
+        "text": "Hidden",
+        "bbox": [
+          371.583,
+          271.058,
+          406.431,
+          285.699
+        ]
+      },
+      {
+        "text": "Layer 3",
+        "bbox": [
+          370.67,
+          284.258,
+          407.355,
+          298.899
+        ]
+      },
+      {
+        "text": "Output",
+        "bbox": [
+          463.774,
+          215.255,
+          496.796,
+          229.896
+        ]
+      },
+      {
+        "text": "Layer",
+        "bbox": [
+          466.524,
+          228.455,
+          494.035,
+          243.096
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94
+    ],
+    "nativeDrawingsSha256": "4b3496f894eaff599431348d6d52498c6617463361712818191b2c66d529a9e1"
+  },
+  {
+    "questionId": "9618-W24-QP-31-Q11",
+    "scopeId": "9618-W24-QP-31-Q11-A",
+    "page": 12,
+    "pdfSha256": "2679dc897568988e4a63a1679900e353a0e8484a5589d5a8944be3c6c50d3c19",
+    "role": "figure",
+    "bindings": [
+      {
+        "index": 6,
+        "sha256": "6c4c099ec2eff41ed648e729f1796f16b355d000c906f0ecfd6a6a158211c94b"
+      },
+      {
+        "index": 7,
+        "sha256": "241463df918b019a5a594d3bb8eeda09efe5e6c29ecafade64b22bbcdb5ed0af"
+      },
+      {
+        "index": 8,
+        "sha256": "58d17796083df71cec96e4d7f90662542f558be1456579822f1d6679720eca23"
+      }
+    ],
+    "bounds": [
+      92,
+      382,
+      435,
+      568.8
+    ],
+    "alt": "Linked-list fields showing RootPtr, LeftPtr, Data and RightPtr",
+    "minimumDrawings": 13,
+    "nativeLines": [
+      {
+        "text": "RootPtr",
+        "bbox": [
+          198.122,
+          386.811,
+          244.322,
+          397.811
+        ]
+      },
+      {
+        "text": "LeftPtr",
+        "bbox": [
+          249.382,
+          445.969,
+          295.582,
+          456.969
+        ]
+      },
+      {
+        "text": "RightPtr",
+        "bbox": [
+          363.694,
+          445.969,
+          416.494,
+          456.969
+        ]
+      },
+      {
+        "text": "Data",
+        "bbox": [
+          318.088,
+          445.969,
+          344.488,
+          456.969
+        ]
+      },
+      {
+        "text": "Red",
+        "bbox": [
+          321.388,
+          464.372,
+          341.188,
+          475.372
+        ]
+      },
+      {
+        "text": "Green",
+        "bbox": [
+          224.896,
+          506.704,
+          257.896,
+          517.704
+        ]
+      },
+      {
+        "text": "Blue",
+        "bbox": [
+          136.852,
+          551.2,
+          163.252,
+          562.2
+        ]
+      },
+      {
+        "text": "–1",
+        "bbox": [
+          100.541,
+          551.2,
+          113.741,
+          562.2
+        ]
+      },
+      {
+        "text": "–1",
+        "bbox": [
+          187.21,
+          551.2,
+          200.41,
+          562.2
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "nativeDrawingsSha256": "be2b5e704c13e2745fc2d9ab415808e528d98544bfe9358c42809f25ead5d20c"
+  },
+  {
+    "questionId": "9618-W24-QP-33-Q11",
+    "scopeId": "9618-W24-QP-33-Q11-A",
+    "page": 12,
+    "pdfSha256": "21da638061df7ce980892f94c35498a143b43cff6aedfb35c5024d133fe25a14",
+    "role": "figure",
+    "bindings": [
+      {
+        "index": 6,
+        "sha256": "0a4034e8bda0dca96f366d6fd9bcbfc0c732ba54365ba765eb5dcb7f718c7a9c"
+      },
+      {
+        "index": 7,
+        "sha256": "a9dbf1fea49cfe43d046baf150c4e4561856496f930feb7c6ef213c568f0cabe"
+      },
+      {
+        "index": 8,
+        "sha256": "5ed75b6ce97ec4defc54fb5179139bfb350d968266e53c85d7e599f4db01c6c4"
+      }
+    ],
+    "bounds": [
+      92,
+      382,
+      435,
+      568.8
+    ],
+    "alt": "Linked-list fields showing RootPtr, LeftPtr, Data and RightPtr",
+    "minimumDrawings": 13,
+    "nativeLines": [
+      {
+        "text": "RootPtr",
+        "bbox": [
+          198.122,
+          386.811,
+          244.322,
+          397.811
+        ]
+      },
+      {
+        "text": "LeftPtr",
+        "bbox": [
+          249.382,
+          445.969,
+          295.582,
+          456.969
+        ]
+      },
+      {
+        "text": "RightPtr",
+        "bbox": [
+          363.694,
+          445.969,
+          416.494,
+          456.969
+        ]
+      },
+      {
+        "text": "Data",
+        "bbox": [
+          318.088,
+          445.969,
+          344.488,
+          456.969
+        ]
+      },
+      {
+        "text": "Red",
+        "bbox": [
+          321.388,
+          464.372,
+          341.188,
+          475.372
+        ]
+      },
+      {
+        "text": "Green",
+        "bbox": [
+          224.896,
+          506.704,
+          257.896,
+          517.704
+        ]
+      },
+      {
+        "text": "Blue",
+        "bbox": [
+          136.852,
+          551.2,
+          163.252,
+          562.2
+        ]
+      },
+      {
+        "text": "–1",
+        "bbox": [
+          100.541,
+          551.2,
+          113.741,
+          562.2
+        ]
+      },
+      {
+        "text": "–1",
+        "bbox": [
+          187.21,
+          551.2,
+          200.41,
+          562.2
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "nativeDrawingsSha256": "be2b5e704c13e2745fc2d9ab415808e528d98544bfe9358c42809f25ead5d20c"
+  },
+  {
+    "questionId": "9618-S22-QP-32-Q6",
+    "scopeId": "9618-S22-QP-32-Q6",
+    "page": 9,
+    "pdfSha256": "ddd5b51cf1b262303f6dbb0c6f58dd8c41484ca91a7446e26fc17345105d7071",
+    "role": "figure",
+    "bindings": [
+      {
+        "index": 1,
+        "sha256": "15fe7325e593affb067f00dc73b3956c58a97429473ba6ea9f846255adffa060"
+      },
+      {
+        "index": 2,
+        "sha256": "3014a604ae658f80c1275877b853a4445a653d01323aa2836c6ffd2f279750c0"
+      }
+    ],
+    "bounds": [
+      217,
+      81,
+      377,
+      189
+    ],
+    "alt": "Logic circuit with printed inputs A and B and outputs E and F",
+    "minimumDrawings": 12,
+    "nativeLines": [
+      {
+        "text": "A",
+        "bbox": [
+          221.586,
+          86.165,
+          229.528,
+          101.411
+        ]
+      },
+      {
+        "text": "B",
+        "bbox": [
+          221.586,
+          118.164,
+          229.528,
+          133.41
+        ]
+      },
+      {
+        "text": "E",
+        "bbox": [
+          366.335,
+          93.909,
+          373.672,
+          109.155
+        ]
+      },
+      {
+        "text": "F",
+        "bbox": [
+          366.336,
+          158.788,
+          373.057,
+          174.034
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "nativeDrawingsSha256": "52e9819dff6f4cc31849b14e17d12eaeeb11ddf22a62f49b8263f1cedb2a198c"
+  },
+  {
+    "questionId": "0478-S21-QP-13-Q8",
+    "scopeId": "0478-S21-QP-13-Q8",
+    "page": 10,
+    "pdfSha256": "f30ad6c11d17b6e7a2ef76ea70be5fae74b28050745aabcf11b895efbe048f59",
+    "role": "figure",
+    "bindings": [
+      {
+        "index": 1,
+        "sha256": "58e6979b1c508d92f0ed14cebddb0c3711db17d26edc67e61abc71b6d81be55f"
+      },
+      {
+        "index": 2,
+        "sha256": "b2fcb07534fddbe72661ba9e95fde4e356beec612b66357a3eb7bd19d050c0e4"
+      }
+    ],
+    "bounds": [
+      79,
+      82,
+      519,
+      317
+    ],
+    "alt": "Printed logic circuit with inputs A, B and C and output X",
+    "minimumDrawings": 10,
+    "nativeLines": [
+      {
+        "text": "A",
+        "bbox": [
+          95.744,
+          86.166,
+          103.686,
+          101.412
+        ]
+      },
+      {
+        "text": "B",
+        "bbox": [
+          95.337,
+          196.881,
+          103.279,
+          212.127
+        ]
+      },
+      {
+        "text": "C",
+        "bbox": [
+          95.337,
+          289.501,
+          103.279,
+          304.747
+        ]
+      },
+      {
+        "text": "X",
+        "bbox": [
+          492.602,
+          175.112,
+          499.939,
+          190.358
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "nativeDrawingsSha256": "3f0558108dfad3d64515a13c85c45bbdc16fcd6b1f64960a7979e5d45780571c"
+  },
+  {
+    "questionId": "9618-S25-QP-33-Q9",
+    "scopeId": "9618-S25-QP-33-Q9-C",
+    "page": 11,
+    "pdfSha256": "137f265e230d601b039f2be2fa996b93b3ae703e8c6e23b6387b5400d0c3a086",
+    "role": "replace-drawing",
+    "bindings": [
+      {
+        "index": 18,
+        "sha256": "25aa28d17ad64f16b7a41e46133e841e2a289ddba77ba2880325a0e56d799a20"
+      },
+      {
+        "index": 19,
+        "sha256": "31617e34cc6c43d26569bc9306d5e2a95399a3cae0eb121356de7592bd147987"
+      },
+      {
+        "index": 20,
+        "sha256": "f81190dacc22b14e5b1472118cfb56d1a9424a91ec18bdd13ef0176a495c8ea4"
+      },
+      {
+        "index": 21,
+        "sha256": "2c750d74ee90b4c0eaa7dda89816d03102e264de80ba63e8e85501191edbc449"
+      }
+    ],
+    "bounds": [
+      73,
+      343,
+      534,
+      496
+    ],
+    "label": "Complete the passcode syntax diagram",
+    "minimumDrawings": 24,
+    "alt": "Printed passcode syntax diagram containing upper, lower and digit paths",
+    "nativeLines": [
+      {
+        "text": "passcode",
+        "bbox": [
+          78.351,
+          411.138,
+          125.442,
+          422.138
+        ]
+      },
+      {
+        "text": "upper",
+        "bbox": [
+          157.746,
+          419.096,
+          185.884,
+          430.096
+        ]
+      },
+      {
+        "text": "lower",
+        "bbox": [
+          256.515,
+          384.215,
+          282.805,
+          395.215
+        ]
+      },
+      {
+        "text": "digit",
+        "bbox": [
+          259.617,
+          419.998,
+          279.791,
+          430.998
+        ]
+      },
+      {
+        "text": "lower",
+        "bbox": [
+          355.081,
+          384.22,
+          381.371,
+          395.22
+        ]
+      },
+      {
+        "text": "digit",
+        "bbox": [
+          358.183,
+          420.003,
+          378.357,
+          431.003
+        ]
+      },
+      {
+        "text": "digit",
+        "bbox": [
+          450.641,
+          419.999,
+          470.815,
+          430.999
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "nativeDrawingsSha256": "da5117a08bae45fce5f56bb3d6b9871471e1258b8d3387b86584492563a7a7aa"
+  },
+  {
+    "questionId": "0478-W19-QP-23-Q6",
+    "scopeId": "0478-W19-QP-23-Q6",
+    "page": 11,
+    "pdfSha256": "b4bfdd54c8541849d2c268d9a1d853b1d674313e76b443434877b6c375f050c0",
+    "role": "replace-drawing",
+    "bindings": [
+      {
+        "index": 1,
+        "sha256": "d351e7a3355fabdb63d4e707da219989068e7b8e7a6685004fd4306487ca1cc4"
+      },
+      {
+        "index": 2,
+        "sha256": "0199aa5bb2df86a81e56ff74e12281d8cc7811aab67a43712da8b612eb37316a"
+      }
+    ],
+    "bounds": [
+      69,
+      86,
+      526,
+      658
+    ],
+    "label": "Draw and describe four flowchart symbols",
+    "minimumDrawings": 25,
+    "alt": "Four-row worksheet with a Flowchart symbol column and a Description of use column",
+    "fields": [
+      {
+        "label": "Description of use 1",
+        "suffix": "description-1",
+        "draftKind": "blank",
+        "bounds": [
+          302,
+          116.04,
+          518,
+          242.1
+        ],
+        "multiline": true
+      },
+      {
+        "label": "Description of use 2",
+        "suffix": "description-2",
+        "draftKind": "blank",
+        "bounds": [
+          302,
+          252.1,
+          518,
+          378.16
+        ],
+        "multiline": true
+      },
+      {
+        "label": "Description of use 3",
+        "suffix": "description-3",
+        "draftKind": "blank",
+        "bounds": [
+          302,
+          388.16,
+          518,
+          514.23
+        ],
+        "multiline": true
+      },
+      {
+        "label": "Description of use 4",
+        "suffix": "description-4",
+        "draftKind": "blank",
+        "bounds": [
+          302,
+          524.23,
+          518,
+          650.288
+        ],
+        "multiline": true
+      }
+    ],
+    "nativeLines": [
+      {
+        "text": "Flowchart symbol",
+        "bbox": [
+          138.33,
+          91.2,
+          231.852,
+          109.24
+        ]
+      },
+      {
+        "text": "Description of use",
+        "bbox": [
+          362.18,
+          91.2,
+          461.202,
+          109.24
+        ]
+      }
+    ],
+    "nativeDrawingIndexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "nativeDrawingsSha256": "25f74f0c957f16ae25908dccb5357a8bfe0de95736156191aec7bce9134d2319"
+  }
+]

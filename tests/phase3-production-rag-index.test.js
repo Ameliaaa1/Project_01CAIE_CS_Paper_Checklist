@@ -82,6 +82,7 @@ async function fixture(t) {
     };
     const leaves = withdrawn ? [] : scopes.map(scope => ({
       questionId: scope.questionId, printedReference: "(a)", marks: 2, physicalPages: [2], markScheme: scope,
+      ...(index === 1 && { prompt: scope.questionId.endsWith("-0") ? "Explain network routing." : "Use a binary search." }),
     }));
     written.push({
       contractVersion: "RAG-RETRIEVAL-RECORD-1.0",
@@ -183,6 +184,14 @@ test("production index persists real local vectors and exact records and reuses 
     filters: { syllabusIds: ["caie-as-a-level-9618"], paperNumbers: [3] },
   });
   assert.equal(hits[0].summary.identity.questionId, "Q-1");
+  const chapter = [{ questionId: "Q-1", scopeId: "Q-1-0" }];
+  assert.equal(index.getSectionQuestion(chapter, "Q-1", "network routing").scopeId, "Q-1-0");
+  assert.equal(index.getSectionQuestion(chapter, "Q-1-1", "binary search"), null);
+  assert.deepEqual(index.searchSectionDiscovery("binary search", { sectionRows: chapter }).matches, [],
+    "a shared root and an unmapped sibling cannot supply chapter search evidence");
+  assert.deepEqual(index.searchSectionDiscovery("network routing", { sectionRows: chapter }).matches.map(hit => hit.scopeId), ["Q-1-0"]);
+  const bothLeaves = [...chapter, { questionId: "Q-1", scopeId: "Q-1-1" }];
+  assert.deepEqual(index.searchSectionDiscovery("binary search", { sectionRows: bothLeaves }).matches.map(hit => hit.scopeId), ["Q-1-1"]);
   const local = buildHybridRetriever(written);
   const query = "computer science sample";
   for (const algorithm of ["bm25", "vector", "hybrid"]) {
@@ -237,6 +246,47 @@ test("Finder requires evidence for a multiword topic and accepts attested inflec
     assert.deepEqual(new Set(ids(index.discover(query))), new Set(["gate", "gates"]));
   }
   assert(index.search("binary search").some(hit => hit.questionId === "only-search"));
+});
+
+test("Finder accepts verified alias groups, compounds and bounded OOV edits", () => {
+  const record = (questionId, questionText, markSchemeText = "") => ({
+    identity: { questionId },
+    content: { questionText, markSchemeText, subQuestionStructure: [{ marks: 1 }] },
+  });
+  const index = buildHybridRetriever([
+    record("karnaugh", "Complete the Karnaugh map."),
+    record("short-k-map", "Draw two loops in the K-map."),
+    record("mind-map", "Create a mind map. Name the symbol K."),
+    record("separate-map", "Draw a map of Karnaugh's school."),
+    record("flip-flop", "Describe the flip-flop circuit."),
+    record("truth-table", "Complete the truth table."),
+    record("pseudo-code", "Write pseudocode."),
+    record("split-code", "Give pseudo-code."),
+    record("complement", "Use two’s complement."),
+    record("dual-core", "Describe the dual-core processor."),
+    record("unrelated-pair", "Describe core functions and dual power."),
+    record("checksum", "Explain the checksum."),
+    record("source-phrase", "Explain the drawing below.", "Showing a dual core processor."),
+  ]);
+  const ids = query => new Set(index.discover(query).hits.map(hit => hit.questionId));
+  for (const query of ["kmap", "k-map", "k map", "k-mao", "Karnaugh map"]) {
+    assert.deepEqual(ids(query), new Set(["karnaugh", "short-k-map"]), query);
+  }
+  for (const [query, expected] of [
+    ["flipflop", ["flip-flop"]], ["truthtable", ["truth-table"]],
+    ["pseudo-code", ["pseudo-code", "split-code"]], ["psuedocode", ["pseudo-code", "split-code"]],
+    ["twos complement", ["complement"]], ["2s complement", ["complement"]],
+    ["dualcore", ["dual-core", "source-phrase"]], ["check-sum", ["checksum"]],
+  ]) {
+    assert.deepEqual(ids(query), new Set(expected), query);
+  }
+  assert(ids("karnaug").has("karnaugh"));
+  for (const query of ["", "zz-no-such-study-topic-418", "karnuxxxxxx", "xqzzvcalculator"]) {
+    assert.equal(index.discover(query).queryRecognized, false, query);
+    assert.equal(ids(query).size, 0, query);
+  }
+  assert.deepEqual(ids("mind"), new Set(["mind-map"]), "an exact word needs no correction");
+  assert.equal(index.search("dualcore").length, 0, "benchmark search uses the original vocabulary");
 });
 
 test("Finder places distinctively supported three-term topics ahead of weaker overlap", () => {
@@ -355,4 +405,60 @@ test("deployment prebuild CLI fails a Git-only checkout missing its index", asyn
   const ready = run();
   assert.equal(ready.status, 0, ready.stderr);
   assert.equal(JSON.parse(ready.stdout).status, "PASS_PRODUCTION_DEPLOYMENT_BUNDLE_PREFLIGHT");
+});
+
+test("special presentation is exact-byte bound and substitutes only source-local display items", async t => {
+  const { FORMAT, applyPatches, flowDigest, loadSpecialQuestionOverlay, overlaySources } =
+    require("../src/retrieval/specialQuestionOverlay");
+  const directory = await mkdtemp(path.join(await require("node:fs/promises").realpath(tmpdir()), "paperlens-special-test-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const questionId = "0478-M23-QP-12-Q5";
+  const scopeId = questionId + "-B-I";
+  const other = questionId + "-B-II";
+  const paperHash = "b".repeat(64);
+  const flow = { preRelease: [], question: [
+    { type: "heading", leafId: scopeId, label: "(b)(i)", page: 9, marks: 3 },
+    { type: "text", leafId: scopeId, text: "Serial data transmission", page: 9 },
+    { type: "response", leafId: scopeId, responseType: "answer_line", page: 9 },
+    { type: "text", leafId: other, text: "Next part", page: 9 },
+  ] };
+  const record = { identity: { questionId }, sourceReferences: { questionPaper: { fileHash: paperHash } },
+    content: { subQuestionStructure: [{ questionId, physicalPages: [9], semanticNodes: [], renderedFlow: flow },
+      { questionId: scopeId, physicalPages: [9] }, { questionId: other, physicalPages: [9] }] } };
+  const index = { manifest: { source: { phase2BaselineSha256: "c".repeat(64), retrievalRecordsSha256: "d".repeat(64) } },
+    getQuestion: id => id === questionId ? { questionId, record } : null };
+  const cropSha256 = digest(PNG);
+  const crop = "crops/" + cropSha256 + ".png";
+  const nodeId = questionId + "::FIGURE::demo";
+  const figure = { type: "figure", leafId: scopeId, page: 9, nodeId };
+  const node = { nodeId, ownerQuestionId: scopeId, sourcePageNumbers: [9], visualAsset: crop, assetSha256: cropSha256 };
+  const patch = { scopeId, page: 9, at: 1, remove: [1], items: [figure], structures: [node] };
+  const row = { questionId, pdfSha256: paperHash, baseFlowSha256: flowDigest(flow), patches: [patch] };
+
+  assert.throws(() => applyPatches(record, flow, { ...row, pdfSha256: "e".repeat(64) }), /PDF changed/);
+  for (const position of [0, 2, 3]) {
+    const changed = { ...row, patches: [{ ...patch, at: position, remove: [position] }] };
+    assert.throws(() => applyPatches(record, flow, changed), /protected source position/);
+  }
+
+  const patches = Buffer.from(JSON.stringify([row]));
+  const manifest = Buffer.from(JSON.stringify({ format: FORMAT, source: overlaySources(index),
+    questionCount: 1, patchCount: 1, files: {
+      "patches.json": { sha256: digest(patches), bytes: patches.length },
+      [crop]: { sha256: cropSha256, bytes: PNG.length },
+    } }));
+  await mkdir(path.join(directory, "crops"));
+  await writeFile(path.join(directory, crop), PNG);
+  await writeFile(path.join(directory, "patches.json"), patches);
+  await writeFile(path.join(directory, "manifest.json"), manifest);
+  const args = { directory, manifestSha256: digest(manifest), index, renderedFlowFor: () => flow };
+  const overlay = await loadSpecialQuestionOverlay(args);
+  assert.deepEqual(overlay.presentationFor(questionId).renderedFlow.question,
+    [flow.question[0], figure, ...flow.question.slice(2)]);
+  assert.equal(flow.question[1].text, "Serial data transmission");
+  assert.deepEqual(overlay.assetFor(questionId, nodeId).bytes, PNG);
+  assert.equal(overlay.assetFor(other, nodeId), null);
+  await assert.rejects(loadSpecialQuestionOverlay({ ...args, manifestSha256: "1".repeat(64) }), /manifest changed/);
+  await appendFile(path.join(directory, crop), Buffer.from([0]));
+  await assert.rejects(loadSpecialQuestionOverlay(args), /file changed/);
 });

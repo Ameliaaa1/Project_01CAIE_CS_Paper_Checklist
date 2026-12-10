@@ -1,5 +1,7 @@
 "use strict";
 
+const { createQueryVocabulary } = require("./queryVocabulary");
+
 const STOP = new Set([
   "a", "an", "are", "as", "be", "by", "does", "for", "from", "give", "how", "in",
   "is", "of", "please", "state", "the", "to", "was", "what", "which", "with", "would",
@@ -109,6 +111,8 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
     topicWordForms.set(base, forms);
   }
 
+  let discoveryVocabulary;
+
   function distinctiveTopicTerm(terms) {
     const evidence = terms.map(term => {
       const base = topicWordBase(term, df);
@@ -122,7 +126,7 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
     return candidate.frequency > 0 && candidate.frequency * 2 <= next.frequency ? candidate : null;
   }
 
-  function rank(query, { filters = {}, limit = 10, algorithm = "hybrid", excludeQuestionIds } = {}, discovery = false) {
+  function rank(query, { filters = {}, limit = 10, algorithm = "hybrid", excludeQuestionIds } = {}, discovery = false, { groups = [], corrections = [] } = {}) {
     if (!METHODS.has(algorithm) || !Number.isInteger(limit) || limit < 1 || limit > 100) {
       throw new Error("Unknown retrieval method or invalid result limit");
     }
@@ -145,16 +149,32 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
     if (distinctiveTerm) {
       topicAliases.set(distinctiveTerm.term, distinctiveTerm.forms.filter(form => form !== distinctiveTerm.term));
     }
+    for (const { canonical, variants } of groups) {
+      for (const term of tokenize(canonical)) {
+        const forms = new Set(topicAliases.get(term));
+        for (const variant of variants) {
+          for (const alternate of tokenize(variant)) {
+            if (alternate !== term && df.has(alternate)) forms.add(alternate);
+          }
+        }
+        topicAliases.set(term, [...forms]);
+      }
+    }
     // In a longer query, a term seen in only one document is weak evidence
     // of syllabus vocabulary because it may be an incidental name or literal.
     const minimumDocumentFrequency = meaningfulTerms.length >= 4 ? 2 : 1;
     const queryRecognized = !discovery || (meaningfulTerms.length > 0 &&
+      groups.every(group => group.variants.length) &&
       meaningfulTerms.filter(term =>
         (df.get(term) || 0) >= minimumDocumentFrequency || topicAliases.get(term)?.length).length >=
         Math.ceil(meaningfulTerms.length * 2 / 3));
     if (!queryRecognized) return { hits: [], total: 0, queryRecognized };
     const minimumOverlap = Math.ceil(meaningfulTerms.length / 4);
-    const vector = new Map([...queryTerms].map(([term, tf]) => [term, Math.log1p(tf) * vectorWeight(term)]));
+    const correctedTerms = new Set(corrections.flatMap(tokenize));
+    const queryWeight = term => correctedTerms.has(term) ? .75 : 1;
+    const vector = new Map([...queryTerms].map(([term, tf]) => [
+      term, Math.log1p(tf) * vectorWeight(term) * queryWeight(term)
+    ]));
     const queryNorm = norm(vector);
     if (!queryNorm) return { hits: [], total: 0, queryRecognized };
     const termInDocument = (doc, term) => doc.terms.has(term) ? term
@@ -170,12 +190,13 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
         const matchedTerm = termInDocument(doc, term);
         if (!matchedTerm) continue;
         const tf = doc.terms.get(matchedTerm);
-        bm25 += bm25Weight(matchedTerm) * (tf * (CONFIG.k1 + 1) / (tf + lengthWeight)) * Math.log1p(count);
+        bm25 += bm25Weight(matchedTerm) * (tf * (CONFIG.k1 + 1) / (tf + lengthWeight)) * Math.log1p(count) * queryWeight(term);
         dot += vector.get(term) * doc.vector.get(matchedTerm);
       }
       if (!bm25 || !dot) continue;
       const cosine = dot / (doc.norm * queryNorm);
       if (discovery) {
+        if (groups.length && !discoveryVocabulary.matchesGroups(doc.record, groups)) continue;
         const overlap = meaningfulTerms.filter(term => termInDocument(doc, term)).length;
         // A single shared term cannot establish a compact multiword topic.
         if (!overlap || (compactTopic && overlap < 2) || cosine < MIN_DISCOVERY_COSINE ||
@@ -215,7 +236,13 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
   }
 
   function discover(query, options) {
-    return rank(query, options, true);
+    discoveryVocabulary ??= createQueryVocabulary(df, records);
+    const resolved = discoveryVocabulary.resolve(query);
+    return {
+      ...rank(resolved.query, options, true, resolved),
+      ...(resolved.changed && { resolvedQuery: resolved.query }),
+      ...(resolved.groups.length && { groupBound: true }),
+    };
   }
 
   function saveIndex() {

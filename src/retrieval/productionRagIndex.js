@@ -86,8 +86,12 @@ function catalogueRow(record, offset, compressedBytes, raw) {
   };
 }
 
-function localSearchDocument(summary) {
-  return { identity: summary.identity, content: { subQuestionStructure: [{ marks: summary.marks }] } };
+function localSearchDocument(summary, source) {
+  return { identity: summary.identity, content: {
+    questionText: source?.questionText,
+    markSchemeText: source?.markSchemeText,
+    subQuestionStructure: [{ marks: summary.marks }]
+  } };
 }
 
 function hitOrder(left, right) {
@@ -140,6 +144,7 @@ async function loadProductionRagIndex({
   const questions = new Map();
   const scopes = new Map();
   const withdrawnQuestions = new Set();
+  const localDocuments = [];
   let totalAssessments = 0;
   let withdrawnAssessments = 0;
   let nextOffset = 0;
@@ -153,10 +158,12 @@ async function loadProductionRagIndex({
     nextOffset += row.compressedBytes;
     const bytes = readRecordBytes(row);
     sourceHash.update(bytes).update("\n");
-    if (JSON.stringify(row) !== JSON.stringify(catalogueRow(JSON.parse(bytes), row.offset, row.compressedBytes, bytes))) {
+    const record = JSON.parse(bytes);
+    if (JSON.stringify(row) !== JSON.stringify(catalogueRow(record, row.offset, row.compressedBytes, bytes))) {
       throw new Error(`Production RAG catalogue does not match source: ${questionId}`);
     }
     questions.set(questionId, row);
+    localDocuments.push(localSearchDocument(row, record.content));
     if (row.withdrawn) withdrawnQuestions.add(questionId);
     for (const scope of row.assessmentScopes) {
       if (!scope.scopeId || scopes.has(scope.scopeId)) throw new Error("Duplicate production RAG scope identity");
@@ -172,7 +179,7 @@ async function loadProductionRagIndex({
     throw new Error("Production RAG archive does not reproduce the approved R6 records");
   }
 
-  const local = buildHybridRetriever(catalogue.map(localSearchDocument), { savedIndex: JSON.parse(sparseBytes) });
+  const local = buildHybridRetriever(localDocuments, { savedIndex: JSON.parse(sparseBytes) });
   let dense;
   if (manifest.embeddingProvider) {
     const artifact = JSON.parse(await readFile("vectors.provider.json"));
@@ -300,19 +307,19 @@ async function loadProductionRagIndex({
   } = {}) {
     const normalized = normalizeRetrievalText(query);
     const excluded = excludedQuestions(excludeQuestionId, includeWithdrawn);
-    const { hits, relatedHits = [], total, queryRecognized } = local.discover(normalized, {
+    const { hits, relatedHits = [], total, queryRecognized, resolvedQuery, groupBound } = local.discover(normalized, {
       filters, limit, algorithm, excludeQuestionIds: excluded
     });
-    const terms = [...new Set(tokenize(normalized))];
+    const terms = [...new Set(tokenize(resolvedQuery || normalized))];
     const recommendations = includeRecommendations ? relatedHits.map((hit, index) => discoveryResult({
       ...hit, rank: index + 1, rankingSource: "LOCAL_SPARSE_RECOMMENDATION"
     }, terms)) : [];
     const recommendationLimit = Math.min(8, limit);
-    if (includeRecommendations && dense && queryRecognized && algorithm === "hybrid" &&
+    if (includeRecommendations && dense && queryRecognized && !groupBound && algorithm === "hybrid" &&
         total < limit && recommendations.length < recommendationLimit) {
       try {
         const lexical = new Set([...hits, ...relatedHits].map(hit => hit.questionId));
-        const supplemental = (await denseMatches(normalized, filters, excluded))
+        const supplemental = (await denseMatches(resolvedQuery || normalized, filters, excluded))
           .filter(hit => hit.score >= MIN_DENSE_RECOMMENDATION_COSINE && !lexical.has(hit.questionId));
         const firstRank = recommendations.length + 1;
         recommendations.push(...supplemental.slice(0, recommendationLimit - recommendations.length)
@@ -329,7 +336,83 @@ async function loadProductionRagIndex({
     };
   }
 
-  return { manifest, directory, getQuestion, getQuestionSummary, getQuestionAsset, listQuestions, search, searchDiscovery };
+  const sectionIndexes = new WeakMap();
+
+  function sectionIndex(sectionRows) {
+    const cached = sectionIndexes.get(sectionRows);
+    if (cached) return cached;
+
+    const questions = new Map();
+    for (const { questionId, scopeId } of sectionRows) {
+      const question = questions.get(questionId) || { record: getQuestion(questionId)?.record, scopes: [] };
+      const binding = scopes.get(scopeId);
+      const scope = question.record?.content.subQuestionStructure.find(item => item.questionId === scopeId);
+      if (!scope || binding?.row.identity.questionId !== questionId || binding.row.withdrawn || binding.scope.withdrawn) {
+        throw new Error("Section scope no longer matches the verified question record");
+      }
+      const prompt = normalizeRetrievalText(scope.prompt);
+      const answer = normalizeRetrievalText((scope.markScheme?.entries || []).flatMap(entry => entry.answerText || []).join(" "));
+      question.scopes.push({ scope, prompt, answer, promptTerms: new Set(tokenize(prompt)), answerTerms: new Set(tokenize(answer)) });
+      questions.set(questionId, question);
+    }
+
+    const documents = [...questions.values()].map(({ record, scopes: eligible }) => ({
+      identity: record.identity,
+      content: {
+        questionText: eligible.map(item => item.prompt).join(" "),
+        markSchemeText: eligible.map(item => item.answer).join(" "),
+        subQuestionStructure: [record.content.subQuestionStructure[0]],
+      },
+    }));
+    const index = { questions, retriever: buildHybridRetriever(documents) };
+    sectionIndexes.set(sectionRows, index);
+    return index;
+  }
+
+  function sectionScopeFor(question, terms) {
+    let best;
+    let bestScore = -1;
+    for (const item of question.scopes) {
+      const score = terms.reduce((total, term) =>
+        total + (item.promptTerms.has(term) ? 3 : item.answerTerms.has(term) ? 1 : 0), 0);
+      if (score > bestScore) {
+        best = item;
+        bestScore = score;
+      }
+    }
+    return best;
+  }
+
+  function getSectionQuestion(sectionRows, scopeId, query) {
+    const rootId = scopes.get(scopeId)?.row.identity.questionId;
+    const question = sectionIndex(sectionRows).questions.get(rootId);
+    if (!question) return null;
+    const chosen = rootId === scopeId
+      ? sectionScopeFor(question, [...new Set(tokenize(query))])
+      : question.scopes.find(item => item.scope.questionId === scopeId);
+    return chosen ? { ...getQuestionSummary(chosen.scope.questionId), record: question.record } : null;
+  }
+
+  function searchSectionDiscovery(query, { sectionRows, filters = {}, limit = 10 } = {}) {
+    const index = sectionIndex(sectionRows);
+    const normalized = normalizeRetrievalText(query);
+    const { hits, relatedHits = [], total, resolvedQuery } = index.retriever.discover(normalized, { filters, limit });
+    const terms = [...new Set(tokenize(resolvedQuery || normalized))];
+    const match = hit => {
+      const { scope, prompt } = sectionScopeFor(index.questions.get(hit.questionId), terms);
+      return { questionId: hit.questionId, score: hit.score, excerpt: prompt.slice(0, 420), scopeId: scope.questionId };
+    };
+    return {
+      matches: hits.map(match),
+      recommendations: relatedHits.map(match),
+      truncated: total > hits.length,
+    };
+  }
+
+  return {
+    manifest, directory, getQuestion, getQuestionSummary, getQuestionAsset, listQuestions,
+    search, searchDiscovery, getSectionQuestion, searchSectionDiscovery
+  };
 }
 
 module.exports = {

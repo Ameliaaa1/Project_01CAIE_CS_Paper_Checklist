@@ -2,6 +2,10 @@ const crypto = require("node:crypto");
 const { getPrisma, isUniqueConstraintError } = require("./db");
 const { readUsersDb, writeUsersDb, memory } = require("./localStore");
 const {
+  resolveRuntimeEnvironment,
+  requiresProductionConfiguration
+} = require("./runtimeEnvironment");
+const {
   PASSWORD_ALGORITHM,
   PASSWORD_ITERATIONS,
   hashPassword,
@@ -32,6 +36,20 @@ function userHasPaidPurchase(user) {
   return Array.isArray(user.purchases) && user.purchases.some((purchase) => purchase.status === "PAID");
 }
 
+function withLocalEntitlement(user) {
+  if (!user) return null;
+  const allowLocalPurchases = !requiresProductionConfiguration(
+    resolveRuntimeEnvironment(process.env)
+  );
+  const paidInMemory = memory.purchases.some(
+    (purchase) => purchase.userId === user.id && purchase.status === "PAID"
+  );
+  const paidInStore =
+    allowLocalPurchases &&
+    (Boolean(user.purchased) || userHasPaidPurchase(user));
+  return { ...user, purchased: paidInMemory || paidInStore };
+}
+
 function toAppUser(user) {
   if (!user) return null;
   return {
@@ -52,7 +70,7 @@ async function findUserByEmail(email) {
   }
 
   const db = readUsersDb();
-  return db.users.find((user) => user.email === normalised) || null;
+  return withLocalEntitlement(db.users.find((user) => user.email === normalised) || null);
 }
 
 async function findUserById(id) {
@@ -67,9 +85,7 @@ async function findUserById(id) {
 
   const db = readUsersDb();
   const user = db.users.find((candidate) => candidate.id === id);
-  if (!user) return null;
-  const paid = memory.purchases.some((purchase) => purchase.userId === user.id && purchase.status === "PAID");
-  return { ...user, purchased: Boolean(user.purchased) || paid };
+  return withLocalEntitlement(user);
 }
 
 async function createUser(body) {
@@ -163,7 +179,7 @@ async function loginUser(body) {
   user.lastLoginAt = new Date().toISOString();
   user.updatedAt = new Date().toISOString();
   writeUsersDb(db);
-  return { ok: true, user: publicUser(user) };
+  return { ok: true, user: publicUser(withLocalEntitlement(user)) };
 }
 
 module.exports = {

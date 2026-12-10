@@ -58,7 +58,8 @@ const server = http.createServer(handleRequest);
       syllabusIds: ["caie-igcse-0478"]
     });
     assert.equal(guestSql.response.status, 200, "guest SQL search should use the server index");
-    assert(guestSql.data.matches.length > 10, "SQL search should return the indexed SQL past-paper set, not only manual fallback matches");
+    assert.equal(guestSql.data.matches.length, 10, "show at most ten results from the indexed SQL set");
+    assert.equal(guestSql.data.truncated, true, "the indexed SQL set has further matches beyond the visible results");
 
     const signup = await postJson(baseUrl, "/api/auth/signup", {
       email: "student@example.com",

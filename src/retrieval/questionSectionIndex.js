@@ -4,6 +4,9 @@ const { createHash } = require("node:crypto");
 const { catalogueRow, SHA256, WITHDRAWN } = require("./productionRagIndex");
 
 const SECTION_INDEX_VERSION = 1;
+const SECTION_SEARCH_ALIASES = Object.freeze({
+  "9618-15.2": Object.freeze(["k-map", "kmap"])
+});
 const QUESTION_ID = /^(?:0478|9618)-[MSW]\d{2}-QP-[1-4][1-3]-Q[1-9]\d*$/;
 const SCOPE_SUFFIX = /^(?:-[A-Z0-9]+)*$/;
 
@@ -274,4 +277,4 @@ function sectionIndexProjection(index) {
   return { schemaVersion: SECTION_INDEX_VERSION, sections };
 }
 
-module.exports = { buildQuestionSectionIndex, sectionIndexProjection };
+module.exports = { buildQuestionSectionIndex, sectionIndexProjection, SECTION_SEARCH_ALIASES };

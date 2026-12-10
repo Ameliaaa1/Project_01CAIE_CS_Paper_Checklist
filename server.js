@@ -9,9 +9,14 @@ const sessionStore = require("./src/server/sessions");
 const purchaseStore = require("./src/server/purchases");
 const questionSearchStore = require("./src/server/questionSearches");
 const { loadProductionRagIndex, loadEmbeddingProvider } = require("./src/retrieval/productionRagIndex");
+const { createQueryVocabulary, normalizeTopicText } = require("./src/retrieval/queryVocabulary");
+const { SECTION_SEARCH_ALIASES } = require("./src/retrieval/questionSectionIndex");
 const { loadPhaseBCandidate, loadPhaseBRelease } = require("./src/retrieval/phaseBCandidate");
+const { loadSpecialQuestionOverlay, SPECIAL_OVERLAY_DIRECTORY } = require("./src/retrieval/specialQuestionOverlay");
 const { resolveEvidence, reviewQuestion, VISUAL_REQUIRED } = require("./src/retrieval/groundedQuestionReview");
 const { requestGroundedOpenAI } = require("./src/server/groundedQuestionProvider");
+const { getAiCoachQuota, reserveAiCoachCall } = require("./src/server/aiCoachQuota");
+const { objectivePolicy, gradeObjectiveAnswer } = require("./src/retrieval/objectiveAnswerGrader");
 const { questionId: withdrawnQuestionId } = require("./data/human-gate2-withdrawal-review.json");
 const {
   getQuestionFinderAccessState
@@ -42,7 +47,8 @@ const syllabusPaperConfigs = {
   }
 };
 const questionFinderTrialLimit = 2;
-const questionFinderResultLimit = 100;
+const publicBetaMode = String(process.env.PAPERLENS_PUBLIC_BETA_MODE || "").trim().toLowerCase() !== "false";
+const questionFinderResultLimit = 10;
 const questionFinderIdPattern = /^(?:0478|9618)-[MSW]\d{2}-QP-[1-4][1-3]-Q[1-9]\d*(?:-[A-Z0-9]+)*$/;
 const sessionCookieName = "paperlens_session";
 const sessionMaxAgeSeconds = 60 * 60 * 24 * 7;
@@ -55,6 +61,9 @@ const ragBaselinePath = path.join(rootDir, "data/phase2-v1-r6-golden-baseline.js
 let ragIndexPromise;
 let localCandidatePromise;
 let bundledOverlayPromise;
+let specialOverlayPromise;
+const passiveSectionCache = new WeakMap();
+const emptySectionRows = Object.freeze([]);
 const openaiGradingModel = process.env.OPENAI_GRADING_MODEL || "gpt-4.1-mini";
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || "127.0.0.1";
@@ -62,6 +71,7 @@ const host = process.env.HOST || "127.0.0.1";
 const mimeTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
+  ".ico": "image/vnd.microsoft.icon",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".md": "text/markdown; charset=utf-8",
@@ -75,6 +85,7 @@ const publicStaticFiles = new Set([
   "index.html",
   "login.html",
   "signup.html",
+  "favicon.ico",
   "assets/paperlens-data.js",
   "assets/phase-d-notes-v1.json",
   "assets/question-index.json",
@@ -82,13 +93,17 @@ const publicStaticFiles = new Set([
   "auth.js",
   "styles.css",
   "auth.css",
-  "assets/study-workspace.png"
+  "assets/study-workspace.png",
+  "assets/pdfjs-5.4.296/pdf.min.js",
+  "assets/pdfjs-5.4.296/pdf.worker.min.js",
+  "assets/pdfjs-5.4.296/LICENSE.txt"
 ]);
 
 assertProductionConfiguration();
 
 const data = loadAppData();
 const rateLimitBuckets = new Map();
+let knowledgeSearch;
 
 async function handleRequest(req, res) {
   try {
@@ -117,6 +132,7 @@ async function handleRequest(req, res) {
     }
 
     if (url.pathname === "/api/question-finder/access" && req.method === "POST") {
+      markAccountResponse(res);
       const user = await optionalAuthenticatedUser(req);
       if (user) assertTrustedOrigin(req);
       sendJson(res, await questionFinderAccess(user));
@@ -141,7 +157,11 @@ async function handleRequest(req, res) {
 
     if (url.pathname === "/api/question-sections" && req.method === "GET") {
       const candidate = await phaseBCandidate();
-      sendJson(res, { schemaVersion: 1, available: Boolean(candidate), sections: candidate?.sections || {} });
+      const includeExcerpt = url.searchParams.get("include") === "excerpt";
+      sendJson(res, {
+        schemaVersion: 1, available: Boolean(candidate),
+        sections: candidate ? passiveQuestionSections(candidate, await ragIndex(), includeExcerpt) : {}
+      });
       return;
     }
 
@@ -193,6 +213,7 @@ async function handleRequest(req, res) {
     }
 
     if (["/api/grade-answer", "/api/explain-question"].includes(url.pathname) && req.method === "POST") {
+      markAccountResponse(res);
       const user = await requireAuthenticatedUser(req);
       assertTrustedOrigin(req);
       const body = await readJsonBody(req);
@@ -234,18 +255,30 @@ async function handleRequest(req, res) {
       const user = await optionalAuthenticatedUser(req);
       if (user) assertTrustedOrigin(req);
       const access = await questionFinderAccess(user);
-      const account = user ? publicUser(user) : null;
-      sendJson(res, {
-        user: account && { id: account.id, username: account.username, purchased: access.purchased },
-        access
-      });
+      sendJson(res, { user: accessAccount(user, access), access });
       return;
     }
 
     if (url.pathname === "/api/auth/session" && req.method === "POST") {
+      markAccountResponse(res);
       const user = await requireAuthenticatedUser(req);
       assertTrustedOrigin(req);
-      sendJson(res, { ok: true, user: publicUser(user) });
+      const access = await questionFinderAccess(user);
+      sendJson(res, { ok: true, user: { ...publicUser(user), ...accessAccount(user, access) }, access });
+      return;
+    }
+
+    if (url.pathname === "/api/access/redeem" && req.method === "POST") {
+      markAccountResponse(res);
+      const user = await requireAuthenticatedUser(req);
+      assertTrustedOrigin(req);
+      const body = await readJsonBody(req);
+      const { alreadyUnlocked } = await purchaseStore.redeemAccessCode(user.id, body?.code);
+      const access = await questionFinderAccess(user);
+      sendJson(res, {
+        ok: true, alreadyUnlocked, user: accessAccount(user, access), access,
+        message: alreadyUnlocked ? "Full Access is already unlocked for your account." : "Full Access unlocked."
+      });
       return;
     }
 
@@ -294,7 +327,11 @@ async function handleRequest(req, res) {
     serveStatic(url.pathname, res);
   } catch (error) {
     if (error.retryAfter) res.setHeader("Retry-After", String(error.retryAfter));
-    sendJson(res, { error: error.status ? error.message : "Server error" }, error.status || 500);
+    sendJson(res, {
+      error: error.status ? error.message : "Server error",
+      ...(error.status && typeof error.code === "string" && { code: error.code }),
+      ...(error.aiCoachQuota && { aiCoachQuota: error.aiCoachQuota, quotaConsumed: error.quotaConsumed === true })
+    }, error.status || 500);
   }
 }
 
@@ -430,25 +467,30 @@ function buildChecklist(results, threshold) {
 }
 
 function knowledgeSearchIndex() {
-  const syllabusEntries = Object.entries(data.syllabusChecklist).flatMap(([paper, chapters]) =>
-    chapters.flatMap((chapter) =>
-      chapter.sections.flatMap((section) => {
-        const context = `${paper === "paper1" ? "Paper 1 Theory" : "Paper 2 Algorithms"} · Chapter ${chapter.chapter}: ${chapter.title}`;
-        const sectionTarget = sectionId(section.code);
-        const sectionEntry = {
-          title: `${section.code} ${section.title}`,
-          context,
-          body: section.items.join(" "),
-          targetId: sectionTarget
-        };
-        const itemEntries = section.items.map((item, index) => ({
-          title: item.split(":")[0],
-          context: `${context} · ${section.code} ${section.title}`,
-          body: item,
-          targetId: `${sectionTarget}-item-${index + 1}`
-        }));
-        return [sectionEntry, ...itemEntries];
-      })
+  const syllabusEntries = Object.entries(data.syllabusChecklists).flatMap(([syllabusId, syllabus]) =>
+    Object.entries(syllabus.papers).flatMap(([paper, chapters]) =>
+      chapters.flatMap(chapter =>
+        chapter.sections.flatMap(section => {
+          const context = `${syllabus.label} · Paper ${paper.slice(-1)} · Chapter ${chapter.chapter}: ${chapter.title}`;
+          const targetId = sectionId(section.code, syllabusId, paper);
+          const sectionTitle = `${section.code.replace(/^\d{4}-/, "")} ${section.title}`;
+          const sectionEntry = {
+            title: sectionTitle,
+            context,
+            body: [...section.items, ...(SECTION_SEARCH_ALIASES[section.code] || [])].join(" "),
+            targetId,
+            matchType: "section"
+          };
+          const itemEntries = section.items.map((item, index) => ({
+            title: item.split(":")[0],
+            context: `${context} · ${sectionTitle}`,
+            body: item,
+            targetId,
+            matchType: `knowledge-${index + 1}`
+          }));
+          return [sectionEntry, ...itemEntries];
+        })
+      )
     )
   );
 
@@ -466,33 +508,37 @@ function knowledgeSearchIndex() {
     targetId: "paper-1-checklist"
   }));
 
-  return [...syllabusEntries, ...chapterOneEntries, ...topicEntries].map((entry) => ({
-    ...entry,
-    searchText: normaliseSearchText(`${entry.title} ${entry.context} ${entry.body}`),
-    tokens: searchTokens(`${entry.title} ${entry.context} ${entry.body}`)
-  }));
+  return [...syllabusEntries, ...chapterOneEntries, ...topicEntries].map(entry => {
+    const searchText = normalizeTopicText(`${entry.title} ${entry.context} ${entry.body}`);
+    return { ...entry, searchText, tokens: [...new Set(searchText.split(" ").filter(token => token !== "."))] };
+  });
 }
 
 function findKnowledgeMatches(query) {
-  const normalisedQuery = normaliseSearchText(query);
-  const queryTokens = searchTokens(query);
-  if (!normalisedQuery || !queryTokens.length) return [];
+  if (!query.trim()) return [];
+  if (!knowledgeSearch) {
+    const entries = knowledgeSearchIndex();
+    const df = new Map();
+    for (const entry of entries) for (const term of entry.tokens) df.set(term, (df.get(term) || 0) + 1);
+    knowledgeSearch = { entries, vocabulary: createQueryVocabulary(df, entries, entry => [entry.searchText]) };
+  }
+  const { entries, vocabulary } = knowledgeSearch;
+  const resolved = vocabulary.resolve(query);
+  const phrase = normalizeTopicText(resolved.query);
+  const terms = [...new Set(searchTokens(phrase))];
+  if (!terms.length) return [];
+  const groupedTerms = new Set(resolved.groups.flatMap(({ canonical }) => searchTokens(canonical)));
 
-  return knowledgeSearchIndex()
-    .map((entry) => {
-      const exactPhrase = entry.searchText.includes(normalisedQuery);
-      const tokenScore = queryTokens.reduce((total, token) => {
-        if (entry.tokens.includes(token)) return total + 16;
-        if (entry.tokens.some((entryToken) => entryToken.includes(token) || token.includes(entryToken))) return total + 11;
-        const closest = Math.max(...entry.tokens.map((entryToken) => similarityScore(token, entryToken)), 0);
-        return total + closest * 7;
-      }, 0);
-      const titleBoost = normaliseSearchText(entry.title).includes(normalisedQuery) ? 30 : 0;
-      const score = (exactPhrase ? 80 : 0) + titleBoost + tokenScore / queryTokens.length;
-      return { ...entry, isExact: exactPhrase || titleBoost > 0, score: Math.round(score) };
-    })
-    .filter((entry) => entry.score >= 6)
-    .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
+  return entries.flatMap(entry => {
+    if (!vocabulary.matchesGroups(entry, resolved.groups)) return [];
+    const overlap = terms.filter(term => groupedTerms.has(term) || entry.tokens.includes(term)).length;
+    if (overlap < Math.ceil(terms.length * 2 / 3)) return [];
+    const exactPhrase = ` ${entry.searchText} `.includes(` ${phrase} `);
+    const titleMatch = ` ${normalizeTopicText(entry.title)} `.includes(` ${phrase} `);
+    const score = (exactPhrase ? 80 : 0) + (titleMatch ? 30 : 0) +
+      20 * overlap / terms.length + (entry.matchType === "section" ? 4 : 0);
+    return [{ ...entry, isExact: exactPhrase || resolved.groups.length > 0, score: Math.round(score) }];
+  }).sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
 }
 
 function practicePrompt(item) {
@@ -540,6 +586,9 @@ async function questionFinderAccess(user = null) {
       loggedIn: false,
       purchased: false,
       hasPaidEntitlement: false,
+      hasFullAccess: false,
+      betaMode: publicBetaMode,
+      aiCoachQuota: await getAiCoachQuota(null),
       trialLimit: questionFinderTrialLimit,
       used: 0,
       trialUsed: 0,
@@ -552,37 +601,71 @@ async function questionFinderAccess(user = null) {
   const state = await getQuestionFinderAccessState(user.id, {
     trialLimit: questionFinderTrialLimit
   });
+  const hasFullAccess = state.hasPaidEntitlement || publicBetaMode;
   return {
     loggedIn: true,
     purchased: state.hasPaidEntitlement,
     hasPaidEntitlement: state.hasPaidEntitlement,
+    hasFullAccess,
+    betaMode: publicBetaMode,
+    aiCoachQuota: await getAiCoachQuota(user.id, { hasPaidEntitlement: state.hasPaidEntitlement }),
     trialLimit: questionFinderTrialLimit,
     used: state.trialUsed,
     trialUsed: state.trialUsed,
-    remaining: state.hasPaidEntitlement ? null : state.trialRemaining,
+    remaining: hasFullAccess ? null : state.trialRemaining,
     trialRemaining: state.trialRemaining,
-    canSearch: state.canSearch
+    canSearch: hasFullAccess || state.canSearch
   };
 }
 
-function questionFinderSelection(body) {
+function accessAccount(user, access) {
+  if (!user) return null;
+  const { id, username } = publicUser(user);
+  const { purchased, betaMode, hasPaidEntitlement, hasFullAccess, aiCoachQuota } = access;
+  return { id, username, purchased, betaMode, hasPaidEntitlement, hasFullAccess, aiCoachQuota };
+}
+
+async function questionFinderSelection(body) {
   const query = String(body.query || "").trim();
-  const syllabusIds = normaliseSyllabusIds(body.syllabusIds);
+  let syllabusIds = normaliseSyllabusIds(body.syllabusIds);
   if (!query) throwHttpError("Enter a knowledge point.", 400);
   if (query.length > 500) throwHttpError("Keep the search query under 500 characters.", 400);
   if (!syllabusIds.length) throwHttpError("Select at least one syllabus.", 400);
 
-  const paperNumbers = normalisePaperNumbers(body.paperNumbers);
+  let paperNumbers = normalisePaperNumbers(body.paperNumbers);
   if (body.paperNumbers !== undefined && !syllabusIds.includes("caie-as-a-level-9618") &&
       paperNumbers.some(number => number > 2)) throwHttpError("Papers 3 and 4 require AS & A Level 9618.", 400);
   const questionId = canonicalQuestionIdentifier(query);
   const exact = questionFinderIdPattern.test(questionId);
   const lookup = exact ? questionId : query;
-  return { query, lookup, syllabusIds, paperNumbers, exact, key: questionFinderSearchKey(lookup, syllabusIds, paperNumbers) };
+  const sectionKey = body.sectionKey;
+  let sectionRows;
+  if (sectionKey !== undefined) {
+    if (typeof sectionKey !== "string" ||
+        !/^(caie-igcse-0478|caie-as-a-level-9618):paper[1-4]:(?:9618-)?[0-9]+(?:\.[0-9]+)*$/.test(sectionKey)) {
+      throwHttpError("Choose a verified chapter.", 400);
+    }
+    const [syllabus, paper, code] = sectionKey.split(":");
+    const curriculum = sharedData.syllabusChecklists[syllabus]?.papers[paper];
+    if (!curriculum?.some(chapter => chapter.sections.some(section => section.code === code))) {
+      throwHttpError("No verified chapter matches this selection.", 400);
+    }
+    const candidate = await phaseBCandidate();
+    if (!candidate) throwHttpError("Chapter practice is temporarily unavailable.", 503);
+    sectionRows = candidate.sections[sectionKey] || emptySectionRows;
+    syllabusIds = syllabusIds.filter(id => id === syllabus);
+    paperNumbers = paperNumbers.filter(number => number === Number(paper.slice(-1)));
+  }
+  return {
+    query, lookup, syllabusIds, paperNumbers, exact, sectionKey, sectionRows,
+    key: questionFinderSearchKey(lookup, syllabusIds, paperNumbers, sectionKey)
+  };
 }
 
-async function questionFinderResults({ lookup, syllabusIds, paperNumbers, exact }) {
+async function questionFinderResults(selection) {
+  const { lookup, syllabusIds, paperNumbers, exact, sectionRows } = selection;
   const rag = await ragIndex();
+  if (sectionRows) return findSectionMatches(rag, selection);
   const found = rag
     ? await findCanonicalMatches(rag, lookup, syllabusIds, paperNumbers, exact)
     : findLegacyFinderMatches(lookup, syllabusIds, paperNumbers, exact);
@@ -614,9 +697,9 @@ function recordFinderSearch(found, { key, query, syllabusIds }, userId) {
 }
 
 async function searchQuestionFinder(body = {}, user = null) {
-  const selection = questionFinderSelection(body);
+  const selection = await questionFinderSelection(body);
   const found = await questionFinderResults(selection);
-  if (!user || !found.matches.length ||
+  if (!user || publicBetaMode || !found.matches.length ||
       (found.matches.length === 1 && found.matches[0].assessmentStatus === "WITHDRAWN_BY_SCHEME")) {
     return finderResultsPayload(found, await questionFinderAccess(user));
   }
@@ -666,31 +749,58 @@ async function restoreSavedFinderSearch(saved, selection, targetMatch, { access,
   const index = await ragIndex();
   const ids = [...new Set((saved.questionIds || []).map(canonicalQuestionIdentifier))];
   const matches = ids.flatMap(id => {
-    if (!access.purchased && !unlocked.has(id)) return [];
-    const match = id === targetMatch.id ? targetMatch : historyQuestion(index, id);
+    if (!access.hasFullAccess && !unlocked.has(id)) return [];
+    let match;
+    if (id === targetMatch.id) match = targetMatch;
+    else if (selection.sectionRows) {
+      const scoped = index.getSectionQuestion(selection.sectionRows, id, selection.lookup);
+      if (scoped && !scoped.withdrawn) match = sectionCatalogueQuestion(scoped, selection.sectionKey);
+    } else match = historyQuestion(index, id);
     return match && match.assessmentStatus !== "WITHDRAWN_BY_SCHEME" && finderMatchInSelection(match, selection) ? [match] : [];
   });
   if (!matches.some(match => match.id === targetMatch.id)) {
     throwHttpError("That question is no longer available in this saved search.", 403);
   }
 
-  const candidate = await phaseBCandidate();
-  if (candidate) {
-    for (const match of matches) match.sectionKeys = candidate.sectionKeysFor(match.id, match.selectedScopeId);
+  const visible = matches.slice(0, questionFinderResultLimit);
+  const truncated = matches.length > questionFinderResultLimit;
+  // An older saved search can contain more IDs. Keep its clicked card in the
+  // restored view without changing the questions that the trial unlocked.
+  if (!visible.includes(targetMatch)) visible[visible.length - 1] = targetMatch;
+
+  if (!selection.sectionRows) {
+    const candidate = await phaseBCandidate();
+    if (candidate) {
+      for (const match of visible) match.sectionKeys = candidate.sectionKeysFor(match.id, match.selectedScopeId);
+    }
   }
-  return finderResultsPayload({ matches, recommendations: [], truncated: false }, access, saved.id);
+  return finderResultsPayload({
+    matches: visible, recommendations: [], truncated,
+    ...(selection.sectionKey && { sectionKey: selection.sectionKey })
+  }, access, saved.id);
 }
 
 async function resumeQuestionFinder(body, user) {
-  const selection = questionFinderSelection(body);
+  const selection = await questionFinderSelection(body);
   const scopeId = canonicalQuestionIdentifier(body.questionId || "");
   if (!questionFinderIdPattern.test(scopeId)) throwHttpError("Choose a question from your original search.", 400);
-  if (selection.exact && selection.lookup !== scopeId) {
-    throwHttpError("That question or part does not match your original search.", 403);
+  let target;
+  if (selection.sectionRows) {
+    const index = await ragIndex();
+    target = index.getSectionQuestion(selection.sectionRows, scopeId, selection.lookup);
+    if (!target || target.withdrawn) throwHttpError("That question is no longer available in this chapter.", 403);
+    if (selection.exact && index.getSectionQuestion(selection.sectionRows, selection.lookup, selection.lookup)?.scopeId !== target.scopeId) {
+      throwHttpError("That question or part does not match your original search.", 403);
+    }
+  } else {
+    if (selection.exact && selection.lookup !== scopeId) {
+      throwHttpError("That question or part does not match your original search.", 403);
+    }
+    target = await canonicalQuestion(scopeId, true);
   }
-
-  const target = await canonicalQuestion(scopeId, true);
-  const targetMatch = scopedCatalogueQuestion(target);
+  const targetMatch = selection.sectionRows
+    ? sectionCatalogueQuestion(target, selection.sectionKey)
+    : scopedCatalogueQuestion(target);
   if (!finderMatchInSelection(targetMatch, selection)) {
     throwHttpError("That question is no longer available in this search.", 403);
   }
@@ -703,13 +813,15 @@ async function resumeQuestionFinder(body, user) {
   const found = await questionFinderResults(selection);
   const targetId = targetMatch.id;
   const selected = found.matches.find(match => canonicalQuestionIdentifier(match.id) === targetId);
-  if (!selected) throwHttpError("That question is no longer available in this search.", 403);
+  if (!selected || (selection.sectionRows && selected.selectedScopeId !== target.scopeId)) {
+    throwHttpError("That question or part is no longer available in this search.", 403);
+  }
   Object.assign(selected, targetMatch);
-  if (access.purchased) return finderResultsPayload(found, access);
+  if (access.hasFullAccess) return finderResultsPayload(found, access);
   if (target.withdrawn || unlocked.has(targetId)) {
     const entitled = match => match.id === targetId || unlocked.has(canonicalQuestionIdentifier(match.id));
     return finderResultsPayload({
-      matches: found.matches.filter(entitled),
+      ...found, matches: found.matches.filter(entitled),
       recommendations: found.recommendations.filter(entitled),
       truncated: false
     }, access);
@@ -723,6 +835,7 @@ async function resumeQuestionFinder(body, user) {
 }
 
 async function assertQuestionPdfAccess(body = {}, user) {
+  if (publicBetaMode && user) return;
   const access = await getQuestionFinderAccessState(user.id, {
     trialLimit: questionFinderTrialLimit
   });
@@ -736,6 +849,7 @@ async function assertQuestionPdfAccess(body = {}, user) {
 }
 
 async function assertQuestionPreviewAccess(questionId, user) {
+  if (publicBetaMode && user) return;
   const access = await getQuestionFinderAccessState(user.id, {
     trialLimit: questionFinderTrialLimit
   });
@@ -877,6 +991,36 @@ function scopedCatalogueQuestion(result) {
   };
 }
 
+function sectionCatalogueQuestion(result, sectionKey, excerpt) {
+  const match = scopedCatalogueQuestion(result);
+  const scope = result.record.content.subQuestionStructure.find(item => item.questionId === result.scopeId);
+  const question = excerpt || String(scope?.prompt || "").slice(0, 420);
+  return {
+    ...match, question, excerpt: question, matchedScopeId: result.scopeId,
+    matchedReference: scope?.printedReference, matchedMarks: scope?.marks, sectionKeys: [sectionKey]
+  };
+}
+
+function findSectionMatches(index, selection) {
+  const { lookup, syllabusIds, paperNumbers, exact, sectionKey, sectionRows } = selection;
+  const empty = { sectionKey, matches: [], recommendations: [], truncated: false };
+  if (!sectionRows.length || !syllabusIds.length || !paperNumbers.length) return empty;
+  if (exact) {
+    const result = index.getSectionQuestion(sectionRows, lookup, lookup);
+    if (!result || result.withdrawn) return empty;
+    const match = sectionCatalogueQuestion(result, sectionKey);
+    return finderMatchInSelection(match, selection) ? { ...empty, matches: [{ ...match, isExact: true }] } : empty;
+  }
+  const found = index.searchSectionDiscovery(lookup, {
+    sectionRows, filters: { syllabusIds, paperNumbers }, limit: questionFinderResultLimit
+  });
+  const display = hit => {
+    const result = index.getSectionQuestion(sectionRows, hit.scopeId, lookup);
+    return { ...sectionCatalogueQuestion(result, sectionKey, hit.excerpt), score: hit.score };
+  };
+  return { sectionKey, matches: found.matches.map(display), recommendations: found.recommendations.map(display), truncated: found.truncated };
+}
+
 async function findCanonicalMatches(index, query, syllabusIds, paperNumbers, exact) {
   if (!paperNumbers.length) return { matches: [], recommendations: [], truncated: false };
   if (exact) {
@@ -922,6 +1066,50 @@ function scopedSourceReferences(record, scopeId) {
   };
 }
 
+function passiveQuestionSections(candidate, index, includeExcerpt) {
+  const cached = passiveSectionCache.get(candidate) || {};
+  const variant = includeExcerpt ? "withExcerpt" : "references";
+  if (cached[variant]) return cached[variant];
+  const chapters = Object.fromEntries(Object.entries(candidate.sections).map(([key, rows]) => [key, rows.map(row => {
+    const result = index.getQuestion(row.scopeId);
+    const scope = result?.record.content.subQuestionStructure.find(item => item.questionId === row.scopeId);
+    if (!scope || result.record.identity.questionId !== row.questionId || result.withdrawn) {
+      throw new Error("Chapter card does not bind a verified question and scope");
+    }
+    const prompt = includeExcerpt
+      ? (scope.prompt?.trim() || result.record.content.questionText || "").replace(/\s+/g, " ").trim()
+      : "";
+    const characters = Array.from(prompt);
+    const excerpt = characters.length <= 180 ? prompt
+      : characters.slice(0, 179).join("").replace(/\s+\S*$/, "") + "…";
+    const refs = scopedSourceReferences(result.record, row.scopeId);
+    const source = reference => reference ? { url: reference.url, pages: reference.pages } : null;
+    return {
+      ...row, marks: scope.marks, printedReference: scope.printedReference,
+      ...(includeExcerpt && { excerpt }),
+      questionPaperPages: refs.questionPaper?.pages || [], markSchemePages: refs.markScheme?.pages || [],
+      sourceReferences: { questionPaper: source(refs.questionPaper), markScheme: source(refs.markScheme) }
+    };
+  })]));
+  cached[variant] = chapters;
+  passiveSectionCache.set(candidate, cached);
+  return chapters;
+}
+
+async function specialQuestionOverlay(phaseB) {
+  const manifestSha256 = process.env.PAPERLENS_SPECIAL_QUESTION_OVERLAY_SHA256;
+  if (!manifestSha256) return null;
+  specialOverlayPromise ??= Promise.resolve().then(async () => loadSpecialQuestionOverlay({
+    directory: path.join(rootDir, SPECIAL_OVERLAY_DIRECTORY), manifestSha256,
+    index: await ragIndex(),
+    renderedFlowFor: record => phaseB?.renderedFlowFor(record) || record.content.subQuestionStructure[0].renderedFlow,
+  })).catch(() => {
+    console.warn("Special question overlay unavailable. Using the verified question presentation.");
+    return null;
+  });
+  return specialOverlayPromise;
+}
+
 const figureURL = (questionId, nodeId) =>
   `/api/question-figure?${new URLSearchParams({ questionId, nodeId })}`;
 
@@ -931,7 +1119,10 @@ async function viewCanonicalQuestion(questionId, user) {
   if (!withdrawn) await assertQuestionPreviewAccess(question.id, user);
   const [root, ...leaves] = record.content.subQuestionStructure;
   const presentationCandidate = await phaseBCandidate();
-  const structures = root.semanticNodes.map(node => node.visualAsset && node.assetSha256
+  const special = (await specialQuestionOverlay(presentationCandidate))?.presentationFor(question.id);
+  const displayedFlow = special?.renderedFlow || presentationCandidate?.renderedFlowFor(record) || root.renderedFlow;
+  const sourceStructures = special?.structures || root.semanticNodes;
+  const structures = sourceStructures.map(node => node.visualAsset && node.assetSha256
     ? { ...node, visualAssetUrl: figureURL(question.id, node.nodeId) }
     : node);
   return {
@@ -939,12 +1130,19 @@ async function viewCanonicalQuestion(questionId, user) {
     selectedScopeId: scopeId,
     selectedSourceReferences: scopedSourceReferences(record, scopeId),
     ...(presentationCandidate && { sectionKeys: presentationCandidate.sectionKeysFor(record.identity.questionId, scopeId) }),
-    renderingContract: { renderedFlow: presentationCandidate?.renderedFlowFor(record) || root.renderedFlow, structures },
+    renderingContract: {
+      renderedFlow: displayedFlow,
+      structures,
+      ...(special?.batch1MarkScheme?.length && { batch1MarkScheme: special.batch1MarkScheme }),
+      ...(special?.batch2MarkScheme?.length && { batch2MarkScheme: special.batch2MarkScheme }),
+    },
     assessmentScopes: (leaves.length ? leaves : [root]).map(({ semanticNodes, renderedFlow, ...scope }) => {
       const evidence = resolveEvidence(record, scope.questionId, "grade");
+      const objectiveCheck = evidence.status === "BOUND" && Boolean(objectivePolicy(record, displayedFlow, evidence, sourceStructures));
       return {
         ...scope,
         gradingStatus: evidence.status,
+        ...(objectiveCheck && { objectiveCheck, gradingMode: "local_objective" }),
         ...(evidence.status === VISUAL_REQUIRED && { visualEvidence: evidence.visualEvidence })
       };
     })
@@ -956,7 +1154,10 @@ async function sendQuestionFigure(res, parameters, user) {
   const nodeId = String(parameters.get("nodeId") || "");
   const { record, withdrawn } = await canonicalQuestion(questionId, true);
   if (!withdrawn) await assertQuestionPreviewAccess(record.identity.questionId, user);
-  const asset = await (await ragIndex()).getQuestionAsset({ questionId: record.identity.questionId, nodeId });
+  const id = record.identity.questionId;
+  const special = process.env.PAPERLENS_SPECIAL_QUESTION_OVERLAY_SHA256
+    ? await specialQuestionOverlay(await phaseBCandidate()) : null;
+  const asset = special?.assetFor(id, nodeId) || await (await ragIndex()).getQuestionAsset({ questionId: id, nodeId });
   if (!asset) throwHttpError("Question image not found.", 404);
   res.writeHead(200, {
     "Content-Type": asset.contentType,
@@ -993,7 +1194,13 @@ async function reviewCanonicalQuestion(body, user, task) {
   if (originalScope && originalScope !== question.id && leafId !== originalScope) {
     return { ok: false, status: "UNKNOWN_SCOPE", ...scope };
   }
-  const evidence = resolveEvidence(record, leafId, task);
+  // A text hint cannot use a rubric whose conclusions depend on the official figure.
+  const [root, ...leaves] = record.content.subQuestionStructure;
+  const guardedScopes = task === "explain" && leafId === root.questionId && leaves.length
+    ? leaves.map(leaf => leaf.questionId) : [leafId];
+  const visual = task === "explain" && guardedScopes.map(id => resolveEvidence(record, id, "grade"))
+    .find(bound => bound.status === VISUAL_REQUIRED);
+  const evidence = visual ? { ...visual, scopeId: leafId } : resolveEvidence(record, leafId, task);
   if (evidence.status === VISUAL_REQUIRED) {
     return { ok: false, questionId: question.id, sourceReferences: question.sourceReferences, ...evidence };
   }
@@ -1002,15 +1209,42 @@ async function reviewCanonicalQuestion(body, user, task) {
   if (task === "grade" && (typeof answer !== "string" || !answer.trim() || answer.length > 5000)) {
     return { ok: false, status: "INVALID_ANSWER", ...scope };
   }
+  if (task === "grade") {
+    const candidate = await phaseBCandidate();
+    const presentation = (await specialQuestionOverlay(candidate))?.presentationFor(question.id);
+    const displayedFlow = presentation?.renderedFlow || candidate?.renderedFlowFor(record) || root.renderedFlow;
+    const policy = objectivePolicy(record, displayedFlow, evidence, presentation?.structures || root.semanticNodes);
+    const local = policy && gradeObjectiveAnswer(policy, answer, evidence);
+    if (local) {
+      const verified = await reviewQuestion(record, { task, leafId, answer }, () => local);
+      if (verified.status === "VERIFIED_SOURCE_REFERENCES") return {
+        ...local, ...verified, ok: true, questionId: question.id, source: question.source,
+        aiCoachQuota: await getAiCoachQuota(user.id),
+      };
+    }
+    if (body.localOnly === true) return { ok: false, status: "INSTANT_CHECK_UNAVAILABLE", ...scope };
+  }
+
   if (!openaiApiKey) throwHttpError("Grounded AI is not configured on the server.", 503);
   let providerResult;
-  const result = await reviewQuestion(record, { task, leafId, answer }, async bound => {
-    providerResult = await requestGroundedOpenAI({ record, evidence: bound, apiKey: openaiApiKey, model: openaiGradingModel });
-    return providerResult;
-  });
-  if (result.status !== "VERIFIED_SOURCE_REFERENCES") return { ok: false, ...scope, ...result };
+  let usage;
+  let result;
+  try {
+    result = await reviewQuestion(record, { task, leafId, answer }, async bound => {
+      providerResult = await requestGroundedOpenAI({
+        record, evidence: bound, apiKey: openaiApiKey, model: openaiGradingModel,
+        beforeRequest: async () => { usage = await reserveAiCoachCall(user.id); },
+      });
+      return providerResult;
+    });
+  } catch (error) {
+    if (usage) Object.assign(error, usage);
+    throw error;
+  }
+  if (result.status !== "VERIFIED_SOURCE_REFERENCES") return { ok: false, ...scope, ...result, ...usage };
   return {
-    ok: true, questionId: question.id, source: question.source, ...result,
+    ok: true, questionId: question.id, source: question.source, ...result, ...usage,
+    ...(task === "grade" && { gradingMode: "ai_coach" }),
     ...(task === "grade" && {
       grading: {
         score: result.score,
@@ -1021,7 +1255,8 @@ async function reviewCanonicalQuestion(body, user, task) {
           ? providerResult.issues.filter(issue => typeof issue?.type === "string" && typeof issue.comment === "string")
           : [],
         feedback: result.text,
-        improvedAnswer: typeof providerResult.improvedAnswer === "string" ? providerResult.improvedAnswer.trim() : ""
+        improvedAnswer: typeof providerResult.improvedAnswer === "string" ? providerResult.improvedAnswer.trim() : "",
+        nextTimeTip: typeof providerResult.nextTimeTip === "string" ? providerResult.nextTimeTip.trim() : ""
       }
     })
   };
@@ -1052,10 +1287,11 @@ function normalisePaperNumbers(value) {
   return [...new Set(value)].sort();
 }
 
-function questionFinderSearchKey(query, syllabusIds, paperNumbers) {
+function questionFinderSearchKey(query, syllabusIds, paperNumbers, sectionKey) {
   const original = `${normaliseSearchText(query)}|${[...syllabusIds].sort().join(",")}`;
   const suffix = paperNumbers.length === 4 ? "" : `|${paperNumbers.join(",")}`;
-  return crypto.createHash("sha256").update(original + suffix).digest("hex");
+  const chapter = sectionKey ? "|chapter=" + sectionKey : "";
+  return crypto.createHash("sha256").update(original + suffix + chapter).digest("hex");
 }
 
 function findQuestionMatches(query, syllabusIds, paperNumbers) {
@@ -1531,6 +1767,7 @@ async function enforceRemoteRateLimit(req, config) {
 
 function rateLimitConfig(pathname) {
   if (pathname.startsWith("/api/auth/")) return { name: "auth", limit: 30, windowMs: 60_000 };
+  if (pathname === "/api/access/redeem") return { name: "access-redeem", limit: 8, windowMs: 60_000 };
   if (pathname.startsWith("/api/billing/")) return { name: "billing", limit: 60, windowMs: 60_000 };
   if (["/api/question-search", "/api/question-finder/resume"].includes(pathname)) {
     return { name: "question-search", limit: 30, windowMs: 60_000 };
@@ -1705,8 +1942,10 @@ function countWords(text) {
   return (text.trim().match(/\b[\w'-]+\b/g) || []).length;
 }
 
-function sectionId(code) {
-  return `section-${String(code).replaceAll(".", "-")}`;
+function sectionId(code, syllabusId, paper) {
+  const prefix = syllabusId === "caie-igcse-0478" ? "" : `${slugPart(syllabusId)}-`;
+  const paperPrefix = paper === "paper4" ? "paper-4-" : "";
+  return `${prefix}${paperPrefix}section-${slugPart(code)}`;
 }
 
 function chapterOneId(number) {

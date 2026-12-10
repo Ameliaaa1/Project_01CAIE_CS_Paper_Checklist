@@ -107,9 +107,7 @@ const state = {
   activePracticeQuestion: null,
   activePracticeParts: [],
   activePracticePartIndex: 0,
-  activePracticeMode: "free",
-  activeTemplateKeywords: [],
-  auth: { loggedIn: false, purchased: false, user: null }
+  auth: { loggedIn: false, purchased: false, betaMode: undefined, aiCoachQuota: null, user: null }
 };
 
 const $ = (id) => document.getElementById(id);
@@ -129,21 +127,18 @@ const notesStatus = {
 };
 let questionFinderRequest = 0;
 let questionFinderLoading = false;
-let unlockedQuestionsRequest = 0;
 let practiceAuthQuestionId = "";
 let practiceReturnTop = 0;
 let practiceRequest = 0;
-let practiceReviewRequest = 0;
 let practiceOpenRequest = 0;
 let practiceAccountScope = null;
 let practiceAccountReady;
 let accountRequest = 0;
 let accountRefresh;
-let showFullPracticeQuestion = false;
+let accessRedeemPending = false;
 const practiceProgress = new Map();
 const modalLayers = [];
 const modalInertBefore = new Map();
-const narrowPracticeViewport = window.matchMedia?.("(width < 920px)");
 const courseDrawerViewport = window.matchMedia?.("(max-width: 760px)");
 const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 let sidebarScrollFrame = false;
@@ -162,6 +157,15 @@ $("exportJson")?.addEventListener("click", () => download("paperlens-checklist.j
 $("expandChapter")?.addEventListener("click", () => setChapterDetails(true));
 $("collapseChapter")?.addEventListener("click", () => setChapterDetails(false));
 $("logoutButton")?.addEventListener("click", logoutAccess);
+$("accessPlansClose")?.addEventListener("click", closeAccessPlans);
+$("accessRedeemForm")?.addEventListener("submit", redeemAccessCode);
+$("accessPlansModal")?.addEventListener("click", event => {
+  if (event.target === event.currentTarget) closeAccessPlans();
+});
+document.addEventListener("click", event => {
+  const trigger = event.target.closest("[data-access-plans]");
+  if (trigger) openAccessPlans(trigger);
+});
 $("knowledgeSearch")?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const bestMatch = (await renderKnowledgeSearchResults($("knowledgeSearchInput").value))[0];
@@ -175,20 +179,12 @@ $("questionFinderSearch")?.addEventListener("submit", async (event) => {
   await renderQuestionFinderResults($("questionFinderInput")?.value || "");
 });
 $("questionFinderInput")?.addEventListener("input", () => resetQuestionFinderResults());
-[...document.querySelectorAll(".question-syllabus-input"), $("questionFinderPaper")].filter(Boolean).forEach((input) => {
-  input.addEventListener("change", () => {
-    updateQuestionFinderPaperOptions();
-    resetQuestionFinderResults();
-    renderQuestionFinderSuggestions();
-  });
+document.querySelectorAll(".question-syllabus-input").forEach(input => {
+  input.addEventListener("change", resetQuestionFinderResults);
 });
 $("questionFinderResetScope")?.addEventListener("click", () => {
   document.querySelectorAll(".question-syllabus-input").forEach(input => { input.checked = true; });
-  const paper = $("questionFinderPaper");
-  if (paper) paper.value = "";
-  updateQuestionFinderPaperOptions();
   resetQuestionFinderResults();
-  renderQuestionFinderSuggestions();
   $("questionFinderInput")?.focus();
 });
 $("pastPaper0478Filter")?.addEventListener("change", () => renderPastPaperArchive("pastPaperArchive", defaultSyllabusId));
@@ -201,41 +197,12 @@ $("practiceAuthGate")?.addEventListener("click", event => {
   const link = event.target.closest("[data-finder-auth]");
   if (link && practiceAuthQuestionId) saveFinderReturn(practiceAuthQuestionId);
 });
-$("practiceForm")?.addEventListener("submit", submitPracticeAnswer);
-$("practiceExplainButton")?.addEventListener("click", () => requestPracticeReview("explain"));
-$("practiceFeedback")?.addEventListener("click", (event) => {
-  if (!event.target.closest("[data-practice-show-scheme]")) return;
-  const scheme = $("practiceOfficialScheme");
-  scheme.open = true;
-  scheme.querySelector("summary")?.focus();
-});
-$("practiceRelated")?.addEventListener("toggle", loadSimilarQuestions);
+$("practiceWorkArea")?.addEventListener("submit", submitPracticeAnswer);
+$("practiceWorkArea")?.addEventListener("click", handlePracticeWorkspaceClick);
+$("practiceWorkArea")?.addEventListener("focusin", highlightPracticeScope);
 $("practicePreviewButton")?.addEventListener("click", openActivePracticePreview);
 $("practicePartList")?.addEventListener("click", handlePracticePartClick);
-$("practiceFullQuestionButton")?.addEventListener("click", () => {
-  showFullPracticeQuestion = !showFullPracticeQuestion;
-  renderPracticeQuestionContent();
-  syncPracticeDraftInputs();
-});
-narrowPracticeViewport?.addEventListener("change", () => {
-  if (!state.activePracticeQuestion) return;
-  renderPracticeQuestionContent();
-  syncPracticeDraftInputs();
-});
 bindPracticeDraftInputs();
-document.querySelectorAll("[data-practice-mode]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const mode = button.dataset.practiceMode || "free";
-    if (mode === state.activePracticeMode) return;
-    practiceReviewRequest++;
-    const disabled = $("practiceAnswerFields").disabled;
-    $("practiceSubmitButton").disabled = disabled;
-    $("practiceExplainButton").disabled = disabled;
-    $("practiceFeedback").hidden = true;
-    setPracticeStatus("");
-    setPracticeMode(mode);
-  });
-});
 $("questionImageModal")?.addEventListener("click", (event) => {
   if (event.target === event.currentTarget) closeQuestionImageModal();
 });
@@ -263,14 +230,14 @@ $("questionFinderSearch")?.addEventListener("click", async (event) => {
   const remove = event.target.closest("[data-question-history-remove]");
   if (remove) {
     writeQuestionSearchHistory(loadQuestionSearchHistory().filter(query => query !== remove.dataset.questionHistoryRemove));
-    renderQuestionFinderSuggestions();
+    renderQuestionFinderHistory();
     ($("questionFinderHistory")?.querySelector("[data-question-history-remove]") || $("questionFinderInput"))?.focus();
     return;
   }
-  const button = event.target.closest("[data-question-suggestion]");
+  const button = event.target.closest("[data-question-history-query]");
   const input = $("questionFinderInput");
   if (!button || !input || button.disabled) return;
-  input.value = button.dataset.questionSuggestion;
+  input.value = button.dataset.questionHistoryQuery;
   input.focus();
   await renderQuestionFinderResults(input.value);
 });
@@ -359,66 +326,64 @@ function renderSyllabusChecklist(containerId, chapters = [], syllabusId = defaul
   const paperGroup = syllabusKey(syllabusId, paperKey);
   container.innerHTML = syllabusProgressMarkup(paperGroup, "Paper checklist progress") + chapters
     .map((chapter) => {
-      const sources = revisionSignalSources(syllabusId, paperKey);
-      const chapterSignals = chapter.sections.reduce((count, section) => count + revisionSignalsForSection(section, sources), 0);
       const locked = isLockedChapter(chapter);
       return `
       <article class="syllabus-chapter ${locked ? "is-locked" : ""}" id="${chapterId(chapter.chapter, syllabusId, paperKey)}" data-access-locked="${locked}">
-        <h3>
-          <span>${chapter.chapter}. ${chapter.title}</span>
-          ${revisionSignalBadge(chapterSignals, syllabusId)}
-        </h3>
+        <h3>${chapter.chapter}. ${chapter.title}</h3>
         ${syllabusProgressMarkup(syllabusKey(syllabusId, paperKey, "chapter-" + chapter.chapter), chapter.title + " checklist progress")}
-        ${chapterSectionList(chapter, syllabusId, paperKey, sources, locked)}
+        ${chapterSectionList(chapter, syllabusId, paperKey, locked)}
+        ${locked ? lockedOverlay("View the plans to open this chapter.") : ""}
       </article>
     `;
     })
     .join("");
 }
 
-function chapterSectionList(chapter, syllabusId, paperKey, sources, locked) {
+function chapterSectionList(chapter, syllabusId, paperKey, locked) {
   const supplementaryLogic = syllabusId === advancedSyllabusId && paperKey === "paper1" && String(chapter.chapter) === "3";
   return `
     <div class="syllabus-section-list" ${locked ? "inert" : ""}>
       ${chapter.sections
-        .map((section) => {
-          const signals = revisionSignalsForSection(section, sources);
+        .map((section, index) => {
           const key = syllabusKey(syllabusId, paperKey, section.code);
           return `
-          <section class="syllabus-section" id="${sectionId(section.code, syllabusId, paperKey)}">
-            <h4>
+          <details class="syllabus-section" id="${sectionId(section.code, syllabusId, paperKey)}"${!locked && String(chapter.chapter) === "1" && index === 0 ? " open" : ""}>
+            <summary class="syllabus-section-heading">
               <span>${sectionDisplayTitle(section)}</span>
-              ${revisionSignalBadge(signals, syllabusId)}
-            </h4>
-            ${syllabusProgressMarkup(key, section.title + " checklist progress")}
-            ${sectionChecklist(section, key, locked)}
-            ${revisionNotesMarkup(key, section.title)}
-            ${sectionExamQuestions(section, syllabusId, paperKey)}
-          </section>
+              <span class="section-scope" data-section-course-paper>${sectionCoursePaper(syllabusId, paperKey)}</span>
+            </summary>
+            <div class="syllabus-section-workbench">
+              ${revisionNotesMarkup(key, { practiceMarkup: sectionExamQuestions(section, syllabusId, paperKey) })}
+              <section class="section-checklist-block" aria-label="Section checklist">
+                <h4>Checklist</h4>
+                ${syllabusProgressMarkup(key, section.title + " checklist progress")}
+                ${sectionChecklist(section, key, locked)}
+              </section>
+            </div>
+          </details>
         `;
         })
         .join("")}
-      ${supplementaryLogic ? revisionNotesMarkup(supplementalLogicKey, "Logic gates", true) : ""}
+      ${supplementaryLogic ? revisionNotesMarkup(supplementalLogicKey, { supplemental: true }) : ""}
     </div>
   `;
 }
 
 function hasFullAccess() {
-  return Boolean(state.auth.loggedIn && state.auth.purchased);
+  return Boolean(state.auth.loggedIn && (state.auth.purchased || state.auth.betaMode || state.auth.user?.hasFullAccess));
 }
 
 function isLockedChapter(chapter) {
   return !hasFullAccess() && String(chapter.chapter) !== "1";
 }
 
+
+function accessPlansButton(label) {
+  return `<button class="practice-preview-link access-plan-trigger" type="button" data-access-plans>${escapeHtml(label)}</button>`;
+}
+
 function lockedOverlay(message) {
-  return `
-    <div class="locked-overlay" aria-hidden="true">
-      <span class="lock-icon">Lock</span>
-      <strong>Premium content</strong>
-      <p>${message}</p>
-    </div>
-  `;
+  return `<div class="locked-overlay"><p>${escapeHtml(message)}</p>${accessPlansButton("Unlock full access")}</div>`;
 }
 
 async function logoutAccess() {
@@ -454,23 +419,30 @@ function refreshAccessControlledContent() {
   applyAccessState();
 }
 
+
 function acceptAccount(user, access, { verified = true } = {}) {
-  const changed = state.auth.user?.id !== user?.id || state.auth.purchased !== Boolean(user?.purchased);
-  if (changed && practiceAccountScope !== null) {
+  const prior = state.auth;
+  const loggedIn = Boolean(user?.id);
+  const purchased = loggedIn && Boolean(access?.hasPaidEntitlement ?? user?.hasPaidEntitlement ?? user?.purchased);
+  const betaMode = access?.betaMode ?? user?.betaMode ?? prior.betaMode;
+  const aiCoachQuota = loggedIn ? access?.aiCoachQuota || user?.aiCoachQuota || null : null;
+  const identityChanged = prior.user?.id !== user?.id;
+  const previousFullAccess = hasFullAccess();
+  state.auth = { loggedIn, purchased, betaMode, aiCoachQuota, user: user || null };
+  if ((identityChanged || previousFullAccess && !hasFullAccess()) && practiceAccountScope !== null) {
     resetPracticeAccountView();
-    unlockedQuestionsRequest++;
     state.questionAccess = null;
-    renderUnlockedQuestions([]);
     resetQuestionFinderResults();
   }
-  state.auth = { loggedIn: Boolean(user?.id), purchased: Boolean(user?.purchased), user: user || null };
   practiceAccountScope = user?.id ? `user:${user.id}` : "guest";
   confirmedChecklistOwner = verified ? practiceAccountScope : null;
-  if (changed) refreshAccessControlledContent();
-  else applyAccessState();
+  if (identityChanged || previousFullAccess !== hasFullAccess()) {
+    refreshAccessControlledContent();
+    restoreAnchorLocation();
+  } else applyAccessState();
   syncSyllabusProgress();
   if (access) renderQuestionFinderAccess(access);
-  if (state.auth.loggedIn) loadUnlockedQuestions();
+  refreshPracticeCoachActions();
 }
 
 async function syncAuthStateFromServer() {
@@ -508,6 +480,71 @@ function refreshAccountOnReturn() {
   return checking;
 }
 
+function updateAccessPlansUi() {
+  const { loggedIn, purchased, betaMode, aiCoachQuota } = state.auth;
+  const planSummary = $("accessFreeSummary");
+  const planContent = $("accessFreeContent");
+  const planCoach = $("accessFreeCoach");
+  const redeem = $("accessRedeemForm");
+  const guest = $("accessGuestLinks");
+  if (redeem) redeem.hidden = !loggedIn || purchased;
+  if (guest) guest.hidden = loggedIn;
+  if (planSummary) planSummary.textContent = betaMode === false
+    ? "A free account includes the preview syllabus, recent papers and trial searches."
+    : "With an account during the public beta, search and practise across the full archive.";
+  if (planContent) planContent.textContent = betaMode === false
+    ? "Preview Checklist chapters, Notes, papers and mark schemes"
+    : "Full Checklist, Notes, papers and mark schemes";
+  if (planCoach) planCoach.textContent = Number.isInteger(aiCoachQuota?.limit) && loggedIn && !purchased
+    ? `${aiCoachQuota.limit} AI Coach requests per day` : "Daily AI Coach allowance";
+}
+
+function openAccessPlans(trigger) {
+  const status = $("accessRedeemStatus");
+  status.textContent = state.auth.purchased ? "Full Access is already active on this account." : "";
+  status.classList.remove("is-error");
+  updateAccessPlansUi();
+  showModalLayer("accessPlansModal", "access-plans-open", $("accessPlansTitle"), trigger);
+}
+
+function closeAccessPlans() {
+  if (!hideModalLayer("accessPlansModal", "access-plans-open")) return;
+  $("accessRedeemCode").value = "";
+}
+
+async function redeemAccessCode(event) {
+  event.preventDefault();
+  const input = $("accessRedeemCode");
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  const status = $("accessRedeemStatus");
+  const accountId = state.auth.user?.id;
+  const code = input.value.trim();
+  if (!accountId || !code || accessRedeemPending) return;
+  accessRedeemPending = true;
+  button.disabled = true;
+  status.textContent = "Checking your code…";
+  status.classList.remove("is-error");
+  try {
+    const { ok, user, access, message } = await questionApi("/api/access/redeem", { code });
+    if (state.auth.user?.id !== accountId) return;
+    if (!ok || user?.id !== accountId) throw new Error("Access could not be confirmed.");
+    accountRequest++;
+    acceptAccount(user, access);
+    input.value = "";
+    status.textContent = message || "Full Access is now active.";
+    if (!$("accessPlansModal").hidden && $("accessRedeemForm").hidden) $("accessPlansClose").focus();
+  } catch (error) {
+    if (state.auth.user?.id !== accountId) return;
+    status.textContent = error.status === 429 ? "Too many attempts. Try again later."
+      : error.status && error.status < 500 ? error.message
+        : "Could not verify the code. Try again or contact the PaperLens author.";
+    status.classList.add("is-error");
+  } finally {
+    button.disabled = false;
+    accessRedeemPending = false;
+  }
+}
+
 function updateAccountUi() {
   const status = $("accountStatus");
   const logoutButton = $("logoutButton");
@@ -518,30 +555,34 @@ function updateAccountUi() {
     action.style.display = hideGuestAction ? "none" : "";
   });
 
+  const { loggedIn, purchased, betaMode, aiCoachQuota } = state.auth;
   if (status) {
-    if (hasFullAccess()) status.textContent = `Logged in: ${state.auth.user?.username || "User"} - Lifetime access`;
-    else if (state.auth.loggedIn) status.textContent = `Logged in: ${state.auth.user?.username || "User"} - Additional access is not currently available`;
-    else status.textContent = "Guest preview";
+    const quota = aiCoachQuota;
+    status.textContent = !loggedIn ? "Guest preview" : purchased ? "Full Access"
+      : betaMode && Number.isInteger(quota?.remaining) ? `Free Beta · AI Coach ${quota.remaining}/${quota.limit} left`
+        : betaMode ? "Free Beta" : "Account preview";
+    if (loggedIn) status.setAttribute("data-access-badge", purchased ? "full" : betaMode ? "beta" : "preview");
+    else status.removeAttribute("data-access-badge");
   }
 
+  const plans = $("accountPlansButton");
+  if (plans) {
+    plans.hidden = !loggedIn;
+    plans.textContent = hasFullAccess() ? "Plans & Redeem" : "Unlock full access";
+  }
   if (logoutButton) {
-    logoutButton.hidden = !state.auth.loggedIn;
-    logoutButton.style.display = state.auth.loggedIn ? "" : "none";
+    logoutButton.hidden = !loggedIn;
+    logoutButton.style.display = loggedIn ? "" : "none";
   }
-  if (accessMeter) {
-    accessMeter.innerHTML = hasFullAccess()
-      ? "<span>Lifetime access</span><strong>Everything unlocked</strong>"
-      : state.auth.loggedIn
-        ? "<span>Logged in preview</span><strong>Additional access is not currently available</strong>"
-        : "<span>Preview mode</span><strong>Partial content visible</strong>";
-  }
+  if (accessMeter) accessMeter.textContent = status?.textContent || "";
+  updateAccessPlansUi();
 }
 
 function updateLockedContent() {
   document.querySelectorAll("[data-access-locked]").forEach((node) => {
     const locked = node.dataset.accessLocked === "true" && !hasFullAccess();
     node.classList.toggle("is-locked", locked);
-    node.setAttribute("aria-disabled", String(locked));
+    node.querySelector(".syllabus-section-list")?.setAttribute("aria-disabled", String(locked));
   });
 }
 
@@ -636,9 +677,13 @@ function syllabusProgressCount(key) {
 function syllabusProgressMarkup(key, label) {
   const { done, total } = syllabusProgressCount(key);
   if (!total) return "";
-  return `<div class="checklist-progress" data-study-progress="${escapeHtml(key)}">
+  const complete = done === total;
+  const kind = syllabusChecklistIndex.sections.has(key)
+    ? "Section" : key.split(":").at(-1).startsWith("chapter-") ? "Chapter" : "Paper";
+  return `<div class="checklist-progress${complete ? " is-complete" : ""}" data-study-progress="${escapeHtml(key)}">
     <progress value="${done}" max="${total}" aria-label="${escapeHtml(label)}"></progress>
-    <span>${done} / ${total} checked</span>
+    <span data-checklist-count>${done} / ${total} checked</span>
+    <small class="checklist-completion" data-checklist-completion${complete ? "" : " hidden"}><strong>Congratulations!</strong> ${kind} checklist complete.</small>
   </div>`;
 }
 
@@ -651,17 +696,28 @@ function sectionChecklist(section, key, locked) {
       return `<li><label>
         <input type="checkbox" data-syllabus-item="${escapeHtml(id)}" ${checked.has(id) ? "checked" : ""}
           ${locked || !confirmedChecklistOwner ? "disabled" : ""} />
-        <span>${highlightKeywords(escapeHtml(item))}</span>
+        <span>${syllabusPointMarkup(item)}</span>
       </label></li>`;
     }).join("")}
   </ul>`;
 }
 
+function syllabusPointMarkup(text) {
+  const heading = /^([^:\r\n]{1,60}:)\s+(.+)$/.exec(text);
+  return heading ? `<strong>${escapeHtml(heading[1])}</strong> ${escapeHtml(heading[2])}` : escapeHtml(text);
+}
+
 function fillSyllabusProgress() {
   document.querySelectorAll("[data-study-progress]").forEach(node => {
     const { done, total } = syllabusProgressCount(node.dataset.studyProgress);
-    node.querySelector("progress").value = done;
-    node.querySelector("span").textContent = `${done} / ${total} checked`;
+    const complete = total > 0 && done === total;
+    const progress = node.querySelector("progress");
+    const count = node.querySelector("[data-checklist-count]");
+    const completion = node.querySelector("[data-checklist-completion]");
+    if (progress) progress.value = done;
+    if (count) count.textContent = `${done} / ${total} checked`;
+    if (completion) completion.hidden = !complete;
+    node.classList.toggle("is-complete", complete);
   });
 }
 
@@ -697,13 +753,14 @@ function handleSyllabusChecklistChange(event) {
   fillSyllabusProgress();
 }
 
-function revisionNotesMarkup(key, title, supplemental = false) {
+function revisionNotesMarkup(key, { supplemental = false, practiceMarkup = "" } = {}) {
   const record = revisionNotes?.sections[key] || revisionNotes?.supplements?.[key];
-  return `<details class="section-notes${supplemental ? " supplementary-notes" : ""}" data-notes-section="${escapeHtml(key)}"
-      data-notes-topic="${escapeHtml(title)}">
+  return `<details class="section-notes${supplemental ? " supplementary-notes" : ""}" ${supplemental ? 'id="as-logic-gates-notes"' : ""}
+      data-notes-section="${escapeHtml(key)}">
     <summary><span>${supplemental ? "AS logic gates · Cambridge 3.2" : "Revision notes"}</span>
       <small data-notes-status>${record ? notesStatus[record.coverage] : ""}</small></summary>
     <div class="notes-content" data-notes-content></div>
+    ${practiceMarkup}
   </details>`;
 }
 
@@ -711,27 +768,20 @@ function markNoteKeywords(text, keywords = []) {
   const terms = keywords.filter(Boolean).sort((left, right) => right.length - left.length);
   if (!terms.length) return escapeHtml(text);
   const pattern = new RegExp(String.raw`(?<![\p{L}\p{N}])(${terms.map(escapeRegExp).join("|")})(?![\p{L}\p{N}])`, "giu");
-  return text.split(pattern).map((part, index) => index % 2 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)).join("");
+  return text.split(pattern).map((part, index) => index % 2 ? `<strong>${escapeHtml(part)}</strong>` : escapeHtml(part)).join("");
 }
 
-function noteSourceReferences(record, sources) {
-  if (!record.sources?.length) return "";
-  return `<details class="note-sources"><summary>Sources</summary><ul>${record.sources.map(({ id, locator }) => {
-    const name = sources[id]?.title;
-    return name ? `<li>${escapeHtml(name)} · ${escapeHtml(locator)}</li>` : "";
-  }).join("")}</ul></details>`;
-}
-
-function renderRevisionNote(record, sources) {
+function renderRevisionNote(record) {
   const official = record.official ? `<p class="note-topic-ref">Cambridge syllabus · ${escapeHtml(record.official)}</p>` : "";
   if (record.coverage === "PENDING") {
     return `<p>${record.syntaxGuideOnly
       ? "Section notes are pending. The supplied pseudocode guide covers syntax only."
-      : "Section notes are pending. Use the syllabus checklist to plan your revision."}</p>${noteSourceReferences(record, sources)}`;
+      : "Section notes are pending. Use the syllabus checklist to plan your revision."}</p>`;
   }
   return `${official}
     <ul class="notes-key-points">${record.points.map(({ text, keywords }) =>
-      `<li>${markNoteKeywords(text, keywords)}</li>`).join("")}</ul>
+      `<li><strong class="note-point-label">${escapeHtml(keywords?.[0] || "")}</strong>
+        <span class="note-point-text">${markNoteKeywords(text, keywords)}</span></li>`).join("")}</ul>
     ${record.comparison.length ? `<div class="notes-table-scroll" role="region" aria-label="Exam focus table" tabindex="0">
       <table><thead><tr><th scope="col">Topic</th><th scope="col">Exam focus</th><th scope="col">Mark-scheme keywords</th></tr></thead>
       <tbody>${record.comparison.map(({ topic, focus, keywords }) =>
@@ -742,8 +792,7 @@ function renderRevisionNote(record, sources) {
       ${kind === "pseudocode" ? `<pre tabindex="0" aria-label="${escapeHtml(label)}"><code>${escapeHtml(text)}</code></pre>`
         : `<code class="note-formula">${escapeHtml(text)}</code>`}</div>`).join("")}
     ${record.pitfalls.length ? `<div class="note-pitfalls"><strong>Common mistakes</strong><ul>
-      ${record.pitfalls.map(text => `<li>${escapeHtml(text)}</li>`).join("")}</ul></div>` : ""}
-    ${noteSourceReferences(record, sources)}`;
+      ${record.pitfalls.map(text => `<li>${escapeHtml(text)}</li>`).join("")}</ul></div>` : ""}`;
 }
 
 function validRevisionNote(record, sources) {
@@ -789,7 +838,9 @@ function loadRevisionNotes() {
 
 function handleRevisionNotesToggle(event) {
   const panel = event.target;
-  if (panel.matches?.("details[data-notes-section]") && panel.open) populateRevisionNotes(panel);
+  if (!panel.matches?.("details[data-notes-section]") || !panel.open || !isVisibleStudyContent(panel)) return;
+  const section = panel.closest(".syllabus-section");
+  if (!section || section.open) populateRevisionNotes(panel);
 }
 
 async function populateRevisionNotes(panel) {
@@ -799,40 +850,23 @@ async function populateRevisionNotes(panel) {
   content.setAttribute("aria-busy", "true");
   content.textContent = "Loading notes…";
   try {
-    const { sections, supplements, sources } = await loadRevisionNotes();
+    const { sections, supplements } = await loadRevisionNotes();
     const key = panel.dataset.notesSection;
     const record = sections[key] || supplements?.[key];
     if (!record) throw new Error("Section notes are unavailable.");
-    content.innerHTML = renderRevisionNote(record, sources) + `<button class="note-finder" type="button"
-      data-notes-finder="${escapeHtml(record.query || panel.dataset.notesTopic)}">Find questions for this section</button>`;
+    content.innerHTML = renderRevisionNote(record);
     panel.dataset.notesState = "ready";
   } catch {
     panel.dataset.notesState = "error";
-    content.innerHTML = '<p>Notes could not be loaded.</p><button class="note-finder" type="button" data-notes-retry>Try again</button>';
+    content.innerHTML = '<p>Notes could not be loaded.</p><button class="section-list-action" type="button" data-notes-retry>Try again</button>';
   } finally {
     content.removeAttribute("aria-busy");
   }
 }
 
 function handleNotesClick(event) {
-  const retry = event.target.closest("[data-notes-retry]");
-  if (retry) {
-    populateRevisionNotes(retry.closest("[data-notes-section]"));
-    return;
-  }
-  const button = event.target.closest("[data-notes-finder]");
-  const input = $("questionFinderInput");
-  if (!button || !input) return;
-  const [syllabus, paper] = button.closest("[data-notes-section]").dataset.notesSection.split(":");
-  document.querySelectorAll(".question-syllabus-input").forEach(choice => { choice.checked = choice.value === syllabus; });
-  updateQuestionFinderPaperOptions();
-  const picker = $("questionFinderPaper");
-  if (picker) picker.value = paper.slice(5);
-  input.value = button.dataset.notesFinder;
-  resetQuestionFinderResults();
-  renderQuestionFinderSuggestions();
-  scrollToAnchorTarget("#question-finder");
-  input.focus({ preventScroll: true });
+  const panel = event.target.closest("[data-notes-retry]")?.closest("[data-notes-section]");
+  if (panel) populateRevisionNotes(panel);
 }
 
 function paperDownloadTargetForSection(section) {
@@ -840,26 +874,45 @@ function paperDownloadTargetForSection(section) {
   return syllabusDisplayGroups.find((group) => group.syllabusId === syllabusId)?.pastPaperArchiveId || "past-paper-archive";
 }
 
+function sectionCoursePaper(syllabusId, paperKey) {
+  const code = syllabusId === advancedSyllabusId ? "9618" : "0478";
+  return `${code} · Paper ${paperKey.slice(5)}`;
+}
+
 function sectionExamQuestions(section, syllabusId = defaultSyllabusId, paperKey = "") {
-  const key = [syllabusId, paperKey, section.code].join(":");
+  const key = syllabusKey(syllabusId, paperKey, section.code);
   return `
-    <details class="section-exam-bank" data-section-question-index="${escapeHtml(key)}">
-      <summary>Past-paper questions</summary>
-      <div data-section-question-results aria-live="polite"></div>
-    </details>
+    <section class="syllabus-section-practice" data-section-question-index="${escapeHtml(key)}"
+        data-section-title="${escapeHtml(section.title)}">
+      <h4>Practice questions</h4>
+      <div class="section-practice-list" data-section-question-results aria-live="polite"></div>
+    </section>
   `;
 }
 
-function handleSectionQuestionToggle(event) {
-  const bank = event.target;
-  if (bank.matches?.("details[data-section-question-index]") && bank.open) {
-    renderSectionQuestionResults(bank);
+function isVisibleStudyContent(node) {
+  const view = node.closest('[data-workspace-view="study"]');
+  return Boolean(view && !view.hidden && !node.closest(".syllabus-chapter.is-locked"));
+}
+
+function loadOpenSection(section) {
+  if (!section?.open || !isVisibleStudyContent(section)) return;
+  const notes = section.querySelector("[data-notes-section]");
+  if (notes && !notes.dataset.notesState) {
+    notes.open = true;
+    populateRevisionNotes(notes);
   }
+  const practice = section.querySelector("[data-section-question-index]");
+  if (practice) return renderSectionQuestionResults(practice);
+}
+
+function handleSectionQuestionToggle(event) {
+  if (event.target.matches?.("details.syllabus-section")) loadOpenSection(event.target);
 }
 
 function loadSectionQuestionIndex() {
   sectionQuestionIndexRequest ??= (async () => {
-    const response = await fetch("/api/question-sections");
+    const response = await fetch("/api/question-sections?include=excerpt");
     if (response.status === 404) return null;
     if (!response.ok) throw new Error("Section question index request failed.");
     const data = await response.json();
@@ -874,7 +927,16 @@ function loadSectionQuestionIndex() {
   return sectionQuestionIndexRequest;
 }
 
-async function renderSectionQuestionResults(bank) {
+const pendingSectionQuestionRenders = new WeakMap();
+
+function renderSectionQuestionResults(bank) {
+  if (pendingSectionQuestionRenders.has(bank)) return pendingSectionQuestionRenders.get(bank);
+  const task = fillSectionQuestionResults(bank).finally(() => pendingSectionQuestionRenders.delete(bank));
+  pendingSectionQuestionRenders.set(bank, task);
+  return task;
+}
+
+async function fillSectionQuestionResults(bank) {
   const results = bank.querySelector("[data-section-question-results]");
   if (!results || ["loading", "loaded"].includes(bank.dataset.sectionQuestionState)) return;
 
@@ -889,31 +951,104 @@ async function renderSectionQuestionResults(bank) {
       results.innerHTML = `<p>${sections ? "No mapped questions for this section yet." : "Section links are unavailable."} ${fallback}</p>`;
       return;
     }
-    results.innerHTML = `
-      <ul class="key-checklist">
-        ${matches.map(({ scopeId }) => `<li><a href="#question-finder" data-section-question-scope="${escapeHtml(scopeId)}">${escapeHtml(scopeId)}</a></li>`).join("")}
-      </ul>
-    `;
+    renderSectionPracticeList(results, matches, bank.dataset.sectionTitle);
   } catch {
     bank.dataset.sectionQuestionState = "error";
     results.innerHTML = `<p>Could not load section links. ${fallback}</p>
-      <button class="exam-question-more-button" type="button" data-section-question-retry>Try again</button>`;
+      <button class="section-list-action" type="button" data-section-question-retry>Try again</button>`;
   }
 }
 
-function handleSectionQuestionClick(event) {
-  const retry = event.target.closest("[data-section-question-retry]");
-  const bank = retry?.closest("details[data-section-question-index]");
-  if (bank) renderSectionQuestionResults(bank);
+function sectionPracticeCard(match, sectionTitle) {
+  const { scopeId, marks, excerpt, printedReference } = match;
+  const qp = safeOfficialPdfUrl(match.sourceReferences?.questionPaper);
+  const ms = safeOfficialPdfUrl(match.sourceReferences?.markScheme);
+  const questionId = rootFinderQuestionId(scopeId);
+  const [course, session, , component, question, ...subparts] = scopeId.split("-");
+  const season = { M: "F/M", S: "M/J", W: "O/N" }[session?.[0]];
+  const paper = questionId && season ? `${course}/${component}/${season}/${session.slice(1)}` : "";
+  const label = questionId
+    ? questionCardTitle({ id: questionId, matchedReference: printedReference ||
+      question.slice(1) + subparts.map(part => `(${part.toLowerCase()})`).join("") })
+    : sectionTitle || "Practice question";
+  const preview = cleanQuestionText(excerpt);
+  const number = questionId.match(/-Q(\d+)$/)?.[1];
+  const prompt = number && preview.startsWith(number + " ") ? preview.slice(number.length + 1) : preview;
+  const metadata = [paper, Number.isFinite(marks) ? `${marks} ${marks === 1 ? "mark" : "marks"}` : ""].filter(Boolean);
+  return `
+    <article class="section-practice-card">
+      <div class="section-practice-copy">
+        <button class="question-card-open section-practice-open" type="button" data-section-question-scope="${escapeHtml(scopeId)}"
+          data-question-practice-id="${escapeHtml(scopeId)}">
+          <span class="section-practice-meta"><strong>${escapeHtml(label)}</strong>
+            ${metadata.length ? `<span>${escapeHtml(metadata.join(" · "))}</span>` : ""}</span>
+          <span class="section-practice-preview">${escapeHtml(prompt || sectionTitle || "")}</span>
+        </button>
+        <div class="section-practice-sources">
+          ${[["Question paper", qp], ["Mark scheme", ms]].filter(([, url]) => url).map(([source, url]) =>
+            `<button class="question-preview-button" type="button" data-question-preview-pdf-url="${escapeHtml(url)}">${source}</button>`).join("")}
+        </div>
+      </div>
+      <button class="question-practice-button" type="button" data-question-practice-id="${escapeHtml(scopeId)}"
+        aria-label="${escapeHtml(`Open ${label}${paper ? " from " + paper : ""}`)}">Open question</button>
+    </article>
+  `;
+}
 
-  const link = event.target.closest("[data-section-question-scope]");
-  const input = link && $("questionFinderInput");
-  if (!input) return;
-  event.preventDefault();
-  scrollToAnchorTarget("#question-finder");
-  input.value = link.dataset.sectionQuestionScope;
-  input.focus({ preventScroll: true });
-  renderQuestionFinderResults(input.value);
+const sectionQuestionBatchSize = 3;
+const sectionPracticeLists = new WeakMap();
+
+function renderSectionPracticeList(list, matches, title) {
+  const groups = parallelPaperGroups(matches, match => match.scopeId || match.id,
+    match => match.prompt || match.question || match.excerpt || "", 24);
+  const page = { groups, title, visible: sectionQuestionBatchSize };
+  sectionPracticeLists.set(list, page);
+  updateSectionPracticeList(list, page);
+}
+
+function updateSectionPracticeList(list, page) {
+  const expanded = new Set([...list.querySelectorAll?.(".question-result-variants[open]") || []]
+    .map(detail => detail.dataset.variantGroup));
+  list.innerHTML = page.groups.slice(0, page.visible).map(group =>
+    variantGroupMarkup(group, match => sectionPracticeCard(match, page.title), expanded)).join("") +
+    (page.groups.length > page.visible
+      ? '<button class="section-list-action" type="button" data-section-question-more>Show more questions</button>'
+      : "");
+}
+
+function revealSectionPracticeQuestion(list, scopeId) {
+  const page = sectionPracticeLists.get(list);
+  const index = page?.groups.findIndex(group => group.some(match => (match.scopeId || match.id) === scopeId)) ?? -1;
+  if (index < 0) return;
+  if (index >= page.visible) {
+    page.visible = Math.ceil((index + 1) / sectionQuestionBatchSize) * sectionQuestionBatchSize;
+    updateSectionPracticeList(list, page);
+  }
+  const trigger = [...list.querySelectorAll("[data-section-question-scope]")]
+    .find(button => button.dataset.sectionQuestionScope === scopeId);
+  const variants = trigger?.closest(".question-result-variants");
+  if (variants) variants.open = true;
+}
+
+function handleSectionQuestionClick(event) {
+  const action = event.target.closest("[data-section-question-retry], [data-section-question-more]");
+  if (!action) return;
+  const bank = action.closest("[data-section-question-index]");
+  if (!bank) return;
+
+  if (action.hasAttribute("data-section-question-retry")) {
+    renderSectionQuestionResults(bank);
+    return;
+  }
+
+  const list = action.closest("[data-section-question-results]");
+  const page = sectionPracticeLists.get(list);
+  if (!page) return;
+  const firstAdded = page.visible;
+  page.visible += sectionQuestionBatchSize;
+  updateSectionPracticeList(list, page);
+  [...list.querySelectorAll("[data-section-question-scope]")]
+    .filter(button => !button.closest(".question-result-variants"))[firstAdded]?.focus();
 }
 
 function examQuestionMarkup(question, answer = "") {
@@ -1071,7 +1206,7 @@ function patternAnswerMarkup(answer) {
     <div class="pattern-answer pattern-answer-points">
       <span class="answer-label">${label} points</span>
       <ul>
-        ${points.map((point) => `<li>${highlightKeywords(point)}</li>`).join("")}
+        ${points.map(point => `<li>${escapeHtml(point)}</li>`).join("")}
       </ul>
     </div>
   `;
@@ -1252,7 +1387,7 @@ renderSyllabusChecklists();
 renderChapterOne();
 renderKnowledgeSearchResults("");
 renderQuestionFinderResults("");
-renderQuestionFinderSuggestions();
+renderQuestionFinderHistory();
 renderSidebarNav();
 bindCourseShell();
 refreshAccountOnReturn().then(restoreFinderReturn);
@@ -1307,7 +1442,9 @@ function bindCourseShell() {
   $("sidebarNav")?.addEventListener("click", event => {
     const button = event.target.closest("[data-course-branch-toggle]");
     const branch = button?.closest(".nav-branch");
-    if (branch) setSidebarBranch(branch, !branch.classList.contains("is-open"));
+    if (!branch) return;
+    closeSidebarSubbranches(branch);
+    setSidebarBranch(branch, !branch.classList.contains("is-open"));
   });
 
   window.addEventListener("scroll", () => {
@@ -1328,7 +1465,10 @@ function closeCourseDrawer() {
 
 function restoreAnchorLocation() {
   if (window.location.hash) scrollToAnchorTarget(window.location.hash, { behavior: "instant", updateHistory: false });
-  else syncSidebarPosition();
+  else {
+    showWorkspace($("question-finder"));
+    syncSidebarPosition();
+  }
 }
 
 function handleAnchorClick(event) {
@@ -1348,13 +1488,37 @@ function targetFromHash(hash) {
   }
 }
 
-function scrollToAnchorTarget(hash, options = {}) {
-  const target = targetFromHash(hash) || archivePaperTarget(hash);
-  if (!target) return false;
+function showWorkspace(target) {
+  const view = target?.closest("[data-workspace-view]") || $("question-finder");
+  if (!view?.dataset?.workspaceView) return;
+  document.querySelectorAll("[data-workspace-view]").forEach(panel => { panel.hidden = panel !== view; });
+  const code = view.dataset.workspaceSyllabus;
+  const studyHash = code === "9618" ? "#9618-paper-1-checklist" : "#paper-1-checklist";
+  if (code) document.querySelector(".topbar .brand")?.setAttribute("href", studyHash);
+  for (const tab of document.querySelectorAll("[data-workspace-tab]")) {
+    const mode = tab.dataset.workspaceTab;
+    if (mode === view.dataset.workspaceView) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+    if (code && mode === "study") tab.href = studyHash;
+    if (code && mode === "archive") tab.href = code === "9618" ? "#9618-past-paper-archive" : "#past-paper-archive";
+  }
+  if (view.dataset.workspaceView === "study") {
+    view.querySelectorAll("details.syllabus-section[open]").forEach(loadOpenSection);
+  }
+}
 
-  if (options.expandSidebar !== false) openSidebarBranch(hash);
+function scrollToAnchorTarget(hash, options = {}) {
+  let target = targetFromHash(hash) || archivePaperTarget(hash);
+  if (!target) return false;
+  if (target.matches?.(".checklist-board")) target = target.closest(".paper-group") || target;
+
+  showWorkspace(target);
+  if (options.expandSidebar !== false) openSidebarBranch(hash, target);
   for (let details = target.closest("details"); details; details = details.parentElement?.closest("details")) {
+    if (details.closest(".syllabus-chapter.is-locked")) break;
     details.open = true;
+    if (details.matches(".syllabus-section")) loadOpenSection(details);
+    if (details.matches("[data-notes-section]") && isVisibleStudyContent(details)) populateRevisionNotes(details);
   }
   setCurrentNavLink($("sidebarNav")?.querySelectorAll("a[href^='#']"), target, hash);
 
@@ -1374,7 +1538,7 @@ function scrollToAnchorTarget(hash, options = {}) {
 
 function anchorScrollOffset() {
   const height = document.querySelector(".topbar")?.getBoundingClientRect().height || 56;
-  return height + 10;
+  return height + 16;
 }
 
 function setSidebarBranch(branch, expanded) {
@@ -1382,10 +1546,24 @@ function setSidebarBranch(branch, expanded) {
   branch.querySelector(":scope > .nav-branch-row > button")?.setAttribute("aria-expanded", String(expanded));
 }
 
-function openSidebarBranch(hash) {
-  const link = [...($("sidebarNav")?.querySelectorAll("a[href^='#']") || [])].find(item => item.hash === hash);
-  for (let branch = link?.closest(".nav-branch"); branch; branch = branch.parentElement?.closest(".nav-branch")) {
-    setSidebarBranch(branch, true);
+function closeSidebarSubbranches(branch) {
+  branch.querySelectorAll(".nav-branch.is-open").forEach(child => setSidebarBranch(child, false));
+}
+
+function sidebarNavLink(links, hash, target) {
+  const items = Array.from(links || []);
+  const container = target?.closest(".paper-group, .archive-after-finder");
+  return items.find(item => item.hash === hash) ||
+    (container && items.find(item => item.hash === "#" + container.id));
+}
+
+function openSidebarBranch(hash, target) {
+  const links = $("sidebarNav")?.querySelectorAll("a[href^='#']");
+  const branch = sidebarNavLink(links, hash, target)?.closest(".nav-branch");
+  if (!branch) return;
+  closeSidebarSubbranches(branch);
+  for (let current = branch; current; current = current.parentElement?.closest(".nav-branch")) {
+    setSidebarBranch(current, true);
   }
 }
 
@@ -1393,7 +1571,7 @@ function syncSidebarPosition() {
   const links = $("sidebarNav")?.querySelectorAll("a[href^='#']");
   if (!links?.length) return;
   const currentTop = anchorScrollOffset() + 3;
-  let active = links[0];
+  let active;
   let top = -Infinity;
   for (const link of links) {
     const target = targetFromHash(link.hash);
@@ -1404,13 +1582,12 @@ function syncSidebarPosition() {
       top = position;
     }
   }
-  setCurrentNavLink(links, null, active.hash);
+  setCurrentNavLink(links, null, active?.hash);
 }
 
 function setCurrentNavLink(links, target, hash) {
   if (!links?.length) return;
-  const archive = target?.closest(".archive-after-finder");
-  let current = [...links].find(item => item.hash === hash || archive && item.hash === `#${archive.id}`);
+  let current = sidebarNavLink(links, hash, target);
   for (let branch = current?.closest(".nav-branch"); branch; branch = branch.parentElement?.closest(".nav-branch")) {
     if (!branch.classList.contains("is-open")) current = branch.querySelector(":scope > .nav-branch-row > a") || current;
   }
@@ -1425,8 +1602,6 @@ function renderSidebarNav() {
   if (!nav) return;
 
   nav.innerHTML = `
-    <a class="nav-link level-0" href="#home">Home</a>
-    <a class="nav-link level-0" href="#question-finder">Question finder</a>
     ${syllabusDisplayGroups.map(sidebarSyllabusGroup).join("")}
   `;
 }
@@ -1434,9 +1609,13 @@ function renderSidebarNav() {
 function sidebarSyllabusGroup(group) {
   const papers = syllabusPapers(group.syllabusId);
   return `
-    <a class="nav-link level-0" href="#${group.targetId}">${group.title}</a>
-    ${group.pastPaperArchiveId ? `<a class="nav-link level-1" href="#${group.pastPaperArchiveId}">Past paper archive</a>` : ""}
-    ${group.papers.map((paper) => sidebarPaperGroup({ ...paper, syllabusId: group.syllabusId, chapters: papers[paper.paperKey] || [] })).join("")}
+    <div class="nav-branch course-nav-branch">
+      ${sidebarBranchHeading(group.targetId, `nav-${group.targetId}`, group.title, 0)}
+      <div class="checklist-nav-children" id="nav-${group.targetId}">
+        ${group.pastPaperArchiveId ? `<a class="nav-link level-1" href="#${group.pastPaperArchiveId}">Past paper archive</a>` : ""}
+        ${group.papers.map((paper) => sidebarPaperGroup({ ...paper, syllabusId: group.syllabusId, chapters: papers[paper.paperKey] || [] })).join("")}
+      </div>
+    </div>
   `;
 }
 
@@ -1445,17 +1624,16 @@ function sidebarBranchHeading(targetId, childId, label, level) {
     <div class="nav-branch-row">
       <a class="nav-link level-${level}" href="#${targetId}">${escapeHtml(label)}</a>
       <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false"
-        aria-controls="${childId}" aria-label="Sections under ${escapeHtml(label)}"></button>
+        aria-controls="${childId}" aria-label="Contents of ${escapeHtml(label)}"></button>
     </div>
   `;
 }
 
 function sidebarPaperGroup(group) {
-  const childrenId = `nav-${group.checklistId}`;
+  const childrenId = `nav-${group.paperId}`;
   return `
-    <a class="nav-link level-1" href="#${group.paperId}">${group.title}</a>
-    <div class="nav-branch checklist-nav-branch">
-      ${sidebarBranchHeading(group.checklistId, childrenId, "Checklist", 2)}
+    <div class="nav-branch paper-nav-branch">
+      ${sidebarBranchHeading(group.paperId, childrenId, group.title, 1)}
       <div class="checklist-nav-children" id="${childrenId}">
         ${group.chapters.map((chapter) => sidebarChapterBranch(chapter, group.syllabusId, group.paperKey)).join("")}
       </div>
@@ -1465,13 +1643,16 @@ function sidebarPaperGroup(group) {
 
 function sidebarChapterBranch(chapter, syllabusId = defaultSyllabusId, paperKey = "") {
   const id = chapterId(chapter.chapter, syllabusId, paperKey);
+  const logicNotes = syllabusId === advancedSyllabusId && paperKey === "paper1" && String(chapter.chapter) === "3"
+    ? '<a class="nav-link level-3" href="#as-logic-gates-notes">3.2 AS logic gates</a>' : "";
   return `
     <div class="nav-branch">
-      ${sidebarBranchHeading(id, `nav-${id}`, `${chapter.chapter}. ${chapter.title}`, 3)}
+      ${sidebarBranchHeading(id, `nav-${id}`, `${chapter.chapter}. ${chapter.title}`, 2)}
       <div class="checklist-nav-children" id="nav-${id}">
         ${chapter.sections
-          .map((section) => `<a class="nav-link level-4" href="#${sectionId(section.code, syllabusId, paperKey)}">${sectionDisplayTitle(section)}</a>`)
+          .map((section) => `<a class="nav-link level-3" href="#${sectionId(section.code, syllabusId, paperKey)}">${sectionDisplayTitle(section)}</a>`)
           .join("")}
+        ${logicNotes}
       </div>
     </div>
   `;
@@ -1553,7 +1734,7 @@ async function renderKnowledgeSearchResults(query) {
     return [];
   }
 
-  const matches = mergeKnowledgeMatches(await findKnowledgeMatchesFromApi(trimmed), findKnowledgeMatches(trimmed));
+  const matches = await findKnowledgeMatchesFromApi(trimmed) ?? findKnowledgeMatches(trimmed);
   const exactCount = matches.filter((match) => match.isExact).length;
   status.textContent = exactCount
     ? `${exactCount} exact match${exactCount === 1 ? "" : "es"} found.`
@@ -1566,8 +1747,8 @@ async function renderKnowledgeSearchResults(query) {
     .map(
       (match, index) => `
       <button class="search-result" type="button" data-search-index="${index}">
-        <strong>${highlightSearchTerm(escapeHtml(match.title), trimmed)}</strong>
-        <span>${highlightSearchTerm(escapeHtml(match.context), trimmed)}</span>
+        <strong>${highlightSearchTerm(match.title, trimmed)}</strong>
+        <span>${highlightSearchTerm(match.context, trimmed)}</span>
       </button>
     `
     )
@@ -1583,37 +1764,29 @@ async function renderKnowledgeSearchResults(query) {
   return matches;
 }
 
-function mergeKnowledgeMatches(apiMatches, localMatches) {
-  const merged = [];
-  const seen = new Set();
-  [...(apiMatches || []), ...(localMatches || [])].forEach((match) => {
-    const key = `${match.targetId || ""}|${match.title || ""}|${match.context || ""}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    merged.push(match);
-  });
-  return merged.sort((a, b) => (b.score || 0) - (a.score || 0) || String(a.title).localeCompare(String(b.title)));
-}
-
 async function findKnowledgeMatchesFromApi(query) {
   if (!window.location.protocol.startsWith("http")) return null;
   try {
     const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
     if (!response.ok) return null;
     const payload = await response.json();
-    return payload.matches;
+    return Array.isArray(payload.matches) ? payload.matches : null;
   } catch {
     return null;
   }
 }
 
 function findKnowledgeMatches(query) {
-  const normalisedQuery = normaliseSearchText(query);
-  const queryTokens = searchTokens(query);
+  let normalisedQuery = normaliseSearchText(query);
+  if (/^k ?m(?:ap|ao)$/.test(normalisedQuery)) normalisedQuery = "karnaugh map";
+  const queryTokens = searchTokens(normalisedQuery);
   if (!normalisedQuery || !queryTokens.length) return [];
 
   return knowledgeSearchIndex()
     .map((entry) => {
+      if (queryTokens.filter(token => entry.tokens.includes(token)).length < Math.ceil(queryTokens.length * 2 / 3)) {
+        return null;
+      }
       const exactPhrase = entry.searchText.includes(normalisedQuery);
       const tokenScore = queryTokens.reduce((total, token) => {
         if (entry.tokens.includes(token)) return total + 18;
@@ -1625,7 +1798,7 @@ function findKnowledgeMatches(query) {
       const score = (exactPhrase ? 80 : 0) + titleBoost + tokenScore / queryTokens.length;
       return { ...entry, score, isExact: exactPhrase || titleBoost > 0 };
     })
-    .filter((entry) => entry.score >= 6)
+    .filter(Boolean)
     .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
 }
 
@@ -1678,38 +1851,10 @@ function resetQuestionFinderResults() {
   setQuestionFinderLoading(false);
   const status = $("questionFinderStatus");
   const results = $("questionFinderResults");
-  if (status) status.textContent = "Search a topic or question ID in the selected papers.";
+  if (status) status.textContent = "Search a topic or question ID in the selected syllabuses.";
   if (results) results.innerHTML = "";
   const reset = $("questionFinderResetScope");
   if (reset) reset.hidden = true;
-  const resultsLink = $("questionFinderResultsLink");
-  if (resultsLink) resultsLink.hidden = true;
-}
-
-function updateQuestionFinderPaperOptions() {
-  const paper = $("questionFinderPaper");
-  if (!paper) return;
-  const selected = selectedQuestionSyllabusIds();
-  const igcseOnly = selected.length === 1 && selected[0] === defaultSyllabusId;
-  for (const option of Array.from(paper.options || [])) {
-    if (Number(option.value) < 3) continue;
-    option.hidden = igcseOnly;
-    option.disabled = igcseOnly;
-  }
-  if (igcseOnly && Number(paper.value) >= 3) paper.value = "";
-}
-
-function useExactQuestionFinderScope(questionId) {
-  const [syllabus, , , component] = questionId.split("-");
-  const syllabusId = syllabus === "9618" ? advancedSyllabusId : defaultSyllabusId;
-  const paperNumber = component[0];
-  const picker = $("questionFinderPaper");
-  const selected = selectedQuestionSyllabusIds();
-  if (selected.includes(syllabusId) && (!picker?.value || picker.value === paperNumber)) return "";
-  document.querySelectorAll(".question-syllabus-input").forEach(input => { input.checked = input.value === syllabusId; });
-  updateQuestionFinderPaperOptions();
-  if (picker) picker.value = paperNumber;
-  return ` Search scope changed to ${syllabus} · Paper ${paperNumber} for this question ID.`;
 }
 
 async function renderQuestionFinderResults(query) {
@@ -1723,11 +1868,15 @@ async function renderQuestionFinderResults(query) {
 
   const exact = exactQuestionFinderId(trimmed);
   const syllabusIds = selectedQuestionSyllabusIds();
-  if (!exact && !syllabusIds.length) {
-    status.textContent = "Select at least one syllabus.";
+  const exactSyllabus = exact.startsWith("9618-") ? advancedSyllabusId : defaultSyllabusId;
+  if (!syllabusIds.length || (exact && !syllabusIds.includes(exactSyllabus))) {
+    status.textContent = syllabusIds.length
+      ? `Select syllabus ${exact.slice(0, 4)} to find this question.`
+      : "Select at least one syllabus.";
+    const reset = $("questionFinderResetScope");
+    if (reset) reset.hidden = false;
     return [];
   }
-  const paperNumber = Number($("questionFinderPaper")?.value);
   setQuestionFinderLoading(true);
   status.textContent = "Searching exam questions…";
 
@@ -1737,7 +1886,7 @@ async function renderQuestionFinderResults(query) {
     if (request !== questionFinderRequest) return [];
     payload = exact
       ? await findExactQuestion(exact)
-      : await findQuestionMatchesFromApi(trimmed, syllabusIds, paperNumber ? [paperNumber] : undefined);
+      : await findQuestionMatchesFromApi(trimmed, syllabusIds);
   } catch (error) {
     if (request === questionFinderRequest) {
       setQuestionFinderLoading(false);
@@ -1749,33 +1898,30 @@ async function renderQuestionFinderResults(query) {
 
   if (request !== questionFinderRequest) return [];
   setQuestionFinderLoading(false);
-  return displayFinderResults(payload, { exact, trimmed, paperNumber, syllabusIds });
+  return displayFinderResults(payload, { exact, trimmed, syllabusIds });
 }
 
-function displayFinderResults(payload, { exact, trimmed, paperNumber, syllabusIds }) {
+function displayFinderResults(payload, { exact, trimmed, syllabusIds }) {
   const status = $("questionFinderStatus");
   const resultsContainer = $("questionFinderResults");
   const matches = sortQuestionMatches((payload.matches || []).filter(match => exact || match.assessmentStatus !== withdrawnStatus));
   if (payload.access) applyFinderAccess(payload.access);
-  if (payload.trialConsumed) loadUnlockedQuestions();
   state.questionMatches = matches;
-  const scopeNotice = exact && matches.length ? useExactQuestionFinderScope(exact) : "";
   if (matches.length) {
     saveQuestionSearchHistory(trimmed);
-    renderQuestionFinderSuggestions();
+    renderQuestionFinderHistory();
   }
 
-  status.textContent = matches.length
-    ? `${payload.truncated ? "Showing the first " : ""}${matches.length} matching question${matches.length === 1 ? "" : "s"}${payload.truncated ? ". Narrow your topic or choose a paper to see more specific matches" : ""}.${scopeNotice}`
-    : "No matching exam questions found.";
+  const count = `${matches.length} matching question${matches.length === 1 ? "" : "s"}`;
+  status.textContent = !matches.length ? "No matching exam questions found."
+    : payload.truncated ? `Showing the first ${count}. Narrow your topic or change the selected syllabuses to see more specific matches.`
+    : `${count}.`;
   const reset = $("questionFinderResetScope");
-  if (reset) reset.hidden = Boolean(matches.length) || (!paperNumber && syllabusIds.length === 2);
-  const resultsLink = $("questionFinderResultsLink");
-  if (resultsLink) resultsLink.hidden = false;
+  if (reset) reset.hidden = Boolean(matches.length) || syllabusIds.length === 2;
 
   resultsContainer.innerHTML = matches.length
     ? questionFinderResultGroups(matches)
-    : '<p class="question-empty-state">Try a more specific syllabus term, a question ID, or a different paper.</p>';
+    : '<p class="question-empty-state">Try a more specific syllabus term, a question ID, or a different syllabus.</p>';
   if (payload.recommendations?.length) {
     resultsContainer.insertAdjacentHTML("beforeend", `<section class="question-finder-recommendations">
       <h3>Related suggestions</h3>
@@ -1786,22 +1932,33 @@ function displayFinderResults(payload, { exact, trimmed, paperNumber, syllabusId
   return matches;
 }
 
-function questionFinderResultGroups(matches) {
+function parallelPaperGroups(matches, identity, content, minimumLength) {
   const groups = new Map();
   for (const match of matches) {
-    const exam = match.id.match(/^((?:0478|9618)-[MSW]\d{2}-QP-[1-4])([1-3])-(Q[1-9]\d*)$/);
-    const text = cleanQuestionText(match.question || "").trim();
-    const groupKey = exam && text.length >= 120 ? `${exam[1]}-${exam[3]}:${text}` : match.id;
-    const group = groups.get(groupKey) || [];
+    const id = identity(match);
+    const variant = String(id).match(/^((?:0478|9618)-[MSW]\d{2}-QP-[1-4])([1-3])-(Q[1-9]\d*(?:-[A-Z]+)*)$/);
+    const text = cleanQuestionText(content(match)).trim();
+    const key = variant && text.length >= minimumLength ? `${variant[1]}-${variant[3]}:${match.marks ?? ""}:${text}` : id;
+    const group = groups.get(key) || [];
     group.push(match);
-    groups.set(groupKey, group);
+    groups.set(key, group);
   }
-  return [...groups.values()].map(([first, ...variants]) => questionResultMarkup(first) + (variants.length
-    ? `<details class="question-result-variants">
-        <summary>${variants.length} more parallel paper variant${variants.length === 1 ? "" : "s"}</summary>
-        ${variants.map(questionResultMarkup).join("")}
+  return [...groups.values()];
+}
+
+function variantGroupMarkup([first, ...variants], render, expanded = new Set()) {
+  const id = first.scopeId || first.id;
+  return render(first) + (variants.length
+    ? `<details class="question-result-variants" data-variant-group="${escapeHtml(id)}"${expanded.has(id) ? " open" : ""}>
+        <summary>Same question in ${variants.length} other variant paper${variants.length === 1 ? "" : "s"}</summary>
+        ${variants.map(render).join("")}
       </details>`
-    : "")).join("");
+    : "");
+}
+
+function questionFinderResultGroups(matches) {
+  return parallelPaperGroups(matches, match => match.id, match => match.question, 120)
+    .map(group => variantGroupMarkup(group, questionResultMarkup)).join("");
 }
 
 function practiceUserScope() {
@@ -1886,25 +2043,16 @@ function selectedQuestionSyllabusIds() {
   return [...document.querySelectorAll(".question-syllabus-input:checked")].map((input) => input.value);
 }
 
-function renderQuestionFinderSuggestions() {
-  const row = document.querySelector(".topic-suggestion-row");
+function renderQuestionFinderHistory() {
   const history = $("questionFinderHistory");
-  const selected = selectedQuestionSyllabusIds();
-  const topics = selected.length === 1 && selected[0] === advancedSyllabusId
-    ? ["floating point", "binary search", "logic gates", "SQL", "stack", "pseudocode"]
-    : ["lossless compression", "two's complement", "SQL", "trace table", "logic gates", "binary numbers"];
-  const button = query => `<button type="button" data-question-suggestion="${escapeHtml(query)}">${escapeHtml(query)}</button>`;
-  if (row) row.innerHTML = topics.map(button).join("");
-
-  if (history) {
-    const queries = loadQuestionSearchHistory();
-    history.hidden = queries.length === 0;
-    const row = history.querySelector(".question-history-row");
-    if (row) row.innerHTML = queries.map(query => `<span class="question-history-chip">
-      ${button(query)}
-      <button type="button" data-question-history-remove="${escapeHtml(query)}" aria-label="Remove ${escapeHtml(query)} from recent searches">×</button>
-    </span>`).join("");
-  }
+  if (!history) return;
+  const queries = loadQuestionSearchHistory();
+  history.hidden = queries.length === 0;
+  const row = history.querySelector(".question-history-row");
+  if (row) row.innerHTML = queries.map(query => `<span class="question-history-chip">
+    <button type="button" data-question-history-query="${escapeHtml(query)}">${escapeHtml(query)}</button>
+    <button type="button" data-question-history-remove="${escapeHtml(query)}" aria-label="Remove ${escapeHtml(query)} from recent searches">×</button>
+  </span>`).join("");
   updateQuestionFinderControls();
 }
 
@@ -1931,11 +2079,10 @@ function saveQuestionSearchHistory(query) {
 }
 
 function updateQuestionFinderControls() {
-  const access = state.questionAccess;
-  const disabled = questionFinderLoading || Boolean(access?.loggedIn && !access.canSearch);
+  const disabled = questionFinderLoading;
   const searchButton = $("questionFinderSubmit");
   if (searchButton) searchButton.disabled = disabled;
-  document.querySelectorAll("[data-question-suggestion]").forEach(button => { button.disabled = disabled; });
+  document.querySelectorAll("[data-question-history-query]").forEach(button => { button.disabled = disabled; });
 }
 
 async function loadQuestionFinderAccess() {
@@ -1964,70 +2111,46 @@ function renderQuestionFinderAccess(access) {
   const bar = $("questionFinderAccessBar");
   const title = $("questionFinderAccessTitle");
   const detail = $("questionFinderAccessDetail");
+  const quota = $("questionFinderAccessQuota");
   const loginLink = $("questionFinderLoginLink");
   const section = $("question-finder");
-  const searchLocked = Boolean(access.loggedIn && !access.canSearch);
+  const full = Boolean(access.hasFullAccess ?? (access.purchased || (access.loggedIn && access.betaMode)));
+  const searchLocked = Boolean(access.loggedIn && !full && !access.canSearch);
+  const trial = Boolean(access.loggedIn && !full);
+  const plans = $("finderPlansButton");
+  const trialLimit = access.trialLimit ?? 2;
+  const exhausted = trial && access.remaining === 0;
 
-  bar?.classList.toggle("has-full-access", Boolean(access.purchased));
-  bar?.classList.toggle("is-exhausted", Boolean(access.loggedIn && !access.purchased && access.remaining === 0));
+  bar?.classList.toggle("has-full-access", full);
+  bar?.classList.toggle("is-exhausted", exhausted);
   section?.classList.toggle("is-search-locked", searchLocked);
 
   if (!access.loggedIn) {
-    if (title) title.textContent = "Search as a guest";
-    if (detail) detail.textContent = "Log in or sign up to open questions. Two successful searches are included.";
-  } else if (access.purchased) {
-    if (title) title.textContent = "Full Question Finder access";
-    if (detail) detail.textContent = "Unlimited syllabus searches, previews, and answer practice.";
-  } else if (access.remaining > 0) {
-    if (title) title.textContent = `${access.remaining} free search${access.remaining === 1 ? "" : "es"} remaining`;
-    if (detail) detail.textContent = "A search is counted only when at least one question is shown.";
+    if (title) title.textContent = access.betaMode ? "Guest preview · Join the free public beta"
+      : `Guest preview · ${trialLimit} free searches after log in`;
+    if (detail) detail.textContent = access.betaMode ? "Log in or sign up to search and practise across both syllabuses."
+      : "Log in or sign up to open questions. Only distinct searches with results use your allowance.";
+  } else if (full) {
+    if (title) title.textContent = access.hasPaidEntitlement ?? access.purchased
+      ? "Full Access · Unlimited searches" : "Free Beta · Unlimited searches";
+    if (detail) detail.textContent = "Browse and open past-paper questions across both syllabuses.";
   } else {
-    if (title) title.textContent = "Free searches complete";
-    if (detail) detail.textContent = "You can still open questions from your two searches.";
-    const unlocked = $("questionFinderUnlocked");
-    if (unlocked && bar && !bar.dataset.openedHistory) {
-      unlocked.open = true;
-      bar.dataset.openedHistory = "true";
-    }
+    if (title) title.textContent = `${access.remaining} / ${trialLimit} free searches remaining`;
+    if (detail) detail.textContent = exhausted
+      ? "Repeat a previous search or enter an unlocked question ID. Both are free."
+      : "Only distinct searches with results count. Repeat previous searches and open unlocked question IDs for free.";
   }
 
+  if (quota) {
+    quota.hidden = !trial;
+    quota.textContent = trial ? `${access.remaining} / ${trialLimit} left` : "";
+  }
   if (loginLink) loginLink.hidden = Boolean(access.loggedIn);
-  if (!access.loggedIn && bar) delete bar.dataset.openedHistory;
+  if (plans) {
+    plans.hidden = Boolean(access.loggedIn && (access.hasPaidEntitlement ?? access.purchased));
+    plans.textContent = trial ? "Unlock full access" : "Plans & Access";
+  }
   updateQuestionFinderControls();
-}
-
-async function loadUnlockedQuestions() {
-  if (!state.auth.user?.id) return;
-  const request = ++unlockedQuestionsRequest;
-  try {
-    const response = await fetch("/api/question-finder/unlocked", { cache: "no-store" });
-    if (request !== unlockedQuestionsRequest) return;
-    if (response.status === 401) {
-      renderUnlockedQuestions([]);
-      return;
-    }
-    if (response.ok) {
-      const payload = await response.json();
-      if (request === unlockedQuestionsRequest) renderUnlockedQuestions(payload.matches || []);
-    }
-  } catch {}
-}
-
-function renderUnlockedQuestions(matches) {
-  const panel = $("questionFinderUnlocked");
-  const list = $("questionFinderUnlockedList");
-  if (!panel || !list) return;
-  panel.hidden = !matches.length;
-  if (!matches.length && !state.questionAccess?.loggedIn) panel.open = false;
-  const count = $("questionFinderUnlockedCount");
-  if (count) count.textContent = matches.length ? ` · ${matches.length}` : "";
-  list.innerHTML = matches.map(match => `
-    <li>
-      <div><strong>${escapeHtml(match.source || match.id)}</strong><p>${escapeHtml(questionCardSummary(match))}</p></div>
-      <button class="question-practice-button" type="button" data-question-practice-id="${escapeHtml(match.id)}"
-        aria-label="${escapeHtml(`Open ${match.source || match.id}`)}">Open</button>
-    </li>
-  `).join("");
 }
 
 function rootFinderQuestionId(scopeId) {
@@ -2037,13 +2160,23 @@ function rootFinderQuestionId(scopeId) {
 function saveFinderReturn(scopeId) {
   const questionId = rootFinderQuestionId(scopeId);
   const input = $("questionFinderInput");
-  const query = input?.value.trim() || scopeId;
+  const trigger = modalLayers.find(layer => layer.id === "practiceModal")?.trigger;
+  const bank = trigger?.closest("[data-section-question-index]");
+  const query = bank ? scopeId : input?.value.trim() || scopeId;
   if (!questionId || exactQuestionFinderId(scopeId) !== scopeId || query.length > 500) return;
   const intent = {
     version: 1, createdAt: Date.now(), returnTo: finderReturnPath,
-    query, syllabusIds: selectedQuestionSyllabusIds(), paper: $("questionFinderPaper")?.value || "",
+    query, syllabusIds: selectedQuestionSyllabusIds(), paper: "",
     questionId, scopeId, cardTop: practiceReturnTop,
   };
+  if (bank) {
+    const sectionKey = bank.dataset.sectionQuestionIndex;
+    const [syllabusId, paperKey] = sectionKey.split(":");
+    Object.assign(intent, {
+      syllabusIds: [syllabusId], paper: paperKey.slice(5),
+      sectionKey, sectionAnchor: bank.closest(".syllabus-section").id,
+    });
+  }
   try {
     sessionStorage.setItem(finderReturnKey, JSON.stringify(intent));
   } catch {}
@@ -2061,6 +2194,9 @@ function readFinderReturn() {
     intent = JSON.parse(sessionStorage.getItem(finderReturnKey) || "null");
   } catch {}
   discardFinderReturn();
+  if (intent?.sectionKey && (typeof intent.sectionKey !== "string" ||
+      !/^(?:caie-igcse-0478|caie-as-a-level-9618):paper[1-4]:[\w.-]+$/.test(intent.sectionKey) ||
+      typeof intent.sectionAnchor !== "string" || !/^[a-z0-9-]+$/i.test(intent.sectionAnchor))) return null;
   if (!intent || intent.version !== 1 || intent.returnTo !== finderReturnPath ||
       typeof intent.query !== "string" || !intent.query.trim() || intent.query.length > 500 ||
       !Array.isArray(intent.syllabusIds) || !intent.syllabusIds.length ||
@@ -2078,14 +2214,11 @@ async function restoreFinderReturn() {
   const input = $("questionFinderInput");
   const status = $("questionFinderStatus");
   if (!intent || !input || !status) return;
+  if (intent.sectionKey) return restoreSectionFinderReturn(intent);
   input.value = intent.query;
   document.querySelectorAll(".question-syllabus-input").forEach(choice => {
     choice.checked = intent.syllabusIds.includes(choice.value);
   });
-  const picker = $("questionFinderPaper");
-  if (picker) picker.value = intent.paper;
-  updateQuestionFinderPaperOptions();
-  renderQuestionFinderSuggestions();
   if (intent.expired) {
     status.textContent = "Your return link expired. Your search is ready to run again.";
     input.focus({ preventScroll: true });
@@ -2100,7 +2233,7 @@ async function restoreFinderReturn() {
   setQuestionFinderLoading(true);
   status.textContent = "Restoring your questions…";
   try {
-    const paperNumber = Number(picker?.value);
+    const paperNumber = Number(intent.paper);
     const payload = await questionApi("/api/question-finder/resume", {
       query: intent.query, syllabusIds: intent.syllabusIds,
       paperNumbers: paperNumber ? [paperNumber] : undefined, questionId: intent.scopeId
@@ -2112,7 +2245,7 @@ async function restoreFinderReturn() {
       return;
     }
     const matches = displayFinderResults(payload, {
-      exact: exactQuestionFinderId(intent.query), trimmed: intent.query, paperNumber, syllabusIds: intent.syllabusIds
+      exact: exactQuestionFinderId(intent.query), trimmed: intent.query, syllabusIds: intent.syllabusIds
     });
     if (!matches.some(match => match.id === intent.questionId)) {
       status.textContent = "This question is no longer available from your search.";
@@ -2135,10 +2268,36 @@ async function restoreFinderReturn() {
       return;
     }
     status.textContent = error.status === 402 || error.status === 403
-      ? "This question is outside your unlocked searches. You can still reopen questions from your trial history."
+      ? "This question is outside your unlocked searches. Repeat a previous search or enter an unlocked question ID."
       : "Could not restore your question. Your search is ready to run again.";
     input.focus({ preventScroll: true });
   }
+}
+
+async function restoreSectionFinderReturn(intent) {
+  const section = $(intent.sectionAnchor);
+  const bank = section?.querySelector("[data-section-question-index]");
+  if (!bank || bank.dataset.sectionQuestionIndex !== intent.sectionKey) return;
+  const anchor = "#" + section.id;
+  scrollToAnchorTarget(anchor, { behavior: "instant" });
+  const notes = bank.closest("[data-notes-section]");
+  if (notes) notes.open = true;
+  if (intent.expired) {
+    section.querySelector("summary")?.focus({ preventScroll: true });
+    return;
+  }
+
+  const opening = practiceOpenRequest;
+  await renderSectionQuestionResults(bank);
+  if (!bank.isConnected || window.location.hash !== anchor ||
+      !state.auth.loggedIn || opening !== practiceOpenRequest) return;
+
+  const list = bank.querySelector("[data-section-question-results]");
+  if (!list) return;
+  revealSectionPracticeQuestion(list, intent.scopeId);
+  const trigger = [...list.querySelectorAll("[data-question-practice-id]")]
+    .find(button => button.dataset.questionPracticeId === intent.scopeId);
+  if (trigger) await openPracticeQuestion(intent.scopeId, trigger);
 }
 
 function questionCardSourceText(match) {
@@ -2198,8 +2357,7 @@ function questionRichText(text, runs) {
   }).join("");
 }
 
-function layoutCellStyle(cell) {
-  const align = cell.textAlign || cell.align;
+function layoutCellStyle(cell, align = cell.textAlign || cell.align) {
   const fill = cell.fill;
   const rules = [
     ["left", "center", "right"].includes(align) && `text-align:${align}`,
@@ -2210,23 +2368,34 @@ function layoutCellStyle(cell) {
   return rules.length ? ` style="${rules.join(";")}"` : "";
 }
 
+const practiceCheckmark = "✓";
 const practiceDrafts = new Map();
-let practiceSourceFields = new Map();
-let practiceHasCode = false;
+let practiceScopeViews = new Map();
 
-function practiceDraftKey() {
+function activePracticeView() {
+  return practiceScopeViews.get(activePracticePart()?.scopeId);
+}
+
+function practiceControlId(view, id) {
+  return view?.suffix ? id + "-" + view.suffix : id;
+}
+
+function practiceControl(view, id) {
+  return $(practiceControlId(view, id));
+}
+
+function practiceDraftKey(scopeId = activePracticePart()?.scopeId) {
   const question = state.activePracticeQuestion;
-  const part = activePracticePart();
-  if (!question || !part) return null;
+  if (!question || !scopeId) return null;
   const user = practiceUserScope();
   return {
-    key: "paperlens.practiceDraft.v1:" + JSON.stringify([user, question.id, part.scopeId, state.activePracticeMode]),
+    key: "paperlens.practiceDraft.v1:" + JSON.stringify([user, question.id, scopeId, "free"]),
     persist: user !== null
   };
 }
 
 function loadPracticeDraft(draftKey) {
-  const empty = { answer: "", keywords: [], fields: {} };
+  const empty = { answer: "", fields: {}, visuals: Object.create(null) };
   if (!draftKey) return empty;
   const { key, persist } = draftKey;
   if (practiceDrafts.has(key)) return practiceDrafts.get(key);
@@ -2234,9 +2403,10 @@ function loadPracticeDraft(draftKey) {
   if (persist) {
     try {
       const saved = JSON.parse(sessionStorage.getItem(key) || "null");
-      if (saved && typeof saved.answer === "string" && Array.isArray(saved.keywords) && saved.fields
+      if (saved && typeof saved.answer === "string" && saved.fields
           && typeof saved.fields === "object" && !Array.isArray(saved.fields)) {
-        draft = saved;
+        draft = { answer: saved.answer, fields: saved.fields, visuals: Object.assign(Object.create(null),
+          saved.visuals && typeof saved.visuals === "object" && !Array.isArray(saved.visuals) ? saved.visuals : {}) };
       }
     } catch {}
   }
@@ -2244,91 +2414,260 @@ function loadPracticeDraft(draftKey) {
   return draft;
 }
 
-function syncPracticeDraftInputs() {
-  const draft = loadPracticeDraft(practiceDraftKey());
-  const disableSources = state.activePracticeMode === "template" || $("practiceAnswerFields")?.disabled;
-  const answer = $("practiceAnswer");
-  if (answer) answer.value = draft.answer;
-  document.querySelectorAll("[data-practice-field]").forEach(input => {
-    const value = draft.fields[input.dataset.practiceField];
-    input.value = typeof value === "string" ? value : "";
-    input.disabled = Boolean(disableSources);
+function practiceFieldDraftValue(field, values) {
+  const first = typeof values[field.key] === "string" ? values[field.key] : "";
+  if (field.kmap) return kmapInputValue(first);
+  if (field.checkbox) return first === practiceCheckmark ? first : "";
+  const continuations = (field.continuationKeys || []).map(key => typeof values[key] === "string" ? values[key] : "");
+  const last = continuations.findLastIndex(value => value !== "");
+  return last < 0 ? first : [first, ...continuations.slice(0, last + 1)].join("\n");
+}
+
+function resizePracticeAnswerBlock(input) {
+  if (!input?.matches?.(".practice-answer-textarea") || window.CSS?.supports("field-sizing", "content")) return;
+  input.style.height = "auto";
+  input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`;
+}
+
+function practiceStoredField(field, draft) {
+  const hasOwnValue = Object.hasOwn(draft.fields, field.key);
+  return field.migrateAnswer && !hasOwnValue ? draft.answer : practiceFieldDraftValue(field, draft.fields);
+}
+
+function clearConflictingPracticeRadioDrafts(view, draft) {
+  const selected = new Map();
+  for (const field of view.fields.values()) {
+    if (field.radioGroup && draft.fields[field.key] === practiceCheckmark) {
+      const group = selected.get(field.radioGroup) || [];
+      group.push(field.key);
+      selected.set(field.radioGroup, group);
+    }
+  }
+  const conflicting = [...selected.values()].filter(group => group.length > 1).flat();
+  for (const key of conflicting) delete draft.fields[key];
+  return conflicting.length > 0;
+}
+
+function practiceWordChoiceStatus(group, limit, reachedLimit = false) {
+  const count = group.querySelectorAll("input:checked").length;
+  const status = group.querySelector("[data-practice-word-status]");
+  if (status) status.textContent = reachedLimit ? `${count} / ${limit} selected. Deselect a choice before adding another.`
+    : `${count} / ${limit} selected.`;
+}
+
+function syncPracticeDraftInputs(view = activePracticeView()) {
+  if (!view) return;
+  const draftKey = practiceDraftKey(view.part.scopeId);
+  const draft = loadPracticeDraft(draftKey);
+  const cleared = clearConflictingPracticeRadioDrafts(view, draft);
+  const oldArea = view.retainedTextAreaId;
+  const oldAnswer = oldArea && draft.fields[JSON.stringify(["line", oldArea])];
+  if (!draft.answer && typeof oldAnswer === "string" && oldAnswer) {
+    draft.answer = oldAnswer;
+    persistPracticeDraft(draftKey, draft);
+  } else if (cleared) {
+    persistPracticeDraft(draftKey, draft);
+  }
+  const answer = practiceControl(view, "practiceAnswer");
+  if (answer) {
+    answer.value = draft.answer;
+    resizePracticeAnswerBlock(answer);
+  }
+  $("practiceCanonicalContent")?.querySelectorAll("[data-practice-field]").forEach(input => {
+    if (input.dataset.practiceScope !== view.part.scopeId) return;
+    const field = view.fields.get(input.dataset.practiceField);
+    const value = field ? practiceStoredField(field, draft) : "";
+    if (input.type === "checkbox" || input.type === "radio") input.checked = value === practiceCheckmark;
+    else input.value = value;
+    resizePracticeAnswerBlock(input);
   });
-  document.querySelectorAll("[data-keyword-input]").forEach(input => {
-    const value = draft.keywords[Number(input.dataset.keywordInput)];
-    input.value = typeof value === "string" ? value : "";
+  $("practiceCanonicalContent")?.querySelectorAll("[data-practice-word-choice]").forEach(group => {
+    if (group.closest("[data-practice-scope]")?.dataset.practiceScope === view.part.scopeId) {
+      practiceWordChoiceStatus(group, Number(group.dataset.practiceWordChoice));
+    }
   });
 }
 
 function bindPracticeDraftInputs() {
   $("practiceModal")?.addEventListener("input", ({ target }) => {
-    const draftKey = practiceDraftKey();
-    if (!draftKey || target.disabled) return;
-    const { key, persist } = draftKey;
+    if (target.disabled) return;
+    const view = practiceScopeViews.get(target.dataset?.practiceScope);
+    if (!view) return;
+    const draftKey = practiceDraftKey(view.part.scopeId);
     const draft = loadPracticeDraft(draftKey);
-    const fieldKey = target.dataset?.practiceField;
-    const keywordIndex = Number(target.dataset?.keywordInput);
-    if (target.id === "practiceAnswer") {
+    const fieldKey = target.dataset.practiceField;
+    if (target.hasAttribute?.("data-practice-answer")) {
       draft.answer = target.value;
-    } else if (Number.isInteger(keywordIndex) && keywordIndex >= 0 && keywordIndex < state.activeTemplateKeywords.length) {
-      draft.keywords[keywordIndex] = target.value;
-    } else if (practiceSourceFields.has(fieldKey)) {
-      draft.fields[fieldKey] = target.value;
-      document.querySelectorAll("[data-practice-field]").forEach(input => {
-        if (input !== target && input.dataset.practiceField === fieldKey) input.value = target.value;
-      });
     } else {
-      return;
+      const field = view.fields.get(fieldKey);
+      if (!field) return;
+      if (field.wordChoice) {
+        const group = target.closest("[data-practice-word-choice]");
+        const limit = Number(group?.dataset.practiceWordChoice);
+        const overLimit = target.checked && group?.querySelectorAll("input:checked").length > limit;
+        if (overLimit) target.checked = false;
+        if (group) practiceWordChoiceStatus(group, limit, overLimit);
+        if (overLimit) return;
+      }
+      if (field.kmap) target.value = kmapInputValue(target.value);
+      if (field.binaryDigit) target.value = target.value.replace(/[^01]/g, "").slice(-1);
+      draft.fields[fieldKey] = field.checkbox ? (target.checked ? practiceCheckmark : "") : target.value;
+      if (field.kmap) refreshPracticeKmap(field.kmap);
+      if (field.radioGroup && target.checked) {
+        for (const option of view.fields.values()) {
+          if (option.radioGroup === field.radioGroup && option.key !== fieldKey) delete draft.fields[option.key];
+        }
+      }
+      for (const key of field.continuationKeys || []) delete draft.fields[key];
     }
-    if (persist) {
-      try {
-        sessionStorage.setItem(key, JSON.stringify(draft));
-      } catch {}
-    }
+    resizePracticeAnswerBlock(target);
+    persistPracticeDraft(draftKey, draft);
+    if (!practiceControl(view, "practiceOfficialScheme")?.hidden && view.status === visualSchemeStatus) renderPracticeVisualComparison(view);
   });
 }
 
-function practiceInputMarkup(field, className) {
-  return `<input type="text" class="${className}" aria-label="${escapeHtml(field.label)}" data-practice-field="${escapeHtml(field.key)}" autocomplete="off" spellcheck="false">`;
+function printedSlotStyle(widthPoints) {
+  return Number.isFinite(widthPoints) && widthPoints > 0 ? ` style="--printed-slot-width:${widthPoints}pt"` : "";
 }
 
-function renderPracticeStructuredFields() {
-  const panel = $("practiceStructuredFields");
-  if (!panel) return;
-  const fields = [...practiceSourceFields.values()];
-  if ($("practiceAnswerFields")?.disabled || state.activePracticeMode === "template" || !fields.length) {
-    panel.hidden = true;
-    panel.innerHTML = "";
-    return;
+function practiceInputMarkup(field, className, { multiline = false, widthPoints } = {}) {
+  const attrs = `class="${className}" aria-label="${escapeHtml(field.label)}" data-practice-field="${escapeHtml(field.key)}" data-practice-scope="${escapeHtml(field.scopeId)}"${printedSlotStyle(widthPoints)}`;
+  if (field.checkbox) {
+    return `<label class="practice-grid-check"><input type="checkbox" value="${practiceCheckmark}" ${attrs}></label>`;
   }
-  panel.hidden = false;
-  panel.innerHTML = `
-    <details>
-      <summary>Review your entries (${fields.length})</summary>
-      <div class="practice-structured-grid">${fields.map(field => `
-        <label>${escapeHtml(field.label)}${practiceInputMarkup(field, "practice-structured-input")}</label>`).join("")}</div>
-    </details>`;
+  return multiline
+    ? `<textarea rows="1" ${attrs} autocomplete="off"></textarea>`
+    : `<input type="text" ${attrs} autocomplete="off" spellcheck="false">`;
 }
 
-function nativeTableMarkup(rows, cellBody, { scrollLabel } = {}) {
+function tableRowCells(row) {
+  return Array.isArray(row) ? row : row.cells || [];
+}
+
+function tableCellHeaders(row, cell) {
+  return {
+    rowHeader: cell.role === "ROW_LABEL" || cell.rowHeader,
+    columnHeader: cell.role === "COLUMN_HEADER" || (row.isHeader ?? row.rowIndex === 0) || cell.isHeader,
+  };
+}
+
+function printedTableBodyCell(row, cell) {
+  const { rowHeader, columnHeader } = tableCellHeaders(row, cell);
+  return !rowHeader && !columnHeader && !cell.editable && !(cell.rowSpan > 1 || cell.colSpan > 1) &&
+    Number.isInteger(cell.columnIndex) && Boolean(String(cell.text ?? "").trim());
+}
+
+function tickTableHeaders(rows) {
+  const columns = new Map();
+  for (const row of rows || []) {
+    const cells = tableRowCells(row);
+    if (cells.some(cell => cell.editable)) break;
+    for (const cell of cells) {
+      const text = String(cell.text ?? "");
+      const { columnHeader } = tableCellHeaders(row, cell);
+      const marked = columnHeader ? /[✓✔☑]/u.test(text) : /\(\s*[✓✔☑]\s*\)/u.test(text);
+      if (!marked || !Number.isInteger(cell.columnIndex)) continue;
+      const label = cell.text.replace(/\(\s*[✓✔☑]\s*\)|[✓✔☑]/gu, "").replace(/\s+/g, " ").trim();
+      columns.set(cell.columnIndex, label);
+    }
+  }
+  return columns;
+}
+
+function narrativeGridCell(cell, header) {
+  const width = cell.bbox?.xMax - cell.bbox?.xMin;
+  const title = String(header ?? "").replace(/\s+/g, " ").trim();
+  const compact = /^(?:bits?|bytes?|binary|denary|decimal|hexadecimal|value|count|index|score|address)(?:\s*\([^)]+\))?$/i.test(title) ||
+    /\b(?:line|row|column|statement|question|item)\s+number$/i.test(title);
+  return cell.printedAnswerLineInput === true && cell.answerLines?.length > 0 && width >= 80 && !compact;
+}
+
+function printedGridAnswerRows(rows, renderSlot) {
+  let blank = 0;
+  return rows.map(row => {
+    const numbered = row.numbered === true && !row.code;
+    const classes = "practice-grid-answer-row" + (row.code ? " is-code" : "") + (numbered ? " is-numbered" : "");
+    const parts = row.parts.map(part => {
+      if (typeof part.text === "string") {
+        return `<span>${escapeHtml(part.text)}</span>`;
+      }
+      const input = renderSlot?.(part, ++blank, numbered);
+      return input || `<span class="practice-grid-slot-placeholder" aria-label="Printed answer space"${printedSlotStyle(part.widthPoints)}></span>`;
+    }).join("");
+    return `<div class="${classes}">${parts}</div>`;
+  }).join("");
+}
+
+function wideGridInput(cell, header, node) {
+  const width = cell.bbox?.xMax - cell.bbox?.xMin;
+  const title = String(header || "").replace(/\s+/g, " ").trim();
+  const trace = /\bTRACE(?:[_ -]?TABLE)?\b/i.test([node.nodeType, node.semanticKind, node.projectionRole].join(" ")) ||
+    /^(?:bits?|bytes?|binary|denary|decimal|hexadecimal|value|count|index|score|address|input|output|[a-z])(?:\s*\([^)]+\))?$/i.test(title);
+  return width >= 112 && title && !trace;
+}
+
+function printedTableContinuation(cell) {
+  const paths = cell.sourceContinuationPaths;
+  if (!cell.sourceContinuation || !Array.isArray(paths) || !paths.length || !paths.every(path =>
+    Array.isArray(path) && path.length === 4 && path.every(point => Array.isArray(point) && point.length === 2 &&
+      point.every(value => Number.isFinite(value) && value >= 0 && value <= 1)))) return "";
+  const toPoint = ([x, y]) => `${x * 100} ${y * 30}`;
+  return `<svg class="practice-table-continuation" role="img" aria-label="Table entries continue" viewBox="0 0 100 30" preserveAspectRatio="none">${paths.map(([start, ...control]) =>
+    `<path d="M ${toPoint(start)} C ${control.map(toPoint).join(" ")}"></path>`).join("")}</svg>`;
+}
+
+function printedTableCode(cell) {
+  const indents = cell.printedCodeIndentCh;
+  const lines = String(cell.text || "").split("\n");
+  if (!Array.isArray(indents) || lines.length !== indents.length || !indents.every(n => Number.isFinite(n) && n >= 0 && n <= 40)) {
+    return questionRichText(cell.text, cell.runs);
+  }
+  let offset = 0;
+  return `<pre class="practice-table-code" tabindex="0" aria-label="Printed code"><code>${lines.map((line, index) => {
+    const markup = practiceTextRange(cell, offset, offset + line.length);
+    offset += line.length + 1;
+    return `<span style="padding-inline-start:${indents[index]}ch">${markup || " "}</span>`;
+  }).join("")}</code></pre>`;
+}
+
+function nativeTableMarkup(rows, cellBody, {
+  scrollLabel, alignStatements = false, sourceGrid = false, columnWidths, narrative = false, restoredGrid = false
+} = {}) {
   if (!Array.isArray(rows) || !rows.length) return "";
-  return `<div class="practice-table-scroll"${scrollLabel ? ` tabindex="0" role="region" aria-label="${escapeHtml(scrollLabel)}"` : ""}><table class="practice-native-table"><tbody>${rows.map(row => {
-    const cells = Array.isArray(row) ? row : row.cells || [];
-    return `<tr>${cells.map(cell => {
+  const widths = (sourceGrid || narrative) && columnWidths?.length &&
+    columnWidths.every(width => Number.isFinite(width) && width > 0);
+  const tableWidth = widths ? columnWidths.reduce((sum, width) => sum + width, 0) : 0;
+  const columns = widths ? `<colgroup>${columnWidths.map(width =>
+    `<col style="width:${narrative ? width * 100 / tableWidth + "%" : width + "pt"}">`).join("")}</colgroup>` : "";
+  const tableClass = "practice-native-table" + (sourceGrid ? " practice-source-grid" : "") +
+    (narrative ? " practice-narrative-grid" : "") + (restoredGrid ? " practice-restored-grid" : "");
+  const sourceWidth = restoredGrid && widths && !narrative ? ` style="${tableWidth}pt"` : "";
+  const nonCenteredColumns = new Set(alignStatements ? rows.flatMap(row => tableRowCells(row)
+    .filter(cell => printedTableBodyCell(row, cell) && (cell.textAlign || cell.align) !== "center")
+    .map(cell => cell.columnIndex)) : []);
+  return `<div class="practice-table-scroll"${scrollLabel ? ` tabindex="0" role="region" aria-label="${escapeHtml(scrollLabel)}"` : ""}><table class="${tableClass}"${sourceWidth}>${columns}<tbody>${rows.map(row =>
+    `<tr>${tableRowCells(row).map(cell => {
       const role = cell.role;
-      const rowHeader = role === "ROW_LABEL" || cell.rowHeader;
-      const columnHeader = role === "COLUMN_HEADER" || (row.isHeader ?? row.rowIndex === 0) || cell.isHeader;
+      const { rowHeader, columnHeader } = tableCellHeaders(row, cell);
+      const align = cell.textAlign || cell.align;
+      const text = String(cell.text ?? "").trim();
+      const leftStatement = align === "center" && nonCenteredColumns.has(cell.columnIndex) &&
+        printedTableBodyCell(row, cell) && text.length >= 24 && text.split(/\s+/).length >= 4;
       const tag = rowHeader || columnHeader ? "th" : "td";
       const integerSpan = value => Number.isInteger(value) && value > 0 ? value : 1;
+      const outsideRole = ["ROW_LABEL", "ROW_SCORE", "COLUMN_HEADER"].includes(role);
+      const outside = sourceGrid ? (cell.borderless ?? outsideRole) : cell.borderless || outsideRole;
       const classes = [
-        (cell.borderless || ["ROW_LABEL", "ROW_SCORE", "COLUMN_HEADER"].includes(role)) && "practice-cell-outside",
+        outside && "practice-cell-outside",
+        sourceGrid && cell.blankGutter && "practice-grid-gutter",
         cell.crossed && "practice-cell-crossed",
-        cell.editable && "practice-cell-editable"
+        cell.editable && "practice-cell-editable",
+        cell.sourceVerticalLabel && "practice-table-vertical-label",
+        cell.sourceGroupEnd && "practice-cell-group-end"
       ].filter(Boolean).join(" ");
       const scope = rowHeader ? ' scope="row"' : columnHeader ? ' scope="col"' : "";
-      return `<${tag}${scope} class="${classes}" rowspan="${integerSpan(cell.rowSpan)}" colspan="${integerSpan(cell.colSpan)}"${layoutCellStyle(cell)}>${cellBody(cell, { rowHeader, columnHeader })}</${tag}>`;
-    }).join("")}</tr>`;
-  }).join("")}</tbody></table></div>`;
+      return `<${tag}${scope} class="${classes}" rowspan="${integerSpan(cell.rowSpan)}" colspan="${integerSpan(cell.colSpan)}"${layoutCellStyle(cell, leftStatement ? "left" : align)}>${cellBody(cell, { rowHeader, columnHeader })}</${tag}>`;
+    }).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
 function practiceCodeMarkup(lines, text = "", slotInput = null, renderBoundPart = null) {
@@ -2336,7 +2675,7 @@ function practiceCodeMarkup(lines, text = "", slotInput = null, renderBoundPart 
   return `<pre class="practice-code" tabindex="0" role="region" aria-label="Printed code"><code>${lines.map(line => {
     const source = String(line.text ?? "");
     const printLabel = /^\d+$/.test(String(line.printedLineNumber ?? ""))
-      ? source.match(/^\s*((?:\d|O)\d)\s+(.*)$/) : null;
+      ? source.match(/^\s*((?:O)?\d+)\s+(.*)$/) : null;
     const columns = Number.isInteger(line.indentColumns) ? line.indentColumns
       : Number.isInteger(line.indentLevel) ? 2 * line.indentLevel : null;
     const hasIndent = Number.isFinite(line.indentPdfPoints) || columns !== null;
@@ -2349,30 +2688,81 @@ function practiceCodeMarkup(lines, text = "", slotInput = null, renderBoundPart 
     const parts = body.split(/(\[BLANK_\d+\])/);
     const html = renderBoundPart && line.parts?.length ? line.parts.map(renderBoundPart).join("")
       : parts.map(part => slots.has(part) && parts.filter(value => value === part).length === 1
-        ? slotInput?.(slots.get(part)) || '<span class="practice-code-slot" aria-label="Printed answer blank">…</span>'
+        ? slotInput?.(slots.get(part), line.slotWidthsPt?.[slots.get(part)]) || '<span class="practice-code-slot" aria-label="Printed answer blank">…</span>'
         : parts.length === 1 ? questionRichText(part, line.runs) : escapeHtml(part)).join("");
     return `<span class="practice-code-row">${printLabel ? `<span class="practice-code-number">${escapeHtml(printLabel[1])}</span>` : ""}<span style="padding-inline-start:${indentation}">${html}</span></span>`;
   }).join("")}</code></pre>`;
+}
+
+function practiceTextRange(item, start, end) {
+  const text = String(item.text || "");
+  let position = 0;
+  const runs = item.runs?.flatMap(run => {
+    const from = Math.max(start, position) - position;
+    const until = Math.min(end, position + run.text.length) - position;
+    position += run.text.length;
+    return from < until ? [{ ...run, text: run.text.slice(from, until) }] : [];
+  });
+  return questionRichText(text.slice(start, end), runs);
+}
+
+function circleListRows(item) {
+  const text = String(item.text || "");
+  const markers = [...text.matchAll(/(^|\s)○\s+/gu)];
+  if (!markers.length) return { head: questionRichText(text, item.runs), children: [] };
+  return {
+    head: practiceTextRange(item, 0, markers[0].index),
+    children: markers.map((marker, index) =>
+      practiceTextRange(item, marker.index + marker[0].length, markers[index + 1]?.index ?? text.length)),
+  };
+}
+
+function circleListMarkup(items) {
+  return `<ul class="practice-sublist">${items.map(text => `<li>${text}</li>`).join("")}</ul>`;
+}
+
+function practiceListBlock(items, index) {
+  const block = items[index];
+  const entries = (block.items || []).map(circleListRows);
+  const last = entries.at(-1);
+  if (!last) return { html: "", end: index };
+  let end = index;
+  const rail = block.bbox?.xMin;
+  for (let previous = block; Number.isFinite(rail); previous = items[end]) {
+    const next = items[end + 1];
+    if (next?.type !== "text" || next.page !== block.page || next.leafId !== block.leafId ||
+        next.scope !== block.scope || !next.bbox || next.bbox.yMin - previous.bbox.yMax > 6 ||
+        next.bbox.yMin - previous.bbox.yMax < -9) break;
+    if (/^\s*○\s/u.test(next.text) && next.bbox.xMin >= rail + 12) {
+      last.children.push(...circleListRows(next).children);
+    } else if (last.children.length && next.bbox.xMin >= rail + 29) {
+      const previousChild = last.children.length - 1;
+      last.children[previousChild] += " " + questionRichText(next.text, next.runs);
+    } else break;
+    end++;
+  }
+  const html = `<ul>${entries.map(({head, children}) => `<li>${head}${children.length ? circleListMarkup(children) : ""}</li>`).join("")}</ul>`;
+  return { html, end };
 }
 
 function practiceFlowOwner(item, node = null) {
   return item.leafId || item.canonicalOwnerId || node?.ownerQuestionId;
 }
 
-function practiceGroupPreface(items, scopeId, questionId, scopes, nodes, qpPages) {
+function practiceGroupContext(items, scopeId, questionId, scopes, nodes, qpPages) {
   const groupLabel = item => item?.hierarchyPath?.slice(0, -1).map(part => `(${part})`).join("").toLowerCase();
   const label = groupLabel(scopes.find(item => item.questionId === scopeId));
   const headingIndex = items.findIndex(item => item.type === "heading" && item.leafId === scopeId);
   if (!label || headingIndex < 0 ||
-      headingIndex !== items.findLastIndex(item => item.type === "heading" && item.leafId === scopeId)) return new Set();
+      headingIndex !== items.findLastIndex(item => item.type === "heading" && item.leafId === scopeId)) return null;
   const groupIndex = items.slice(0, headingIndex).findLastIndex(item => item.type === "groupHeading");
   const group = items[groupIndex];
   const boundPage = item => item.page === undefined || qpPages.includes(item.page);
-  if (group?.label?.toLowerCase().replace(/\s+/g, "") !== label || !boundPage(group)) return new Set();
+  if (group?.label?.toLowerCase().replace(/\s+/g, "") !== label || !boundPage(group)) return null;
   const groupMembers = new Set(scopes.filter(item => groupLabel(item) === label).map(item => item.questionId));
   const preceding = items.slice(groupIndex + 1, headingIndex + 1);
   const headings = preceding.filter(item => item.type === "heading");
-  if (!headings.every(item => groupMembers.has(item.leafId) && boundPage(item))) return new Set();
+  if (!headings.every(item => groupMembers.has(item.leafId) && boundPage(item))) return null;
 
   // A printed group introduction can be stored against the first child.
   // Include its source structures as shared, read-only context for siblings.
@@ -2382,38 +2772,964 @@ function practiceGroupPreface(items, scopeId, questionId, scopes, nodes, qpPages
     return ["text", "list", "table", "figure", "code", "arithmetic", "scalarGroup"].includes(item.type) &&
       item.scope !== "leaf" && (!owner || owner === questionId || owner === first.leafId) && boundPage(item);
   });
-  return new Set(preface);
+  return { heading: group, preface: new Set(preface) };
 }
 
-function practiceScopedFlow(items, scopeId, questionId, nodes, showFullQuestion, groupPreface) {
-  if (showFullQuestion || !scopeId || scopeId === questionId) return items;
-  const active = items.some(item => practiceFlowOwner(item, nodes.get(item.nodeId)) === scopeId);
-  if (!active) return [];
-  const parentScope = id => id?.slice(0, id.lastIndexOf("-"));
-  let inQuestionContext = true;
-  return items.filter(item => {
-    const owner = practiceFlowOwner(item, nodes.get(item.nodeId));
-    if (item.type === "groupHeading") {
-      inQuestionContext = false;
-      const marker = /^\(([a-z])\)$/i.exec(item.label || "")?.[1].toUpperCase();
-      return Boolean(marker && scopeId.startsWith(`${questionId}-${marker}-`));
-    }
-    if (owner && owner !== questionId) inQuestionContext = false;
-    return owner === scopeId || groupPreface.has(item) || (
-      item.type !== "response" && item.type !== "inlineResponse"
-      && ((inQuestionContext && (!owner || owner === questionId))
-        || (item.scope === "sharedContext" && owner && parentScope(owner) === parentScope(scopeId)))
-    );
+// These models contain only learner coordinates and text. Source images stay in
+// the verified question assets, and only matching text enters graded payloads.
+let practiceVisualDisposers = [];
+const visualPointLimit = 1000;
+
+function discardPracticeComparison(view) {
+  for (const dispose of view.comparisonDisposers) dispose();
+  view.comparisonDisposers = [];
+}
+
+function discardPracticeVisualViews() {
+  for (const view of practiceScopeViews.values()) discardPracticeComparison(view);
+  for (const dispose of practiceVisualDisposers) dispose();
+  practiceVisualDisposers = [];
+}
+
+function persistPracticeDraft(draftKey, draft) {
+  if (!draftKey?.persist) return;
+  try {
+    sessionStorage.setItem(draftKey.key, JSON.stringify(draft));
+  } catch {}
+}
+
+function updateVisualDraft(draftKey, areaId, value, view = activePracticeView()) {
+  const draft = loadPracticeDraft(draftKey);
+  draft.visuals[areaId] = value;
+  persistPracticeDraft(draftKey, draft);
+  if (view?.kmap && view.kmap.loop === view) updatePracticeKmapSummary(view.kmap, value);
+  if (view && !practiceControl(view, "practiceOfficialScheme")?.hidden) renderPracticeVisualComparison(view);
+}
+
+function practiceKmapCellId(map, cell) {
+  return cell.draftIdentity || [map.nodeId, cell.rowIndex, cell.columnIndex];
+}
+
+function kmapInputValue(value) {
+  return /^[01X]$/i.test(String(value ?? "")) ? String(value).toUpperCase() : "";
+}
+
+function practiceKmapValues(map) {
+  const draft = loadPracticeDraft(practiceDraftKey(map.fillScopeId));
+  return map.cells.map(cell => cell.editable
+    ? kmapInputValue(draft.fields[JSON.stringify(["cell", practiceKmapCellId(map, cell)])])
+    : String(cell.value ?? ""));
+}
+
+function practiceKmapTable(map, renderCell) {
+  const values = practiceKmapValues(map);
+  const columns = map.columnLabels.map(label => `<th scope="col">${escapeHtml(label)}</th>`).join("");
+  const data = new Map(map.cells.map((cell, index) => [`${cell.rowIndex}:${cell.columnIndex}`, { cell, index }]));
+  const rows = map.rowLabels.map((label, r) => {
+    const cells = map.columnLabels.map((_, c) => {
+      const {cell, index} = data.get(`${r}:${c}`);
+      const input = cell.editable && renderCell?.(cell);
+      return `<td>${input || `<span data-kmap-value="${index}">${escapeHtml(values[index])}</span>`}</td>`;
+    }).join("");
+    return `<tr><th scope="row">${escapeHtml(label)}</th>${cells}</tr>`;
+  }).join("");
+  return `<table class="practice-kmap" aria-label="Karnaugh map. Rows ${escapeHtml(map.rowAxis)}, columns ${escapeHtml(map.columnAxis)}"
+    data-practice-kmap="${escapeHtml(map.nodeId)}">
+    <thead><tr><th class="practice-kmap-axes"><span>${escapeHtml(map.columnAxis)}</span><span>${escapeHtml(map.rowAxis)}</span></th>${columns}</tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function refreshPracticeKmap(map) {
+  const values = practiceKmapValues(map);
+  $("practiceWorkArea")?.querySelectorAll("[data-practice-kmap]").forEach(table => {
+    if (table.dataset.practiceKmap !== map.nodeId) return;
+    table.querySelectorAll("[data-kmap-value]").forEach(cell => {
+      cell.textContent = values[Number(cell.dataset.kmapValue)] || "";
+    });
   });
 }
 
-function canonicalQuestionMarkup(question, { scope = null, fullQuestion = true } = {}) {
-  practiceSourceFields = new Map();
-  practiceHasCode = Boolean(scope?.markSchemeEntries?.some(entry =>
-    entry.parts?.some(part => part.blocks?.some(block => block.type === "PSEUDOCODE"))));
+function visualDrawingMarkup(view, editable, { main = false, mode, renderCell } = {}) {
+  const { item, image, label, kmap } = view;
+  const box = item.bbox;
+  const ratio = box && box.xMax > box.xMin && box.yMax > box.yMin
+    ? Math.min(4, Math.max(1.15, (box.xMax - box.xMin) / (box.yMax - box.yMin))) : 1.75;
+  const aspect = kmap ? (kmap.columnLabels.length + 1) / (kmap.rowLabels.length + 1) * 1.5
+    : image && box ? (box.xMax - box.xMin) / (box.yMax - box.yMin) : ratio;
+  const tools = [["pen", "Pen"], ["text", "Text"], ["erase", "Eraser"], ["undo", "Undo"], ["clear", "Clear"]];
+  const defaultTool = kmap ? "loop" : "pen";
+  if (kmap) tools.unshift(["loop", "Loop"]);
+  const fillMode = main && mode === "fill";
+  const loopOnly = main ? ' data-kmap-loop-only' + (fillMode ? ' hidden' : '') : "";
+  const mainAttributes = main ? ' data-kmap-main="' + escapeHtml(kmap.nodeId) +
+    '" data-kmap-mode="' + mode + '" data-kmap-loop-scope="' + escapeHtml(kmap.loopScopeId) + '"' : "";
+  const steps = main && !kmap.prefilled && editable ? `<div class="practice-kmap-steps" role="group" aria-label="Karnaugh map steps">
+    <button type="button" data-kmap-step="fill" aria-pressed="${fillMode}">Step 1 · Fill cells (0/1/X)</button>
+    <button type="button" data-kmap-step="loop" aria-pressed="${!fillMode}">Step 2 · Draw loops</button>
+  </div>` : "";
+  const wrapTools = kmap ? `<div class="practice-loop-wrap" role="group" aria-label="Loop wrap options">
+    <button type="button" data-loop-wrap="columns" aria-pressed="false">Left ↔ right</button>
+    ${kmap.rowLabels.length > 2 ? `<button type="button" data-loop-wrap="rows" aria-pressed="false">Top ↔ bottom</button>
+    <button type="button" data-loop-wrap="both" aria-pressed="false">Four corners</button>` : ""}
+  </div><p class="practice-drawing-hint" data-loop-hint>Drag across cells to group them. Use a wrap option to join opposite edges.</p>` : "";
+  return `<section class="practice-drawing${main ? " practice-kmap-shared" : ""}" data-visual-area="${escapeHtml(item.areaId)}"${mainAttributes} aria-label="${escapeHtml(label)}">
+    ${steps}
+    ${editable ? `<div class="practice-drawing-tools" role="group" aria-label="Drawing tools"${loopOnly}>${tools.map(([tool, caption]) =>
+      `<button type="button" data-drawing-tool="${tool}"${tool === defaultTool ? ' data-visual-entry aria-pressed="true"'
+        : ["pen", "text", "erase"].includes(tool) ? ' aria-pressed="false"' : ""}>${caption}</button>`).join("")}
+      ${main ? '<button type="button" class="practice-preview-link" data-kmap-jump="review">Review loop answer ↓</button>' : ""}
+      <span class="practice-drawing-hint" data-drawing-hint hidden>Click or tap a spot to add text.</span>
+    </div>${wrapTools ? `<div data-kmap-wrap-tools${loopOnly}>${wrapTools}</div>` : ""}` : ""}
+    <div class="practice-drawing-surface${image || kmap ? " has-source-image" : ""}${kmap ? " practice-kmap-drawing" : ""}" style="--drawing-aspect:${Number.isFinite(aspect) && aspect > 0 ? aspect : ratio}">
+      ${image ? `<img src="${escapeHtml(image)}" alt="Printed question drawing scaffold" loading="lazy">` : ""}
+      ${kmap ? practiceKmapTable(kmap, renderCell) : ""}
+      <canvas aria-label="${editable ? "Your drawing. Use the toolbar to choose a tool." : "Your saved drawing"}"${editable ? ` tabindex="${fillMode ? -1 : 0}"` : ""}${fillMode ? ' aria-hidden="true"' : ""}></canvas>
+      ${editable ? '<input class="practice-drawing-label-editor" aria-label="Drawing text" maxlength="100" type="text" enterkeyhint="done" autocomplete="off" data-drawing-label hidden>' : ""}
+      ${drawingResponseFieldsMarkup(view, editable)}
+    </div>
+    ${editable && kmap ? `<div class="practice-loop-chips" data-loop-chips aria-label="Loop groups"${loopOnly}></div>` : ""}
+    ${editable ? '<span class="screen-reader-only" role="status" data-visual-status></span>' : ""}
+  </section>`;
+}
+
+function drawingResponseFieldsMarkup({ item, scopeFields, scopeId }, editable) {
+  if (!Array.isArray(scopeFields) || !scopeFields.length) return "";
+  const box = item.bbox;
+  const width = box.xMax - box.xMin, height = box.yMax - box.yMin;
+  const draft = loadPracticeDraft(practiceDraftKey(scopeId));
+  return scopeFields.map(({ source, field }) => {
+    const { bbox } = source;
+    const position = [
+      (bbox.xMin - box.xMin) / width, (bbox.yMin - box.yMin) / height,
+      (bbox.xMax - bbox.xMin) / width, (bbox.yMax - bbox.yMin) / height,
+    ].map(value => (100 * value).toFixed(4) + "%");
+    const style = `style="--field-left:${position[0]};--field-top:${position[1]};--field-width:${position[2]};--field-height:${position[3]}"`;
+    const control = editable
+      ? practiceInputMarkup(field, "practice-drawing-source-input", { multiline: source.multiline === true })
+      : `<span class="practice-drawing-source-value">${escapeHtml(practiceStoredField(field, draft))}</span>`;
+    return `<div class="practice-drawing-source-field" ${style}>${control}</div>`;
+  }).join("");
+}
+
+function matchingOptionContent(option) {
+  if (!option.grid) return option.code ? `<code>${escapeHtml(option.text)}</code>` : escapeHtml(option.text);
+  return `<span class="practice-match-table-name">${escapeHtml(option.text)}</span><span class="practice-match-truth-table" role="table">${option.grid.map((row, index) =>
+      `<span role="row">${row.map(value => `<span role="${index ? "cell" : "columnheader"}">${escapeHtml(value)}</span>`).join("")}</span>`).join("")}</span>`;
+}
+
+function matchingInstruction(item) {
+  if (!Number.isInteger(item.limit) || item.limit < 1) {
+    return "You can connect an option to more than one option in the other column.";
+  }
+  const column = item.limitSide === "right" ? "right" : "left";
+  const count = item.limit === 1 ? "1 connection" : item.limit + " connections";
+  return `Each option in the ${column} column allows up to ${count}. A new connection at the limit replaces the oldest one.`;
+}
+
+function visualMatchingMarkup(view, editable) {
+  const item = view.item;
+  return `<section class="practice-match" data-visual-area="${escapeHtml(item.areaId)}" data-visual-match aria-label="Match the options">
+    ${editable ? `<p>Choose an option in each column to connect them. Select the same pair again to remove it. ${matchingInstruction(item)}</p>` : ""}
+    <div class="practice-match-grid">${item.sides.map((side, index) => {
+      const sideName = index === 0 ? "left" : "right";
+      return `<div class="practice-match-column"><strong>${escapeHtml(side.heading || (index === 0 ? "Left options" : "Right options"))}</strong>${side.options.map((option, n) => {
+        const content = matchingOptionContent(option);
+        const description = option.grid ? ` aria-label="${escapeHtml(option.text + ". " +
+          option.grid.slice(1).map(row => `Inputs ${row.slice(0, 3).join("")}, output ${row[3]}`).join(". "))}"` : "";
+        const attrs = `data-match-side="${sideName}" data-match-option="${escapeHtml(option.id)}"${description}`;
+        return editable ? `<button type="button" ${attrs}${index === 0 && n === 0 ? " data-visual-entry" : ""} aria-pressed="false">${content}</button>`
+          : `<div class="practice-match-option" ${attrs}>${content}</div>`;
+      }).join("")}</div>`;
+    }).join("")}<svg aria-hidden="true" focusable="false"></svg></div>
+    <div class="practice-match-pairs" data-match-pairs aria-label="Current connections"></div>
+    ${editable ? '<button type="button" class="practice-preview-link" data-match-reset>Reset connections</button><p class="practice-match-status" role="status" data-visual-status></p>' : ""}
+  </section>`;
+}
+
+function renderVisualWidget(view, editable) {
+  return view.item.type === "matchingResponse" ? visualMatchingMarkup(view, editable) : visualDrawingMarkup(view, editable);
+}
+
+function matchingPairs(value, item) {
+  if (!Array.isArray(value)) return [];
+  const [left, right] = item.sides.map(side => new Set(side.options.map(option => option.id)));
+  return value.slice(0, 100).filter(pair => Array.isArray(pair) && pair.length === 2 && left.has(pair[0]) && right.has(pair[1]));
+}
+
+function matchingPairText(item, pair) {
+  const first = item.sides[0].options.find(option => option.id === pair[0]);
+  const second = item.sides[1].options.find(option => option.id === pair[1]);
+  return `${first.text.replace(/\s+/g, " ")} -> ${second.text.replace(/\s+/g, " ")}`;
+}
+
+function mountVisualMatching(widget, item, initial, save) {
+  let pairs = matchingPairs(initial, item);
+  let pending;
+  const grid = widget.querySelector(".practice-match-grid");
+  const svg = grid.querySelector("svg");
+  const columns = ["left", "right"].map(side =>
+    new Map([...grid.querySelectorAll(`[data-match-side="${side}"]`)].map(button => [button.dataset.matchOption, button])));
+  const pairList = widget.querySelector("[data-match-pairs]");
+  const status = widget.querySelector("[data-visual-status]");
+  const paint = () => {
+    const bounds = grid.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    svg.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
+    svg.innerHTML = pairs.map(([left, right], index) => {
+      const a = columns[0].get(left).getBoundingClientRect();
+      const b = columns[1].get(right).getBoundingClientRect();
+      return `<line${save ? ` data-match-line="${index}"` : ""} x1="${a.right-bounds.left}" x2="${b.left-bounds.left}" y1="${(a.top+a.bottom)/2-bounds.top}" y2="${(b.top+b.bottom)/2-bounds.top}"></line>`;
+    }).join("");
+  };
+  const update = () => {
+    columns.forEach((column, side) => column.forEach((element, id) => {
+      if (save) element.setAttribute("aria-pressed", String(pending?.side === side && pending.id === id));
+      element.classList.toggle("is-connected", pairs.some(pair => pair[side] === id));
+    }));
+    pairList.innerHTML = pairs.map((pair, index) => {
+      const text = escapeHtml(matchingPairText(item, pair));
+      return save ? `<button type="button" data-match-remove="${index}" aria-label="Remove ${text}">${text} <span aria-hidden="true">×</span></button>`
+        : `<span>${text}</span>`;
+    }).join("");
+    paint();
+  };
+  const commit = message => {
+    save(pairs);
+    if (status) status.textContent = message;
+    update();
+  };
+  if (save) widget.addEventListener("click", event => {
+    const control = event.target.closest("button, [data-match-line]");
+    if (!control) return;
+    if (control.hasAttribute("data-match-remove") || control.hasAttribute("data-match-line")) {
+      const index = Number(control.dataset.matchRemove ?? control.dataset.matchLine);
+      pairs.splice(index, 1);
+      commit("Connection removed.");
+      widget.querySelector("[data-visual-entry]")?.focus();
+      return;
+    }
+    const button = control;
+    if (button.hasAttribute("data-match-reset")) {
+      pairs = [];
+      pending = null;
+      commit("Connections reset.");
+      return;
+    }
+    if (!button.dataset.matchSide) return;
+    const side = button.dataset.matchSide === "left" ? 0 : 1;
+    const id = button.dataset.matchOption;
+    if (!pending || pending.side === side) {
+      pending = pending?.id === id && pending.side === side ? null : {side, id};
+      update();
+      return;
+    }
+    const pair = side === 0 ? [id, pending.id] : [pending.id, id];
+    pending = null;
+    const exists = pairs.findIndex(value => value[0] === pair[0] && value[1] === pair[1]);
+    if (exists >= 0) {
+      pairs.splice(exists, 1);
+      commit("Connection removed.");
+      return;
+    }
+    const limitSide = item.limitSide === "right" ? 1 : 0;
+    const same = Number.isInteger(item.limit) && item.limit >= 1
+      ? pairs.filter(value => value[limitSide] === pair[limitSide]) : [];
+    const removed = new Set(same.slice(0, Math.max(0, same.length - item.limit + 1)));
+    pairs = pairs.filter(value => !removed.has(value));
+    if (pairs.length >= 100) return;
+    pairs.push(pair);
+    commit(removed.size ? `Connection replaced. ${matchingPairText(item, pair)}.` : "Connection saved.");
+  });
+  update();
+  const resize = new ResizeObserver(paint);
+  resize.observe(grid);
+  return () => resize.disconnect();
+}
+
+const kmapLoopColors = ["#3159a4", "#a33828", "#096d63", "#713781", "#945715", "#45702c"];
+const kmapLoopDirections = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+
+function kmapWrapIndex(value, count) {
+  return (value % count + count) % count;
+}
+
+function validKmapLoop(entry, map) {
+  if (!map || !entry || entry.kind !== "loop") return false;
+  const fits = (start, size, length) => Number.isInteger(start) && start >= 0 && start < length
+    && [1, 2, 4].includes(size) && size <= length && (size < length || start === 0);
+  return fits(entry.row, entry.rows, map.rowLabels.length)
+    && fits(entry.column, entry.columns, map.columnLabels.length)
+    && Number.isInteger(entry.color) && entry.color >= 0 && entry.color < kmapLoopColors.length;
+}
+
+function kmapLoopText(map, entry) {
+  const labels = (axis, start, size) => Array.from({length: size}, (_, index) =>
+    axis[kmapWrapIndex(start + index, axis.length)]).join(", ");
+  const axes = [
+    `${map.rowAxis} rows ${labels(map.rowLabels, entry.row, entry.rows)}`,
+    `${map.columnAxis} columns ${labels(map.columnLabels, entry.column, entry.columns)}`
+  ];
+  const wrap = [
+    entry.column + entry.columns > map.columnLabels.length ? "left to right" : "",
+    entry.row + entry.rows > map.rowLabels.length ? "top to bottom" : ""
+  ].filter(Boolean);
+  return `Loop: ${entry.rows}×${entry.columns}; ${axes.join("; ")}.${wrap.length ? ` Wraps ${wrap.join(" and ")}.` : ""}`;
+}
+
+function newKmapLoop(map, from, to, wrap, color, preview = false) {
+  const interval = (first, last, length, crossesEdge) => {
+    const low = Math.min(first, last), high = Math.max(first, last);
+    if (!crossesEdge || first === last) return [low, high - low + 1];
+    return [high, length - high + low + 1];
+  };
+  const [row, rows] = interval(from[0], to[0], map.rowLabels.length, wrap === "rows" || wrap === "both");
+  const [column, columns] = interval(from[1], to[1], map.columnLabels.length, wrap === "columns" || wrap === "both");
+  const entry = {kind: "loop", row, column, rows, columns, color};
+  if (preview) return entry;
+  const crosses = (requested, start, size, length) => !requested || start + size > length;
+  return validKmapLoop(entry, map)
+    && crosses(wrap === "rows" || wrap === "both", row, rows, map.rowLabels.length)
+    && crosses(wrap === "columns" || wrap === "both", column, columns, map.columnLabels.length) ? entry : null;
+}
+
+function shiftKmapLoop(map, entry, delta, handle, preview = false) {
+  const shift = (start, size, length, step, side) => {
+    if (!handle) {
+      const moved = start + step;
+      return [start + size > length ? kmapWrapIndex(moved, length) : Math.max(0, Math.min(length - size, moved)), size];
+    }
+    if (!side) return [start, size];
+    const nextStart = start + (side === -1 ? step : 0);
+    const nextSize = size + step * side;
+    return [nextSize === length ? 0 : kmapWrapIndex(nextStart, length), nextSize];
+  };
+  const [row, rows] = shift(entry.row, entry.rows, map.rowLabels.length, delta[0], handle?.[0]);
+  const [column, columns] = shift(entry.column, entry.columns, map.columnLabels.length, delta[1], handle?.[1]);
+  const next = {...entry, row, column, rows, columns};
+  if (preview && rows > 0 && rows <= map.rowLabels.length && columns > 0 && columns <= map.columnLabels.length) return next;
+  return validKmapLoop(next, map) ? next : null;
+}
+
+function kmapDrawingGeometry(table, bounds) {
+  const rows = Array.from(table?.tBodies[0]?.rows || []);
+  if (!rows.length) return null;
+  const translate = (isolated, start, end, offset) => {
+    const rect = isolated.getBoundingClientRect();
+    return [rect[start] - offset, rect[end] - offset];
+  };
+  return {
+    rows: rows.map(row => translate(row.cells[1], "top", "bottom", bounds.top)),
+    columns: Array.from(rows[0].cells).slice(1).map(cell => translate(cell, "left", "right", bounds.left))
+  };
+}
+
+function kmapLoopPieces(grid, entry) {
+  const portions = (axis, start, size) => {
+    const end = start + size;
+    return end <= axis.length
+      ? [[axis[start][0], axis[end - 1][1], false, false]]
+      : [[axis[start][0], axis.at(-1)[1], false, true], [axis[0][0], axis[end - axis.length - 1][1], true, false]];
+  };
+  return portions(grid.rows, entry.row, entry.rows).flatMap(([top, bottom, openTop, openBottom]) =>
+    portions(grid.columns, entry.column, entry.columns).map(([left, right, openLeft, openRight]) =>
+      ({top, bottom, left, right, openTop, openBottom, openLeft, openRight})));
+}
+
+function kmapLoopOutline(piece) {
+  const radius = Math.min(10, (piece.right - piece.left) / 5, (piece.bottom - piece.top) / 5);
+  const inset = 4;
+  return {
+    radius,
+    left: piece.left + (piece.openLeft ? -radius * 2 : inset),
+    right: piece.right + (piece.openRight ? radius * 2 : -inset),
+    top: piece.top + (piece.openTop ? -radius * 2 : inset),
+    bottom: piece.bottom + (piece.openBottom ? radius * 2 : -inset)
+  };
+}
+
+function kmapLoopHandles(pieces) {
+  const stops = (begin, end, firstOpen, lastOpen) => [
+    ...(!firstOpen ? [[begin + 4, -1]] : []), [(begin + end) / 2, 0], ...(!lastOpen ? [[end - 4, 1]] : [])
+  ];
+  return pieces.flatMap(piece => stops(piece.top, piece.bottom, piece.openTop, piece.openBottom)
+    .flatMap(([y, dr]) => stops(piece.left, piece.right, piece.openLeft, piece.openRight)
+      .filter(([, dc]) => dr || dc)
+      .map(([x, dc]) => ({x, y, direction: [dr, dc]}))));
+}
+
+function paintKmapLoop(context, grid, entry, selected = false, preview = false, invalid = false) {
+  const pieces = kmapLoopPieces(grid, entry);
+  const color = invalid ? "#945715" : kmapLoopColors[entry.color];
+  context.save();
+  context.strokeStyle = context.fillStyle = color;
+  context.lineWidth = selected || preview ? 2.5 : 2;
+  if (preview) context.setLineDash([4, 3]);
+  for (const piece of pieces) {
+    const {left, right, top, bottom, radius} = kmapLoopOutline(piece);
+    if (right <= left || bottom <= top) continue;
+    context.save();
+    context.beginPath();
+    context.rect(piece.left, piece.top, piece.right - piece.left, piece.bottom - piece.top);
+    context.clip();
+    context.beginPath();
+    context.roundRect(left, top, right - left, bottom - top, radius);
+    context.globalAlpha = invalid ? 0.10 : preview ? 0.17 : 0.08;
+    context.fill();
+    context.globalAlpha = 1;
+    context.stroke();
+    context.restore();
+  }
+  if (selected && !preview) {
+    context.setLineDash([]);
+    context.lineWidth = 1.5;
+    context.fillStyle = "#fff";
+    for (const {x, y} of kmapLoopHandles(pieces)) {
+      context.fillRect(x - 3, y - 3, 6, 6);
+      context.strokeRect(x - 3, y - 3, 6, 6);
+    }
+  }
+  context.restore();
+}
+
+function drawingEntries(value, kmap = null) {
+  if (!Array.isArray(value)) return [];
+  const coordinate = v => Number.isInteger(v) && v >= 0 && v <= visualPointLimit;
+  return value.slice(0, 40).flatMap(entry => {
+    if (validKmapLoop(entry, kmap)) {
+      const {row, column, rows, columns, color} = entry;
+      return [{kind: "loop", row, column, rows, columns, color}];
+    }
+    const label = entry?.kind === "label" && coordinate(entry.x) && coordinate(entry.y)
+      && typeof entry.text === "string" && entry.text.length <= 100;
+    const stroke = entry?.kind === "stroke" && Array.isArray(entry.points) && entry.points.length >= 2
+      && entry.points.length <= 192 && entry.points.length % 2 === 0 && entry.points.every(coordinate);
+    return label || stroke ? [entry] : [];
+  });
+}
+
+function mountVisualDrawing(widget, initial, save, kmap = null) {
+  let entries = drawingEntries(initial, kmap);
+  const previous = [];
+  const canvas = widget.querySelector("canvas");
+  const context = canvas.getContext("2d");
+  let tool = kmap ? "loop" : "pen";
+  let wrap = "";
+  let gesture, editing, selectedLabel, selectedLoop;
+  const labelInput = widget.querySelector("[data-drawing-label]");
+  const hint = widget.querySelector("[data-drawing-hint]");
+  const status = widget.querySelector("[data-visual-status]");
+  const loopChips = widget.querySelector("[data-loop-chips]");
+  const loopHint = widget.querySelector("[data-loop-hint]");
+  const defaultLoopHint = loopHint?.textContent.trim() || "";
+  const table = kmap && widget.querySelector(".practice-kmap");
+  const loops = () => entries.filter(entry => entry.kind === "loop");
+  const drawingGrid = bounds => table && kmapDrawingGeometry(table, bounds);
+  const paint = () => {
+    const bounds = canvas.getBoundingClientRect();
+    const {width, height} = bounds;
+    if (!width || !height) return;
+    if (editing) {
+      const offset = value => Math.max(4, value);
+      labelInput.style.left = `${offset(Math.min(editing.location[0] * width / visualPointLimit, width - labelInput.offsetWidth - 4))}px`;
+      labelInput.style.top = `${offset(Math.min(editing.location[1] * height / visualPointLimit - 18, height - labelInput.offsetHeight - 4))}px`;
+    }
+    const scale = Math.min(3, window.devicePixelRatio || 1);
+    const pixels = [Math.round(width * scale), Math.round(height * scale)];
+    if (canvas.width !== pixels[0]) canvas.width = pixels[0];
+    if (canvas.height !== pixels[1]) canvas.height = pixels[1];
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.clearRect(0, 0, width, height);
+    const grid = drawingGrid(bounds);
+    if (grid) {
+      const preview = gesture?.kind === "loop" && gesture.preview;
+      for (const entry of loops()) {
+        if (preview && gesture.entry === entry) continue;
+        paintKmapLoop(context, grid, entry, !!save && tool === "loop" && entry === selectedLoop);
+      }
+      if (preview) paintKmapLoop(context, grid, preview, false, true);
+      else if (gesture?.invalidPreview) paintKmapLoop(context, grid, gesture.invalidPreview, false, true, true);
+      if (save) canvas.dataset.loopPreview = preview ? "valid" : gesture?.invalidPreview ? "invalid" : "";
+    }
+    context.strokeStyle = context.fillStyle = "#3159a4";
+    context.lineWidth = 2;
+    context.lineCap = context.lineJoin = "round";
+    context.font = "600 14px system-ui, sans-serif";
+    context.textBaseline = "middle";
+    for (const entry of entries) {
+      if (entry.kind === "loop") continue;
+      if (entry.kind === "label") {
+        context.fillText(entry.text, entry.x * width / visualPointLimit, entry.y * height / visualPointLimit);
+        if (entry === selectedLabel) {
+          const x = entry.x * width / visualPointLimit, y = entry.y * height / visualPointLimit;
+          context.strokeRect(x - 3, y - 10, context.measureText(entry.text).width + 6, 20);
+        }
+        continue;
+      }
+      context.beginPath();
+      for (let i = 0; i < entry.points.length; i += 2) {
+        const point = [entry.points[i] * width / visualPointLimit, entry.points[i + 1] * height / visualPointLimit];
+        if (!i) context.moveTo(...point);
+        else context.lineTo(...point);
+      }
+      if (entry.points.length === 2) context.lineTo(entry.points[0] * width / visualPointLimit + 0.1, entry.points[1] * height / visualPointLimit);
+      context.stroke();
+    }
+  };
+  const snapshot = () => JSON.stringify(entries);
+  const announce = (text, guidance = false) => {
+    if (status) status.textContent = text;
+    if (loopHint && tool === "loop") loopHint.textContent = guidance ? text : defaultLoopHint;
+  };
+  const renderLoopControls = () => {
+    if (!loopChips) return;
+    loopChips.innerHTML = loops().map((entry, index) => {
+      const name = `Loop ${index + 1}`;
+      const caption = `${name} (${entry.rows}×${entry.columns})`;
+      return `<span class="practice-loop-chip" data-selected="${entry === selectedLoop}" style="--loop-color:${kmapLoopColors[entry.color]}">
+        <button type="button" data-loop-select="${index}" aria-pressed="${entry === selectedLoop}" title="${escapeHtml(kmapLoopText(kmap, entry))}"><span class="practice-loop-swatch" aria-hidden="true"></span>${caption}</button>
+        <button type="button" data-loop-delete="${index}" aria-label="Delete ${name}">×</button>
+      </span>`;
+    }).join("");
+  };
+  const saveDrawing = () => save(drawingEntries(entries, kmap));
+  const commit = before => {
+    if (before === snapshot()) return false;
+    previous.push(before);
+    if (previous.length > 12) previous.shift();
+    saveDrawing();
+    renderLoopControls();
+    paint();
+    return true;
+  };
+  const clamp = value => Math.max(0, Math.min(visualPointLimit, Math.round(value)));
+  const point = event => {
+    const rect = canvas.getBoundingClientRect();
+    return [clamp((event.clientX - rect.left) / rect.width * visualPointLimit),
+      clamp((event.clientY - rect.top) / rect.height * visualPointLimit)];
+  };
+  const near = (entry, x, y) => {
+    if (entry.kind === "label") {
+      const width = context.measureText(entry.text).width / Math.max(1, canvas.clientWidth) * visualPointLimit;
+      const tolerance = 12 / Math.max(1, canvas.clientHeight) * visualPointLimit;
+      return y >= entry.y - tolerance && y <= entry.y + tolerance && x >= entry.x - 25 && x <= entry.x + width + 25;
+    }
+    if (entry.kind === "loop") return false;
+    return entry.points.some((value, i) => i % 2 === 0 && Math.hypot(value - x, entry.points[i + 1] - y) < 35);
+  };
+  const pointOnGrid = (event, allowOutside = false) => {
+    const bounds = canvas.getBoundingClientRect();
+    const grid = drawingGrid(bounds);
+    if (!grid) return null;
+    const [x, y] = [event.clientX - bounds.left, event.clientY - bounds.top];
+    const cellIndex = (axis, offset) => {
+      if (!allowOutside && (offset < axis[0][0] || offset > axis.at(-1)[1])) return -1;
+      const hit = axis.findIndex(([, max]) => offset <= max);
+      return hit < 0 ? axis.length - 1 : hit;
+    };
+    const cell = [cellIndex(grid.rows, y), cellIndex(grid.columns, x)];
+    return {grid, x, y, cell};
+  };
+  const loopAt = ({grid, x, y}) => loops().reverse().find(entry =>
+    kmapLoopPieces(grid, entry).some(piece => x >= piece.left && x <= piece.right && y >= piece.top && y <= piece.bottom));
+  const handleAt = ({grid, x, y}) => selectedLoop && kmapLoopHandles(kmapLoopPieces(grid, selectedLoop))
+    .find(handle => Math.hypot(x - handle.x, y - handle.y) <= 9);
+  const updateLoopGesture = event => {
+    const target = pointOnGrid(event, true);
+    if (!target) return;
+    const {origin, entry, handle, color} = gesture;
+    const delta = target.cell.map((value, i) => value - origin[i]);
+    const candidate = preview => entry ? shiftKmapLoop(kmap, entry, delta, handle, preview)
+      : newKmapLoop(kmap, origin, target.cell, wrap, color, preview);
+    gesture.preview = candidate(false);
+    gesture.invalidPreview = gesture.preview ? null : candidate(true)
+      || newKmapLoop(kmap, target.cell, target.cell, "", color, true);
+  };
+  const selectLoop = entry => {
+    selectedLoop = entry;
+    renderLoopControls();
+    paint();
+  };
+  const removeLoop = entry => {
+    if (!entry) return;
+    const before = snapshot();
+    entries = entries.filter(value => value !== entry);
+    if (selectedLoop === entry) selectedLoop = null;
+    commit(before);
+    announce("Loop removed.");
+  };
+  const startLoop = (event, before) => {
+    const target = pointOnGrid(event);
+    if (!target || target.cell.includes(-1)) return;
+    const handle = event.shiftKey ? null : handleAt(target)?.direction;
+    const entry = handle ? selectedLoop : event.shiftKey ? null : loopAt(target);
+    if (!entry && entries.length >= 40) { announce("Remove a loop or a drawing mark before adding another."); return; }
+    const color = (Number(loops().at(-1)?.color ?? -1) + 1) % kmapLoopColors.length;
+    selectLoop(entry || null);
+    gesture = {kind: "loop", id: event.pointerId, before, origin: target.cell, entry, handle, color};
+    updateLoopGesture(event);
+    canvas.setPointerCapture(event.pointerId);
+    paint();
+  };
+  const stopLoop = event => {
+    if (event.type === "pointerup") updateLoopGesture(event);
+    const {before, entry, preview} = gesture;
+    gesture = null;
+    if (event.type !== "pointerup") { paint(); return; }
+    if (!preview) {
+      announce(wrap && !entry ? "Choose cells on opposite edges for a wrap-around loop." : "A loop must span 1, 2 or 4 cells in each direction.", true);
+      paint();
+      return;
+    }
+    if (entry) entries = entries.map(value => value === entry ? preview : value);
+    else entries.push(preview);
+    selectedLoop = preview;
+    if (!commit(before)) selectLoop(preview);
+    else announce(entry ? "Loop updated." : "Loop added.");
+  };
+  if (save) {
+    widget.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.hasAttribute("data-loop-select")) {
+        const index = Number(button.dataset.loopSelect);
+        selectLoop(loops()[index]);
+        widget.querySelector(`[data-loop-select="${index}"]`)?.focus({preventScroll: true});
+        return;
+      }
+      if (button.hasAttribute("data-loop-delete")) {
+        removeLoop(loops()[Number(button.dataset.loopDelete)]);
+        canvas.focus({preventScroll: true});
+        return;
+      }
+      if (button.dataset.loopWrap) {
+        wrap = wrap === button.dataset.loopWrap ? "" : button.dataset.loopWrap;
+        selectTool("loop");
+        widget.querySelectorAll("[data-loop-wrap]").forEach(option =>
+          option.setAttribute("aria-pressed", String(option.dataset.loopWrap === wrap)));
+        return;
+      }
+      const next = button.dataset.drawingTool;
+      if (!next) return;
+      if (next === "undo") {
+        const last = previous.pop();
+        if (last) {
+          entries = drawingEntries(JSON.parse(last), kmap);
+          selectedLabel = selectedLoop = null;
+          saveDrawing();
+          renderLoopControls();
+          paint();
+          announce("Last drawing change undone.");
+        }
+        return;
+      }
+      if (next === "clear") {
+        const before = snapshot();
+        entries = [];
+        selectedLabel = selectedLoop = null;
+        commit(before);
+        announce("Drawing cleared.");
+        return;
+      }
+      selectTool(next);
+    });
+    function selectTool(next) {
+      tool = next;
+      canvas.style.cursor = "";
+      widget.querySelectorAll("[data-drawing-tool][aria-pressed]").forEach(item =>
+        item.setAttribute("aria-pressed", String(item.dataset.drawingTool === tool)));
+      if (hint) hint.hidden = tool !== "text";
+      if (loopHint) loopHint.hidden = tool !== "loop";
+      canvas.classList.toggle("is-loop-tool", tool === "loop");
+      canvas.classList.toggle("is-text-tool", tool === "text");
+      if (tool !== "text") {
+        finishLabel(true);
+        selectedLabel = null;
+        paint();
+      } else announce("Select a position on the drawing, or focus it and press Enter to add a label.");
+    }
+    function openLabel(location, entry = null) {
+      if (!entry && entries.length >= 40) {
+        announce("Use Eraser before adding more labels.");
+        return;
+      }
+      editing = { location, entry };
+      labelInput.value = entry?.text || "";
+      labelInput.hidden = false;
+      paint();
+      labelInput.focus({preventScroll: true});
+      if (entry) labelInput.select();
+    }
+    function finishLabel(accepted, focusCanvas = false) {
+      if (!editing) return;
+      const { location, entry } = editing;
+      editing = null;
+      const before = snapshot();
+      const text = labelInput.value.trim();
+      labelInput.hidden = true;
+      if (accepted && text) {
+        if (entry) entry.text = text;
+        else {
+          selectedLabel = { kind: "label", x: location[0], y: location[1], text };
+          entries.push(selectedLabel);
+        }
+        commit(before);
+      }
+      if (focusCanvas) canvas.focus({preventScroll: true});
+    }
+    labelInput.addEventListener("blur", () => finishLabel(true));
+    labelInput.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      finishLabel(event.key === "Enter", true);
+    });
+    canvas.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || gesture) return;
+      event.preventDefault();
+      canvas.focus({preventScroll: true});
+      const [x, y] = point(event);
+      const before = snapshot();
+      if (tool === "loop") { startLoop(event, before); return; }
+      const at = tool === "erase" && kmap ? pointOnGrid(event) : null;
+      const hit = [...entries].reverse().find(entry => (tool !== "text" || entry.kind === "label") && near(entry, x, y));
+      if (tool === "erase") {
+        if (hit) { entries = entries.filter(entry => entry !== hit); selectedLabel = null; commit(before); }
+        else if (at) removeLoop(loopAt(at));
+        return;
+      }
+      if (tool === "text") {
+        if (!hit) { selectedLabel = null; openLabel([x,y]); paint(); return; }
+        const repeat = selectedLabel === hit;
+        selectedLabel = hit;
+        gesture = {before, entry:hit, offset:[x-hit.x,y-hit.y], origin:[x,y], repeat, id:event.pointerId};
+      } else {
+        if (entries.length >= 40) { announce("Use Eraser before adding more strokes."); return; }
+        const entry = {kind:"stroke", points:[x,y]};
+        entries.push(entry);
+        gesture = {before, entry, id:event.pointerId};
+      }
+      canvas.setPointerCapture(event.pointerId);
+      paint();
+    });
+    canvas.addEventListener("pointermove", event => {
+      if (tool === "loop" && !gesture) {
+        const at = pointOnGrid(event);
+        const direction = at && !event.shiftKey && handleAt(at)?.direction;
+        if (direction) {
+          const [row, column] = direction;
+          canvas.style.cursor = row && column ? (row === column ? "nwse-resize" : "nesw-resize") : row ? "ns-resize" : "ew-resize";
+        } else canvas.style.cursor = at && !event.shiftKey && loopAt(at) ? "move" : "crosshair";
+      }
+      if (gesture?.id !== event.pointerId) return;
+      if (gesture.kind === "loop") { updateLoopGesture(event); paint(); return; }
+      const [x,y] = point(event);
+      const entry = gesture.entry;
+      if (entry.kind === "label") {
+        if (Math.hypot(x - gesture.origin[0], y - gesture.origin[1]) < 5 && !gesture.moved) return;
+        gesture.moved = true;
+        entry.x = clamp(x-gesture.offset[0]);
+        entry.y = clamp(y-gesture.offset[1]);
+      } else if (Math.hypot(x-entry.points.at(-2), y-entry.points.at(-1)) >= 3) {
+        if (entry.points.length < 192) entry.points.push(x,y);
+        else entry.points.splice(-2,2,x,y);
+      }
+      paint();
+    });
+    const stop = event => {
+      if (gesture?.id !== event.pointerId) return;
+      if (gesture.kind === "loop") { stopLoop(event); return; }
+      const {before, entry, repeat, moved} = gesture;
+      gesture = null;
+      commit(before);
+      if (repeat && !moved && event.type === "pointerup") openLabel([entry.x, entry.y], entry);
+    };
+    canvas.addEventListener("pointerup", stop);
+    canvas.addEventListener("pointercancel", stop);
+    canvas.addEventListener("lostpointercapture", stop);
+    widget.addEventListener("keydown", event => {
+      if (event.target.closest("[data-loop-select]") && ["Delete", "Backspace"].includes(event.key)) {
+        event.preventDefault();
+        removeLoop(loops()[Number(event.target.dataset.loopSelect)]);
+        canvas.focus({preventScroll: true});
+      }
+    });
+    canvas.addEventListener("keydown", event => {
+      if (tool === "loop" && selectedLoop) {
+        if (["Delete", "Backspace"].includes(event.key)) {
+          event.preventDefault();
+          removeLoop(selectedLoop);
+          return;
+        }
+        const delta = kmapLoopDirections[event.key];
+        if (delta) {
+          event.preventDefault();
+          const before = snapshot();
+          const next = shiftKmapLoop(kmap, selectedLoop, delta, null);
+          entries = entries.map(entry => entry === selectedLoop ? next : entry);
+          selectedLoop = next;
+          commit(before);
+          return;
+        }
+      }
+      if (tool === "text" && event.key === "Enter") {
+        event.preventDefault();
+        openLabel(selectedLabel ? [selectedLabel.x, selectedLabel.y] : [250, 350], selectedLabel);
+        return;
+      }
+      if (!selectedLabel) return;
+      const moves = {ArrowLeft:[-12,0], ArrowRight:[12,0], ArrowUp:[0,-12], ArrowDown:[0,12]};
+      const shift = moves[event.key];
+      if (!shift && event.key !== "Delete" && event.key !== "Backspace") return;
+      event.preventDefault();
+      const before = snapshot();
+      if (shift) {
+        selectedLabel.x = clamp(selectedLabel.x + shift[0]);
+        selectedLabel.y = clamp(selectedLabel.y + shift[1]);
+      } else {
+        entries = entries.filter(entry => entry !== selectedLabel);
+        selectedLabel = null;
+      }
+      commit(before);
+    });
+    if (kmap) selectTool(tool);
+  }
+  renderLoopControls();
+  paint();
+  const resize = new ResizeObserver(paint);
+  resize.observe(canvas);
+  if (table) resize.observe(table);
+  return () => resize.disconnect();
+}
+
+function mountPracticeVisuals(host, editable, comparisonView) {
+  if (typeof ResizeObserver !== "function" || !host) return [];
+  return [...host.querySelectorAll("[data-visual-area]")].flatMap(widget => {
+    const areaId = widget.dataset.visualArea;
+    const scopeId = widget.dataset.kmapLoopScope || widget.closest("[data-practice-scope]")?.dataset.practiceScope;
+    const view = comparisonView || practiceScopeViews.get(scopeId);
+    const visual = view?.visuals.get(areaId);
+    const key = view && practiceDraftKey(view.part.scopeId);
+    if (!visual || !key) return [];
+    const initial = loadPracticeDraft(key).visuals[areaId];
+    const save = editable ? value => updateVisualDraft(key, areaId, value, view) : null;
+    return [visual.item.type === "matchingResponse"
+      ? mountVisualMatching(widget, visual.item, initial, save)
+      : mountVisualDrawing(widget, initial, save, visual.kmap)];
+  });
+}
+
+function bitGridMarkup(item, scopeId, getField = null) {
+  const draft = loadPracticeDraft(practiceDraftKey(scopeId));
+  const name = escapeHtml(item.areaId);
+  const columns = item.rows[0].length;
+  const rows = item.rows.map((bits, row) => {
+    const parity = row === item.selectableRows;
+    const cells = [...bits].map((bit, column) => {
+      const fieldId = [item.areaId, row + 1, column + 1];
+      const stored = draft.fields[JSON.stringify(["choice", fieldId])] === practiceCheckmark;
+      const label = `Data byte ${row + 1}, column ${column + 1} from the left (printed ${bit})`;
+      const field = !parity && getField?.(fieldId, label);
+      const input = field ? `<input type="radio" name="${name}" value="${practiceCheckmark}"
+        data-practice-scope="${escapeHtml(scopeId)}" data-practice-field="${escapeHtml(field.key)}" aria-label="${escapeHtml(label)}">` : "";
+      return `<td>${input ? `<label class="practice-bit-choice">${input}<span>${bit}</span></label>`
+        : `<span${stored ? ' class="is-chosen" aria-label="' + escapeHtml(label + ", selected") + '"' : ""}>${bit}</span>`}</td>`;
+    }).join("");
+    return `<tr><th scope="row">${parity ? escapeHtml(item.rowLabel) + " →" :
+      '<span class="screen-reader-only">Data byte ' + (row + 1) + '</span>'}</th>${cells}</tr>`;
+  }).join("");
+  return `<table class="practice-bit-grid" aria-label="Parity block. Choose one bit from a data byte.">
+    <thead><tr><th colspan="${columns}"></th><th scope="col" aria-label="${escapeHtml(item.columnLabel)}"><span class="practice-parity-column-label">parity<br>bit<br>↓</span></th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+
+function renderPracticeVisualComparison(view) {
+  discardPracticeComparison(view);
+  const comparison = practiceControl(view, "practiceVisualComparison");
+  if (!comparison) return;
+  const draft = loadPracticeDraft(practiceDraftKey(view.part.scopeId));
+  const widgets = [...view.visuals.values()].map(visual => renderVisualWidget(visual, false)).join("") +
+    (view.bitGrid ? bitGridMarkup(view.bitGrid, view.part.scopeId) : "");
+  const fieldValues = view.bitGrid ? [] : [...view.fields.values()].filter(field => !field.onDrawing)
+    .map(field => practiceStoredField(field, draft)).filter(Boolean);
+  if (view.retainDrawingText || (!view.fields.size && !view.visuals.size)) fieldValues.push(draft.answer);
+  const response = fieldValues.filter(Boolean).join("\n");
+  comparison.hidden = !widgets && !response;
+  comparison.innerHTML = comparison.hidden ? "" : '<h4>Your practice</h4>' + widgets +
+    (response ? `<p class="practice-self-review-text">${escapeHtml(response)}</p>` : "");
+  view.comparisonDisposers = mountPracticeVisuals(comparison, false, view);
+}
+
+function practiceVisualAnswerText(view, draft) {
+  return [...view.visuals.values()].flatMap(({item}) => item.type === "matchingResponse"
+    ? matchingPairs(draft.visuals[item.areaId], item).map(pair => matchingPairText(item, pair)) : []).join("\n");
+}
+
+function importPracticeDrawingLabels(view) {
+  const draft = loadPracticeDraft(practiceDraftKey(view.part.scopeId));
+  const labels = [...view.visuals.values()].flatMap(({item, kmap}) => {
+    if (item.type === "matchingResponse") return [];
+    return drawingEntries(draft.visuals[item.areaId], kmap).flatMap(entry => {
+      if (entry.kind === "label") return [entry.text];
+      return entry.kind === "loop" ? [kmapLoopText(kmap, entry)] : [];
+    });
+  });
+  const answer = practiceControl(view, "practiceAnswer");
+  if (!labels.length || !answer || answer.disabled) return;
+  const added = labels.filter(text => !answer.value.split("\n").includes(text));
+  answer.value = [answer.value.trim(), ...added].filter(Boolean).join("\n");
+  answer.dispatchEvent(new Event("input", {bubbles:true}));
+  answer.focus();
+}
+
+const textResponseTypes = new Set(["inferred_text_response_area", "structured_response_area"]);
+
+function makePracticeScopeViews(question, selected) {
+  const parts = practicePartsForQuestion(question);
+  if (selected) {
+    const index = parts.findIndex(part => part.scopeId === selected.scopeId);
+    if (index < 0) parts.push(selected);
+    else parts[index] = { ...parts[index], ...selected };
+  }
+  return new Map(parts.map(part => {
+    const status = practicePolicyStatus(question, part);
+    return [part.scopeId, {
+      part, suffix: parts.length > 1 ? part.scopeId : "", status,
+      editable: status === "BOUND" || status === visualSchemeStatus,
+      fields: new Map(), visuals: new Map(), comparisonDisposers: [],
+      tableNumber: 0, pending: false,
+      hasCode: part.markSchemeEntries?.some(entry => entry.parts?.some(record =>
+        record.blocks?.some(block => block.type === "PSEUDOCODE" || block.type === "PROGRAM"))) ||
+        /\b(?:write|complete|amend)\b[^.]{0,100}\b(?:pseudocode|program code|program|procedure|function|algorithm)\b/i.test(part.prompt || ""),
+    }];
+  }));
+}
+
+function longPrintedAnswer(item) {
+  return item?.type === "response" && item.responseType === "answer_line" &&
+    item.purpose !== "working_space" && item.bbox?.xMax - item.bbox?.xMin >= 180;
+}
+
+function practiceInlineContinuation(first, next, lineOwner) {
+  if (first.type !== "inlineResponse" || !next || first.page !== next.page ||
+      first.scope === "sharedContext" || next.scope === "sharedContext") return null;
+  const source = first.parts || [];
+  const terminal = source.at(-1);
+  const prefix = source.slice(0, -1);
+  if (!longPrintedAnswer(terminal) || !prefix.length || !prefix.every(item => item.type === "text") ||
+      !prefix.some(item => item.text?.trim()) || next.type !== "response" || next.responseType !== "answer_line" ||
+      next.purpose === "working_space" || String(next.label ?? "").trim()) return null;
+  const owner = lineOwner(terminal);
+  const separation = next.bbox?.yMin - terminal.bbox?.yMin;
+  return owner && lineOwner(next) === owner && owner === (first.leafId || first.canonicalOwnerId || owner) &&
+    terminal.page === next.page && separation >= 10 && separation <= 36 ? { terminal, prefix, owner } : null;
+}
+
+function canonicalQuestionMarkup(question, { scope = null } = {}) {
+  practiceScopeViews = makePracticeScopeViews(question, scope);
   const root = question.assessmentScopes?.find(scope => scope.kind === "QUESTION");
   const flow = question.renderingContract?.renderedFlow || root?.renderedFlow;
-  if (!flow?.question?.length) return "";
+  if (question.assessmentStatus === withdrawnStatus || !flow?.question?.length) return "";
   const scopes = question.assessmentScopes || [];
   const nodes = new Map([
     ...scopes.flatMap(scope => scope.semanticNodes || []),
@@ -2421,41 +3737,198 @@ function canonicalQuestionMarkup(question, { scope = null, fullQuestion = true }
   ].map(node => [node.nodeId, node]));
   const questionId = root?.questionId || question.id;
   const scopeId = scope?.scopeId;
-  const groupPreface = practiceGroupPreface(flow.question, scopeId, questionId, scopes, nodes,
-    question.sourceReferences?.questionPaper?.pages || []);
-  const policy = practicePolicyStatus(question, scope);
-  const canEdit = scopeId && policy !== withdrawnStatus && policy !== visualSchemeStatus;
-  const addField = (type, id, label, className) => {
-    const key = JSON.stringify([type, id]);
-    if (practiceSourceFields.has(key)) return "";
-    const index = practiceSourceFields.size + 1;
-    const field = { key, type, label: label || (type === "line" ? "Answer line " : "Blank ") + index };
-    practiceSourceFields.set(key, field);
-    return practiceInputMarkup(field, className);
+  const prefaceItems = new Set();
+  const questions = flow.question;
+  for (const view of practiceScopeViews.values()) {
+    const printedProgramCue = questions.some(item => item.type === "text" && item.leafId === view.part.scopeId &&
+      /\bwrite\s+(?:the\s+)?program\s+code\b/i.test(item.text));
+    view.programInstruction = question.syllabusId === advancedSyllabusId && Number(question.paperNumber) === 4 &&
+      (printedProgramCue || /\bwrite\s+(?:the\s+)?program\s+code\b/i.test(view.part.prompt || ""));
+    const group = practiceGroupContext(questions, view.part.scopeId, questionId, scopes, nodes,
+      question.sourceReferences?.questionPaper?.pages || []);
+    view.group = group;
+    if (group) for (const item of group.preface) prefaceItems.add(item);
+  }
+  const group = practiceScopeViews.get(scopeId)?.group;
+  const scopeAttribute = owner => practiceScopeViews.has(owner) ? ` data-practice-scope="${escapeHtml(owner)}"` : "";
+  const sourceAnchor = id => id ? ` data-practice-answer-anchor="${escapeHtml(id)}"` : "";
+  const directOwner = (item, node) => {
+    const owner = practiceFlowOwner(item, node) || questionId;
+    return item.scope !== "sharedContext" && !prefaceItems.has(item) &&
+      (!item.canonicalOwnerId || item.canonicalOwnerId === owner) && (!node?.ownerQuestionId || node.ownerQuestionId === owner)
+      ? owner : null;
+  };
+  const wrapResponse = (markup, owner, anchor) => owner && markup
+    ? `<div class="practice-source-response"${sourceAnchor(anchor)}${scopeAttribute(owner)}>${markup}</div>` : markup;
+  const fieldKey = (type, id) => JSON.stringify([type, id]);
+  const registerField = (view, type, id, label, { continuations = [], checkbox = false, radioGroup,
+    wordChoice, binaryDigit, migrateAnswer, inlinePrefix = false, compactLabel } = {}) => {
+    const key = fieldKey(inlinePrefix ? "blank" : type, id);
+    if (view.fields.has(key)) return null;
+    const index = view.fields.size + 1;
+    const field = {
+      key, type, scopeId: view.part.scopeId, migrateAnswer, inlinePrefix,
+      label: label || (type === "line" ? "Answer " : "Blank ") + index,
+      ...(checkbox && { checkbox }),
+      ...(radioGroup && { radioGroup }),
+      ...(wordChoice && { wordChoice }),
+      ...(binaryDigit && { binaryDigit }),
+      ...(compactLabel && { compactLabel }),
+      ...(type === "line" && {
+        printedLabel: Boolean(label),
+        continuationKeys: continuations.map(line => fieldKey(type, line.areaId)),
+      }),
+    };
+    view.fields.set(key, field);
+    return field;
+  };
+  const addField = (view, type, id, label, className, options) => {
+    const field = registerField(view, type, id, label, options);
+    return field ? practiceInputMarkup(field, className, options) : "";
+  };
+  const kmapPlacements = new Map();
+  for (const item of questions) {
+    const node = nodes.get(item.nodeId);
+    if (node?.nodeType !== "KMAP_PRACTICE" || !["kmapGrid", "kmapLoop"].includes(item.type)) continue;
+    const map = kmapPlacements.get(node.nodeId) || { node };
+    map[item.type === "kmapGrid" ? "gridItem" : "loopItem"] = item;
+    kmapPlacements.set(node.nodeId, map);
+  }
+  for (const [id, map] of kmapPlacements) {
+    const { node, gridItem, loopItem } = map;
+    const fill = practiceScopeViews.get(node.fillScopeId);
+    const loop = practiceScopeViews.get(node.loopScopeId);
+    if (!gridItem || loopItem?.leafId !== node.loopScopeId || loopItem.areaId !== node.loopAreaId ||
+        (!node.prefilled && (!fill || directOwner(gridItem, node) !== node.fillScopeId)) || !loop) {
+      kmapPlacements.delete(id);
+      continue;
+    }
+    Object.assign(map, { fill, loop, visual: { item: loopItem, kmap: node, label: "Karnaugh map practice" } });
+    if (fill) fill.kmap = map;
+    loop.kmap = map;
+    if (loop.editable) loop.visuals.set(loopItem.areaId, map.visual);
+  }
+  const answerLine = item => item.type === "response" &&
+    item.responseType === "answer_line" && item.purpose !== "working_space";
+  const lineOwner = item => {
+    const owner = directOwner(item, nodes.get(item.nodeId));
+    return owner && item.areaId?.startsWith(`${owner}::`) ? owner : null;
+  };
+  const renderAnswerLines = (line, owner, continuations, prefix = null) => {
+    const printed = String(line.label ?? "").trim();
+    const sourceLabel = prefix?.map(item => item.text).join(" ").trim();
+    const label = [sourceLabel, printed].filter(Boolean).join(" ");
+    const captionText = prefix ? [prefix.map(item => questionRichText(item.text, item.runs)).join(" "), escapeHtml(printed)]
+      .filter(Boolean).join(" ") : escapeHtml(label);
+    const caption = captionText ? `<span class="practice-answer-label">${captionText}</span>` : "";
+    const blockClass = `practice-answer-block${prefix ? " is-inline-prefix" : ""}`;
+    const anchor = sourceAnchor(line.areaId);
+    const view = practiceScopeViews.get(owner);
+    const field = view?.editable ? registerField(view, "line", line.areaId, label, { continuations, inlinePrefix: Boolean(prefix) }) : null;
+    if (field) {
+      const mono = prefix?.some(item => item.runs?.some(run => run.code));
+      return `<label class="${blockClass}"${anchor}>${caption}
+        <textarea rows="1" class="practice-answer-textarea${mono ? " practice-code-answer" : ""}" aria-label="${escapeHtml(field.label)}"
+          data-practice-field="${escapeHtml(field.key)}"${scopeAttribute(owner)}></textarea></label>`;
+    }
+    return `<div class="${blockClass}"${anchor}>${caption}<span class="practice-answer-placeholder" aria-label="Printed answer space"></span></div>`;
   };
   const qp = question.sourceReferences?.questionPaper;
-  let tableNumber = 0;
+  const deferredTextAreas = [];
   const render = (item, inline = false, canOwn = true) => {
+    if (item.purpose === "working_space") return "";
     const node = nodes.get(item.nodeId);
-    const owner = practiceFlowOwner(item, node);
+    const owner = practiceFlowOwner(item, node) || questionId;
     const active = scopeId && owner === scopeId;
-    const editable = Boolean(canEdit && canOwn && active && item.scope !== "sharedContext" && !groupPreface.has(item)
-      && (!item.canonicalOwnerId || item.canonicalOwnerId === scopeId)
-      && (!node?.ownerQuestionId || node.ownerQuestionId === scopeId));
-    if (active && (item.type === "code" || item.type === "codeEditor" || item.runs?.some(run => run.code))) {
-      practiceHasCode = true;
+    const responseOwner = canOwn ? directOwner(item, node) : null;
+    const view = practiceScopeViews.get(responseOwner);
+    const editable = Boolean(view?.editable);
+    if (view && (item.type === "codeEditor" || item.type === "code")) {
+      view.hasCode = true;
     }
     const page = item.page || node?.sourcePageNumber || node?.sourcePageNumbers?.[0];
     const figureUrl = node?.visualAssetUrl;
-    const qpLink = officialPageLinks(qp, page ? [page] : [], "Question paper");
+    const sourcePage = node?.nativeContinuation?.sourcePage || page;
+    const qpLink = officialPageLinks(qp, sourcePage ? [sourcePage] : [], "Question paper");
     const figure = /^\/api\/question-figure\?[^#]+$/.test(figureUrl || "")
-      ? `<img src="${escapeHtml(figureUrl)}" alt="Original question figure${page ? ` on PDF page ${escapeHtml(page)}` : ""}" loading="lazy">` : "";
+      ? `<img src="${escapeHtml(figureUrl)}" alt="${escapeHtml(item.alt || ("Original question figure" + (page ? " on PDF page " + page : "")))}" loading="lazy">` : "";
     const label = escapeHtml(item.label ?? "");
+    if (item.type === "kmapGrid" && node?.nodeType === "KMAP_PRACTICE") {
+      const map = canOwn && kmapPlacements.get(node.nodeId);
+      if (!map) return practiceKmapTable(node);
+      const mode = node.prefilled || (map.loop.editable && scopeId === node.loopScopeId) ? "loop" : "fill";
+      const renderCell = map.fill?.editable ? cell => {
+        const caption = `${node.rowAxis}=${node.rowLabels[cell.rowIndex]}, ${node.columnAxis}=${node.columnLabels[cell.columnIndex]}`;
+        const field = registerField(map.fill, "cell", practiceKmapCellId(node, cell), caption);
+        if (!field) return "";
+        field.kmap = node;
+        return `<input type="text" class="practice-kmap-input" maxlength="1" autocomplete="off" spellcheck="false"
+          aria-label="K-map cell ${escapeHtml(caption)}" data-practice-scope="${escapeHtml(field.scopeId)}"
+          data-practice-field="${escapeHtml(field.key)}"${mode === "loop" ? ' readonly tabindex="-1"' : ""}>`;
+      } : null;
+      return visualDrawingMarkup(map.visual, map.loop.editable, { main: true, mode, renderCell });
+    }
+    if (item.type === "kmapLoop" && node?.nodeType === "KMAP_PRACTICE") {
+      const map = canOwn && kmapPlacements.get(node.nodeId);
+      if (!map?.loop.editable) return "";
+      return `<div class="practice-kmap-review" data-kmap-review="${escapeHtml(node.nodeId)}"${sourceAnchor(item.areaId)}${scopeAttribute(node.loopScopeId)}>
+        <p data-kmap-summary role="status">No loops yet</p>
+        <button type="button" class="practice-preview-link" data-kmap-jump="loop">Edit loops on the K-map ↑</button>
+      </div>`;
+    }
+    if (item.type === "formulaFigure" && figure && node?.nodeType === "FORMULA_PDF_REGION") {
+      const width = item.bbox.xMax - item.bbox.xMin;
+      return `<figure class="practice-formula" style="--formula-width:${Math.round(width)}pt">
+        <img src="${escapeHtml(figureUrl)}" alt="${escapeHtml(item.alt)}" loading="lazy">
+      </figure>`;
+    }
+    if (item.type === "bitGrid") {
+      if (editable) view.bitGrid = item;
+      const getField = editable ? (id, label) => registerField(view, "choice", id, label, {
+        checkbox: true, radioGroup: item.areaId,
+      }) : null;
+      return wrapResponse(bitGridMarkup(item, responseOwner, getField), responseOwner, item.areaId);
+    }
+    if (item.type === "matchingResponse" || item.type === "drawingResponse" ||
+        (item.type === "response" && item.responseType === "visual_response_area")) {
+      const visualOwner = item.leafId || questionId;
+      const image = /^\/api\/question-figure\?[^#]+$/.test(figureUrl || "") ? figureUrl : "";
+      const visual = {item, image, label: item.label || "Drawing area"};
+      const visualView = canOwn && !prefaceItems.has(item) && item.scope !== "sharedContext" && practiceScopeViews.get(visualOwner);
+      if (visualView?.editable) {
+        if (item.retainTextAnswer) {
+          visualView.retainDrawingText = true;
+          visualView.retainedTextAreaId = item.retainedTextAreaId;
+        }
+        if (item.responseFields?.length) {
+          visual.scopeId = visualOwner;
+          visual.scopeFields = item.responseFields.flatMap(source => {
+            const type = source.draftKind === "line" ? "line" : "blank";
+            const field = registerField(visualView, type, source.areaId, source.label);
+            if (!field) return [];
+            field.onDrawing = true;
+            return [{ source, field }];
+          });
+        }
+        visualView.visuals.set(item.areaId, visual);
+        return wrapResponse(renderVisualWidget(visual, true) + (qpLink ? `<p>${qpLink}</p>` : ""), visualOwner, item.areaId);
+      }
+      const placeholder = item.type === "matchingResponse" ? renderVisualWidget(visual, false)
+        : figure ? `<figure class="practice-drawing-answer">${figure}<figcaption>Drawing area</figcaption></figure>`
+          : '<span class="practice-answer-placeholder" aria-label="Drawing area"></span>';
+      return wrapResponse(placeholder, visualOwner, item.areaId);
+    }
     switch (item.type) {
-      case "heading":
-        return `<h3 class="practice-flow-heading" data-practice-flow-part="${escapeHtml(item.leafId || "")}">${label}${Number.isFinite(item.marks) ? ` <small>[${item.marks}]</small>` : ""}</h3>`;
-      case "groupHeading":
-        return `<h3 class="practice-flow-heading">${label}</h3>`;
+      case "heading": {
+        const text = label + (Number.isFinite(item.marks) ? ` <small>[${item.marks}]</small>` : "");
+        return `<h3 class="practice-flow-heading${active ? " is-current-part" : ""}" data-practice-flow-part="${escapeHtml(item.leafId || "")}"${scopeAttribute(item.leafId)}${active ? ' aria-current="true"' : ""}>${text}</h3>`;
+      }
+      case "groupHeading": {
+        const current = item === group?.heading;
+        const anchor = current ? " data-practice-current-group" : "";
+        const preface = current && group.preface.size ? " data-practice-group-preface" : "";
+        return `<h3 class="practice-flow-heading"${anchor}${preface}>${label}</h3>`;
+      }
       case "text": {
         const tag = inline ? "span" : "p";
         const align = item.textAlign === "center" ? ' class="practice-centered"' : "";
@@ -2464,7 +3937,8 @@ function canonicalQuestionMarkup(question, { scope = null, fullQuestion = true }
         const content = item.boxedValue
           ? `${escapeHtml(item.boxedValue.label)} <span class="practice-boxed-value">${escapeHtml(item.boxedValue.value)}</span>`
           : questionRichText(item.text, item.runs);
-        return `<${tag}${align}${indent}>${content}</${tag}>`;
+        const circles = !inline && /^\s*○\s/u.test(item.text) ? circleListRows(item).children : [];
+        return circles.length ? circleListMarkup(circles) : `<${tag}${align}${indent}>${content}</${tag}>`;
       }
       case "scalarGroup":
         return `<div class="practice-flow-inline">${(item.parts || []).map(part => render(part, true, false)).join("")}</div>`;
@@ -2472,85 +3946,246 @@ function canonicalQuestionMarkup(question, { scope = null, fullQuestion = true }
         const scroll = (item.parts || []).some(part => part.type === "response" && part.purpose !== "working_space");
         const attrs = scroll ? ' tabindex="0" role="region" aria-label="Printed line and answer"' : "";
         const classes = scroll ? "practice-flow-inline practice-inline-scroll" : "practice-flow-inline";
-        return `<div class="${classes}"${attrs}>${(item.parts || []).map(part => render(part, true, editable)).join("")}</div>`;
+        const parts = item.parts || [];
+        const markup = `<div class="${classes}"${attrs}>${parts.map(part => render(part, true, editable)).join("")}</div>`;
+        const blank = parts.find(part => part.type === "response" && part.purpose !== "working_space");
+        return blank ? wrapResponse(markup, responseOwner, blank.areaId) : markup;
       }
       case "list":
         return `<ul>${(item.items || []).map(row => `<li>${questionRichText(row.text, row.runs)}</li>`).join("")}</ul>`;
       case "code":
-        return practiceCodeMarkup(item.lines, item.text, editable
-          ? id => addField("blank", [item.nodeId || scopeId, id], null, "practice-inline-input practice-code-slot") : null,
-        part => render(part, true, editable));
-      case "codeEditor":
-        return practiceCodeMarkup(node?.orderedLines, node?.text, editable && node?.nodeId
-          ? id => addField("blank", [node.nodeId, id], null, "practice-inline-input practice-code-slot") : null);
+      case "codeEditor": {
+        const editor = item.type === "codeEditor";
+        const lines = editor ? node?.orderedLines : item.lines;
+        const text = editor ? node?.text : item.text;
+        const slotNode = editor ? node?.draftNodeId || node?.nodeId : item.nodeId || responseOwner;
+        const markup = practiceCodeMarkup(lines, text, editable && slotNode
+          ? (id, widthPoints) => addField(view, "blank", [slotNode, id], null,
+            "practice-inline-input practice-code-slot" + (Number.isFinite(widthPoints) ? " practice-code-wide-slot" : ""), { widthPoints }) : null,
+        editor ? null : part => render(part, true, editable));
+        const blank = lines?.flatMap(line => line.parts || [])
+          .find(part => part.type === "response" && part.purpose !== "working_space");
+        const hasSlots = lines?.some(line => line.slotIds?.some(id => /^PSEUDOCODE_SLOT_\d+$/.test(id)));
+        if (view?.programInstruction && (blank || hasSlots)) view.completeProgram = true;
+        return blank || hasSlots ? wrapResponse(markup, responseOwner, item.nodeId || blank?.areaId) : markup;
+      }
+      case "choiceGroup": {
+        const wordChoice = item.selectionPresentation === "circle";
+        const radioGroup = item.selectionLimit === 1 ? item.areaId : "";
+        const layout = ["rows", "columns"].includes(item.layout) ? item.layout : "list";
+        const side = item.boxSide === "left" ? "left" : "right";
+        const options = item.options.map(option => {
+          const field = editable && registerField(
+            view, "choice", [item.areaId, option.optionId], option.text,
+            { checkbox: true, radioGroup, wordChoice }
+          );
+          const text = `<span class="practice-choice-text">${questionRichText(option.text, option.runs)}</span>`;
+          const shell = field ? "label" : "span";
+          const name = radioGroup ? ` name="${escapeHtml(radioGroup)}"` : "";
+          const control = field
+            ? `<input class="practice-choice-input" type="${radioGroup ? "radio" : "checkbox"}"${name} value="${practiceCheckmark}" data-practice-field="${escapeHtml(field.key)}"${scopeAttribute(responseOwner)}>`
+            : '<span class="practice-choice-placeholder" aria-hidden="true"></span>';
+          return `<${shell} class="practice-choice-option">${control}${text}</${shell}>`;
+        });
+        const role = radioGroup && editable ? "radiogroup" : "group";
+        if (wordChoice) {
+          const rows = [];
+          item.options.forEach((option, index) => (rows[option.row] ??= []).push(options[index]));
+          const markup = rows.map(row => `<div class="practice-word-choice-row">${row.join("")}</div>`).join("");
+          const status = editable ? `<p class="practice-word-choice-status" role="status" data-practice-word-status>0 / ${item.selectionLimit} selected.</p>` : "";
+          return wrapResponse(`<div class="practice-word-choice" data-practice-word-choice="${item.selectionLimit}" role="${role}" aria-label="Words to circle">${markup}${status}</div>`,
+            responseOwner, item.areaId);
+        }
+        const classes = `practice-choice-group is-${layout} is-${side}`;
+        return wrapResponse(`<div class="${classes}" role="${role}" aria-label="Answer options">${options.join("")}</div>`,
+          responseOwner, item.areaId);
+      }
       case "table": {
-        const allowCells = editable && node?.ownerQuestionId === scopeId && node?.responseAreaId;
-        const tableIndex = allowCells ? ++tableNumber : null;
-        return nativeTableMarkup(node?.rows, (cell, { rowHeader, columnHeader }) => {
-          if (allowCells && cell.editable === true && !rowHeader && !columnHeader
-              && !String(cell.text ?? "").trim() && !cell.sourceSpanIds?.length
-              && Number.isInteger(cell.rowIndex) && Number.isInteger(cell.columnIndex)) {
-            const column = cell.columnIndex + 1;
-            const header = node.rows[0]?.cells?.find(headerCell => headerCell.columnIndex === cell.columnIndex)?.text;
-            const label = `Table ${tableIndex}, row ${cell.rowIndex + 1}, column ${column}${header ? ` (${header})` : ""}`;
-            const input = addField("cell", [node.nodeId, cell.rowIndex, cell.columnIndex], label, "practice-grid-input");
+        const allowCells = editable && node?.ownerQuestionId === responseOwner && node?.responseAreaId;
+        const tableIndex = allowCells ? ++view.tableNumber : null;
+        const tickHeaders = allowCells ? tickTableHeaders(node.rows) : new Map();
+        // A choice area alone can also mean "circle". Require a printed
+        // tick instruction when the column labels lack tick markers.
+        const tickChoice = allowCells && !tickHeaders.size && /^choice-area-\d+$/.test(node.responseAreaId) &&
+          /\b(?:tick\s*(?:\([^)]+\)\s*)?(?:one|the|to|either|all)|(?:place|put|give)\s+(?:a|one|the)\s+tick)\b/i.test(view.part.prompt);
+        const headerFor = column => tableRowCells(node?.rows?.[0] || []).find(cell => cell.columnIndex === column)?.text;
+        const narrative = node?.rows?.some(row => tableRowCells(row)
+          .some(cell => narrativeGridCell(cell, headerFor(cell.columnIndex)) ||
+            cell.printedAnswerRows?.some(row => row.numbered === true)));
+        const markup = nativeTableMarkup(node?.rows, (cell, { rowHeader, columnHeader }) => {
+          const canFill = allowCells && cell.editable === true && !rowHeader && !columnHeader &&
+            Number.isInteger(cell.rowIndex) && Number.isInteger(cell.columnIndex);
+          const printedHeader = tickHeaders.get(cell.columnIndex) ?? headerFor(cell.columnIndex);
+          const header = node?.displayGrid ? printedHeader?.replace(/\s+/g, " ").trim() : printedHeader;
+          const label = `Table ${tableIndex}, row ${cell.rowIndex + 1}, column ${cell.columnIndex + 1}${header ? ` (${header})` : ""}`;
+          if (cell.printedAnswerRows?.length) {
+            return printedGridAnswerRows(cell.printedAnswerRows, canFill ? (slot, blank, numbered) =>
+              addField(view, "cell", [node.nodeId, cell.rowIndex, cell.columnIndex, slot.slotId], `${label}, blank ${blank}`,
+                numbered ? "practice-answer-textarea practice-grid-textarea" : "practice-grid-input practice-grid-inline-slot",
+                { multiline: numbered, widthPoints: numbered ? undefined : slot.widthPoints }
+              ) : null);
+          }
+          const hasAnswerSource = cell.printedAnswerLineInput === true ||
+            (!node?.printedAnswerLinesOnly && !cell.sourceSpanIds?.length);
+          if (canFill && !String(cell.text ?? "").trim() && hasAnswerSource) {
+            const checkbox = tickChoice || tickHeaders.has(cell.columnIndex) ||
+              node.tickChoiceColumnIndices?.includes(cell.columnIndex) === true;
+            const multiline = !checkbox && narrativeGridCell(cell, printedHeader);
+            const controlClass = multiline ? "practice-answer-textarea practice-grid-textarea"
+              : checkbox ? "practice-grid-checkbox" : "practice-grid-input" +
+                (wideGridInput(cell, printedHeader, node) ? " practice-grid-input-wide" : "");
+            const compactLabel = node.projectionRole === "BATCH1_NATIVE_ANSWER_GRID"
+              ? "Table " + tableIndex + " r" + (cell.rowIndex + 1) + " c" + (cell.columnIndex + 1) : null;
+            const input = addField(view, "cell", cell.batch1DraftIdentity || [node.nodeId, cell.rowIndex, cell.columnIndex], label,
+              controlClass, { checkbox, multiline, compactLabel });
             if (input) return input;
           }
-          return questionRichText(cell.text, cell.runs);
-        }, { scrollLabel: "Question table" });
+          if (cell.inlineList?.length) return cell.inlineList.map(row => `<div class="practice-cell-list-line${row.depth === 1 ?
+            " is-child" : ""}">${questionRichText(row.text, row.runs)}</div>`).join("");
+          return printedTableContinuation(cell) || printedTableCode(cell);
+        }, { scrollLabel: "Question table", alignStatements: true, sourceGrid: node?.displayGrid,
+          columnWidths: node?.displayColumnWidths, narrative, restoredGrid: node?.projectionRole === "BATCH1_NATIVE_ANSWER_GRID" });
+        return node?.responseAreaId ? wrapResponse(markup, responseOwner, node.responseAreaId) : markup;
       }
       case "figure":
         return `<figure>${figure}<figcaption>${qpLink}</figcaption></figure>`;
-      case "arithmetic":
-        return node ? `<div class="practice-arithmetic"><div>${escapeHtml(node.operandA ?? node.leftOperand ?? "")}</div><div>${escapeHtml(node.operator ?? "")} ${escapeHtml(node.operandB ?? node.rightOperand ?? "")}</div></div>` : "";
-      case "response": {
-        if (item.responseType === "visual_response_area") {
-          return `<figure class="practice-drawing-answer">${figure}<figcaption>Drawing area${qpLink ? ` · ${qpLink}` : ""}</figcaption></figure>`;
+      case "arithmetic": {
+        const worksheet = item.binaryWorksheet;
+        if (worksheet && view) {
+          if (editable) {
+            view.binaryWorksheet = true;
+            view.retainedTextAreaId = worksheet.legacyResponseAreaId;
+          }
+          const digits = (row, label, length) => {
+            const cells = Array.from({ length }, (_, index) => {
+              const column = length - index;
+              const caption = `${label}, column ${column} from the right`;
+              const field = editable && registerField(view, "binary", [worksheet.responseAreaId, row, column], caption,
+                { binaryDigit: row });
+              if (!field) return '<span class="practice-binary-empty"></span>';
+              return `<input type="text" maxlength="1" inputmode="numeric" pattern="[01]" autocomplete="off"
+                aria-label="${escapeHtml(caption)}" data-binary-row="${row}" data-practice-field="${escapeHtml(field.key)}"${scopeAttribute(responseOwner)}>`;
+            });
+            return `<span class="practice-binary-label">${label}</span>${cells.join("")}`;
+          };
+          const operands = worksheet.operands.map((value, index) =>
+            '<span aria-hidden="true"></span>' +
+            `<span class="practice-binary-operator">${index ? escapeHtml(worksheet.operator) : ""}</span>` +
+            [...value].map(digit => `<span data-binary-operand="${index}">${digit}</span>`).join("")).join("");
+          return wrapResponse(`<div class="practice-binary-grid" role="group" aria-label="Binary addition" data-binary-worksheet>
+            ${digits("carry", "Carry", worksheet.carryColumns)}
+            ${operands}<span class="practice-binary-rule" aria-hidden="true"></span>
+            ${digits("result", "Result", worksheet.resultColumns)}
+          </div>`, responseOwner, worksheet.responseAreaId);
         }
-        if (editable && item.purpose !== "working_space" && item.areaId?.startsWith(`${scopeId}::`)
-            && ["answer_line", "inline_blank", "structured_response_field"].includes(item.responseType)) {
-          const type = inline || item.responseType !== "answer_line" ? "blank" : "line";
-          const input = addField(type, item.areaId, null, "practice-inline-input practice-printed-blank");
+        if (!node) return "";
+        const operands = node.operands || [node.operandA ?? node.leftOperand ?? "", node.operandB ?? node.rightOperand ?? ""];
+        return `<div class="practice-arithmetic">${operands.map((value, i) => `<div>${i === operands.length - 1
+          ? escapeHtml(node.operator ?? "") + " " : ""}${escapeHtml(value)}</div>`).join("")}</div>`;
+      }
+      case "response": {
+        const classes = "practice-printed-blank";
+        const canFill = ["answer_line", "inline_blank", "structured_response_field"].includes(item.responseType);
+        if (textResponseTypes.has(item.responseType)) {
+          if (!editable || !item.areaId?.startsWith(`${responseOwner}::`)) return "";
+          deferredTextAreas.push({ view, item });
+          return `<!--practice-text-area:${deferredTextAreas.length - 1}-->`;
+        }
+        if (canFill && editable && item.areaId?.startsWith(`${responseOwner}::`)) {
+          const multiline = inline && longPrintedAnswer(item);
+          const controlClass = multiline ? "practice-answer-textarea practice-inline-long-answer" : `practice-inline-input ${classes}`;
+          const input = addField(view, "blank", item.areaId, null, controlClass, { multiline });
           if (input) return input;
         }
-        return `<span class="practice-printed-blank" aria-label="Printed answer space">${label}</span>`;
+        const source = !inline && canFill ? sourceAnchor(item.areaId) + scopeAttribute(responseOwner) : "";
+        return `<span class="${classes}" aria-label="Printed answer space"${source}>${label}</span>`;
       }
       default:
         return "";
     }
   };
-  const show = (items, canOwn = true) => {
-    const blocks = [];
-    for (const item of items || []) {
-      const working = item.purpose === "working_space";
-      const previous = blocks.at(-1);
-      if (working && previous?.working) previous.html += render(item, false, canOwn);
-      else blocks.push({ working, html: render(item, false, canOwn) });
+  const preRelease = flow.preRelease?.length ? `<details><summary>Original pre-release material</summary>${
+    flow.preRelease.map(item => render(item, false, false)).join("")
+  }</details>` : "";
+  const blocks = [];
+  const lastPlacement = new Map();
+  for (const [index, item] of questions.entries()) {
+    if (prefaceItems.has(item) || item.scope === "sharedContext" || item.type === "groupHeading") continue;
+    const owner = practiceFlowOwner(item, nodes.get(item.nodeId)) || questionId;
+    if (practiceScopeViews.has(owner)) lastPlacement.set(owner, index);
+  }
+  for (let index = 0; index < questions.length; index++) {
+    const item = questions[index];
+    if (item.type === "list") {
+      const list = practiceListBlock(questions, index);
+      blocks.push({ html: list.html, end: list.end });
+      index = list.end;
+      continue;
     }
-    return blocks.map(block => block.working
-      ? `<details><summary>Working space</summary>${block.html}</details>` : block.html).join("");
-  };
-  const preRelease = flow.preRelease?.length
-    ? `<details><summary>Original pre-release material</summary>${show(flow.preRelease, false)}</details>` : "";
-  return preRelease + show(practiceScopedFlow(flow.question, scopeId, questionId, nodes, fullQuestion, groupPreface));
+    const inline = practiceInlineContinuation(item, questions[index + 1], lineOwner);
+    if (!inline && !answerLine(item)) {
+      blocks.push({ html: render(item), end: index, parallel: item.parallelGroupId });
+      continue;
+    }
+    const owner = inline?.owner || lineOwner(item);
+    const continuations = [];
+    // A label or any intervening printed item starts a separate answer.
+    // Merge only adjacent, unlabeled lines bound to the same part.
+    for (let next = flow.question[index + 1]; owner && next && answerLine(next) &&
+        !String(next.label ?? "").trim() && lineOwner(next) === owner; next = flow.question[index + 1]) {
+      continuations.push(next);
+      index++;
+    }
+    blocks.push({ html: renderAnswerLines(inline?.terminal || item, owner, continuations, inline?.prefix), end: index });
+  }
+  const hasControl = new Set([...practiceScopeViews.values()].filter(view => view.fields.size || view.visuals.size));
+  const printedAreas = deferredTextAreas.map(({view, item}) => {
+    if (hasControl.has(view)) return "";
+    const field = registerField(view, "line", item.areaId, "", { migrateAnswer: !view.fields.size });
+    if (!field) return "";
+    const classes = "practice-answer-textarea" + (view.hasCode ? " practice-code-answer" : "");
+    return `<div class="practice-answer-block"${sourceAnchor(item.areaId)}>${practiceInputMarkup(field, classes, { multiline: true })}</div>`;
+  });
+  const attached = new Set();
+  const pieces = blocks.map(({ html, end, parallel }) => {
+    const partText = html.replace(/<!--practice-text-area:(\d+)-->/g, (_, index) => printedAreas[index]);
+    if (practiceScopeViews.size < 2) return { partText, parallel, controls: "" };
+    const forms = [...lastPlacement].filter(([, index]) => index === end).map(([id]) => {
+      attached.add(id);
+      return practiceControlsMarkup(practiceScopeViews.get(id));
+    });
+    return { partText, parallel, controls: forms.join("") };
+  });
+  const markup = pieces.map((piece, index) => {
+    if (!piece.parallel) return piece.partText + piece.controls;
+    if (pieces[index - 1]?.parallel === piece.parallel) return piece.partText + "</div>" + piece.controls;
+    if (pieces[index + 1]?.parallel === piece.parallel) return '<div class="practice-parallel-grid" tabindex="0" role="region" aria-label="Side-by-side question tables">' +
+      piece.partText;
+    return piece.partText + piece.controls;
+  }).join("");
+  const missing = practiceScopeViews.size < 2 ? "" : [...practiceScopeViews.values()]
+    .filter(view => !attached.has(view.part.scopeId)).map(view => practiceControlsMarkup(view)).join("");
+  return preRelease + markup + missing;
 }
 
-function markSchemeLine(line) {
+function markSchemeLine(line, { listItem = false } = {}) {
   const text = String(line.text ?? "");
+  const firstVisible = listItem ? (text.match(/^(?:[ \t]*[•·●▪◦])+[ \t]+/)?.[0].length || 0) : 0;
+  const plain = (from, to) => escapeHtml(text.slice(Math.max(firstVisible, from), to));
   const excluded = new Set((line.displayExclusions || []).map(item => item.spanIndex));
   let html = "";
   let cursor = 0;
-  for (const span of line.sourceSpans || []) {
+  for (const [sourcePosition, span] of (line.sourceSpans || []).entries()) {
     const spanText = String(span.text ?? "").trimEnd();
     if (!spanText) continue;
     const start = text.indexOf(spanText, cursor);
     if (start < 0) continue;
-    html += escapeHtml(text.slice(cursor, start));
+    html += plain(cursor, start);
     cursor = start + spanText.length;
-    if (excluded.has(span.spanIndex)) continue;
+    if (cursor <= firstVisible || excluded.has(sourcePosition)) continue;
     const ranges = span.underlineRanges || [];
     let marked = "";
-    let pos = 0;
+    let pos = Math.max(0, firstVisible - start);
     for (const range of ranges) {
       const from = Math.max(pos, range.charStart - span.charStart);
       const to = Math.min(spanText.length, range.charEnd - span.charStart);
@@ -2567,7 +4202,7 @@ function markSchemeLine(line) {
     if (span.underline) marked = `<u>${marked}</u>`;
     html += marked;
   }
-  return html + escapeHtml(text.slice(cursor));
+  return html + plain(cursor);
 }
 
 function sourceBoxContains(outer, inner) {
@@ -2608,8 +4243,31 @@ function markSchemeParagraph(lines, paragraph, answer) {
   return groups.map(group => `<p>${group.map(line => markSchemeLine(line).trim()).join(" ")}</p>`).join("");
 }
 
-function markSchemeBlocksMarkup(part, source) {
-  const blocks = part.blocks || [];
+function markSchemeBlocksMarkup(part, crops = []) {
+  const blocks = [];
+  for (const [index, source] of (part.blocks || []).entries()) {
+    const crop = crops.find(value => value.blockIndex === index);
+    if (crop) {
+      const before = source.lines.slice(0, crop.firstLine), after = source.lines.slice(crop.lastLine + 1);
+      if (before.length) blocks.push({ ...source, lines: before });
+      blocks.push({ type: "SOURCE_FORMULA_FIGURE", bbox: crop.bbox, alt: crop.alt });
+      if (after.length) blocks.push({ ...source, lines: after });
+      continue;
+    }
+    const block = source;
+    const previous = blocks.at(-1);
+    const above = previous?.bbox;
+    const below = block.bbox;
+    // The source may split one image into contiguous strips. Keep the printed
+    // table or diagram continuous when its matching edges are exact.
+    if (previous?.type === "FIGURE" && block.type === "FIGURE" &&
+        !previous.visualAssetUrl && !block.visualAssetUrl && above?.length === 4 && below?.length === 4 &&
+        above[0] === below[0] && above[2] === below[2] && above[3] === below[1]) {
+      blocks[blocks.length - 1] = { ...previous, bbox: [above[0], above[1], above[2], below[3]] };
+    } else {
+      blocks.push(block);
+    }
+  }
   const figures = blocks.filter(block => block.type === "FIGURE");
   const insideFigure = line => line.sourceSpans?.length && figures.filter(figure =>
     sourceBoxContains(figure.bbox, line.bbox) && line.sourceSpans.every(span => sourceBoxContains(figure.bbox, span.bbox))).length === 1;
@@ -2624,9 +4282,8 @@ function markSchemeBlocksMarkup(part, source) {
       case "LIST": {
         const items = [];
         for (const line of block.lines || []) {
-          const text = markSchemeLine(line);
-          if (!line.startsItem && items.length) items[items.length - 1] += `<br>${text}`;
-          else items.push(text);
+          if (!line.startsItem && items.length) items[items.length - 1] += `<br>${markSchemeLine(line)}`;
+          else items.push(markSchemeLine(line, { listItem: true }));
         }
         return `<ul>${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
       }
@@ -2634,10 +4291,10 @@ function markSchemeBlocksMarkup(part, source) {
         return markSchemeParagraph((block.lines || []).filter(line => !insideFigure(line)), block.bbox, part.answerBbox);
       }
       case "FIGURE": {
-        const image = /^\/api\/question-figure\?[^#]+$/.test(block.visualAssetUrl || "")
-          ? `<img src="${escapeHtml(block.visualAssetUrl)}" alt="Original scoring figure on PDF page ${escapeHtml(part.page)}" loading="lazy">` : "";
-        return `<figure>${image}<figcaption>${officialPageLinks(source, [part.page], "Official scoring figure")}</figcaption></figure>`;
+        return schemeFigureMarkup(part.page, block.bbox, block.visualAssetUrl);
       }
+      case "SOURCE_FORMULA_FIGURE":
+        return schemeFigureMarkup(part.page, block.bbox, null, block.alt);
       default:
         return "";
     }
@@ -2653,17 +4310,153 @@ function markSchemeBlocksMarkup(part, source) {
     ? `<div class="practice-table-group">${group.items.join("")}</div>` : group.items[0]).join("");
 }
 
-function officialSchemeMarkup(part, question) {
-  const entries = part?.markSchemeEntries || [];
+function schemeFigureMarkup(page, bbox, visualAssetUrl, alt) {
+  if (/^\/api\/question-figure\?[^#]+$/.test(visualAssetUrl || "")) {
+    return `<figure><img src="${escapeHtml(visualAssetUrl)}" alt="Official scoring figure" loading="lazy"></figure>`;
+  }
+  if (!Number.isInteger(page) || page < 1 || !Array.isArray(bbox) || bbox.length !== 4 ||
+      !bbox.every(Number.isFinite) || bbox[2] <= bbox[0] || bbox[3] <= bbox[1]) return "";
+  return `<figure data-scheme-figure data-page="${page}" data-bbox="${escapeHtml(JSON.stringify(bbox))}">
+    <figcaption${alt ? ' class="screen-reader-only"' : ""}>${escapeHtml(alt || "Official scoring figure")}</figcaption><p role="status">Loading scoring figure…</p>
+  </figure>`;
+}
+
+function officialVisualAnswerRegion(part, question, entry, record) {
   const source = question.sourceReferences?.markScheme;
-  return entries.map(entry => {
+  const box = record.answerBbox;
+  if (!source?.fileHash || !source.pages?.includes(record.page) || !entry.sourcePages?.includes(record.page) ||
+      !sourceBoxContains(record.bbox, box)) return "";
+  const bound = part.visualEvidence?.filter(evidence => evidence.scopeId === part.scopeId &&
+    evidence.entryId === entry.id && evidence.page === record.page &&
+    evidence.fileHash === source.fileHash && evidence.url === source.url &&
+    sourceBoxContains(box, evidence.answerBbox) && sourceBoxContains(evidence.answerBbox, box));
+  return bound?.length && bound.every(evidence => sourceBoxContains(box, evidence.bbox))
+    ? schemeFigureMarkup(record.page, box) : "";
+}
+
+function markSchemeLayoutMarkup(part, steps) {
+  return steps.map(step => {
+    if (step.type === "figure") return schemeFigureMarkup(part.page, step.bbox, null, step.alt);
+    if (step.type === "columns") return `<div class="practice-scheme-columns">${step.columns.map(column =>
+      `<div>${markSchemeLayoutMarkup(part, column)}</div>`).join("")}</div>`;
+    const block = part.blocks[step.blockIndex];
+    const selected = step.type === "lines"
+      ? { ...block, lines: block.lines.slice(step.firstLine, step.lastLine + 1) } : block;
+    return markSchemeBlocksMarkup({ ...part, blocks: [selected] });
+  }).join("");
+}
+
+function officialSchemeMarkup(part, question) {
+  const status = practicePolicyStatus(question, part);
+  if (status === withdrawnStatus) {
+    return `<p>${escapeHtml(question.officialNotice || "The official mark scheme removed this question.")}</p>`;
+  }
+  const entries = part?.markSchemeEntries || [];
+  const markup = entries.map(entry => {
     const marks = Number.isInteger(entry.marks) ? ` · ${entry.marks} mark${entry.marks === 1 ? "" : "s"}` : "";
     const header = `<strong>${escapeHtml(entry.printedReference || part.label)}${marks}</strong>`;
-    const blocks = (entry.parts || []).filter(record => !record.guidance).map(record =>
-      `<div class="practice-scheme-part">${officialPageLinks(source, [record.page], "Mark scheme")}${markSchemeBlocksMarkup(record, source)}</div>`
-    ).join("");
-    return `<section>${header}${blocks || `<p>${officialPageLinks(source, entry.sourcePages, "Mark scheme")}</p><p>${escapeHtml((entry.answerText || []).join("\n"))}</p>`}</section>`;
+    const blocks = (entry.parts || []).map((record, partIndex) => {
+      if (record.guidance) return "";
+      const crops = (question.renderingContract?.batch1MarkScheme || []).filter(crop =>
+        crop.scopeId === part.scopeId && crop.entryId === entry.id && crop.partIndex === partIndex && crop.page === record.page);
+      const wholeAnswer = status === visualSchemeStatus && officialVisualAnswerRegion(part, question, entry, record);
+      if (wholeAnswer) return `<div class="practice-scheme-part">${wholeAnswer}</div>`;
+      const layout = question.renderingContract?.batch2MarkScheme?.find(item =>
+        item.scopeId === part.scopeId && item.entryId === entry.id && item.partIndex === partIndex && item.page === record.page);
+      const printed = layout ? markSchemeLayoutMarkup(record, layout.layout) : markSchemeBlocksMarkup(record, crops);
+      const region = part.visualEvidence?.find(evidence => evidence.entryId === entry.id && evidence.page === record.page);
+      const hasCrop = record.blocks?.some(block => block.type === "FIGURE" && (block.bbox || block.visualAssetUrl));
+      return `<div class="practice-scheme-part">${printed}${region && !hasCrop ? schemeFigureMarkup(region.page, region.bbox) : ""}</div>`;
+    }).join("");
+    return `<section>${header}${blocks || `<p>${escapeHtml((entry.answerText || []).join("\n"))}</p>`}</section>`;
   }).join("");
+  return markup || (status === visualSchemeStatus ? "<p>The official scoring figure is unavailable for this part.</p>" : "");
+}
+
+function setPracticeAnswerVisible(visible, { focus = true, view = activePracticeView() } = {}) {
+  if (!view) return;
+  const scheme = practiceControl(view, "practiceOfficialScheme");
+  const button = practiceControl(view, "practiceShowAnswerButton");
+  if (!scheme || !button) return;
+  scheme.hidden = !visible;
+  const visualPractice = view.status === visualSchemeStatus;
+  button.textContent = visible ? "Hide answer" : visualPractice ? "Finish practice · Compare with official answer" : "Show answer";
+  button.setAttribute("aria-expanded", String(visible));
+  if (visible) {
+    renderPracticeVisualComparison(view);
+    if (focus) {
+      scheme.focus({ preventScroll: true });
+      scheme.scrollIntoView({ block: "nearest" });
+    }
+    loadPracticeSchemeFigures(scheme).catch(() => {});
+  } else {
+    discardPracticeComparison(view);
+    const comparison = practiceControl(view, "practiceVisualComparison");
+    if (comparison) { comparison.hidden = true; comparison.innerHTML = ""; }
+    if (focus) button.focus();
+  }
+}
+
+async function loadPracticeSchemeFigures(scheme) {
+  const figures = [...scheme.querySelectorAll("[data-scheme-figure]:not([data-loading])")];
+  if (!figures.length) return;
+  figures.forEach(figure => { figure.dataset.loading = "true"; });
+  const source = state.activePracticeQuestion?.sourceReferences?.markScheme;
+  const fail = (figure) => {
+    const status = figure.querySelector("[role=status]");
+    if (status) status.textContent = "This scoring figure could not be displayed.";
+  };
+
+  let loading;
+  try {
+    const url = safeOfficialPdfUrl(source).split("#", 1)[0];
+    if (!url || !/^[a-f0-9]{64}$/i.test(source?.fileHash || "")) throw new Error("Unverified scoring PDF.");
+    const [pdf, response] = await Promise.all([
+      import("/assets/pdfjs-5.4.296/pdf.min.js"), fetch(url),
+    ]);
+    if (!response.ok) throw new Error("Scoring PDF unavailable.");
+    const bytes = await response.arrayBuffer();
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+      byte => byte.toString(16).padStart(2, "0")).join("");
+    if (hash !== source.fileHash.toLowerCase()) throw new Error("Scoring PDF changed.");
+    if (!figures.some(figure => figure.isConnected)) return;
+    pdf.GlobalWorkerOptions.workerSrc = "/assets/pdfjs-5.4.296/pdf.worker.min.js";
+    loading = pdf.getDocument({ data: bytes, isEvalSupported: false, useWasm: false });
+    const documentPdf = await loading.promise;
+    for (const figure of figures) {
+      if (!figure.isConnected) continue;
+      try {
+        const pageNumber = Number(figure.dataset.page);
+        if (!source.pages?.includes(pageNumber)) throw new Error("Scoring page is outside the source scope.");
+        const page = await documentPdf.getPage(pageNumber);
+        const [left, top, right, bottom] = JSON.parse(figure.dataset.bbox);
+        // Frozen mark-scheme rectangles use the PDF's visible page coordinates.
+        const unscaled = page.getViewport({ scale: 1 });
+        if (left < 0 || top < 0 || right > unscaled.width + 1 || bottom > unscaled.height + 1) {
+          throw new Error("Scoring region is outside the page.");
+        }
+        const scale = 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil((right - left) * scale);
+        canvas.height = Math.ceil((bottom - top) * scale);
+        await page.render({
+          canvas,
+          viewport: page.getViewport({ scale }),
+          transform: [1, 0, 0, 1, -left * scale, -top * scale],
+        }).promise;
+        const image = document.createElement("img");
+        image.alt = "Official scoring figure";
+        image.src = canvas.toDataURL("image/png");
+        figure.querySelector("[role=status]")?.replaceWith(image);
+      } catch {
+        fail(figure);
+      }
+    }
+  } catch {
+    figures.forEach(fail);
+  } finally {
+    if (loading) await loading.destroy();
+  }
 }
 
 function practiceCitationsMarkup(citations) {
@@ -2693,24 +4486,29 @@ function questionResultMarkup(match) {
   const completed = !withdrawn && isQuestionCompleted(match.id);
   const title = questionCardTitle(match);
   const summary = questionCardSummary(match);
+  const source = match.source || match.id;
+  const scopeId = match.viewerQuestionId || match.selectedScopeId || match.matchedScopeId || match.id;
+  const action = withdrawn ? "View official notice" : completed ? "Review" : "Open question";
   return `
     <article class="question-result-card ${completed ? "is-completed" : ""}" data-question-card="${escapeHtml(match.id)}">
       <div class="question-card-head">
         <div class="question-card-title">
-          <div class="question-title-line">
-            <strong>${escapeHtml(title)}</strong>
-            ${completed ? '<span class="question-complete-badge">Done</span>' : ""}
-            ${withdrawn ? '<span class="question-withdrawn-badge">Withdrawn · not assessed</span>' : ""}
-          </div>
-          <p class="question-card-prompt">${withdrawn ? escapeHtml(match.officialNotice || "Withdrawn by the official mark scheme.") : highlightSearchTerm(escapeHtml(summary), $("questionFinderInput")?.value || "")}</p>
+          <button class="question-card-open" type="button" data-question-practice-id="${escapeHtml(scopeId)}" aria-label="${escapeHtml(`${withdrawn ? "View official notice" : "View question"} · ${title} · ${source}`)}">
+            <span class="question-title-line">
+              <strong>${escapeHtml(title)}</strong>
+              ${completed ? '<span class="question-complete-badge">Done</span>' : ""}
+              ${withdrawn ? '<span class="question-withdrawn-badge">Withdrawn · not assessed</span>' : ""}
+            </span>
+            <span class="question-card-prompt">${withdrawn ? escapeHtml(match.officialNotice || "Withdrawn by the official mark scheme.") : highlightSearchTerm(summary, $("questionFinderInput")?.value || "")}</span>
+          </button>
           <div class="question-meta-row">
-            <span>${escapeHtml(match.source || match.id)}</span>
+            <span>${escapeHtml(source)}</span>
             ${match.paperNumber ? `<span>Paper ${escapeHtml(match.paperNumber)}</span>` : ""}
             ${questionResultSections(match.sectionKeys).map(title => `<span>${escapeHtml(title)}</span>`).join("")}
             ${!withdrawn && Number.isFinite(match.matchedMarks) ? `<span>${match.matchedMarks} mark${match.matchedMarks === 1 ? "" : "s"}</span>` : ""}
           </div>
         </div>
-        <button class="question-practice-button" type="button" data-question-practice-id="${escapeHtml(match.viewerQuestionId || match.selectedScopeId || match.matchedScopeId || match.id)}">${withdrawn ? "View official notice" : completed ? "Review" : "Open question"}</button>
+        <button class="question-practice-button" type="button" data-question-practice-id="${escapeHtml(scopeId)}">${action}</button>
       </div>
       ${questionPdfUrl ? `<button class="question-preview-button" type="button" data-question-preview-pdf-url="${escapeHtml(questionPdfUrl)}"><span>Open original question paper</span></button>` : ""}
     </article>
@@ -2735,13 +4533,9 @@ async function openPracticeQuestion(questionId, trigger, { expired = false } = {
     $("practicePartList").innerHTML = "";
     $("practiceCanonicalContent").innerHTML = "";
     $("practicePreviewButton").hidden = true;
-    $("practiceFullQuestionButton").hidden = true;
-    $("practiceQuestionLabel").textContent = "";
     $("practiceQuestionText").textContent = "";
-    for (const id of ["practiceFeedback", "practiceAssessmentNotice", "practiceOfficialScheme", "practiceRelated", "practiceAnswerFields"]) {
-      $(id).hidden = true;
-    }
-    $("practiceAnswerFields").disabled = true;
+    $("practiceQuestionText").hidden = true;
+    $("practiceFallbackControls").innerHTML = "";
     showPracticeAuthGate(false);
     showModalLayer("practiceModal", "practice-modal-open", $("practiceTitle"), trigger);
   }
@@ -2769,7 +4563,7 @@ async function openPracticeQuestion(questionId, trigger, { expired = false } = {
       return;
     }
     const message = error.status === 403
-      ? "This question is outside your unlocked searches. Try a search or reopen a question from your trial history."
+      ? "This question is outside your unlocked searches. Search for it to open it."
       : error.message || "The question could not be loaded.";
     setPracticeStatus(message, true);
   }
@@ -2792,7 +4586,9 @@ function promptForPracticeAccount(questionId, trigger, expired = false) {
   $("practiceTitle").textContent = "Log in to practise";
   $("practiceAuthMessage").textContent = expired
     ? "Your session ended. Log in to pick up this question."
-    : "Log in or create an account to open this question. We’ll bring you back to your search.";
+    : trigger?.closest?.("[data-section-question-index]")
+      ? "Log in or create an account to open this question. We’ll bring you back to this section."
+      : "Log in or create an account to open this question. We’ll bring you back to your search.";
   showPracticeAuthGate(true);
   $("practiceTitle").focus({ preventScroll: true });
 }
@@ -2800,53 +4596,49 @@ function promptForPracticeAccount(questionId, trigger, expired = false) {
 function openPracticeModal(question) {
   showPracticeAuthGate(false);
   practiceRequest++;
-  showFullPracticeQuestion = false;
   state.activePracticeQuestion = question;
   state.activePracticeParts = practicePartsForQuestion(question);
   state.activePracticePartIndex = Math.max(0, state.activePracticeParts.findIndex(part => part.scopeId === question.selectedScopeId));
-  state.activePracticeMode = "free";
   $("practiceSource").textContent = question.source || question.id;
   $("practiceTitle").textContent = "Question viewer";
   $("practiceMeta").innerHTML = `
     <span>${escapeHtml(question.syllabusId === advancedSyllabusId ? "AS & A Level 9618" : "IGCSE 0478")}</span>
     ${question.paperNumber ? `<span>Paper ${escapeHtml(question.paperNumber)}</span>` : ""}
   `;
-  $("practicePreviewButton").hidden = !paperPdfUrlForQuestion(question);
-  const related = $("practiceRelated");
-  related.open = false;
-  related.hidden = question.assessmentStatus === withdrawnStatus;
-  $("practiceRelatedContent").innerHTML = "";
   renderPracticePartTabs();
   renderActivePracticePart();
-  resetPracticeScroll(state.activePracticePartIndex > 0);
+  resetPracticeScroll();
 }
 
 function closePracticeModal() {
   if (!hideModalLayer("practiceModal", "practice-modal-open")) return;
+  discardPracticeVisualViews();
   showPracticeAuthGate(false);
   practiceRequest++;
   practiceOpenRequest++;
   state.activePracticeQuestion = null;
+  practiceScopeViews.clear();
   state.activePracticeParts = [];
   state.activePracticePartIndex = 0;
 }
 
 function resetPracticeAccountView() {
   if (modalLayers.some(layer => layer.id === "practiceModal")) {
+    if (modalLayers.at(-1).id === "accessPlansModal") closeAccessPlans();
     if (modalLayers.at(-1).id === "questionImageModal") closeQuestionImageModal();
     if (modalLayers.at(-1).id === "paperModal") closePaperModal();
     closePracticeModal();
   }
   practiceRequest++;
   practiceOpenRequest++;
-  practiceReviewRequest++;
   state.activePracticeQuestion = null;
+  practiceScopeViews.clear();
   state.activePracticeParts = [];
   state.activePracticePartIndex = 0;
   const answer = $("practiceAnswer");
   if (answer) answer.value = "";
-  for (const id of ["practiceCanonicalContent", "practiceSchemeContent", "practiceRelatedContent", "practiceFeedback",
-    "practiceStructuredFields", "keywordInputGrid", "practiceTemplate", "practiceQuestionText", "practicePartList"]) {
+  for (const id of ["practiceCanonicalContent", "practiceFallbackControls", "practiceSchemeContent", "practiceFeedback",
+    "practiceQuestionText", "practicePartList"]) {
     const element = $(id);
     if (element) element.replaceChildren?.();
   }
@@ -2862,6 +4654,8 @@ function practicePartsForQuestion(question) {
     marks: scope.marks,
     pages: scope.physicalPages || [],
     gradingStatus: scope.gradingStatus,
+    gradingMode: scope.gradingMode,
+    objectiveCheck: scope.objectiveCheck === true,
     visualEvidence: scope.visualEvidence || [],
     assessmentStatus: scope.markScheme?.assessmentStatus,
     markSchemeEntries: scope.markScheme?.entries || [],
@@ -2886,47 +4680,168 @@ function renderPracticePartTabs() {
   }
 }
 
+function sharedPracticeKmapElement(map, selector, key) {
+  return [...($("practiceCanonicalContent")?.querySelectorAll(selector) || [])]
+    .find(element => element.dataset[key] === map.node.nodeId);
+}
+
+function updatePracticeKmapSummary(map, value) {
+  const review = sharedPracticeKmapElement(map, "[data-kmap-review]", "kmapReview");
+  const summary = review?.querySelector("[data-kmap-summary]");
+  if (!summary) return;
+  const entries = drawingEntries(value, map.node);
+  const loops = entries.filter(entry => entry.kind === "loop");
+  const sizes = loops.map(({ rows, columns }) => rows + "×" + columns).join(", ");
+  const strokes = entries.some(entry => entry.kind === "stroke");
+  summary.textContent = loops.length
+    ? loops.length + (loops.length === 1 ? " loop · " : " loops · ") + sizes
+    : strokes ? "Freehand drawing saved" : "No loops yet";
+}
+
+function showSharedPracticeKmap(map, mode, { center = true, focus = true, smooth = true } = {}) {
+  const widget = sharedPracticeKmapElement(map, "[data-kmap-main]", "kmapMain");
+  const target = mode === "loop" ? map.loop : map.fill;
+  if (!widget || !target?.editable) return false;
+  const index = state.activePracticeParts.findIndex(part => part.scopeId === target.part.scopeId);
+  if (index < 0) return false;
+  selectPracticePart(index);
+  widget.dataset.kmapMode = mode;
+  const fill = mode === "fill";
+  widget.querySelectorAll("[data-kmap-step]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.kmapStep === mode));
+  });
+  widget.querySelectorAll("[data-kmap-loop-only]").forEach(element => { element.hidden = fill; });
+  widget.querySelectorAll(".practice-kmap-input").forEach(input => {
+    input.readOnly = !fill;
+    input.tabIndex = fill ? 0 : -1;
+  });
+  const canvas = widget.querySelector("canvas");
+  canvas.tabIndex = fill ? -1 : 0;
+  if (fill) canvas.setAttribute("aria-hidden", "true");
+  else canvas.removeAttribute("aria-hidden");
+  if (focus) {
+    const entry = fill ? widget.querySelector('[data-kmap-step="fill"]') : canvas;
+    entry?.focus({ preventScroll: true });
+  }
+  if (center) {
+    const behavior = smooth && !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "smooth" : "instant";
+    widget.querySelector(".practice-kmap-drawing")?.scrollIntoView({ block: "center", inline: "nearest", behavior });
+  }
+  return true;
+}
+
 function handlePracticePartClick(event) {
   const button = event.target.closest("[data-practice-part]");
   if (!button) return;
   const index = Number(button.dataset.practicePart);
-  if (!Number.isInteger(index) || !state.activePracticeParts[index] ||
-      (index === state.activePracticePartIndex && !showFullPracticeQuestion)) return;
-  showFullPracticeQuestion = false;
+  if (!Number.isInteger(index) || !state.activePracticeParts[index]) return;
+  const scopeId = state.activePracticeParts[index].scopeId;
+  const view = practiceScopeViews.get(scopeId);
+  if (view?.kmap && showSharedPracticeKmap(view.kmap, view === view.kmap.loop ? "loop" : "fill")) return;
+  selectPracticePart(index);
+  const heading = [...$("practiceCanonicalContent").querySelectorAll("[data-practice-flow-part]")]
+    .find(item => item.dataset.practiceFlowPart === scopeId);
+  const anchor = heading || practiceControl(practiceScopeViews.get(scopeId), "practiceForm");
+  anchor?.scrollIntoView({ block: "start", inline: "nearest" });
+}
+
+function selectPracticePart(index) {
   state.activePracticePartIndex = index;
-  renderPracticePartTabs();
-  renderActivePracticePart();
-  resetPracticeScroll(true);
-  $("practicePartList").querySelector(`[data-practice-part="${state.activePracticePartIndex}"]`)
-    ?.focus({ preventScroll: true });
+  $("practicePartList")?.querySelectorAll("[data-practice-part]").forEach(button => {
+    const selected = Number(button.dataset.practicePart) === index;
+    button.classList.toggle("is-active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+    if (selected) {
+      const bounds = $("practicePartList").getBoundingClientRect();
+      const { left, right } = button.getBoundingClientRect();
+      if (left < bounds.left) $("practicePartList").scrollLeft -= bounds.left - left;
+      else if (right > bounds.right) $("practicePartList").scrollLeft += right - bounds.right;
+    }
+  });
+  $("practiceCanonicalContent")?.querySelectorAll("[data-practice-flow-part]").forEach(heading => {
+    const selected = heading.dataset.practiceFlowPart === activePracticePart()?.scopeId;
+    heading.classList.toggle("is-current-part", selected);
+    if (selected) heading.setAttribute("aria-current", "true");
+    else heading.removeAttribute("aria-current");
+  });
+}
+
+function highlightPracticeScope(event) {
+  const scope = event.target.closest?.("[data-practice-scope]")?.dataset.practiceScope;
+  if (!scope || activePracticePart()?.scopeId === scope) return;
+  const index = state.activePracticeParts.findIndex(part => part.scopeId === scope);
+  if (index >= 0) selectPracticePart(index);
+}
+
+function handlePracticeWorkspaceClick(event) {
+  const control = event.target.closest("button");
+  const widget = control?.closest("[data-kmap-main]");
+  const map = practiceScopeViews.get(widget?.dataset.kmapLoopScope)?.kmap;
+  if (map && control.dataset.kmapStep) {
+    showSharedPracticeKmap(map, control.dataset.kmapStep);
+    return;
+  }
+  if (map && control.dataset.kmapJump === "review") {
+    const review = sharedPracticeKmapElement(map, "[data-kmap-review]", "kmapReview");
+    review?.querySelector("[data-kmap-jump]")?.focus({ preventScroll: true });
+    const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "instant" : "smooth";
+    review?.scrollIntoView({ block: "start", inline: "nearest", behavior });
+    return;
+  }
+  highlightPracticeScope(event);
+  const view = practiceScopeViews.get(control?.closest("[data-practice-scope]")?.dataset.practiceScope);
+  if (!view) return;
+  if (control.dataset.kmapJump === "loop" && view.kmap) {
+    showSharedPracticeKmap(view.kmap, "loop");
+    return;
+  }
+  if (control.hasAttribute("data-practice-show-answer")) {
+    setPracticeAnswerVisible(practiceControl(view, "practiceOfficialScheme").hidden, { view });
+  }
+  if (control.hasAttribute("data-drawing-import")) importPracticeDrawingLabels(view);
+  if (control.hasAttribute("data-practice-revise")) focusPracticeRevision(view);
+  if (control.hasAttribute("data-practice-hint")) requestPracticeHint(view);
 }
 
 function renderPracticeQuestionContent() {
+  const content = $("practiceCanonicalContent");
+  discardPracticeVisualViews();
   const question = state.activePracticeQuestion;
-  const scope = activePracticePart();
-  const mobile = Boolean(narrowPracticeViewport?.matches);
-  $("practiceCanonicalContent").innerHTML = canonicalQuestionMarkup(question, {
-    scope, fullQuestion: !mobile || showFullPracticeQuestion
-  });
-  const button = $("practiceFullQuestionButton");
-  button.hidden = !mobile || state.activePracticeParts.length < 2 ||
-    !question?.renderingContract?.renderedFlow?.question?.length;
-  button.textContent = showFullPracticeQuestion ? "Current part" : "Full question";
-  button.setAttribute("aria-pressed", String(showFullPracticeQuestion));
+  content.innerHTML = canonicalQuestionMarkup(question, { scope: activePracticePart() });
+  const fallback = $("practiceFallbackControls");
+  const main = practiceScopeViews.size === 1 ? practiceScopeViews.values().next().value : null;
+  fallback.innerHTML = main ? practiceControlsMarkup(main) : "";
+  practiceVisualDisposers = mountPracticeVisuals(content, true);
+  for (const view of practiceScopeViews.values()) {
+    if (view.kmap?.loop !== view) continue;
+    const draft = loadPracticeDraft(practiceDraftKey(view.part.scopeId));
+    updatePracticeKmapSummary(view.kmap, draft.visuals[view.kmap.node.loopAreaId]);
+  }
 }
 
-function resetPracticeScroll(alignPart) {
-  const modal = $("practiceModal");
-  const layout = modal.querySelector(".practice-layout");
-  const pane = modal.querySelector(".practice-question-pane");
-  if (layout) layout.scrollTop = 0;
-  $("practiceForm").scrollTop = 0;
-  if (!pane) return;
-  pane.scrollTop = 0;
-  const id = activePracticePart()?.scopeId;
-  const part = alignPart && !narrowPracticeViewport?.matches &&
-    [...pane.querySelectorAll("[data-practice-flow-part]")].find(item => item.dataset.practiceFlowPart === id);
-  if (part) pane.scrollTop = part.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+function resetPracticeScroll() {
+  const layout = $("practiceWorkArea");
+  if (!layout) return;
+  layout.scrollTop = 0;
+  const view = activePracticeView();
+  if (view?.kmap && view.kmap.loop === view && showSharedPracticeKmap(view.kmap, "loop", { focus: false, smooth: false })) return;
+  const active = layout.querySelector("[data-practice-flow-part][aria-current=true]");
+  if (!active) return;
+
+  const viewportTop = layout.getBoundingClientRect().top;
+  const activeBounds = active.getBoundingClientRect();
+  const group = layout.querySelector("[data-practice-current-group]");
+  const groupTop = group?.getBoundingClientRect().top;
+  const inset = 16;
+  if (!group && state.activePracticePartIndex === 0 && activeBounds.bottom - viewportTop <= layout.clientHeight - inset) {
+    return;
+  }
+  // On entry, prioritize a source-bound premise over scrolling it out of view
+  // to reach a later sibling. Empty group headings travel with the part if they fit.
+  const hasPreface = group?.hasAttribute?.("data-practice-group-preface");
+  const top = group && (hasPreface || activeBounds.bottom - groupTop <= layout.clientHeight - 2 * inset)
+    ? groupTop : activeBounds.top;
+  layout.scrollTop = Math.max(0, top - viewportTop - inset);
 }
 
 function activePracticePart() {
@@ -2938,77 +4853,107 @@ function practicePolicyStatus(question, part) {
   return part?.gradingStatus || "";
 }
 
-function practicePolicyMarkup(status, question, evidence = []) {
-  const source = question.sourceReferences?.markScheme;
-  if (status === withdrawnStatus) {
-    return `<strong>Withdrawn · not assessed</strong><p>${escapeHtml(question.officialNotice || "The official mark scheme removed this question.")}</p><p>${officialPageLinks(source, source?.pages, "Official withdrawal notice")}</p>`;
-  }
-  if (status === visualSchemeStatus) {
-    const figures = (evidence || []).map(figure => officialPageLinks(
-      { url: figure.url || source?.url }, [figure.page], "Original scoring figure"
-    )).filter(Boolean);
-    const links = figures.length ? [...new Set(figures)].join(" · ")
-      : officialPageLinks(source, source?.pages, "Mark scheme");
-    return `<strong>Use the official scoring figure</strong><p>Consult the original figures for scoring. Text-only grading is unavailable for this part.</p><p>${links}</p>`;
-  }
-  return "";
+function practicePolicyMarkup(status) {
+  return status === withdrawnStatus
+    ? "<strong>Withdrawn · not assessed</strong><p>Select Show answer to read the official withdrawal notice.</p>" : "";
+}
+
+function practiceControlsMarkup(view) {
+  const id = name => escapeHtml(practiceControlId(view, name));
+  const scope = escapeHtml(view.part.scopeId);
+  const grade = view.status === "BOUND";
+  const answerId = id("practiceAnswer");
+  return `<form class="practice-answer-pane" id="${id("practiceForm")}" data-practice-form data-practice-scope="${scope}" aria-label="Answer ${escapeHtml(view.part.label)}">
+    <div id="${id("practiceAssessmentNotice")}" class="practice-notice" role="status" hidden></div>
+    <fieldset class="practice-answer-fields" id="${id("practiceAnswerFields")}"${view.editable ? "" : " hidden disabled"}>
+      <legend class="screen-reader-only">Your answer ${escapeHtml(view.part.label)}</legend>
+      <div class="practice-answer-text" id="${id("practiceAnswerText")}">
+        <label for="${answerId}" id="${id("practiceAnswerLabel")}">Your answer</label>
+        <textarea id="${answerId}" rows="1" data-practice-answer data-practice-scope="${scope}"></textarea>
+        <button type="button" class="practice-preview-link" id="${id("practiceDrawingImport")}" data-drawing-import hidden>Use drawing labels</button>
+      </div>
+    </fieldset>
+    <div class="practice-actions">
+      <button class="practice-submit" id="${id("practiceSubmitButton")}" type="submit" data-practice-check${grade ? "" : " hidden disabled"}>${instantPracticeCheck(view) ? "Instant check (Free)" : "AI Coach Review"}</button>
+      <button class="practice-preview-link" id="${id("practiceHintButton")}" type="button" data-practice-hint aria-controls="${id("practiceHintPanel")}" aria-expanded="false"${grade ? "" : " hidden disabled"}>Need a hint?</button>
+      <button class="practice-preview-link" id="${id("practiceShowAnswerButton")}" type="button" data-practice-show-answer aria-controls="${id("practiceOfficialScheme")}" aria-expanded="false" hidden>Show answer</button>
+    </div>
+    <div class="practice-coach-limit" id="${id("practiceCoachLimit")}" hidden>
+      <p>Today's AI Coach allowance is used. You can still practise, check supported objective questions and view official answers.</p>
+      ${accessPlansButton("Plans & Access")}
+    </div>
+    <p class="practice-status" id="${id("practiceStatus")}" aria-live="polite"></p>
+    <section class="practice-feedback-note practice-hint-panel" id="${id("practiceHintPanel")}" data-practice-hint-panel aria-label="Hint" hidden></section>
+    <div class="practice-feedback" id="${id("practiceFeedback")}" data-practice-feedback role="status" aria-live="polite" hidden></div>
+    <section class="practice-official-scheme" id="${id("practiceOfficialScheme")}" data-practice-scheme aria-labelledby="${id("practiceSchemeTitle")}" tabindex="-1" hidden>
+      <h3 id="${id("practiceSchemeTitle")}">Official mark scheme</h3>
+      <div class="practice-visual-scheme-grid">
+        <div id="${id("practiceVisualComparison")}" data-practice-comparison hidden></div>
+        <div id="${id("practiceSchemeContent")}"></div>
+      </div>
+    </section>
+  </form>`;
 }
 
 function renderActivePracticePart() {
-  practiceReviewRequest++;
   const question = state.activePracticeQuestion;
   if (!question) return;
-  const part = activePracticePart();
-  const status = practicePolicyStatus(question, part);
-  const fields = $("practiceAnswerFields");
-  fields.hidden = !part || status === withdrawnStatus || status === visualSchemeStatus;
-  fields.disabled = fields.hidden;
   renderPracticeQuestionContent();
-  const marks = status === withdrawnStatus ? " · Not assessed"
-    : Number.isInteger(part?.marks) ? ` · ${part.marks} mark${part.marks === 1 ? "" : "s"}` : "";
-  $("practiceQuestionLabel").textContent = part
-    ? `${part.label}${marks}` : "Question";
+  const withdrawn = question.assessmentStatus === withdrawnStatus;
+  $("practicePreviewButton").hidden = withdrawn || !paperPdfUrlForQuestion(question);
   const prompt = $("practiceQuestionText");
-  prompt.hidden = Boolean($("practiceCanonicalContent").innerHTML);
-  prompt.textContent = prompt.hidden ? "" : part?.prompt || question.question || "";
-  const feedback = $("practiceFeedback");
-  feedback.hidden = true;
-  feedback.innerHTML = "";
-  const scheme = $("practiceOfficialScheme");
-  const schemeHtml = officialSchemeMarkup(part, question);
-  $("practiceSchemeContent").innerHTML = schemeHtml;
-  scheme.open = false;
-  scheme.hidden = !schemeHtml;
-  const notice = $("practiceAssessmentNotice");
-  notice.innerHTML = practicePolicyMarkup(status, question, part?.visualEvidence);
-  notice.hidden = !notice.innerHTML;
-  $("practiceSubmitButton").disabled = fields.hidden;
-  $("practiceSubmitButton").textContent = "Check answer";
-  $("practiceExplainButton").disabled = fields.hidden;
-  setPracticeStatus(!part && notice.hidden ? "The assessment scope is unavailable." : "");
-  setPracticeMode(state.activePracticeMode);
+  prompt.textContent = withdrawn || question.renderingContract?.renderedFlow?.question?.length ||
+    question.assessmentScopes?.some(scope => scope.renderedFlow?.question?.length)
+    ? "" : activePracticePart()?.prompt || question.question || "";
+  prompt.hidden = !prompt.textContent;
+  setPracticeStatus(practiceScopeViews.size ? "" : "The assessment scope is unavailable.");
+  for (const view of practiceScopeViews.values()) {
+    initializePracticeControls(view, question);
+    syncPracticeDraftInputs(view);
+  }
 }
 
-async function loadSimilarQuestions() {
-  const panel = $("practiceRelated");
-  const content = $("practiceRelatedContent");
-  const question = state.activePracticeQuestion;
-  if (!panel?.open || !content || content.innerHTML || !question || question.assessmentStatus === withdrawnStatus) return;
-  const request = practiceRequest;
-  content.textContent = "Finding related questions…";
-  try {
-    const payload = await questionApi("/api/similar-questions", { questionId: question.id });
-    if (request !== practiceRequest) return;
-    const matches = (payload.matches || []).filter(match => match.assessmentStatus !== withdrawnStatus && match.id !== question.id);
-    content.innerHTML = matches.length
-      ? `<ul>${matches.map(match => {
-        const summary = questionCardSummary(match);
-        return `<li><button class="practice-preview-link" type="button" data-question-practice-id="${escapeHtml(match.id)}">${escapeHtml(match.source || match.id)}</button>${summary ? `<p>${escapeHtml(summary)}</p>` : ""}</li>`;
-      }).join("")}</ul>`
-      : "<p>No related questions found.</p>";
-  } catch (error) {
-    if (request === practiceRequest) content.textContent = error.message || "Related questions could not be loaded.";
-  }
+function initializePracticeControls(view, question) {
+  const control = id => practiceControl(view, id);
+  const fields = control("practiceAnswerFields");
+  fields.hidden = !view.editable;
+  fields.disabled = fields.hidden;
+  const feedback = control("practiceFeedback");
+  feedback.hidden = true;
+  feedback.innerHTML = "";
+  const schemeHtml = officialSchemeMarkup(view.part, question);
+  control("practiceSchemeContent").innerHTML = schemeHtml;
+  control("practiceShowAnswerButton").hidden = !schemeHtml;
+  setPracticeAnswerVisible(false, { focus: false, view });
+  const notice = control("practiceAssessmentNotice");
+  notice.innerHTML = practicePolicyMarkup(view.status);
+  notice.hidden = !notice.innerHTML;
+  const hintPanel = control("practiceHintPanel");
+  hintPanel.hidden = true;
+  hintPanel.innerHTML = "";
+  control("practiceHintButton").setAttribute("aria-expanded", "false");
+  updatePracticeCoachActions(view);
+
+  const drawing = [...view.visuals.values()].some(visual => visual.item.type !== "matchingResponse");
+  const allowDescription = drawing && view.status === "BOUND" && ![...view.fields.values()].some(field => field.onDrawing);
+  const structured = view.fields.size || view.visuals.size;
+  const draft = view.binaryWorksheet && loadPracticeDraft(practiceDraftKey(view.part.scopeId));
+  const hasSavedWorking = draft && Boolean(draft.answer || view.retainedTextAreaId &&
+    draft.fields[JSON.stringify(["line", view.retainedTextAreaId])]);
+  view.manual = view.editable && (!structured || allowDescription || view.completeProgram || view.retainDrawingText || hasSavedWorking);
+  control("practiceAnswerText").hidden = !view.manual;
+  const answer = control("practiceAnswer");
+  answer.disabled = !view.manual;
+  answer.classList.toggle("practice-code-answer", (view.completeProgram || view.hasCode) && !drawing);
+  answer.classList.toggle("practice-drawing-explanation", allowDescription);
+  answer.classList.add("practice-answer-textarea");
+  answer.rows = view.completeProgram ? 7 : allowDescription ? 1 : view.hasCode ? 3 : 1;
+  answer.placeholder = view.completeProgram ? "Write the requested program code here." : allowDescription ?
+    "Describe your drawing for text marking." : view.binaryWorksheet ? "Your saved working." :
+    view.hasCode ? "Write your code for this part." : "Write your answer for this part.";
+  control("practiceAnswerLabel").textContent = view.completeProgram ? "Complete program" : allowDescription ?
+    "Explain your drawing" : view.binaryWorksheet ? "Saved working" : view.hasCode ? "Your code" : "Your answer";
+  control("practiceDrawingImport").hidden = !allowDescription;
 }
 
 function cleanQuestionText(value) {
@@ -3024,111 +4969,8 @@ function cleanQuestionText(value) {
     .trim();
 }
 
-function setPracticeMode(mode) {
-  const structured = practiceHasCode || [...practiceSourceFields.values()].some(field => field.type !== "line");
-  const key = ["free", "template", "outline"].includes(mode) && !structured ? mode : "free";
-  state.activePracticeMode = key;
-  document.querySelectorAll("[data-practice-mode]").forEach(button => {
-    const active = button.dataset.practiceMode === key;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-pressed", String(active));
-    button.hidden = structured && button.dataset.practiceMode !== "free";
-  });
-
-  const label = document.querySelector('label[for="practiceAnswer"]');
-  const answer = $("practiceAnswer");
-  const template = $("practiceTemplate");
-  const keywordGrid = $("keywordInputGrid");
-  renderPracticeStructuredFields();
-  if (!answer || !template || !keywordGrid) return;
-
-  state.activeTemplateKeywords = [];
-  template.hidden = true;
-  template.innerHTML = "";
-  keywordGrid.hidden = true;
-  keywordGrid.innerHTML = "";
-  answer.hidden = key === "template";
-  answer.classList.toggle("practice-code-answer", practiceHasCode);
-  if ($("practiceAnswerFields")?.disabled) return;
-
-  if (key === "template") {
-    const built = buildKeywordTemplate(state.activePracticeQuestion, activePracticePart());
-    state.activeTemplateKeywords = built.keywords;
-    if (label) label.textContent = "Fill the numbered keywords";
-    template.hidden = false;
-    template.innerHTML = built.html;
-    keywordGrid.hidden = false;
-    keywordGrid.innerHTML = built.keywords
-      .map((_, index) => `
-        <label>
-          <span>${index + 1}</span>
-          <input type="text" data-keyword-input="${index}" autocomplete="off" />
-        </label>
-      `)
-      .join("");
-  } else if (key === "outline") {
-    if (label) label.textContent = "Use this answer frame";
-    template.hidden = false;
-    template.innerHTML = answerFrameMarkup(state.activePracticeQuestion);
-    answer.placeholder = "Write a complete answer for the current question using the frame above.";
-  } else {
-    if (label) {
-      label.textContent = practiceSourceFields.size ? "Additional answer text" : practiceHasCode ? "Your code" : "Your answer";
-    }
-    answer.placeholder = practiceSourceFields.size
-      ? "Fill the spaces in the question. Add any remaining answer here."
-      : practiceHasCode ? "Write your code for the current part here."
-        : "Write your exam-style answer for the current question here...";
-  }
-  syncPracticeDraftInputs();
-}
-
-function buildKeywordTemplate(question, part = null) {
-  const points = markSchemePoints(part?.markScheme || question?.answer || "");
-  const sentence = points.slice(0, 3).join(". ") || "Use the correct technical terms from the mark scheme.";
-  const keywords = extractTemplateKeywords(sentence).slice(0, 5);
-  let html = escapeHtml(sentence);
-  keywords.forEach((keyword, index) => {
-    html = html.replace(new RegExp(`\\b${escapeRegExp(escapeHtml(keyword))}\\b`, "i"), `<span class="keyword-blank">${index + 1}</span>`);
-  });
-  return {
-    keywords,
-    html: `<p>${html}</p><small>${keywords.length} keyword${keywords.length === 1 ? "" : "s"} hidden. Enter them in order.</small>`
-  };
-}
-
-function markSchemePoints(answer) {
-  return String(answer || "")
-    .replace(/^MS:\s*/i, "")
-    .split(/;|\n|(?:\.\s+)/)
-    .map((point) => point.trim())
-    .filter((point) => point.length > 6);
-}
-
-function extractTemplateKeywords(text) {
-  const stop = new Set(["features", "include", "used", "data", "storage", "answer", "computer", "until", "deleted"]);
-  return [...new Set(String(text).toLowerCase().match(/\b[a-z][a-z-]{4,}\b/g) || [])]
-    .filter((word) => !stop.has(word));
-}
-
 function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function answerFrameMarkup(question) {
-  const points = markSchemePoints(activePracticePart()?.markScheme || question?.answer || "").slice(0, 4);
-  return `
-    <div class="answer-frame">
-      <p>Start with the command word, then make one clear point per mark.</p>
-      <ol>
-        ${
-          points.length
-            ? points.map((point, index) => `<li>Point ${index + 1}: explain ${escapeHtml(extractTemplateKeywords(point)[0] || "the key idea")} in your own words.</li>`).join("")
-            : "<li>Define the key term.</li><li>Add a technical detail.</li><li>Link it back to the question.</li>"
-        }
-      </ol>
-    </div>
-  `;
 }
 
 function openActivePracticePreview() {
@@ -3180,7 +5022,8 @@ function hideModalLayer(id, bodyClass) {
     ? [...document.querySelectorAll("[data-question-practice-id]")].find(
       element => element.dataset.questionPracticeId === layer.trigger.dataset.questionPracticeId
     ) : null;
-  (layer.trigger?.isConnected ? layer.trigger : replacement || $("questionFinderInput"))?.focus({ preventScroll: true });
+  const fallback = id === "accessPlansModal" && !$("accountPlansButton")?.hidden ? $("accountPlansButton") : $("questionFinderInput");
+  (layer.trigger?.isConnected ? layer.trigger : replacement || fallback)?.focus({ preventScroll: true });
   return true;
 }
 
@@ -3191,6 +5034,7 @@ function handleModalKeys(event) {
     event.preventDefault();
     if (layer.id === "paperModal") closePaperModal();
     else if (layer.id === "questionImageModal") closeQuestionImageModal();
+    else if (layer.id === "accessPlansModal") closeAccessPlans();
     else closePracticeModal();
     return;
   }
@@ -3226,169 +5070,245 @@ function closePaperModal() {
 
 async function submitPracticeAnswer(event) {
   event.preventDefault();
-  await requestPracticeReview("grade");
+  const scopeId = event.target?.dataset?.practiceScope;
+  if (scopeId) await requestPracticeReview(scopeId);
 }
 
-async function requestPracticeReview(task) {
-  await practiceAccountReady;
-  const question = state.activePracticeQuestion;
-  const part = activePracticePart();
-  if (!question || !part?.scopeId) return;
-  const status = practicePolicyStatus(question, part);
-  if (status === withdrawnStatus || status === visualSchemeStatus) return;
-  const userAnswer = practiceAnswerValue();
-  if (task === "grade" && !userAnswer) {
-    setPracticeStatus("Write an answer first.", true);
-    return;
-  }
-  if (task === "grade" && userAnswer.length > 5000) {
-    setPracticeStatus("This answer is longer than 5,000 characters. Shorten it before submitting.", true);
-    return;
-  }
-  if (task === "grade" && state.activePracticeMode === "template" && part.gradingStatus === "BOUND") {
-    renderKeywordFeedback();
-    return;
-  }
+function instantPracticeCheck(view) {
+  return view.part.gradingMode === "local_objective" || view.part.objectiveCheck;
+}
 
-  const request = practiceRequest;
-  const button = $("practiceSubmitButton");
-  const explain = $("practiceExplainButton");
-  if (button.disabled || explain.disabled) return;
-  button.disabled = true;
-  explain.disabled = true;
-  setPracticeStatus(task === "grade" ? "Checking against the official mark scheme…" : "Preparing an explanation with sources…");
+function coachQuotaExhausted() {
+  const quota = state.auth.aiCoachQuota;
+  return Boolean(quota && !quota.unlimited && quota.remaining === 0);
+}
 
-  const review = ++practiceReviewRequest;
-  const stillActive = () => request === practiceRequest && review === practiceReviewRequest && part === activePracticePart();
-  const showPolicy = payload => {
-    if (!stillActive() || ![withdrawnStatus, visualSchemeStatus].includes(payload?.status)) return false;
-    part.gradingStatus = payload.status;
-    part.visualEvidence = payload.visualEvidence || [];
-    if (payload.status === withdrawnStatus) {
-      part.assessmentStatus = withdrawnStatus;
-      question.assessmentStatus = withdrawnStatus;
-      question.officialNotice = payload.officialNotice || question.officialNotice;
-      $("practiceRelated").hidden = true;
-    }
+function updatePracticeCoachActions(view) {
+  const bound = view.status === "BOUND";
+  const instant = instantPracticeCheck(view);
+  const exhausted = coachQuotaExhausted();
+  const quota = state.auth.aiCoachQuota;
+  const check = practiceControl(view, "practiceSubmitButton");
+  check.hidden = !bound;
+  check.disabled = !bound || Boolean(view.pending) || (!instant && exhausted);
+  check.textContent = instant ? "Instant check (Free)" : Number.isInteger(quota?.remaining) && !quota.unlimited
+    ? `AI Coach Review (${quota.remaining} left)` : "AI Coach Review";
+  const hint = practiceControl(view, "practiceHintButton");
+  hint.hidden = !bound;
+  const savedHint = !practiceControl(view, "practiceHintPanel").hidden ||
+    Boolean(practiceControl(view, "practiceHintPanel").innerHTML);
+  hint.disabled = !bound || (exhausted && !savedHint) || Boolean(view.hintPending);
+  practiceControl(view, "practiceCoachLimit").hidden = !bound || !exhausted;
+}
+
+function refreshPracticeCoachActions() {
+  for (const view of practiceScopeViews.values()) updatePracticeCoachActions(view);
+}
+
+function acceptCoachQuota(payload, accountId) {
+  const quota = payload?.aiCoachQuota;
+  if (!quota || !accountId || accountId !== state.auth.user?.id || (state.auth.purchased && !quota.unlimited)) return;
+  const prior = state.auth.aiCoachQuota;
+  if (prior?.resetsAt && quota.resetsAt && (prior.resetsAt > quota.resetsAt ||
+      (prior.resetsAt === quota.resetsAt && prior.used > quota.used))) return;
+  state.auth.aiCoachQuota = quota;
+  updateAccountUi();
+  refreshPracticeCoachActions();
+}
+
+function updateReviewPolicy(view, question, payload) {
+  if (![withdrawnStatus, visualSchemeStatus].includes(payload?.status)) return false;
+  const part = view.part;
+  part.gradingStatus = payload.status;
+  part.visualEvidence = payload.visualEvidence || [];
+  view.status = payload.status;
+  if (payload.status === withdrawnStatus) {
+    part.assessmentStatus = withdrawnStatus;
+    question.assessmentStatus = withdrawnStatus;
+    question.officialNotice = payload.officialNotice || question.officialNotice;
     renderActivePracticePart();
-    return true;
-  };
+  } else {
+    initializePracticeControls(view, question);
+    setPracticeStatus("", false, view);
+  }
+  return true;
+}
 
+function focusPracticeRevision(view) {
+  const answer = practiceControl(view, "practiceAnswer");
+  const selector = "[data-practice-field], [data-visual-entry]";
+  const field = view.manual && !answer.disabled ? answer
+    : [...($("practiceCanonicalContent")?.querySelectorAll(selector) || [])].find(element =>
+      element.closest("[data-practice-scope]")?.dataset.practiceScope === view.part.scopeId &&
+      !element.disabled && !element.readOnly && element.getClientRects().length);
+  if (!field) return;
+  field.focus({ preventScroll: true });
+  field.scrollIntoView({ block: "nearest" });
+}
+
+async function requestPracticeHint(view = activePracticeView()) {
+  const question = state.activePracticeQuestion;
+  const scopeId = view?.part.scopeId;
+  if (!question || !view || view.hintPending || view.status !== "BOUND") return;
+  const hint = practiceControl(view, "practiceHintButton");
+  const panel = practiceControl(view, "practiceHintPanel");
+  if (panel.innerHTML) {
+    panel.hidden = !panel.hidden;
+    hint.setAttribute("aria-expanded", String(!panel.hidden));
+    return;
+  }
+  await practiceAccountReady;
+  if (state.activePracticeQuestion !== question || practiceScopeViews.get(scopeId) !== view || view.hintPending || hint.disabled) return;
+  const accountId = state.auth.user?.id;
+  const current = () => state.activePracticeQuestion === question && practiceScopeViews.get(scopeId) === view;
+  view.hintPending = true;
+  updatePracticeCoachActions(view);
+  setPracticeStatus("Preparing a hint…", false, view);
   try {
-    const route = task === "grade" ? "/api/grade-answer" : "/api/explain-question";
-    const payload = await questionApi(route, { questionId: question.id, scopeId: part.scopeId, userAnswer });
-    if (!stillActive() || showPolicy(payload)) return;
-    if (payload.status !== "VERIFIED_SOURCE_REFERENCES" || (payload.scopeId && payload.scopeId !== part.scopeId)) {
-      throw new Error(payload.error || payload.message || "An official source could not be verified for this part.");
-    }
-    if (task === "grade") {
-      renderPracticeFeedback(payload.grading || payload, payload.citations);
-      markPracticeScopeCompleted(question, part);
-    } else {
-      const feedback = $("practiceFeedback");
-      feedback.hidden = false;
-      feedback.innerHTML = `<div class="practice-feedback-note"><strong>Explanation</strong><p>${escapeHtml(payload.text || "")}</p></div>${practiceCitationsMarkup(payload.citations)}`;
-    }
-    setPracticeStatus("");
+    const payload = await questionApi("/api/explain-question", { questionId: question.id, scopeId });
+    acceptCoachQuota(payload, accountId);
+    if (!current() || updateReviewPolicy(view, question, payload)) return;
+    if (payload.status !== "VERIFIED_SOURCE_REFERENCES" || (payload.scopeId && payload.scopeId !== scopeId) ||
+        typeof payload.text !== "string" || !payload.text.trim()) throw new Error("No verified hint.");
+    panel.innerHTML = `<strong>Hint</strong><p>${escapeHtml(payload.text)}</p>${practiceCitationsMarkup(payload.citations)}`;
+    panel.hidden = false;
+    hint.setAttribute("aria-expanded", "true");
+    setPracticeStatus("Your hint is ready.", false, view);
   } catch (error) {
-    if (stillActive() && !showPolicy(error.payload)) {
-      setPracticeStatus(task === "grade"
-        ? "We couldn't check this answer. Your draft is still here."
-        : "We couldn't prepare an explanation. You can keep practising.", true);
-      const feedback = $("practiceFeedback");
-      const scheme = $("practiceOfficialScheme");
-      feedback.hidden = scheme.hidden;
-      feedback.innerHTML = scheme.hidden ? "" :
-        '<button class="practice-preview-link" type="button" data-practice-show-scheme>Open official mark scheme</button>';
+    acceptCoachQuota(error.payload, accountId);
+    if (current() && !updateReviewPolicy(view, question, error.payload)) {
+      setPracticeStatus(error.payload?.code === "AI_COACH_QUOTA_EXHAUSTED"
+        ? "Today's AI Coach allowance is used." : "Couldn't load a hint. You can still view the official answer.", true, view);
     }
   } finally {
-    if (stillActive()) {
-      const disabled = $("practiceAnswerFields").disabled;
-      button.disabled = disabled;
-      explain.disabled = disabled;
+    if (current()) {
+      view.hintPending = false;
+      updatePracticeCoachActions(view);
     }
   }
 }
 
-function practiceKeywordValues() {
-  const submitted = state.activeTemplateKeywords.map(() => "");
-  document.querySelectorAll("[data-keyword-input]").forEach(input => {
-    const index = Number(input.dataset.keywordInput);
-    if (Number.isInteger(index) && index >= 0 && index < submitted.length) submitted[index] = input.value.trim();
-  });
-  return submitted;
-}
+async function requestPracticeReview(scopeId = activePracticePart()?.scopeId) {
+  const view = practiceScopeViews.get(scopeId);
+  const question = state.activePracticeQuestion;
+  if (!question || !view || view.pending || view.status !== "BOUND") return;
+  await practiceAccountReady;
+  if (state.activePracticeQuestion !== question || practiceScopeViews.get(scopeId) !== view || view.pending) return;
+  const part = view.part;
+  const button = practiceControl(view, "practiceSubmitButton");
+  if (button?.disabled || practicePolicyStatus(question, part) !== "BOUND") return;
 
-function practiceAnswerValue() {
-  if (state.activePracticeMode === "template") {
-    const values = practiceKeywordValues();
-    return values.some(Boolean) ? values.join(", ") : "";
+  const userAnswer = practiceAnswerValue(view);
+  if (!userAnswer) {
+    setPracticeStatus("Write an answer first.", true, view);
+    return;
   }
-  const draft = loadPracticeDraft(practiceDraftKey());
-  const fields = [...practiceSourceFields.values()].map(field => ({
-    ...field, value: typeof draft.fields[field.key] === "string" ? draft.fields[field.key].trim() : ""
+  if (userAnswer.length > 5000) {
+    setPracticeStatus("This answer is longer than 5,000 characters. Shorten it before submitting.", true, view);
+    return;
+  }
+
+  const localOnly = instantPracticeCheck(view);
+  const accountId = state.auth.user?.id;
+  view.pending = true;
+  updatePracticeCoachActions(view);
+  setPracticeStatus(localOnly ? "Checking your selections…" : "Reviewing against the official mark scheme…", false, view);
+  const request = practiceRequest;
+  const current = () => request === practiceRequest && practiceScopeViews.get(scopeId) === view;
+
+  try {
+    const payload = await questionApi("/api/grade-answer", {
+      questionId: question.id, scopeId, userAnswer, ...(localOnly && { localOnly: true })
+    });
+    acceptCoachQuota(payload, accountId);
+    if (!current() || updateReviewPolicy(view, question, payload)) return;
+    if (payload.status !== "VERIFIED_SOURCE_REFERENCES" || (payload.scopeId && payload.scopeId !== scopeId)) {
+      const error = new Error("An official source could not be verified for this part.");
+      error.payload = payload;
+      throw error;
+    }
+    renderPracticeFeedback(view, payload.grading || payload, payload.citations, payload.gradingMode);
+    markPracticeScopeCompleted(question, part);
+    setPracticeStatus("", false, view);
+  } catch (error) {
+    acceptCoachQuota(error.payload, accountId);
+    if (current() && !updateReviewPolicy(view, question, error.payload)) {
+      const code = error.payload?.code || error.payload?.status;
+      let message = "We couldn't check this answer. Your draft is still here.";
+      if (code === "AI_COACH_QUOTA_EXHAUSTED") {
+        message = "Today's AI Coach allowance is used. Your draft is still here.";
+      } else if (code === "INSTANT_CHECK_UNAVAILABLE") {
+        message = "An instant check couldn't verify this response. Review your entries or view the official answer.";
+      }
+      setPracticeStatus(message, true, view);
+    }
+  } finally {
+    if (current()) {
+      view.pending = false;
+      updatePracticeCoachActions(view);
+    }
+  }
+}
+
+function practiceAnswerValue(view = activePracticeView()) {
+  if (!view) return "";
+  const written = view.manual ? practiceControl(view, "practiceAnswer")?.value || "" : "";
+  const manual = view.completeProgram && written.trim() ? "Complete program\n" + written.trimEnd() : written.trim();
+  const draft = loadPracticeDraft(practiceDraftKey(view.part.scopeId));
+  const fields = [...view.fields.values()].map(field => ({
+    ...field, value: practiceStoredField(field, draft).trim()
   }));
-  const sections = ["line", "blank", "cell"].map(type => {
-    const group = fields.filter(field => field.type === type);
+  const structured = ["choice", "line", "blank", "cell"].map(type => {
+    const group = fields.filter(field => field.type === type &&
+      ((type !== "choice" && !field.compactLabel) || field.value));
     if (!group.some(field => field.value)) return "";
-    return group.map(field => type === "line" ? field.value : `${field.label}: ${field.value}`).join("\n");
-  });
-  return [$("practiceAnswer")?.value.trim() || "", ...sections].filter(Boolean).join("\n\n");
+    return group.map(field => {
+      if (field.inlinePrefix) return `${field.label} ${field.value}`;
+      if (field.type === "line" && !field.printedLabel) return field.value;
+      return field.wordChoice ? `Circled: ${field.label}` : `${field.compactLabel || field.label}: ${field.value}`;
+    }).join("\n");
+  }).filter(Boolean).join("\n\n");
+  const reference = view.completeProgram && manual && structured ? "Reference pseudocode blanks\n" + structured : structured;
+  const binary = ["carry", "result"].map(row => {
+    const values = fields.filter(field => field.binaryDigit === row).map(field => field.value);
+    const first = values.findIndex(Boolean);
+    if (first < 0) return "";
+    return `${row === "carry" ? "Carry bits" : "Binary result"}: ${values.slice(first).map(value => value || "_").join("")}`;
+  }).filter(Boolean).join("\n");
+  return [reference, binary, practiceVisualAnswerText(view, draft), manual].filter(Boolean).join("\n\n");
 }
 
-function renderKeywordFeedback() {
-  const submitted = practiceKeywordValues().map(item => normaliseSearchText(item));
-  const expected = state.activeTemplateKeywords.map((item) => normaliseSearchText(item));
-  const rows = expected.map((keyword, index) => ({
-    expected: state.activeTemplateKeywords[index],
-    submitted: submitted[index] || "",
-    correct: submitted[index] === keyword
-  }));
-  const score = rows.filter((row) => row.correct).length;
-  const feedback = $("practiceFeedback");
-  if (!feedback) return;
-  feedback.hidden = false;
-  feedback.innerHTML = `
-    <div class="practice-score"><span>Keyword score</span><strong>${score}/${expected.length}</strong></div>
-    <div class="practice-mark-list ${score === expected.length ? "awarded" : "missed"}">
-      <strong>Keyword check</strong>
-      <ul>
-        ${rows.map((row, index) => `
-          <li class="${row.correct ? "is-correct" : "is-incorrect"}">
-            <span>${index + 1}. ${escapeHtml(row.expected)}</span>
-            <em>${row.correct ? "Correct" : "Incorrect"}</em>
-          </li>
-        `).join("")}
-      </ul>
-    </div>
-  `;
-  setPracticeStatus(score === expected.length ? "All keywords correct." : "Some keywords need another try.", score !== expected.length);
-}
-
-function setPracticeStatus(message, isError = false) {
-  const status = $("practiceStatus");
+function setPracticeStatus(message, isError = false, view = null) {
+  const status = view ? practiceControl(view, "practiceStatus") : $("practiceViewerStatus");
   if (!status) return;
   status.textContent = message;
   status.classList.toggle("is-error", isError);
 }
 
-function renderPracticeFeedback(grading, citations) {
-  const feedback = $("practiceFeedback");
-  if (!feedback) return;
+function renderPracticeFeedback(view, grading, citations, gradingMode) {
+  const feedback = practiceControl(view, "practiceFeedback");
+  const instant = gradingMode === "local_objective";
   feedback.hidden = false;
   feedback.innerHTML = `
     <div class="practice-score">
-      <span>Score</span>
+      <div>
+        <span>Score</span>
+        <p class="practice-review-mode">${instant ? "Instant objective check · 0 AI quota used" : "AI Coach Review"}</p>
+      </div>
       <strong>${escapeHtml(formatScore(grading.score))}/${escapeHtml(formatScore(grading.maxScore))}</strong>
     </div>
-    ${practiceListMarkup("Awarded points", grading.awardedPoints, "awarded")}
-    ${practiceListMarkup("Missed points", grading.missedPoints, "missed")}
-    ${practiceIssuesMarkup(grading.issues)}
     <div class="practice-feedback-note">
       <strong>Feedback</strong>
       <p>${escapeHtml(grading.feedback || grading.text || "No extra feedback.")}</p>
     </div>
-    ${grading.improvedAnswer ? `<div class="practice-feedback-note"><strong>Improved answer</strong><p>${escapeHtml(grading.improvedAnswer)}</p></div>` : ""}
+    <div class="practice-review-breakdown">
+      ${practiceListMarkup("Awarded points", grading.awardedPoints, "awarded")}
+      ${practiceListMarkup("Missed points", grading.missedPoints, "missed")}
+    </div>
+    ${practiceIssuesMarkup(grading.issues)}
+    ${grading.nextTimeTip ? `<div class="practice-feedback-note practice-coach-tip"><strong>Next-time tip</strong><p>${escapeHtml(grading.nextTimeTip)}</p></div>` : ""}
+    ${grading.improvedAnswer ? `<div class="practice-feedback-note practice-coach-upgrade"><strong>Upgraded answer</strong><p>${escapeHtml(grading.improvedAnswer)}</p></div>` : ""}
+    <button class="practice-preview-link practice-revise" type="button" data-practice-revise>Revise &amp; Re-check</button>
     ${practiceCitationsMarkup(citations)}
   `;
 }
@@ -3610,11 +5530,19 @@ function levenshteinDistance(a, b) {
   return rows[a.length][b.length];
 }
 
-function highlightSearchTerm(text, query) {
-  return searchTokens(query).reduce((output, token) => {
-    const pattern = new RegExp(`(${escapeRegExp(token)})`, "gi");
-    return output.replace(pattern, "<mark>$1</mark>");
-  }, text);
+function highlightSearchTerm(value, query) {
+  const text = String(value ?? "");
+  const tokens = [...new Set(searchTokens(query))];
+  if (!tokens.length) return escapeHtml(text);
+  const words = tokens.map(escapeRegExp).join("|");
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${words})(?![\\p{L}\\p{N}_])`, "giu");
+  let html = "";
+  let end = 0;
+  for (const match of text.matchAll(pattern)) {
+    html += escapeHtml(text.slice(end, match.index)) + `<mark>${escapeHtml(match[0])}</mark>`;
+    end = match.index + match[0].length;
+  }
+  return html + escapeHtml(text.slice(end));
 }
 
 function escapeHtml(value) {
@@ -3624,216 +5552,6 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
-}
-
-function highlightKeywords(text) {
-  const terms = [
-    "binary",
-    "logic circuits",
-    "registers",
-    "base 10",
-    "base 2",
-    "base 16",
-    "hexadecimal",
-    "four binary bits",
-    "overflow",
-    "255",
-    "left shifts",
-    "right shifts",
-    "two's complement",
-    "-128",
-    "+127",
-    "ASCII",
-    "Unicode",
-    "sample rate",
-    "sample resolution",
-    "resolution",
-    "colour depth",
-    "1024",
-    "RLE",
-    "lossless",
-    "lossy",
-    "header",
-    "payload",
-    "trailer",
-    "packet switching",
-    "parity",
-    "checksum",
-    "echo check",
-    "check digit",
-    "ARQ",
-    "public and private keys",
-    "ALU",
-    "CU",
-    "registers",
-    "fetch",
-    "decode",
-    "execute",
-    "RAM",
-    "ROM",
-    "virtual memory",
-    "MAC address",
-    "IP address",
-    "router",
-    "operating system",
-    "interrupts",
-    "compiler",
-    "interpreter",
-    "IDE",
-    "HTTP",
-    "HTTPS",
-    "cookies",
-    "blockchain",
-    "malware",
-    "phishing",
-    "firewalls",
-    "encryption",
-    "sensors",
-    "microprocessor",
-    "actuators",
-    "expert systems",
-    "machine learning",
-    "training data",
-    "knowledge base",
-    "inference engine",
-    "decomposition",
-    "abstraction",
-    "linear search",
-    "bubble sort",
-    "assignment",
-    "validation",
-    "verification",
-    "normal",
-    "abnormal",
-    "boundary",
-    "trace tables",
-    "pseudocode",
-    "arrays",
-    "constants",
-    "operators",
-    "string handling",
-    "local variables",
-    "global variables",
-    "parameters",
-    "maintainability",
-    "primary key",
-    "field names",
-    "range check",
-    "type check",
-    "length check",
-    "presence check",
-    "format check",
-    "lookup check",
-    "ascending",
-    "descending",
-    "forms",
-    "reports",
-    "embedded systems",
-    "opcode",
-    "operand",
-    "ADC",
-    "DAC",
-    "monitoring",
-    "control systems",
-    "utility software",
-    "assembler",
-    "buffer",
-    "SSL",
-    "TLS",
-    "pharming",
-    "social engineering",
-    "proxy servers",
-    "botnets",
-    "DDoS",
-    "malware",
-    "ransomware",
-    "brute-force",
-    "data interception",
-    "bubble sort",
-    "SUM",
-    "COUNT",
-    "SELECT",
-    "FROM",
-    "WHERE",
-    "truth tables",
-    "logic circuits"
-  ].sort((a, b) => b.length - a.length);
-  return terms.reduce((output, term) => {
-    const pattern = new RegExp(`\\b(${escapeRegExp(term)})\\b`, "gi");
-    return output.replace(pattern, "<mark>$1</mark>");
-  }, text);
-}
-
-function revisionSignalBadge(count, syllabusId) {
-  if (!count) return "";
-  const source = syllabusId === advancedSyllabusId ? "Syllabus notes" : "Past-paper summaries";
-  return `<span class="revision-signals" title="Term matches in this paper’s bundled revision sources">${source} · ${count} term matches</span>`;
-}
-
-function revisionSignalSources(syllabusId, paperKey) {
-  return sourceLibrary.filter(source => source.paper === paperKey && (syllabusId === advancedSyllabusId
-    ? source.era === "9618-as"
-    : source.name.endsWith(" pattern")));
-}
-
-function revisionSignalsForSection(section, sources) {
-  const terms = revisionSignalTerms(`${section.title} ${section.items.join(" ")}`);
-  return sources.reduce((total, source) =>
-    total + terms.reduce((sum, term) => sum + countTermHits(source.text, term), 0), 0);
-}
-
-function revisionSignalTerms(text) {
-  const phrases = [
-    "binary",
-    "hexadecimal",
-    "overflow",
-    "logical shift",
-    "two's complement",
-    "ascii",
-    "unicode",
-    "sample rate",
-    "sample resolution",
-    "colour depth",
-    "file size",
-    "compression",
-    "lossless",
-    "lossy",
-    "packet",
-    "encryption",
-    "cpu",
-    "fetch decode execute",
-    "ram",
-    "rom",
-    "router",
-    "operating system",
-    "compiler",
-    "interpreter",
-    "ide",
-    "cookie",
-    "cyber security",
-    "algorithm",
-    "trace table",
-    "validation",
-    "test data",
-    "array",
-    "file handling",
-    "database",
-    "sql",
-    "logic gate",
-    "truth table"
-  ];
-  const lower = text.toLowerCase();
-  const words = lower.match(/\b[a-z][a-z'-]{4,}\b/g) || [];
-  const selectedWords = [...new Set(words.filter((word) => !["explain", "describe", "understand", "compare", "suitable", "given", "using", "including"].includes(word)))];
-  return [...new Set([...phrases.filter((phrase) => lower.includes(phrase)), ...selectedWords.slice(0, 18)])];
-}
-
-function countTermHits(text, term) {
-  const pattern = term.includes(" ")
-    ? escapeRegExp(term).replaceAll("\\ ", "\\s+")
-    : `\\b${escapeRegExp(term)}\\b`;
-  const matches = text.toLowerCase().match(new RegExp(pattern, "g"));
-  return matches ? matches.length : 0;
 }
 
 function archiveFilterFor(syllabusId) {
@@ -3879,7 +5597,7 @@ function pastPaperCatalogMarkup(paperPrefix = "", syllabusId = defaultSyllabusId
     <details class="older-catalog${fullAccess ? "" : " is-locked"}">
       <summary>Older papers (${older.length} sessions)${fullAccess ? "" : archiveLockLabel()}</summary>
       ${fullAccess ? `<div class="older-catalog-list">${older.map(session => catalogSessionMarkup(session, paperPrefix)).join("")}</div>`
-        : '<p class="archive-lock-note">Older papers require lifetime access.</p>'}
+        : `<div class="archive-lock-note">${accessPlansButton("Unlock older papers")}</div>`}
     </details>` : "";
 
   return `
@@ -3891,7 +5609,7 @@ function pastPaperCatalogMarkup(paperPrefix = "", syllabusId = defaultSyllabusId
 }
 
 function archiveLockLabel() {
-  return '<span class="archive-lock-label">Lifetime access</span>';
+  return '<span class="archive-lock-label">Locked</span>';
 }
 
 function catalogSessionId(subjectCode, sessionKey) {
@@ -3910,7 +5628,7 @@ function catalogSessionMarkup(session, paperPrefix = "", locked = false) {
     { title: "Pre-release material", type: "pm", components: session.legacy ? paperTwo : [] }
   ];
   const id = catalogSessionId(session.subjectCode || "0478", session.code + String(session.year).slice(-2));
-  const sections = locked ? '<p class="archive-lock-note">This session requires lifetime access.</p>'
+  const sections = locked ? `<div class="archive-lock-note">${accessPlansButton("Unlock this session")}</div>`
     : groups.filter(group => group.components.length).map(({ title, type, components }) => `
       <div class="catalog-group">
         <span class="catalog-title">${title}</span>

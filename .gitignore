@@ -40,4 +40,10 @@ output/phase2-v1*/
 generated/production-rag-index/
 generated/phase-b-overlay/
 generated/.phase-b-overlay-stage-*/
+generated/special-question-overlay/
+generated/.special-question-overlay-stage-*/
 output/phase3-verification/
+
+__pycache__/
+*.pyc
+data/.Rapp.history

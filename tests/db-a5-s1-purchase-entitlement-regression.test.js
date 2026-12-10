@@ -5,6 +5,7 @@ const {
 
 process.env.NODE_ENV = "test";
 process.env.BILLING_PROVIDER_ENABLED = "false";
+process.env.PAPERLENS_PUBLIC_BETA_MODE = "false";
 process.env.SESSION_SECRET = "db-a5-s1-rehearsal-session-secret";
 
 requireEphemeralDatabaseTarget();

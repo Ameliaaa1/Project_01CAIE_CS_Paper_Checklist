@@ -46,5 +46,6 @@ assert.deepEqual(includeFiles.slice(1, -1).split(",").sort(), [
   "generated/phase-b-overlay/question-sections.json",
   "generated/production-question-index.json",
   "generated/production-rag-index/**",
+  "generated/special-question-overlay/**",
   "public/assets/paperlens-data.js"
 ], "explicitly package each runtime asset removed from automatic tracing");

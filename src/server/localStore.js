@@ -16,14 +16,19 @@ function ensureUserDatabase() {
   }
 }
 
-function readUsersDb() {
-  ensureUserDatabase();
+function readUsersDbIfExists() {
+  if (!fs.existsSync(usersDbPath)) return null;
   try {
     const db = JSON.parse(fs.readFileSync(usersDbPath, "utf8"));
     return { users: Array.isArray(db.users) ? db.users : [] };
   } catch {
     return { users: [] };
   }
+}
+
+function readUsersDb() {
+  ensureUserDatabase();
+  return readUsersDbIfExists() || { users: [] };
 }
 
 function writeUsersDb(db) {
@@ -39,6 +44,7 @@ function resetMemoryStore() {
 module.exports = {
   memory,
   readUsersDb,
+  readUsersDbIfExists,
   writeUsersDb,
   resetMemoryStore
 };

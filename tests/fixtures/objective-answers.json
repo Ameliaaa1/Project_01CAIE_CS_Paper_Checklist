@@ -1,0 +1,2129 @@
+[
+  {
+    "goal": "0478-W19-QP-11-Q1-A",
+    "control": {
+      "type": "matchingResponse",
+      "scope": "leaf",
+      "leafId": "0478-W19-QP-11-Q1-A",
+      "page": 2,
+      "areaId": "0478-W19-QP-11-Q1-A::visual-response-1",
+      "bbox": {
+        "xMin": 108.575,
+        "yMin": 179.23,
+        "xMax": 486.701,
+        "yMax": 456.017
+      },
+      "sides": [
+        {
+          "heading": "Printer",
+          "options": [
+            {
+              "id": "p2:left:108.575:228.695",
+              "text": "Inkjet printer",
+              "bbox": {
+                "xMin": 108.575,
+                "yMin": 228.695,
+                "xMax": 198.984,
+                "yMax": 268.08
+              },
+              "code": false
+            },
+            {
+              "id": "p2:left:108.575:367.309",
+              "text": "Laser printer",
+              "bbox": {
+                "xMin": 108.575,
+                "yMin": 367.309,
+                "xMax": 198.984,
+                "yMax": 406.694
+              },
+              "code": false
+            }
+          ]
+        },
+        {
+          "heading": "Statement",
+          "options": [
+            {
+              "id": "p2:right:331.095:179.23",
+              "text": "Can print in colour",
+              "bbox": {
+                "xMin": 331.095,
+                "yMin": 179.23,
+                "xMax": 486.701,
+                "yMax": 218.615
+              },
+              "code": false
+            },
+            {
+              "id": "p2:right:331.095:258.317",
+              "text": "Uses a charged drum to\ncreate the printed item",
+              "bbox": {
+                "xMin": 331.095,
+                "yMin": 258.317,
+                "xMax": 486.701,
+                "yMax": 297.702
+              },
+              "code": false
+            },
+            {
+              "id": "p2:right:331.095:337.545",
+              "text": "Uses powdered toner",
+              "bbox": {
+                "xMin": 331.095,
+                "yMin": 337.545,
+                "xMax": 486.701,
+                "yMax": 376.93
+              },
+              "code": false
+            },
+            {
+              "id": "p2:right:331.095:416.632",
+              "text": "Creates output line by line\nusing a print head",
+              "bbox": {
+                "xMin": 331.095,
+                "yMin": 416.632,
+                "xMax": 486.701,
+                "yMax": 456.017
+              },
+              "code": false
+            }
+          ]
+        }
+      ],
+      "limitSide": "left",
+      "limit": null
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-W19-QP-11-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2019-Oct-Nov/0478_w19_qp_11.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2019-Oct-Nov/0478_w19_qp_11.pdf",
+        "pages": [
+          2
+        ],
+        "pageStart": 2,
+        "pageEnd": 2,
+        "fileHash": "179903ae676fcbd04eb9a83bea0e6aae950705089fc533646a2afd2ccdca3a19"
+      },
+      "markScheme": {
+        "paperId": "0478-W19-QP-11-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2019-Oct-Nov/0478_w19_ms_11.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2019-Oct-Nov/0478_w19_ms_11.pdf",
+        "pages": [
+          4
+        ],
+        "pageStart": 4,
+        "pageEnd": 4,
+        "fileHash": "57195da491490883ae0619090328a7438363a8dee8645faca063a286ec36cc46"
+      }
+    },
+    "source": {
+      "id": "MS:0478_w_19_11:4:MS_GRID:1:74.280",
+      "paperId": "0478-W19-QP-11-MS",
+      "fileHash": "57195da491490883ae0619090328a7438363a8dee8645faca063a286ec36cc46",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2019-Oct-Nov/0478_w19_ms_11.pdf",
+      "pages": [
+        4
+      ],
+      "scopeId": "0478-W19-QP-11-Q1-A",
+      "text": "Printer Statement\nCan print in colour\nInkjet printer\nUses a charged drum to\ncreate the printed item\nLaser printer Uses powdered toner\nCreates output line by line\nusing a print head\nOne mark for correct lines from inkjet\nOne mark for correct lines from laser"
+    },
+    "entry": {
+      "id": "0478_w_19_11:4:MS_GRID:1:74.280",
+      "parts": [
+        {
+          "page": 4,
+          "answerBbox": [
+            126.291,
+            74.28,
+            729.531,
+            356.22
+          ]
+        }
+      ]
+    },
+    "marks": 2,
+    "questionId": "0478-W19-QP-11-Q1"
+  },
+  {
+    "goal": "0478-M20-QP-12-Q1-A",
+    "control": {
+      "type": "matchingResponse",
+      "scope": "leaf",
+      "leafId": "0478-M20-QP-12-Q1-A",
+      "page": 2,
+      "areaId": "0478-M20-QP-12-Q1-A::visual-response-1",
+      "bbox": {
+        "xMin": 94.961,
+        "yMin": 153.3,
+        "xMax": 512.569,
+        "yMax": 356.877
+      },
+      "sides": [
+        {
+          "heading": "Component",
+          "options": [
+            {
+              "id": "p2:left:94.961:153.3",
+              "text": "Control Bus",
+              "bbox": {
+                "xMin": 94.961,
+                "yMin": 153.3,
+                "xMax": 230.672,
+                "yMax": 187.064
+              },
+              "code": false
+            },
+            {
+              "id": "p2:left:94.961:201.238",
+              "text": "Program Counter (PC)",
+              "bbox": {
+                "xMin": 94.961,
+                "yMin": 201.238,
+                "xMax": 230.672,
+                "yMax": 248.002
+              },
+              "code": false
+            },
+            {
+              "id": "p2:left:94.961:262.175",
+              "text": "Memory Data Register\n(MDR)",
+              "bbox": {
+                "xMin": 94.961,
+                "yMin": 262.175,
+                "xMax": 230.672,
+                "yMax": 295.939
+              },
+              "code": false
+            },
+            {
+              "id": "p2:left:94.961:310.112",
+              "text": "Accumulator (ACC)",
+              "bbox": {
+                "xMin": 94.961,
+                "yMin": 310.112,
+                "xMax": 230.672,
+                "yMax": 356.877
+              },
+              "code": false
+            }
+          ]
+        },
+        {
+          "heading": "Description",
+          "options": [
+            {
+              "id": "p2:right:315.411:153.3",
+              "text": "Increments to point to the address of\nthe next instruction to be fetched",
+              "bbox": {
+                "xMin": 315.411,
+                "yMin": 153.3,
+                "xMax": 512.569,
+                "yMax": 187.064
+              },
+              "code": false
+            },
+            {
+              "id": "p2:right:315.411:201.238",
+              "text": "Holds the result of a calculation. It is\nlocated within the Arithmetic Logic\nUnit (ALU)",
+              "bbox": {
+                "xMin": 315.411,
+                "yMin": 201.238,
+                "xMax": 512.569,
+                "yMax": 248.002
+              },
+              "code": false
+            },
+            {
+              "id": "p2:right:315.411:262.175",
+              "text": "Carries signals to synchronise the\nfetch-execute cycle",
+              "bbox": {
+                "xMin": 315.411,
+                "yMin": 262.175,
+                "xMax": 512.569,
+                "yMax": 295.939
+              },
+              "code": false
+            },
+            {
+              "id": "p2:right:315.411:310.112",
+              "text": "Temporary storage between the\nCentral Processing Unit (CPU) and\nprimary memory",
+              "bbox": {
+                "xMin": 315.411,
+                "yMin": 310.112,
+                "xMax": 512.569,
+                "yMax": 356.877
+              },
+              "code": false
+            }
+          ]
+        }
+      ],
+      "limitSide": "left",
+      "limit": 1
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-M20-QP-12-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2020-March/0478_m20_qp_12.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2020-March/0478_m20_qp_12.pdf",
+        "pages": [
+          2
+        ],
+        "pageStart": 2,
+        "pageEnd": 2,
+        "fileHash": "d328fe47b0539ca746548512107d3ba72401231186f1020eafa7147bd2552726"
+      },
+      "markScheme": {
+        "paperId": "0478-M20-QP-12-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2020-March/0478_m20_ms_12.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2020-March/0478_m20_ms_12.pdf",
+        "pages": [
+          4
+        ],
+        "pageStart": 4,
+        "pageEnd": 4,
+        "fileHash": "e47d1ec17d98e5a3b4a01977df5d92b68b877b79c6bffd563a3e739299b126cd"
+      }
+    },
+    "source": {
+      "id": "MS:0478_m_20_12:4:MS_GRID:1:74.280",
+      "paperId": "0478-M20-QP-12-MS",
+      "fileHash": "e47d1ec17d98e5a3b4a01977df5d92b68b877b79c6bffd563a3e739299b126cd",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2020-March/0478_m20_ms_12.pdf",
+      "pages": [
+        4
+      ],
+      "scopeId": "0478-M20-QP-12-Q1-A",
+      "text": "Component Description\nIncrements to point to the address\nControl Bus of the next instruction to be\nfetched\nHolds the result of a calculation. It\nProgram Counter (PC) is located within the Arithmetic\nLogic Unit (ALU)\nMemory Data Register Carries signals to synchronise the\n(MDR) fetch-execute cycle\nTemporary storage between the\nAccumulator (ACC) Central Processing (CPU) and\nprimary memory\n1 mark for 1 correct line\n2 marks for 2 correct lines\n3 marks for 3/4 correct lines"
+    },
+    "entry": {
+      "id": "0478_m_20_12:4:MS_GRID:1:74.280",
+      "parts": [
+        {
+          "page": 4,
+          "answerBbox": [
+            116.271,
+            74.28,
+            739.85,
+            420.84
+          ]
+        }
+      ]
+    },
+    "marks": 3,
+    "questionId": "0478-M20-QP-12-Q1"
+  },
+  {
+    "goal": "0478-W20-QP-13-Q5-A",
+    "control": {
+      "type": "choiceGroup",
+      "scope": "leaf",
+      "leafId": "0478-W20-QP-13-Q5-A",
+      "page": 4,
+      "areaId": "0478-W20-QP-13-Q5-A::pdf-choice:4:94.97:175.11",
+      "bbox": {
+        "xMin": 94.97,
+        "yMin": 175.11,
+        "xMax": 182.48,
+        "yMax": 236.49
+      },
+      "selectionLimit": 1,
+      "layout": "list",
+      "boxSide": "right",
+      "options": [
+        {
+          "optionId": "p4:drawing3:160.1:175.11",
+          "text": "Parallel",
+          "bbox": {
+            "xMin": 160.1,
+            "yMin": 175.11,
+            "xMax": 182.48,
+            "yMax": 197.49
+          },
+          "sourceSpanIds": [
+            "4:5:2:0:0"
+          ],
+          "runs": [
+            {
+              "text": "Parallel"
+            }
+          ]
+        },
+        {
+          "optionId": "p4:drawing5:160.1:214.11",
+          "text": "Serial",
+          "bbox": {
+            "xMin": 160.1,
+            "yMin": 214.11,
+            "xMax": 182.48,
+            "yMax": 236.49
+          },
+          "sourceSpanIds": [
+            "4:6:2:0:0"
+          ],
+          "runs": [
+            {
+              "text": "Serial"
+            }
+          ]
+        }
+      ]
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-W20-QP-13-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2020-Oct-Nov/0478_w20_qp_13.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2020-Oct-Nov/0478_w20_qp_13.pdf",
+        "pages": [
+          4
+        ],
+        "pageStart": 4,
+        "pageEnd": 4,
+        "fileHash": "8a1c4127cd80c901eb2a8f404cdfb77ea009476c5feb547e388b7686334575ea"
+      },
+      "markScheme": {
+        "paperId": "0478-W20-QP-13-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2020-Oct-Nov/0478_w20_ms_13.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2020-Oct-Nov/0478_w20_ms_13.pdf",
+        "pages": [
+          6,
+          7
+        ],
+        "pageStart": 6,
+        "pageEnd": 7,
+        "fileHash": "be6f72a5688f592cacfa1bbd106b5da8585ec96f33f40fed558811d689dbfc15"
+      }
+    },
+    "source": {
+      "id": "MS:0478_w_20_13:6:MS_GRID:2:213.420",
+      "paperId": "0478-W20-QP-13-MS",
+      "fileHash": "be6f72a5688f592cacfa1bbd106b5da8585ec96f33f40fed558811d689dbfc15",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2020-Oct-Nov/0478_w20_ms_13.pdf",
+      "pages": [
+        6
+      ],
+      "scopeId": "0478-W20-QP-13-Q5-A",
+      "text": "One mark for correct tick, two marks for description\n− Serial\n− Bits sent one at a time\n− Single wire\nIf parallel given, no mark for parallel, but follow through for correct description of parallel:\n− Multiple bits sent at a time\n− Multiple wires"
+    },
+    "entry": {
+      "id": "0478_w_20_13:6:MS_GRID:2:213.420",
+      "parts": [
+        {
+          "page": 6,
+          "answerBbox": [
+            122.135,
+            213.42,
+            733.955,
+            368.04
+          ]
+        }
+      ]
+    },
+    "marks": 3,
+    "questionId": "0478-W20-QP-13-Q5"
+  },
+  {
+    "goal": "0478-M21-QP-12-Q2-B",
+    "control": {
+      "type": "matchingResponse",
+      "scope": "leaf",
+      "leafId": "0478-M21-QP-12-Q2-B",
+      "page": 4,
+      "areaId": "0478-M21-QP-12-Q2-B::visual-response-1",
+      "bbox": {
+        "xMin": 94.961,
+        "yMin": 424.316,
+        "xMax": 546.445,
+        "yMax": 592.955
+      },
+      "sides": [
+        {
+          "heading": "Term",
+          "options": [
+            {
+              "id": "p4:left:94.961:424.316",
+              "text": "IP address",
+              "bbox": {
+                "xMin": 94.961,
+                "yMin": 424.316,
+                "xMax": 220.461,
+                "yMax": 471.08
+              },
+              "code": false
+            },
+            {
+              "id": "p4:left:94.961:485.253",
+              "text": "MAC address",
+              "bbox": {
+                "xMin": 94.961,
+                "yMin": 485.253,
+                "xMax": 220.461,
+                "yMax": 532.017
+              },
+              "code": false
+            },
+            {
+              "id": "p4:left:94.961:546.19",
+              "text": "URL",
+              "bbox": {
+                "xMin": 94.961,
+                "yMin": 546.19,
+                "xMax": 220.461,
+                "yMax": 592.955
+              },
+              "code": false
+            }
+          ]
+        },
+        {
+          "heading": "Example",
+          "options": [
+            {
+              "id": "p4:right:344.885:424.316",
+              "text": "192.168.0.255",
+              "bbox": {
+                "xMin": 344.885,
+                "yMin": 424.316,
+                "xMax": 546.445,
+                "yMax": 471.08
+              },
+              "code": false
+            },
+            {
+              "id": "p4:right:344.885:485.253",
+              "text": "https://www.cambridgeinternational.org",
+              "bbox": {
+                "xMin": 344.885,
+                "yMin": 485.253,
+                "xMax": 546.445,
+                "yMax": 532.017
+              },
+              "code": false
+            },
+            {
+              "id": "p4:right:344.885:546.19",
+              "text": "00:15:E9:2B:99:3C",
+              "bbox": {
+                "xMin": 344.885,
+                "yMin": 546.19,
+                "xMax": 546.445,
+                "yMax": 592.955
+              },
+              "code": false
+            }
+          ]
+        }
+      ],
+      "limitSide": "left",
+      "limit": 1
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-M21-QP-12-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2021-March/0478_m21_qp_12.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2021-March/0478_m21_qp_12.pdf",
+        "pages": [
+          4,
+          5
+        ],
+        "pageStart": 4,
+        "pageEnd": 5,
+        "fileHash": "7d752c8080dbc8ceaff095804a4b1c7684d06d8b329c506326681e809cdd1d4c"
+      },
+      "markScheme": {
+        "paperId": "0478-M21-QP-12-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2021-March/0478_m21_ms_12.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2021-March/0478_m21_ms_12.pdf",
+        "pages": [
+          3,
+          4
+        ],
+        "pageStart": 3,
+        "pageEnd": 4,
+        "fileHash": "4c1949e7d7f83955e568ddbec61960a1b2c9497c9bf9e3fbbf8d6c8c3d72ad5d"
+      }
+    },
+    "source": {
+      "id": "MS:0478_m_21_12:4:MS_GRID:1:87.060",
+      "paperId": "0478-M21-QP-12-MS",
+      "fileHash": "4c1949e7d7f83955e568ddbec61960a1b2c9497c9bf9e3fbbf8d6c8c3d72ad5d",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2021-March/0478_m21_ms_12.pdf",
+      "pages": [
+        4
+      ],
+      "scopeId": "0478-M21-QP-12-Q2-B",
+      "text": "1 mark for 1 line, 2 marks for 3 lines\nTerm Details\nIP address  192.168.0.255\nMAC address  https://www.cambridgeinternational.org\nURL 00:15:E9:2B:99:3C"
+    },
+    "entry": {
+      "id": "0478_m_21_12:4:MS_GRID:1:87.060",
+      "parts": [
+        {
+          "page": 4,
+          "answerBbox": [
+            107.16,
+            87.06,
+            504,
+            278.94
+          ]
+        }
+      ]
+    },
+    "marks": 2,
+    "questionId": "0478-M21-QP-12-Q2"
+  },
+  {
+    "goal": "0478-S23-QP-11-Q1-D",
+    "control": {
+      "type": "arithmetic",
+      "nodeId": "0478-S23-QP-11-Q1-D::ARITHMETIC_WORKING::3",
+      "canonicalOwnerId": "0478-S23-QP-11-Q1-D",
+      "page": 3,
+      "bbox": {
+        "xMin": 154.4883575439453,
+        "yMin": 462.41571044921875,
+        "xMax": 268.05352783203125,
+        "yMax": 582.1984252929688
+      },
+      "scope": "leaf",
+      "leafId": "0478-S23-QP-11-Q1-D",
+      "binaryWorksheet": {
+        "operands": [
+          "00110011",
+          "01100001"
+        ],
+        "operator": "+",
+        "columns": 8,
+        "carryColumns": 9,
+        "resultColumns": 9,
+        "responseAreaId": "0478-S23-QP-11-Q1-D::binary-arithmetic",
+        "sourceRuleId": "3:drawing:25"
+      }
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-S23-QP-11-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2023-May-June/0478_s23_qp_11.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2023-May-June/0478_s23_qp_11.pdf",
+        "pages": [
+          2,
+          3
+        ],
+        "pageStart": 2,
+        "pageEnd": 3,
+        "fileHash": "288a778b0941574c0114a96f4c35d43522474a5ba05a94fc16ad9b32b5536bd9"
+      },
+      "markScheme": {
+        "paperId": "0478-S23-QP-11-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2023-May-June/0478_s23_ms_11.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2023-May-June/0478_s23_ms_11.pdf",
+        "pages": [
+          4
+        ],
+        "pageStart": 4,
+        "pageEnd": 4,
+        "fileHash": "4e527504fc62fc232808af94670bfac713c9fc90f1beaa7dc6a38ffd830e9ee3"
+      }
+    },
+    "source": {
+      "id": "MS:0478_s_23_11:4:MS_GRID:1:239.880",
+      "paperId": "0478-S23-QP-11-MS",
+      "fileHash": "4e527504fc62fc232808af94670bfac713c9fc90f1beaa7dc6a38ffd830e9ee3",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2023-May-June/0478_s23_ms_11.pdf",
+      "pages": [
+        4
+      ],
+      "scopeId": "0478-S23-QP-11-Q1-D",
+      "text": "One marks per each correct nibble\nOne mark for correct working in binary (showing 4 correct carries)\n1  1                1 1\n0  0  1  1  0  0  1  1\n0  1  1  0  0  0  0  1\n10 0 1    0 1 0 0"
+    },
+    "entry": {
+      "id": "0478_s_23_11:4:MS_GRID:1:239.880",
+      "parts": [
+        {
+          "page": 4,
+          "answerBbox": [
+            121.371,
+            239.88,
+            734.271,
+            352.86
+          ]
+        }
+      ]
+    },
+    "marks": 3,
+    "questionId": "0478-S23-QP-11-Q1"
+  },
+  {
+    "goal": "0478-S23-QP-11-Q3-A",
+    "control": {
+      "type": "choiceGroup",
+      "scope": "leaf",
+      "leafId": "0478-S23-QP-11-Q3-A",
+      "page": 5,
+      "areaId": "0478-S23-QP-11-Q3-A::choice-area-1",
+      "bbox": {
+        "xMin": 94.95,
+        "yMin": 126.2,
+        "xMax": 545.66,
+        "yMax": 219.2
+      },
+      "selectionLimit": 3,
+      "selectionPresentation": "circle",
+      "layout": "wordRows",
+      "boxSide": "left",
+      "options": [
+        {
+          "optionId": "p5:word0:0",
+          "text": "central processing unit (CPU)",
+          "bbox": {
+            "xMin": 146.77,
+            "yMin": 126.2,
+            "xMax": 290.42,
+            "yMax": 141.21
+          },
+          "row": 0,
+          "column": 0,
+          "sourceSpanIds": [
+            "5:3:2:0:0",
+            "5:3:2:0:1",
+            "5:3:2:0:2",
+            "5:3:2:0:3"
+          ]
+        },
+        {
+          "optionId": "p5:word0:1",
+          "text": "compact disk (CD)",
+          "bbox": {
+            "xMin": 361.37,
+            "yMin": 126.2,
+            "xMax": 451.82,
+            "yMax": 141.21
+          },
+          "row": 0,
+          "column": 1,
+          "sourceSpanIds": [
+            "5:3:3:0:0",
+            "5:3:3:0:1",
+            "5:3:3:0:2"
+          ]
+        },
+        {
+          "optionId": "p5:word1:0",
+          "text": "hard disk drive (HDD)",
+          "bbox": {
+            "xMin": 94.95,
+            "yMin": 165.19,
+            "xMax": 199.76,
+            "yMax": 180.21
+          },
+          "row": 1,
+          "column": 0,
+          "sourceSpanIds": [
+            "5:4:2:0:0",
+            "5:4:2:0:1",
+            "5:4:2:0:2",
+            "5:4:2:0:3"
+          ]
+        },
+        {
+          "optionId": "p5:word1:1",
+          "text": "random access memory (RAM)",
+          "bbox": {
+            "xMin": 235.51,
+            "yMin": 165.19,
+            "xMax": 386.76,
+            "yMax": 180.21
+          },
+          "row": 1,
+          "column": 1,
+          "sourceSpanIds": [
+            "5:4:2:0:4",
+            "5:4:2:0:5",
+            "5:4:2:0:6",
+            "5:4:2:0:7"
+          ]
+        },
+        {
+          "optionId": "p5:word1:2",
+          "text": "read only memory (ROM)",
+          "bbox": {
+            "xMin": 422.52,
+            "yMin": 165.19,
+            "xMax": 545.66,
+            "yMax": 180.21
+          },
+          "row": 1,
+          "column": 2,
+          "sourceSpanIds": [
+            "5:4:2:0:8",
+            "5:4:2:0:9",
+            "5:4:2:0:10",
+            "5:4:2:0:11"
+          ]
+        },
+        {
+          "optionId": "p5:word2:0",
+          "text": "register",
+          "bbox": {
+            "xMin": 174.26,
+            "yMin": 204.19,
+            "xMax": 210.93,
+            "yMax": 219.2
+          },
+          "row": 2,
+          "column": 0,
+          "sourceSpanIds": [
+            "5:5:2:0:0"
+          ]
+        },
+        {
+          "optionId": "p5:word2:1",
+          "text": "sensor",
+          "bbox": {
+            "xMin": 294.09,
+            "yMin": 204.19,
+            "xMax": 327.1,
+            "yMax": 219.2
+          },
+          "row": 2,
+          "column": 1,
+          "sourceSpanIds": [
+            "5:5:3:0:0"
+          ]
+        },
+        {
+          "optionId": "p5:word2:2",
+          "text": "solid‑state drive (SSD)",
+          "bbox": {
+            "xMin": 398.58,
+            "yMin": 204.19,
+            "xMax": 508.6,
+            "yMax": 219.2
+          },
+          "row": 2,
+          "column": 2,
+          "sourceSpanIds": [
+            "5:5:4:0:0",
+            "5:5:4:0:1",
+            "5:5:4:0:2"
+          ]
+        }
+      ]
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-S23-QP-11-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2023-May-June/0478_s23_qp_11.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2023-May-June/0478_s23_qp_11.pdf",
+        "pages": [
+          5
+        ],
+        "pageStart": 5,
+        "pageEnd": 5,
+        "fileHash": "288a778b0941574c0114a96f4c35d43522474a5ba05a94fc16ad9b32b5536bd9"
+      },
+      "markScheme": {
+        "paperId": "0478-S23-QP-11-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2023-May-June/0478_s23_ms_11.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2023-May-June/0478_s23_ms_11.pdf",
+        "pages": [
+          5
+        ],
+        "pageStart": 5,
+        "pageEnd": 5,
+        "fileHash": "4e527504fc62fc232808af94670bfac713c9fc90f1beaa7dc6a38ffd830e9ee3"
+      }
+    },
+    "source": {
+      "id": "MS:0478_s_23_11:5:MS_GRID:2:381.960",
+      "paperId": "0478-S23-QP-11-MS",
+      "fileHash": "4e527504fc62fc232808af94670bfac713c9fc90f1beaa7dc6a38ffd830e9ee3",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2023-May-June/0478_s23_ms_11.pdf",
+      "pages": [
+        5
+      ],
+      "scopeId": "0478-S23-QP-11-Q3-A",
+      "text": "One mark for each correctly circled storage device:\n• Compact disk (CD)\n• Solid-state drive (SSD)\n• Hard disk drive (HDD)"
+    },
+    "entry": {
+      "id": "0478_s_23_11:5:MS_GRID:2:381.960",
+      "parts": [
+        {
+          "page": 5,
+          "answerBbox": [
+            121.399,
+            381.96,
+            734.299,
+            446.58
+          ]
+        }
+      ]
+    },
+    "marks": 3,
+    "questionId": "0478-S23-QP-11-Q3"
+  },
+  {
+    "goal": "0478-S24-QP-23-Q1",
+    "control": {
+      "type": "choiceGroup",
+      "scope": "leaf",
+      "leafId": "0478-S24-QP-23-Q1",
+      "page": 2,
+      "areaId": "0478-S24-QP-23-Q1::pdf-choice:2:72.29:127.46",
+      "bbox": {
+        "xMin": 72.29,
+        "yMin": 127.46,
+        "xMax": 298.91,
+        "yMax": 236.84
+      },
+      "selectionLimit": 1,
+      "layout": "list",
+      "boxSide": "right",
+      "options": [
+        {
+          "optionId": "p2:drawing3:276.53:127.46",
+          "text": "A represents a subroutine.",
+          "bbox": {
+            "xMin": 276.53,
+            "yMin": 127.46,
+            "xMax": 298.91,
+            "yMax": 149.84
+          },
+          "sourceSpanIds": [
+            "2:3:1:0:0",
+            "2:3:2:0:0",
+            "2:3:2:0:1"
+          ],
+          "runs": [
+            {
+              "text": "A",
+              "bold": true
+            },
+            {
+              "text": " represents a subroutine."
+            }
+          ]
+        },
+        {
+          "optionId": "p2:drawing5:276.53:156.46",
+          "text": "B represents a decision.",
+          "bbox": {
+            "xMin": 276.53,
+            "yMin": 156.46,
+            "xMax": 298.91,
+            "yMax": 178.84
+          },
+          "sourceSpanIds": [
+            "2:4:1:0:0",
+            "2:4:2:0:0",
+            "2:4:2:0:1",
+            "2:4:2:0:2"
+          ],
+          "runs": [
+            {
+              "text": "B",
+              "bold": true
+            },
+            {
+              "text": " represents a decision."
+            }
+          ]
+        },
+        {
+          "optionId": "p2:drawing7:276.53:185.46",
+          "text": "C represents an input/output.",
+          "bbox": {
+            "xMin": 276.53,
+            "yMin": 185.46,
+            "xMax": 298.91,
+            "yMax": 207.84
+          },
+          "sourceSpanIds": [
+            "2:5:1:0:0",
+            "2:5:2:0:0",
+            "2:5:2:0:1"
+          ],
+          "runs": [
+            {
+              "text": "C",
+              "bold": true
+            },
+            {
+              "text": " represents an input/output."
+            }
+          ]
+        },
+        {
+          "optionId": "p2:drawing9:276.53:214.46",
+          "text": "D represents a terminator.",
+          "bbox": {
+            "xMin": 276.53,
+            "yMin": 214.46,
+            "xMax": 298.91,
+            "yMax": 236.84
+          },
+          "sourceSpanIds": [
+            "2:6:1:0:0",
+            "2:6:2:0:0",
+            "2:6:2:0:1"
+          ],
+          "runs": [
+            {
+              "text": "D",
+              "bold": true
+            },
+            {
+              "text": " represents a terminator."
+            }
+          ]
+        }
+      ]
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-S24-QP-23-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2024-May-June/0478_s24_qp_23.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2024-May-June/0478_s24_qp_23.pdf",
+        "pages": [
+          2
+        ],
+        "pageStart": 2,
+        "pageEnd": 2,
+        "fileHash": "27c49939ea66a1a6163b754a75873147521e8ca4caf2fba14817820b06a94877"
+      },
+      "markScheme": {
+        "paperId": "0478-S24-QP-23-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2024-May-June/0478_s24_ms_23.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2024-May-June/0478_s24_ms_23.pdf",
+        "pages": [
+          4
+        ],
+        "pageStart": 4,
+        "pageEnd": 4,
+        "fileHash": "450093b5bc7ec98ad9bc1a430dedebf1665290ff5f59add2eaff9098c82a810e"
+      }
+    },
+    "source": {
+      "id": "MS:0478_s_24_23:4:MS_GRID:1:74.280",
+      "paperId": "0478-S24-QP-23-MS",
+      "fileHash": "450093b5bc7ec98ad9bc1a430dedebf1665290ff5f59add2eaff9098c82a810e",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2024-May-June/0478_s24_ms_23.pdf",
+      "pages": [
+        4
+      ],
+      "scopeId": "0478-S24-QP-23-Q1",
+      "text": "A"
+    },
+    "entry": {
+      "id": "0478_s_24_23:4:MS_GRID:1:74.280",
+      "parts": [
+        {
+          "page": 4,
+          "answerBbox": [
+            122.204,
+            74.28,
+            734.504,
+            98.76
+          ]
+        }
+      ]
+    },
+    "marks": 1,
+    "questionId": "0478-S24-QP-23-Q1"
+  },
+  {
+    "goal": "0478-W24-QP-13-Q1-D",
+    "control": {
+      "type": "arithmetic",
+      "nodeId": "0478-W24-QP-13-Q1-D::ARITHMETIC_WORKING::3",
+      "canonicalOwnerId": "0478-W24-QP-13-Q1-D",
+      "page": 3,
+      "bbox": {
+        "xMin": 132.64410400390625,
+        "yMin": 386.4236755371094,
+        "xMax": 236.16006469726562,
+        "yMax": 480.8236999511719
+      },
+      "scope": "leaf",
+      "leafId": "0478-W24-QP-13-Q1-D",
+      "binaryWorksheet": {
+        "operands": [
+          "11100011",
+          "11001100"
+        ],
+        "operator": "+",
+        "columns": 8,
+        "carryColumns": 9,
+        "resultColumns": 9,
+        "responseAreaId": "0478-W24-QP-13-Q1-D::binary-arithmetic",
+        "sourceRuleId": "3:drawing:0"
+      }
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-W24-QP-13-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2024-Oct-Nov/0478_w24_qp_13.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2024-Oct-Nov/0478_w24_qp_13.pdf",
+        "pages": [
+          2,
+          3
+        ],
+        "pageStart": 2,
+        "pageEnd": 3,
+        "fileHash": "85882ff2d1b06c929a025cc728cc6e52753a855fb61dfd8c9c58ee47a9a897e3"
+      },
+      "markScheme": {
+        "paperId": "0478-W24-QP-13-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2024-Oct-Nov/0478_w24_ms_13.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2024-Oct-Nov/0478_w24_ms_13.pdf",
+        "pages": [
+          4
+        ],
+        "pageStart": 4,
+        "pageEnd": 4,
+        "fileHash": "f9387b1aac6a5c71c53b43d61192b9fe59bd783297e207ae292256b2212c040b"
+      }
+    },
+    "source": {
+      "id": "MS:0478_w_24_13:4:MS_GRID:1:540.580",
+      "paperId": "0478-W24-QP-13-MS",
+      "fileHash": "f9387b1aac6a5c71c53b43d61192b9fe59bd783297e207ae292256b2212c040b",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2024-Oct-Nov/0478_w24_ms_13.pdf",
+      "pages": [
+        4
+      ],
+      "scopeId": "0478-W24-QP-13-Q1-D",
+      "text": "One mark for each correct nibble.\nOne mark for method of working, for example: carries.\nOne mark for identification of overflow.\n1\n1 1 1 0 0 0 1 1\n+ 1 1 0 0 1 1 0 0\n1 1 0 1 0 1 1 1 1"
+    },
+    "entry": {
+      "id": "0478_w_24_13:4:MS_GRID:1:540.580",
+      "parts": [
+        {
+          "page": 4,
+          "answerBbox": [
+            109.4,
+            540.58,
+            500.64,
+            679.66
+          ]
+        }
+      ]
+    },
+    "marks": 4,
+    "questionId": "0478-W24-QP-13-Q1"
+  },
+  {
+    "goal": "0478-M25-QP-12-Q3-A",
+    "control": {
+      "type": "choiceGroup",
+      "scope": "leaf",
+      "leafId": "0478-M25-QP-12-Q3-A",
+      "page": 6,
+      "areaId": "0478-M25-QP-12-Q3-A::choice-area-1",
+      "bbox": {
+        "xMin": 95.01,
+        "yMin": 154.83,
+        "xMax": 488.25,
+        "yMax": 243.84
+      },
+      "selectionLimit": 3,
+      "selectionPresentation": "circle",
+      "layout": "wordRows",
+      "boxSide": "left",
+      "options": [
+        {
+          "optionId": "p6:word0:0",
+          "text": "accumulator",
+          "bbox": {
+            "xMin": 95.01,
+            "yMin": 154.83,
+            "xMax": 154.92,
+            "yMax": 165.83
+          },
+          "row": 0,
+          "column": 0,
+          "sourceSpanIds": [
+            "6:6:2:0:0"
+          ]
+        },
+        {
+          "optionId": "p6:word0:1",
+          "text": "arithmetic register",
+          "bbox": {
+            "xMin": 248.07,
+            "yMin": 154.83,
+            "xMax": 335.49,
+            "yMax": 165.83
+          },
+          "row": 0,
+          "column": 1,
+          "sourceSpanIds": [
+            "6:6:3:0:0",
+            "6:6:3:0:1"
+          ]
+        },
+        {
+          "optionId": "p6:word0:2",
+          "text": "binary counter",
+          "bbox": {
+            "xMin": 389.81,
+            "yMin": 154.83,
+            "xMax": 459.5,
+            "yMax": 165.83
+          },
+          "row": 0,
+          "column": 2,
+          "sourceSpanIds": [
+            "6:6:4:0:0",
+            "6:6:4:0:1"
+          ]
+        },
+        {
+          "optionId": "p6:word1:0",
+          "text": "binary register",
+          "bbox": {
+            "xMin": 95.02,
+            "yMin": 180.83,
+            "xMax": 164.7,
+            "yMax": 191.83
+          },
+          "row": 1,
+          "column": 0,
+          "sourceSpanIds": [
+            "6:7:2:0:0",
+            "6:7:2:0:1"
+          ]
+        },
+        {
+          "optionId": "p6:word1:1",
+          "text": "control register",
+          "bbox": {
+            "xMin": 248.08,
+            "yMin": 180.83,
+            "xMax": 320.83,
+            "yMax": 191.83
+          },
+          "row": 1,
+          "column": 1,
+          "sourceSpanIds": [
+            "6:7:3:0:0",
+            "6:7:3:0:1"
+          ]
+        },
+        {
+          "optionId": "p6:word1:2",
+          "text": "current data register",
+          "bbox": {
+            "xMin": 389.82,
+            "yMin": 180.83,
+            "xMax": 488.25,
+            "yMax": 191.83
+          },
+          "row": 1,
+          "column": 2,
+          "sourceSpanIds": [
+            "6:7:4:0:0",
+            "6:7:4:0:1",
+            "6:7:4:0:2"
+          ]
+        },
+        {
+          "optionId": "p6:word2:0",
+          "text": "current instruction register",
+          "bbox": {
+            "xMin": 95.03,
+            "yMin": 206.83,
+            "xMax": 222.18,
+            "yMax": 217.83
+          },
+          "row": 2,
+          "column": 0,
+          "sourceSpanIds": [
+            "6:8:2:0:0",
+            "6:8:2:0:1",
+            "6:8:2:0:2"
+          ]
+        },
+        {
+          "optionId": "p6:word2:1",
+          "text": "data counter",
+          "bbox": {
+            "xMin": 248.1,
+            "yMin": 206.83,
+            "xMax": 309.24,
+            "yMax": 217.83
+          },
+          "row": 2,
+          "column": 1,
+          "sourceSpanIds": [
+            "6:8:3:0:0",
+            "6:8:3:0:1"
+          ]
+        },
+        {
+          "optionId": "p6:word2:2",
+          "text": "instruction counter",
+          "bbox": {
+            "xMin": 389.83,
+            "yMin": 206.83,
+            "xMax": 479.7,
+            "yMax": 217.83
+          },
+          "row": 2,
+          "column": 2,
+          "sourceSpanIds": [
+            "6:8:4:0:0",
+            "6:8:4:0:1"
+          ]
+        },
+        {
+          "optionId": "p6:word3:0",
+          "text": "logical register",
+          "bbox": {
+            "xMin": 95.04,
+            "yMin": 232.84,
+            "xMax": 165.95,
+            "yMax": 243.84
+          },
+          "row": 3,
+          "column": 0,
+          "sourceSpanIds": [
+            "6:9:2:0:0",
+            "6:9:2:0:1"
+          ]
+        },
+        {
+          "optionId": "p6:word3:1",
+          "text": "program counter",
+          "bbox": {
+            "xMin": 248.11,
+            "yMin": 232.84,
+            "xMax": 328.81,
+            "yMax": 243.84
+          },
+          "row": 3,
+          "column": 1,
+          "sourceSpanIds": [
+            "6:9:3:0:0",
+            "6:9:3:0:1"
+          ]
+        },
+        {
+          "optionId": "p6:word3:2",
+          "text": "storage register",
+          "bbox": {
+            "xMin": 389.84,
+            "yMin": 232.84,
+            "xMax": 466.26,
+            "yMax": 243.84
+          },
+          "row": 3,
+          "column": 2,
+          "sourceSpanIds": [
+            "6:9:4:0:0",
+            "6:9:4:0:1"
+          ]
+        }
+      ]
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-M25-QP-12-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2025-March/0478_m25_qp_12.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-March/0478_m25_qp_12.pdf",
+        "pages": [
+          6,
+          7
+        ],
+        "pageStart": 6,
+        "pageEnd": 7,
+        "fileHash": "6ea658aca60951f42dc9d14d49424664a6da9fb69c1ef57b4af1a22f2311a36e"
+      },
+      "markScheme": {
+        "paperId": "0478-M25-QP-12-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2025-March/0478_m25_ms_12.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-March/0478_m25_ms_12.pdf",
+        "pages": [
+          6,
+          7
+        ],
+        "pageStart": 6,
+        "pageEnd": 7,
+        "fileHash": "65114e4408b1c76a24592c75e3aac413442994333bf5036f67607ce997b71052"
+      }
+    },
+    "source": {
+      "id": "MS:0478_m_25_12:6:MS_GRID:2:680.250",
+      "paperId": "0478-M25-QP-12-MS",
+      "fileHash": "65114e4408b1c76a24592c75e3aac413442994333bf5036f67607ce997b71052",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-March/0478_m25_ms_12.pdf",
+      "pages": [
+        6
+      ],
+      "scopeId": "0478-M25-QP-12-Q3-A",
+      "text": "Any one from:\n• Accumulator\n• Current instruction register\n• Program counter"
+    },
+    "entry": {
+      "id": "0478_m_25_12:6:MS_GRID:2:680.250",
+      "parts": [
+        {
+          "page": 6,
+          "answerBbox": [
+            109.423,
+            680.25,
+            501.153,
+            744.4
+          ]
+        }
+      ]
+    },
+    "marks": 3,
+    "questionId": "0478-M25-QP-12-Q3"
+  },
+  {
+    "goal": "0478-S25-QP-12-Q1-E",
+    "control": {
+      "type": "arithmetic",
+      "nodeId": "0478-S25-QP-12-Q1-E::ARITHMETIC_WORKING::3",
+      "canonicalOwnerId": "0478-S25-QP-12-Q1-E",
+      "page": 3,
+      "bbox": {
+        "xMin": 95.00801086425781,
+        "yMin": 165.4234161376953,
+        "xMax": 207.19155883789062,
+        "yMax": 248.3234100341797
+      },
+      "scope": "leaf",
+      "leafId": "0478-S25-QP-12-Q1-E",
+      "binaryWorksheet": {
+        "operands": [
+          "01100101",
+          "01110000"
+        ],
+        "operator": "+",
+        "columns": 8,
+        "carryColumns": 9,
+        "resultColumns": 9,
+        "responseAreaId": "0478-S25-QP-12-Q1-E::structured-response-1",
+        "sourceRuleId": "3:drawing:0",
+        "legacyResponseAreaId": "0478-S25-QP-12-Q1-E::structured-response-1"
+      }
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-S25-QP-12-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2025-May-June/0478_s25_qp_12.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-May-June/0478_s25_qp_12.pdf",
+        "pages": [
+          2,
+          3
+        ],
+        "pageStart": 2,
+        "pageEnd": 3,
+        "fileHash": "1e8dfa4e4b3cf5caa95fc3d1523ebd82b88ca9f665196a1872c3d0d8485a4c31"
+      },
+      "markScheme": {
+        "paperId": "0478-S25-QP-12-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2025-May-June/0478_s25_ms_12.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-May-June/0478_s25_ms_12.pdf",
+        "pages": [
+          6
+        ],
+        "pageStart": 6,
+        "pageEnd": 6,
+        "fileHash": "3582d641890eea21aa70061812d96c04807966237572b07f1def8c69ae371fc9"
+      }
+    },
+    "source": {
+      "id": "MS:0478_s_25_12:6:MS_GRID:1:279.970",
+      "paperId": "0478-S25-QP-12-MS",
+      "fileHash": "3582d641890eea21aa70061812d96c04807966237572b07f1def8c69ae371fc9",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-May-June/0478_s25_ms_12.pdf",
+      "pages": [
+        6
+      ],
+      "scopeId": "0478-S25-QP-12-Q1-E",
+      "text": "One mark for each correct nibble (MAX 2)\nOne mark for a correct method of working e.g. showing carries.\n            1  1\n0 1 1 0 0 1 0 1\n+ 0 1 1 1 0 0 0 0\n1 1 0 1 0 1 0 1"
+    },
+    "entry": {
+      "id": "0478_s_25_12:6:MS_GRID:1:279.970",
+      "parts": [
+        {
+          "page": 6,
+          "answerBbox": [
+            122.12,
+            279.97,
+            734.7,
+            405.75
+          ]
+        }
+      ]
+    },
+    "marks": 3,
+    "questionId": "0478-S25-QP-12-Q1"
+  },
+  {
+    "goal": "0478-S25-QP-13-Q3-C",
+    "control": {
+      "type": "choiceGroup",
+      "scope": "leaf",
+      "leafId": "0478-S25-QP-13-Q3-C",
+      "page": 7,
+      "areaId": "0478-S25-QP-13-Q3-C::choice-area-1",
+      "bbox": {
+        "xMin": 156.17,
+        "yMin": 87.83,
+        "xMax": 439.17,
+        "yMax": 124.83
+      },
+      "selectionLimit": 2,
+      "selectionPresentation": "circle",
+      "layout": "wordRows",
+      "boxSide": "left",
+      "options": [
+        {
+          "optionId": "p7:word0:0",
+          "text": "binary",
+          "bbox": {
+            "xMin": 156.17,
+            "yMin": 87.83,
+            "xMax": 186.12,
+            "yMax": 98.83
+          },
+          "row": 0,
+          "column": 0,
+          "sourceSpanIds": [
+            "7:4:0:0:0"
+          ]
+        },
+        {
+          "optionId": "p7:word0:1",
+          "text": "control",
+          "bbox": {
+            "xMin": 241.12,
+            "yMin": 87.83,
+            "xMax": 274.13,
+            "yMax": 98.83
+          },
+          "row": 0,
+          "column": 1,
+          "sourceSpanIds": [
+            "7:4:0:0:1"
+          ]
+        },
+        {
+          "optionId": "p7:word0:2",
+          "text": "denary",
+          "bbox": {
+            "xMin": 329.13,
+            "yMin": 87.83,
+            "xMax": 362.76,
+            "yMax": 98.83
+          },
+          "row": 0,
+          "column": 2,
+          "sourceSpanIds": [
+            "7:4:0:0:2"
+          ]
+        },
+        {
+          "optionId": "p7:word0:3",
+          "text": "data",
+          "bbox": {
+            "xMin": 417.76,
+            "yMin": 87.83,
+            "xMax": 439.17,
+            "yMax": 98.83
+          },
+          "row": 0,
+          "column": 3,
+          "sourceSpanIds": [
+            "7:4:0:0:3"
+          ]
+        },
+        {
+          "optionId": "p7:word1:0",
+          "text": "information",
+          "bbox": {
+            "xMin": 171.76,
+            "yMin": 113.83,
+            "xMax": 226.17,
+            "yMax": 124.83
+          },
+          "row": 1,
+          "column": 0,
+          "sourceSpanIds": [
+            "7:5:0:0:0"
+          ]
+        },
+        {
+          "optionId": "p7:word1:1",
+          "text": "hardware",
+          "bbox": {
+            "xMin": 281.17,
+            "yMin": 113.83,
+            "xMax": 327.02,
+            "yMax": 124.83
+          },
+          "row": 1,
+          "column": 1,
+          "sourceSpanIds": [
+            "7:5:0:0:1"
+          ]
+        },
+        {
+          "optionId": "p7:word1:2",
+          "text": "software",
+          "bbox": {
+            "xMin": 382.02,
+            "yMin": 113.83,
+            "xMax": 423.59,
+            "yMax": 124.83
+          },
+          "row": 1,
+          "column": 2,
+          "sourceSpanIds": [
+            "7:5:0:0:2"
+          ]
+        }
+      ]
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-S25-QP-13-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2025-May-June/0478_s25_qp_13.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-May-June/0478_s25_qp_13.pdf",
+        "pages": [
+          6,
+          7
+        ],
+        "pageStart": 6,
+        "pageEnd": 7,
+        "fileHash": "e8ec80c28a3f672e68c36ee28df27ddd7145b154747c2512cf0834a50b7433f5"
+      },
+      "markScheme": {
+        "paperId": "0478-S25-QP-13-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2025-May-June/0478_s25_ms_13.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-May-June/0478_s25_ms_13.pdf",
+        "pages": [
+          7,
+          8
+        ],
+        "pageStart": 7,
+        "pageEnd": 8,
+        "fileHash": "213493b088352161346c2b066166ea26d3734b48213c557b8cee5de431897962"
+      }
+    },
+    "source": {
+      "id": "MS:0478_s_25_13:8:MS_GRID:1:165.420",
+      "paperId": "0478-S25-QP-13-MS",
+      "fileHash": "213493b088352161346c2b066166ea26d3734b48213c557b8cee5de431897962",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-May-June/0478_s25_ms_13.pdf",
+      "pages": [
+        8
+      ],
+      "scopeId": "0478-S25-QP-13-Q3-C",
+      "text": "• Control bus\n• Data bus"
+    },
+    "entry": {
+      "id": "0478_s_25_13:8:MS_GRID:1:165.420",
+      "parts": [
+        {
+          "page": 8,
+          "answerBbox": [
+            122.12,
+            165.42,
+            734.7,
+            203.88
+          ]
+        }
+      ]
+    },
+    "marks": 2,
+    "questionId": "0478-S25-QP-13-Q3"
+  },
+  {
+    "goal": "0478-W25-QP-11-Q1-E",
+    "control": {
+      "type": "arithmetic",
+      "nodeId": "0478-W25-QP-11-Q1-E::ARITHMETIC_WORKING::3",
+      "canonicalOwnerId": "0478-W25-QP-11-Q1-E",
+      "page": 3,
+      "bbox": {
+        "xMin": 95.00799560546875,
+        "yMin": 321.42352294921875,
+        "xMax": 207.19154357910156,
+        "yMax": 391.32354736328125
+      },
+      "scope": "leaf",
+      "leafId": "0478-W25-QP-11-Q1-E",
+      "binaryWorksheet": {
+        "operands": [
+          "01110110",
+          "00110000"
+        ],
+        "operator": "+",
+        "columns": 8,
+        "carryColumns": 9,
+        "resultColumns": 9,
+        "responseAreaId": "0478-W25-QP-11-Q1-E::binary-arithmetic",
+        "sourceRuleId": "3:drawing:0"
+      }
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-W25-QP-11-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_11.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_11.pdf",
+        "pages": [
+          2,
+          3
+        ],
+        "pageStart": 2,
+        "pageEnd": 3,
+        "fileHash": "da17c433036c5c4bc7c907f144aca8c0204860fff79a07d9ca5a26fd225c2178"
+      },
+      "markScheme": {
+        "paperId": "0478-W25-QP-11-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_ms_11.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_ms_11.pdf",
+        "pages": [
+          6
+        ],
+        "pageStart": 6,
+        "pageEnd": 6,
+        "fileHash": "8fd70bde43eacb1f78207429631ed56da9fdcca6baa91f3b71540eb3d1e61542"
+      }
+    },
+    "source": {
+      "id": "MS:0478_w_25_11:6:MS_GRID:1:185.450",
+      "paperId": "0478-W25-QP-11-MS",
+      "fileHash": "8fd70bde43eacb1f78207429631ed56da9fdcca6baa91f3b71540eb3d1e61542",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_ms_11.pdf",
+      "pages": [
+        6
+      ],
+      "scopeId": "0478-W25-QP-11-Q1-E",
+      "text": "One mark for each correct nibble. One mark for a correct method of working, for example carries.\n            1 1 1\n0 1 1 1 0 1 1 0\n+ 0 0 1 1 0 0 0 0\n    1 0 1 0  0 1 1 0"
+    },
+    "entry": {
+      "id": "0478_w_25_11:6:MS_GRID:1:185.450",
+      "parts": [
+        {
+          "page": 6,
+          "answerBbox": [
+            122.12,
+            185.45,
+            734.7,
+            285.57
+          ]
+        }
+      ]
+    },
+    "marks": 3,
+    "questionId": "0478-W25-QP-11-Q1"
+  },
+  {
+    "goal": "0478-W25-QP-12-Q2-A",
+    "control": {
+      "type": "arithmetic",
+      "nodeId": "0478-W25-QP-12-Q2-A::ARITHMETIC_WORKING::4",
+      "canonicalOwnerId": "0478-W25-QP-12-Q2-A",
+      "page": 4,
+      "bbox": {
+        "xMin": 94.99838256835938,
+        "yMin": 136.9232940673828,
+        "xMax": 186.44635009765625,
+        "yMax": 205.8232879638672
+      },
+      "scope": "leaf",
+      "leafId": "0478-W25-QP-12-Q2-A",
+      "binaryWorksheet": {
+        "operands": [
+          "11110101",
+          "00111001"
+        ],
+        "operator": "+",
+        "columns": 8,
+        "carryColumns": 9,
+        "resultColumns": 9,
+        "responseAreaId": "0478-W25-QP-12-Q2-A::binary-arithmetic",
+        "sourceRuleId": "4:drawing:0"
+      }
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "0478-W25-QP-12-QP",
+        "storageKey": "pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_12.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_12.pdf",
+        "pages": [
+          4
+        ],
+        "pageStart": 4,
+        "pageEnd": 4,
+        "fileHash": "6f5b0d0102c5296cee32b3677b79e5e3db9874903536b9961c800667abb7fe70"
+      },
+      "markScheme": {
+        "paperId": "0478-W25-QP-12-MS",
+        "storageKey": "pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_ms_12.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_ms_12.pdf",
+        "pages": [
+          7
+        ],
+        "pageStart": 7,
+        "pageEnd": 7,
+        "fileHash": "df77f2e31ab8b66fd2f00b894774b0ff5b934a6ec906fdedcf132935e9f32b06"
+      }
+    },
+    "source": {
+      "id": "MS:0478_w_25_12:7:MS_GRID:1:74.900",
+      "paperId": "0478-W25-QP-12-MS",
+      "fileHash": "df77f2e31ab8b66fd2f00b894774b0ff5b934a6ec906fdedcf132935e9f32b06",
+      "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_ms_12.pdf",
+      "pages": [
+        7
+      ],
+      "scopeId": "0478-W25-QP-12-Q2-A",
+      "text": "One mark for each correct nibble (2)\nOne mark for a correct method of working for example 4 or 5 correct carries\nOne mark for showing an overflow error\n (1) 111      1\n11110101\n+ 00111001\n1 0010 1110"
+    },
+    "entry": {
+      "id": "0478_w_25_12:7:MS_GRID:1:74.900",
+      "parts": [
+        {
+          "page": 7,
+          "answerBbox": [
+            122.173,
+            74.9,
+            734.753,
+            187.85
+          ]
+        }
+      ]
+    },
+    "marks": 4,
+    "questionId": "0478-W25-QP-12-Q2"
+  },
+  {
+    "goal": "9618-W21-QP-11-Q1-B-I",
+    "control": {
+      "type": "arithmetic",
+      "nodeId": "9618-W21-QP-11-Q1-B-I::ARITHMETIC_WORKING::2",
+      "canonicalOwnerId": "9618-W21-QP-11-Q1-B-I",
+      "page": 2,
+      "bbox": {
+        "xMin": 249.29629516601562,
+        "yMin": 481.23590087890625,
+        "xMax": 345.97015380859375,
+        "yMax": 568.555908203125
+      },
+      "scope": "leaf",
+      "leafId": "9618-W21-QP-11-Q1-B-I",
+      "binaryWorksheet": {
+        "operands": [
+          "10101010",
+          "00110111"
+        ],
+        "operator": "+",
+        "columns": 8,
+        "carryColumns": 9,
+        "resultColumns": 9,
+        "responseAreaId": "9618-W21-QP-11-Q1-B-I::binary-arithmetic",
+        "sourceRuleId": "2:drawing:0"
+      }
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "9618-W21-QP-11-QP",
+        "storageKey": "pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_qp_11.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_qp_11.pdf",
+        "pages": [
+          2
+        ],
+        "pageStart": 2,
+        "pageEnd": 2,
+        "fileHash": "69922d70a5e16ed0716a3e741e4addf2e2723da05d47f03ac9288705aac799f9"
+      },
+      "markScheme": {
+        "paperId": "9618-W21-QP-11-MS",
+        "storageKey": "pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_ms_11.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_ms_11.pdf",
+        "pages": [
+          3
+        ],
+        "pageStart": 3,
+        "pageEnd": 3,
+        "fileHash": "6bba06b264a7ea85b3d9fc51dac1fae443bcb98017d1e7c5098aa7f1a2a6eab8"
+      }
+    },
+    "source": {
+      "id": "MS:9618_w_21_11:3:MS_GRID:1:482.640",
+      "paperId": "9618-W21-QP-11-MS",
+      "fileHash": "6bba06b264a7ea85b3d9fc51dac1fae443bcb98017d1e7c5098aa7f1a2a6eab8",
+      "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_ms_11.pdf",
+      "pages": [
+        3
+      ],
+      "scopeId": "9618-W21-QP-11-Q1-B-I",
+      "text": "1 mark for answer\n1 mark for working\ne.g.\n1010 1010\n0011 0111\n1110 0001\n    1 1 1  1 1 1"
+    },
+    "entry": {
+      "id": "9618_w_21_11:3:MS_GRID:1:482.640",
+      "parts": [
+        {
+          "page": 3,
+          "answerBbox": [
+            109.38,
+            482.64,
+            500.7,
+            631.26
+          ]
+        }
+      ]
+    },
+    "marks": 2,
+    "questionId": "9618-W21-QP-11-Q1"
+  },
+  {
+    "goal": "9618-W21-QP-13-Q1-B-I",
+    "control": {
+      "type": "arithmetic",
+      "nodeId": "9618-W21-QP-13-Q1-B-I::ARITHMETIC_WORKING::2",
+      "canonicalOwnerId": "9618-W21-QP-13-Q1-B-I",
+      "page": 2,
+      "bbox": {
+        "xMin": 249.29629516601562,
+        "yMin": 481.23590087890625,
+        "xMax": 345.97015380859375,
+        "yMax": 568.555908203125
+      },
+      "scope": "leaf",
+      "leafId": "9618-W21-QP-13-Q1-B-I",
+      "binaryWorksheet": {
+        "operands": [
+          "10101010",
+          "00110111"
+        ],
+        "operator": "+",
+        "columns": 8,
+        "carryColumns": 9,
+        "resultColumns": 9,
+        "responseAreaId": "9618-W21-QP-13-Q1-B-I::binary-arithmetic",
+        "sourceRuleId": "2:drawing:0"
+      }
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "9618-W21-QP-13-QP",
+        "storageKey": "pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_qp_13.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_qp_13.pdf",
+        "pages": [
+          2
+        ],
+        "pageStart": 2,
+        "pageEnd": 2,
+        "fileHash": "40ba3b0ec189a43aef2253b9331d037547751aa77a671f175bb41cb1d8ad3584"
+      },
+      "markScheme": {
+        "paperId": "9618-W21-QP-13-MS",
+        "storageKey": "pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_ms_13.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_ms_13.pdf",
+        "pages": [
+          3
+        ],
+        "pageStart": 3,
+        "pageEnd": 3,
+        "fileHash": "d9640b5963ac205e92f45fc85353d962e6d950e64d9044c936b243bc3418a2d3"
+      }
+    },
+    "source": {
+      "id": "MS:9618_w_21_13:3:MS_GRID:1:482.640",
+      "paperId": "9618-W21-QP-13-MS",
+      "fileHash": "d9640b5963ac205e92f45fc85353d962e6d950e64d9044c936b243bc3418a2d3",
+      "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_ms_13.pdf",
+      "pages": [
+        3
+      ],
+      "scopeId": "9618-W21-QP-13-Q1-B-I",
+      "text": "1 mark for answer\n1 mark for working\ne.g.\n1010 1010\n0011 0111\n1110 0001\n    1 1 1  1 1 1"
+    },
+    "entry": {
+      "id": "9618_w_21_13:3:MS_GRID:1:482.640",
+      "parts": [
+        {
+          "page": 3,
+          "answerBbox": [
+            109.38,
+            482.64,
+            500.7,
+            631.26
+          ]
+        }
+      ]
+    },
+    "marks": 2,
+    "questionId": "9618-W21-QP-13-Q1"
+  },
+  {
+    "goal": "9618-S23-QP-11-Q3-D-V",
+    "control": {
+      "type": "arithmetic",
+      "nodeId": "9618-S23-QP-11-Q3-D-V::ARITHMETIC_WORKING::9",
+      "canonicalOwnerId": "9618-S23-QP-11-Q3-D-V",
+      "page": 9,
+      "bbox": {
+        "xMin": 149.0386962890625,
+        "yMin": 355.222900390625,
+        "xMax": 279.6466369628906,
+        "yMax": 462.1307067871094
+      },
+      "scope": "leaf",
+      "leafId": "9618-S23-QP-11-Q3-D-V",
+      "binaryWorksheet": {
+        "operands": [
+          "10110000",
+          "00011011"
+        ],
+        "operator": "+",
+        "columns": 8,
+        "carryColumns": 9,
+        "resultColumns": 9,
+        "responseAreaId": "9618-S23-QP-11-Q3-D-V::binary-arithmetic",
+        "sourceRuleId": "9:drawing:0"
+      }
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "9618-S23-QP-11-QP",
+        "storageKey": "pastpaper/caie-as-a-level-9618/2023 May June/9618_s23_qp_11.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2023 May June/9618_s23_qp_11.pdf",
+        "pages": [
+          8,
+          9
+        ],
+        "pageStart": 8,
+        "pageEnd": 9,
+        "fileHash": "547b5fef50d13125e25642bef9a06c8e96b63e27a742b045043543a87b3c0843"
+      },
+      "markScheme": {
+        "paperId": "9618-S23-QP-11-MS",
+        "storageKey": "pastpaper/caie-as-a-level-9618/2023 May June/9618_s23_ms_11.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2023 May June/9618_s23_ms_11.pdf",
+        "pages": [
+          5,
+          6
+        ],
+        "pageStart": 5,
+        "pageEnd": 6,
+        "fileHash": "9955c377d09a08b7def28b097d0f1a2247d7097b30d59b525eaf73805055898c"
+      }
+    },
+    "source": {
+      "id": "MS:9618_s_23_11:6:MS_GRID:1:352.860",
+      "paperId": "9618-S23-QP-11-MS",
+      "fileHash": "9955c377d09a08b7def28b097d0f1a2247d7097b30d59b525eaf73805055898c",
+      "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2023 May June/9618_s23_ms_11.pdf",
+      "pages": [
+        6
+      ],
+      "scopeId": "9618-S23-QP-11-Q3-D-V",
+      "text": "1 mark for working\n1 mark for answer\n1 0 1 1 0 0 0 0\n+ 0 0 0 1 1 0 1 1\n1 1 0 0 1 0 1 1\n1 1"
+    },
+    "entry": {
+      "id": "9618_s_23_11:6:MS_GRID:1:352.860",
+      "parts": [
+        {
+          "page": 6,
+          "answerBbox": [
+            113.46,
+            352.86,
+            496.14,
+            453.24
+          ]
+        }
+      ]
+    },
+    "marks": 2,
+    "questionId": "9618-S23-QP-11-Q3"
+  },
+  {
+    "goal": "9618-W25-QP-12-Q6-C-II",
+    "control": {
+      "type": "bitGrid",
+      "scope": "leaf",
+      "leafId": "9618-W25-QP-12-Q6-C-II",
+      "page": 11,
+      "bbox": {
+        "xMin": 206.93116760253906,
+        "yMin": 297.9893798828125,
+        "xMax": 388.4198913574219,
+        "yMax": 394.7237854003906
+      },
+      "areaId": "9618-W25-QP-12-Q6-C-II::choice-area-1",
+      "sourceGridNodeId": "9618-W25-QP-12-Q6::GRID::11:grid:1",
+      "rows": [
+        "10110111",
+        "01110000",
+        "00011011",
+        "01110100",
+        "10100000"
+      ],
+      "selectableRows": 4,
+      "columnLabel": "parity bit",
+      "rowLabel": "parity byte"
+    },
+    "references": {
+      "questionPaper": {
+        "paperId": "9618-W25-QP-12-QP",
+        "storageKey": "pastpaper/caie-as-a-level-9618/2025 Oct Nov/9618_w25_qp_12.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2025 Oct Nov/9618_w25_qp_12.pdf",
+        "pages": [
+          10,
+          11
+        ],
+        "pageStart": 10,
+        "pageEnd": 11,
+        "fileHash": "ea65e75a4182f991cb2117827ee5c6734365b2c5e78686c6d6ef1e00d48fe65b"
+      },
+      "markScheme": {
+        "paperId": "9618-W25-QP-12-MS",
+        "storageKey": "pastpaper/caie-as-a-level-9618/2025 Oct Nov/9618_w25_ms_12.pdf",
+        "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2025 Oct Nov/9618_w25_ms_12.pdf",
+        "pages": [
+          8,
+          9
+        ],
+        "pageStart": 8,
+        "pageEnd": 9,
+        "fileHash": "4fd455f74ae4abf71a8796095c912a06c77239d6d5a6679ce05ceff1032e7dd8"
+      }
+    },
+    "source": {
+      "id": "MS:9618_w_25_12:9:MS_GRID:1:173.370",
+      "paperId": "9618-W25-QP-12-MS",
+      "fileHash": "4fd455f74ae4abf71a8796095c912a06c77239d6d5a6679ce05ceff1032e7dd8",
+      "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2025 Oct Nov/9618_w25_ms_12.pdf",
+      "pages": [
+        9
+      ],
+      "scopeId": "9618-W25-QP-12-Q6-C-II",
+      "text": "1 mark for correct answer\nparity\nbit\n↓\n1\n0\n1\n1\n0\n1\n1\n1\n0\n1\n1\n1\n0\n0\n0\n0\n0\n0\n0\n1\n1\n0\n1\n1\n0\n1\n1\n1\n0\n1\n0\n0\nparity byte→\n1\n0\n1\n0\n0\n0\n0\n0\n[1]"
+    },
+    "entry": {
+      "id": "9618_w_25_12:9:MS_GRID:1:173.370",
+      "parts": [
+        {
+          "page": 9,
+          "answerBbox": [
+            109.392,
+            173.37,
+            501.122,
+            365.55
+          ]
+        }
+      ]
+    },
+    "marks": 1,
+    "questionId": "9618-W25-QP-12-Q6"
+  }
+]

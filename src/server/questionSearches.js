@@ -203,7 +203,7 @@ async function recordQuestionSearchWithQuota({
       }
       if (!purchased && usedBefore >= trialLimit) {
         throw httpError(
-          "Your two free Question Finder searches are complete. Additional access is not currently available.",
+          "Your two free Question Finder searches are complete. Open Plans & Access to unlock more.",
           402,
           "TRIAL_QUOTA_EXHAUSTED"
         );
@@ -309,7 +309,7 @@ async function recordQuestionSearchWithQuota({
   }
   if (!purchased && trialSearches.length >= trialLimit) {
     throw httpError(
-      "Your two free Question Finder searches are complete. Additional access is not currently available.",
+      "Your two free Question Finder searches are complete. Open Plans & Access to unlock more.",
       402,
       "TRIAL_QUOTA_EXHAUSTED"
     );

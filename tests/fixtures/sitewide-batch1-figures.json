@@ -1,0 +1,690 @@
+{
+  "0478-S24-QP-23-Q1": {
+    "record": {
+      "identity": {
+        "questionId": "0478-S24-QP-23-Q1"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "0478-S24-QP-23-QP",
+          "storageKey": "pastpaper/caie-igcse-0478/2024-May-June/0478_s24_qp_23.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2024-May-June/0478_s24_qp_23.pdf",
+          "pages": [
+            2
+          ],
+          "pageStart": 2,
+          "pageEnd": 2,
+          "fileHash": "27c49939ea66a1a6163b754a75873147521e8ca4caf2fba14817820b06a94877"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "0478-S24-QP-23-Q1",
+            "physicalPages": [
+              2
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "renderedFlow": {
+        "question": [
+          null,
+          {
+            "type": "figure",
+            "nodeId": "0478-S24-QP-23-Q1::PRINTED_REGION::2:0",
+            "canonicalOwnerId": "0478-S24-QP-23-Q1",
+            "page": 2,
+            "bbox": {
+              "xMin": 183.4519805908203,
+              "yMin": 83.85504150390625,
+              "xMax": 298.905029296875,
+              "yMax": 236.8380126953125
+            },
+            "scope": "parent"
+          },
+          null,
+          {
+            "type": "choiceGroup",
+            "scope": "leaf",
+            "leafId": "0478-S24-QP-23-Q1",
+            "page": 2,
+            "areaId": "0478-S24-QP-23-Q1::pdf-choice:2:72.29:127.46",
+            "bbox": {
+              "xMin": 72.29,
+              "yMin": 127.46,
+              "xMax": 298.91,
+              "yMax": 236.84
+            },
+            "selectionLimit": 1,
+            "layout": "list",
+            "boxSide": "right",
+            "options": [
+              {
+                "optionId": "p2:drawing3:276.53:127.46",
+                "text": "A represents a",
+                "bbox": {
+                  "xMin": 276.53,
+                  "yMin": 127.46,
+                  "xMax": 298.91,
+                  "yMax": 149.84
+                },
+                "sourceSpanIds": [
+                  "2:3:1:0:0",
+                  "2:3:2:0:0",
+                  "2:3:2:0:1"
+                ],
+                "runs": [
+                  {
+                    "text": "A",
+                    "bold": true
+                  },
+                  {
+                    "text": " represents"
+                  },
+                  {
+                    "text": " a"
+                  }
+                ]
+              },
+              {
+                "optionId": "p2:drawing5:276.53:156.46",
+                "text": "B represents a decision.",
+                "bbox": {
+                  "xMin": 276.53,
+                  "yMin": 156.46,
+                  "xMax": 298.91,
+                  "yMax": 178.84
+                },
+                "sourceSpanIds": [
+                  "2:4:1:0:0",
+                  "2:4:2:0:0",
+                  "2:4:2:0:1",
+                  "2:4:2:0:2"
+                ],
+                "runs": [
+                  {
+                    "text": "B",
+                    "bold": true
+                  },
+                  {
+                    "text": " represents a decision."
+                  }
+                ]
+              },
+              {
+                "optionId": "p2:drawing7:276.53:185.46",
+                "text": "C represents an",
+                "bbox": {
+                  "xMin": 276.53,
+                  "yMin": 185.46,
+                  "xMax": 298.91,
+                  "yMax": 207.84
+                },
+                "sourceSpanIds": [
+                  "2:5:1:0:0",
+                  "2:5:2:0:0",
+                  "2:5:2:0:1"
+                ],
+                "runs": [
+                  {
+                    "text": "C",
+                    "bold": true
+                  },
+                  {
+                    "text": " represents"
+                  },
+                  {
+                    "text": " an"
+                  }
+                ]
+              },
+              {
+                "optionId": "p2:drawing9:276.53:214.46",
+                "text": "D represents a",
+                "bbox": {
+                  "xMin": 276.53,
+                  "yMin": 214.46,
+                  "xMax": 298.91,
+                  "yMax": 236.84
+                },
+                "sourceSpanIds": [
+                  "2:6:1:0:0",
+                  "2:6:2:0:0",
+                  "2:6:2:0:1"
+                ],
+                "runs": [
+                  {
+                    "text": "D",
+                    "bold": true
+                  },
+                  {
+                    "text": " represents"
+                  },
+                  {
+                    "text": " a"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "structures": [],
+      "changedStructures": []
+    }
+  },
+  "0478-W25-QP-12-Q6": {
+    "record": {
+      "identity": {
+        "questionId": "0478-W25-QP-12-Q6"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "0478-W25-QP-12-QP",
+          "storageKey": "pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_12.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2025-Oct-Nov/0478_w25_qp_12.pdf",
+          "pages": [
+            7
+          ],
+          "pageStart": 7,
+          "pageEnd": 9,
+          "fileHash": "6f5b0d0102c5296cee32b3677b79e5e3db9874903536b9961c800667abb7fe70"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "0478-W25-QP-12-Q6-A",
+            "physicalPages": [
+              7
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "renderedFlow": {
+        "question": [
+          null,
+          null,
+          null,
+          {
+            "type": "text",
+            "page": 7,
+            "bbox": {
+              "xMin": 178.5,
+              "yMin": 127.69,
+              "xMax": 431.07,
+              "yMax": 142.69
+            },
+            "text": "https://www.cieclothes.com/index.html",
+            "runs": [
+              {
+                "text": "https://www.cieclothes.com/index.html"
+              }
+            ],
+            "leafId": "0478-W25-QP-12-Q6-A",
+            "scope": "leaf",
+            "textAlign": "center",
+            "sourceSpanIds": [
+              "7:6:0:0:0"
+            ]
+          },
+          {
+            "type": "text",
+            "page": 7,
+            "bbox": {
+              "xMin": 191.4,
+              "yMin": 164.46,
+              "xMax": 401.91,
+              "yMax": 179.46
+            },
+            "text": "a b c",
+            "runs": [
+              {
+                "text": "a b c"
+              }
+            ],
+            "leafId": "0478-W25-QP-12-Q6-A",
+            "scope": "leaf",
+            "textAlign": "center",
+            "sourceSpanIds": [
+              "7:7:0:0:0",
+              "7:7:1:0:0",
+              "7:7:2:0:0"
+            ]
+          },
+          {
+            "type": "inlineResponse",
+            "leafId": "0478-W25-QP-12-Q6-A",
+            "page": 7,
+            "scope": "leaf",
+            "bbox": {
+              "xMin": 100,
+              "yMin": 226.77,
+              "xMax": 505,
+              "yMax": 238
+            },
+            "parts": [
+              {
+                "type": "response",
+                "areaId": "0478-W25-QP-12-Q6-A::answer-line-1",
+                "responseType": "answer_line",
+                "leafId": "0478-W25-QP-12-Q6-A",
+                "scope": "leaf",
+                "purpose": null,
+                "label": "a",
+                "page": 7,
+                "bbox": {
+                  "xMin": 100,
+                  "yMin": 227,
+                  "xMax": 213,
+                  "yMax": 238
+                }
+              },
+              {
+                "type": "response",
+                "areaId": "0478-W25-QP-12-Q6-A::answer-line-2",
+                "responseType": "answer_line",
+                "leafId": "0478-W25-QP-12-Q6-A",
+                "scope": "leaf",
+                "purpose": null,
+                "label": "b",
+                "page": 7,
+                "bbox": {
+                  "xMin": 244,
+                  "yMin": 227,
+                  "xMax": 366,
+                  "yMax": 238
+                }
+              },
+              {
+                "type": "text",
+                "page": 7,
+                "bbox": {
+                  "xMin": 398.35,
+                  "yMin": 226.77,
+                  "xMax": 403.85,
+                  "yMax": 237.77
+                },
+                "text": "c",
+                "runs": [
+                  {
+                    "text": "c"
+                  }
+                ],
+                "leafId": "0478-W25-QP-12-Q6-A",
+                "scope": "leaf",
+                "sourceSpanIds": [
+                  "7:8:1:0:0"
+                ]
+              },
+              {
+                "type": "response",
+                "areaId": "0478-W25-QP-12-Q6-A::answer-line-3",
+                "responseType": "answer_line",
+                "leafId": "0478-W25-QP-12-Q6-A",
+                "scope": "leaf",
+                "purpose": null,
+                "label": null,
+                "page": 7,
+                "bbox": {
+                  "xMin": 407,
+                  "yMin": 227,
+                  "xMax": 505,
+                  "yMax": 238
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "structures": [],
+      "changedStructures": []
+    }
+  },
+  "9618-W22-QP-32-Q8": {
+    "record": {
+      "identity": {
+        "questionId": "9618-W22-QP-32-Q8"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "9618-W22-QP-32-QP",
+          "storageKey": "pastpaper/caie-as-a-level-9618/2022 Oct Nov/9618_w22_qp_32.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2022 Oct Nov/9618_w22_qp_32.pdf",
+          "pages": [
+            7
+          ],
+          "pageStart": 7,
+          "pageEnd": 7,
+          "fileHash": "16771c5c9910deb8f5d4691fed5df35a75d582016ae2ccd5a2b97733a75519dd"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "9618-W22-QP-32-Q8-A",
+            "physicalPages": [
+              7
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "renderedFlow": {
+        "question": [
+          null,
+          null,
+          {
+            "type": "table",
+            "nodeId": "9618-W22-QP-32-Q8::GRID::7:grid:0",
+            "canonicalOwnerId": "9618-W22-QP-32-Q8",
+            "page": 7,
+            "bbox": {
+              "xMin": 107.40339660644531,
+              "yMin": 88.33840942382812,
+              "xMax": 537.447021484375,
+              "yMax": 429.54541015625
+            },
+            "scope": "leaf",
+            "leafId": "9618-W22-QP-32-Q8-A"
+          },
+          {
+            "type": "response",
+            "areaId": "9618-W22-QP-32-Q8-A::answer-line-1",
+            "responseType": "answer_line",
+            "leafId": "9618-W22-QP-32-Q8-A",
+            "scope": "leaf",
+            "purpose": null,
+            "label": null,
+            "page": 7,
+            "bbox": {
+              "xMin": 58,
+              "yMin": 141,
+              "xMax": 110,
+              "yMax": 156
+            }
+          },
+          {
+            "type": "response",
+            "areaId": "9618-W22-QP-32-Q8-A::answer-line-2",
+            "responseType": "answer_line",
+            "leafId": "9618-W22-QP-32-Q8-A",
+            "scope": "leaf",
+            "purpose": null,
+            "label": null,
+            "page": 7,
+            "bbox": {
+              "xMin": 58,
+              "yMin": 379,
+              "xMax": 110,
+              "yMax": 393
+            }
+          }
+        ]
+      },
+      "structures": [],
+      "changedStructures": []
+    }
+  },
+  "0478-W19-QP-23-Q6": {
+    "record": {
+      "identity": {
+        "questionId": "0478-W19-QP-23-Q6"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "0478-W19-QP-23-QP",
+          "storageKey": "pastpaper/caie-igcse-0478/2019-Oct-Nov/0478_w19_qp_23.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-igcse-0478/2019-Oct-Nov/0478_w19_qp_23.pdf",
+          "pages": [
+            11
+          ],
+          "pageStart": 11,
+          "pageEnd": 11,
+          "fileHash": "b4bfdd54c8541849d2c268d9a1d853b1d674313e76b443434877b6c375f050c0"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "0478-W19-QP-23-Q6",
+            "physicalPages": [
+              11
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "renderedFlow": {
+        "question": [
+          null,
+          {
+            "type": "text",
+            "page": 11,
+            "bbox": {
+              "xMin": 138.33,
+              "yMin": 91.2,
+              "xMax": 458.14,
+              "yMax": 109.24
+            },
+            "text": "Flowchart symbol Description of use",
+            "runs": [
+              {
+                "text": "Flowchart symbol Description of use",
+                "bold": true
+              }
+            ],
+            "leafId": "0478-W19-QP-23-Q6",
+            "textAlign": "center",
+            "sourceSpanIds": [
+              "11:2:0:0:0",
+              "11:2:0:0:1",
+              "11:2:1:0:0",
+              "11:2:1:0:1",
+              "11:2:1:0:2"
+            ]
+          },
+          {
+            "type": "response",
+            "areaId": "0478-W19-QP-23-Q6::visual-response-1",
+            "responseType": "visual_response_area",
+            "leafId": "0478-W19-QP-23-Q6",
+            "purpose": null,
+            "label": null,
+            "page": 11,
+            "bbox": {
+              "xMin": 49.606300354003906,
+              "yMin": 112.24034118652344,
+              "xMax": 545.6707153320312,
+              "yMax": 649.1013793945312
+            }
+          }
+        ]
+      },
+      "structures": [],
+      "changedStructures": []
+    }
+  },
+  "9618-W23-QP-22-Q7": {
+    "record": {
+      "identity": {
+        "questionId": "9618-W23-QP-22-Q7"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "9618-W23-QP-22-QP",
+          "storageKey": "pastpaper/caie-as-a-level-9618/2023 Oct Nov/9618_w23_qp_22.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2023 Oct Nov/9618_w23_qp_22.pdf",
+          "pages": [
+            14
+          ],
+          "pageStart": 14,
+          "pageEnd": 14,
+          "fileHash": "8e46de8183ecf792adf5dd86a42d8868952822bb56d349918b594a08d720f5f4"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "9618-W23-QP-22-Q7-A",
+            "physicalPages": [
+              14
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "renderedFlow": {
+        "question": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "type": "table",
+            "nodeId": "9618-W23-QP-22-Q7::GRID::14:grid:0",
+            "canonicalOwnerId": "9618-W23-QP-22-Q7",
+            "page": 14,
+            "bbox": {
+              "xMin": 98.64581298828125,
+              "yMin": 312.0025634765625,
+              "xMax": 496.62982177734375,
+              "yMax": 679.5985717773438
+            },
+            "scope": "leaf",
+            "leafId": "9618-W23-QP-22-Q7-A"
+          },
+          {
+            "type": "response",
+            "areaId": "9618-W23-QP-22-Q7-A::inferred-response-1",
+            "responseType": "inferred_text_response_area",
+            "leafId": "9618-W23-QP-22-Q7-A",
+            "scope": "leaf",
+            "purpose": null,
+            "label": null,
+            "page": 14,
+            "bbox": null,
+            "positionY": 345.67
+          }
+        ]
+      },
+      "structures": [],
+      "changedStructures": []
+    }
+  },
+  "9618-W21-QP-11-Q3": {
+    "record": {
+      "identity": {
+        "questionId": "9618-W21-QP-11-Q3"
+      },
+      "sourceReferences": {
+        "questionPaper": {
+          "paperId": "9618-W21-QP-11-QP",
+          "storageKey": "pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_qp_11.pdf",
+          "url": "/textbook_syllabus/pastpaper/caie-as-a-level-9618/2021 Oct Nov/9618_w21_qp_11.pdf",
+          "pages": [
+            5
+          ],
+          "pageStart": 4,
+          "pageEnd": 5,
+          "fileHash": "69922d70a5e16ed0716a3e741e4addf2e2723da05d47f03ac9288705aac799f9"
+        }
+      },
+      "content": {
+        "subQuestionStructure": [
+          {
+            "questionId": "9618-W21-QP-11-Q3-C",
+            "physicalPages": [
+              5
+            ]
+          }
+        ]
+      }
+    },
+    "prior": {
+      "renderedFlow": {
+        "question": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "type": "text",
+            "page": 5,
+            "bbox": {
+              "xMin": 94.96,
+              "yMin": 100.03,
+              "xMax": 288.08,
+              "yMax": 115.78
+            },
+            "text": "Logic gate: ………………………………",
+            "runs": [
+              {
+                "text": "Logic gate",
+                "bold": true
+              },
+              {
+                "text": ": ………………………………"
+              }
+            ],
+            "leafId": "9618-W21-QP-11-Q3-C",
+            "scope": "leaf",
+            "sourceSpanIds": [
+              "5:3:2:0:0",
+              "5:3:2:0:1",
+              "5:3:2:1:0",
+              "5:3:2:1:1"
+            ]
+          },
+          {
+            "type": "text",
+            "page": 5,
+            "bbox": {
+              "xMin": 94.96,
+              "yMin": 126.03,
+              "xMax": 137.75,
+              "yMax": 141.78
+            },
+            "text": "Symbol:",
+            "runs": [
+              {
+                "text": "Symbol",
+                "bold": true
+              },
+              {
+                "text": ":"
+              }
+            ],
+            "leafId": "9618-W21-QP-11-Q3-C",
+            "scope": "leaf",
+            "sourceSpanIds": [
+              "5:4:2:0:0",
+              "5:4:2:1:0"
+            ]
+          }
+        ]
+      },
+      "structures": [],
+      "changedStructures": []
+    }
+  }
+}

@@ -1,0 +1,1083 @@
+{
+  "0478-M20-QP-12-Q1-A": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "d328fe47b0539ca746548512107d3ba72401231186f1020eafa7147bd2552726",
+    "controlSha256": "a52d54e1addef1dc2a88b132e8258be16b6eb7a1db5122e1c704471eafb23007",
+    "scheme": {
+      "id": "MS:0478_m_20_12:4:MS_GRID:1:74.280",
+      "pdfSha256": "e47d1ec17d98e5a3b4a01977df5d92b68b877b79c6bffd563a3e739299b126cd",
+      "page": 4,
+      "bbox": [
+        116.271,
+        74.28,
+        739.85,
+        420.84
+      ],
+      "textSha256": "6a8636245e57262c604bf45b7a6f2da51b8471520e52f93af6ceaf8393c5e931"
+    },
+    "correct": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3,
+      3
+    ]
+  },
+  "0478-M21-QP-12-Q2-B": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "7d752c8080dbc8ceaff095804a4b1c7684d06d8b329c506326681e809cdd1d4c",
+    "controlSha256": "db9b9132f2924e7592c42da5acda576d15299ee3a38e6df22bb73ba86f4295cf",
+    "scheme": {
+      "id": "MS:0478_m_21_12:4:MS_GRID:1:87.060",
+      "pdfSha256": "4c1949e7d7f83955e568ddbec61960a1b2c9497c9bf9e3fbbf8d6c8c3d72ad5d",
+      "page": 4,
+      "bbox": [
+        107.16,
+        87.06,
+        504,
+        278.94
+      ],
+      "textSha256": "43880d9811da9f6bc23118e99d2b4da07b6e00a58cca2da23edb8a481f953313"
+    },
+    "correct": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      null,
+      2
+    ]
+  },
+  "0478-M22-QP-22-Q3": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "5a22b42db276850d8c3173bff893ab286f01ab43a72d67fc47da320bfd44440b",
+    "controlSha256": "813df41b5d4c4cfb4d3641aae62587f2b1458a9cb6a0dadc77474f7741376267",
+    "scheme": {
+      "id": "MS:0478_m_22_22:9:MS_GRID:1:74.280",
+      "pdfSha256": "c4ebe431c5402449051bdbd14bdc34f724ace37433b90026c8bb5e3c44d1b11e",
+      "page": 9,
+      "bbox": [
+        123.351,
+        74.28,
+        732.771,
+        437.854
+      ],
+      "textSha256": "f28af62ebd70c22f74b952ee3318c57f9d28919c608640f4bed0f610edbd2e99"
+    },
+    "correct": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "0478-S22-QP-12-Q1-A": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "ef601b5a22448596053462f7dcae881c4a942af651cf0491fcaefa95ad5cbe6c",
+    "controlSha256": "506e8d61c37bef123b3f442dba7296c84fd1163a86a731107d7e63b3b1acfdf1",
+    "scheme": {
+      "id": "MS:0478_s_22_12:4:MS_GRID:1:74.280",
+      "pdfSha256": "16a65e0c677d48ea4e20307553270796c240e4bb0df3c2c08b1365134a01a697",
+      "page": 4,
+      "bbox": [
+        122.151,
+        74.28,
+        734.451,
+        416.46
+      ],
+      "textSha256": "6011e9fae99ec47a628da383b9b0d75384c19325f88eb746e9a26ecc56f0b13d"
+    },
+    "correct": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        5
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "0478-S22-QP-12-Q3-B": {
+    "kind": "choiceGroup",
+    "questionPdfSha256": "ef601b5a22448596053462f7dcae881c4a942af651cf0491fcaefa95ad5cbe6c",
+    "controlSha256": "e8ccc3e85bfb88d46ee24b5da5165da92c6c8f3e2234ad61731c5b9f1c72499f",
+    "scheme": {
+      "id": "MS:0478_s_22_12:7:MS_GRID:1:331.980",
+      "pdfSha256": "16a65e0c677d48ea4e20307553270796c240e4bb0df3c2c08b1365134a01a697",
+      "page": 7,
+      "bbox": [
+        122.151,
+        331.98,
+        734.451,
+        357.6
+      ],
+      "textSha256": "b6eb7b813e815998cba533106ed75d71d33d9ea3168568fe68abd649fca857b4"
+    },
+    "correct": [
+      2
+    ]
+  },
+  "0478-S23-QP-11-Q1-D": {
+    "kind": "binaryWorksheet",
+    "questionPdfSha256": "288a778b0941574c0114a96f4c35d43522474a5ba05a94fc16ad9b32b5536bd9",
+    "controlSha256": "9358817cd226a9bacb43198471fbafd979be7f0550c26ad7f25535288fe74884",
+    "scheme": {
+      "id": "MS:0478_s_23_11:4:MS_GRID:1:239.880",
+      "pdfSha256": "4e527504fc62fc232808af94670bfac713c9fc90f1beaa7dc6a38ffd830e9ee3",
+      "page": 4,
+      "bbox": [
+        121.371,
+        239.88,
+        734.271,
+        352.86
+      ],
+      "textSha256": "762b88ae28e9e88059158ffdb3bba5c2695515965392699615c5615d4351face"
+    },
+    "result": "10010100",
+    "mode": "nibbles",
+    "overflowMark": false
+  },
+  "0478-S23-QP-21-Q1-A": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "0f9f03c53a051eeaee4bd2434a55461f4d4490c9fb4725a4a322a2d684bb99f0",
+    "controlSha256": "9505fc2dc85cef37a5eec1365a43156a9051031ae9e0b3967e67bd5cf28b16f3",
+    "scheme": {
+      "id": "MS:0478_s_23_21:4:MS_GRID:1:74.280",
+      "pdfSha256": "4ed07440a1356adc1ff91e00099a3cded42b763245f60533e66a361c65a3bea2",
+      "page": 4,
+      "bbox": [
+        121.911,
+        74.28,
+        734.451,
+        378.06
+      ],
+      "textSha256": "821558677e0ebdbc5f341ff130a17b6095addc26ad2fcd8445552c3da089b643"
+    },
+    "correct": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "0478-S24-QP-21-Q2-A": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "91583435aba4c52a9537f592b8d8c9684c177b25b769533f444fc56d44222776",
+    "controlSha256": "92d026fd4592a4f6090f144660461cfc5ea68b05db1adeaf45bcfaf3bf2a75c1",
+    "scheme": {
+      "id": "MS:0478_s_24_21:4:MS_GRID:2:140.160",
+      "pdfSha256": "788a5bbe05e6e04faae389510ba4eb3f0c0af7792f56534c045bbe4916a3305a",
+      "page": 4,
+      "bbox": [
+        122.769,
+        140.16,
+        734.495,
+        381.72
+      ],
+      "textSha256": "c8b91bfaaa389da1c5f104dc3523cb1e091d9b9a0267f5d4921ccde5784c6d8f"
+    },
+    "correct": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "0478-S25-QP-12-Q1-E": {
+    "kind": "binaryWorksheet",
+    "questionPdfSha256": "1e8dfa4e4b3cf5caa95fc3d1523ebd82b88ca9f665196a1872c3d0d8485a4c31",
+    "controlSha256": "44f7a64f91ed8850687cdd9ae8b22abb1063a967f5c791b676e792dddf142ad5",
+    "scheme": {
+      "id": "MS:0478_s_25_12:6:MS_GRID:1:279.970",
+      "pdfSha256": "3582d641890eea21aa70061812d96c04807966237572b07f1def8c69ae371fc9",
+      "page": 6,
+      "bbox": [
+        122.12,
+        279.97,
+        734.7,
+        405.75
+      ],
+      "textSha256": "4fa415504199534a74cdb4f659020dca8033bfd074504eadb23b02c2496318bd"
+    },
+    "result": "11010101",
+    "mode": "nibbles",
+    "overflowMark": false
+  },
+  "0478-S25-QP-13-Q3-C": {
+    "kind": "choiceGroup",
+    "questionPdfSha256": "e8ec80c28a3f672e68c36ee28df27ddd7145b154747c2512cf0834a50b7433f5",
+    "controlSha256": "e11568352ce5b9c2b40a2de08f80b941fd827d8e7193b77fad960eef66949256",
+    "scheme": {
+      "id": "MS:0478_s_25_13:8:MS_GRID:1:165.420",
+      "pdfSha256": "213493b088352161346c2b066166ea26d3734b48213c557b8cee5de431897962",
+      "page": 8,
+      "bbox": [
+        122.12,
+        165.42,
+        734.7,
+        203.88
+      ],
+      "textSha256": "e524402662f76cdbdf28400aa952b4dac935f9288e2060d75f8f315f582a7c5f"
+    },
+    "correct": [
+      1,
+      3
+    ]
+  },
+  "0478-S25-QP-21-Q2-A": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "d32afc1d844e0d9bdd32a8ede6015204b0cf8221cca0ec69cbb9a307d2903882",
+    "controlSha256": "73878c94bcd26ddb300c0bcc32a2b86a32840be74181f0a417d4f8ecc88b9f0b",
+    "scheme": {
+      "id": "MS:0478_s_25_21:7:MS_GRID:2:140.587",
+      "pdfSha256": "24b6e2d80e88bb246a4ed5f19b6d5d29526bd355d23a3c65112eb0a2cfd75fa2",
+      "page": 7,
+      "bbox": [
+        122.193,
+        140.587,
+        734.773,
+        394.53
+      ],
+      "textSha256": "7215769a0cb2cc0784ab0912955aea829e698375374ceb96e891e712ab8ea23a"
+    },
+    "correct": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "0478-W19-QP-11-Q1-A": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "179903ae676fcbd04eb9a83bea0e6aae950705089fc533646a2afd2ccdca3a19",
+    "controlSha256": "63df8938a039b715c142fe05db7b7d4c623e90dc37f990cb416888b7407929ca",
+    "scheme": {
+      "id": "MS:0478_w_19_11:4:MS_GRID:1:74.280",
+      "pdfSha256": "57195da491490883ae0619090328a7438363a8dee8645faca063a286ec36cc46",
+      "page": 4,
+      "bbox": [
+        126.291,
+        74.28,
+        729.531,
+        356.22
+      ],
+      "textSha256": "3620e40e34d7e8171d873e44e122805423b277c35dbb2a63d144d511da03c64c"
+    },
+    "correct": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "groups": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        3,
+        4
+      ]
+    ],
+    "groupSide": 0
+  },
+  "0478-W22-QP-13-Q2-A": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "6c3003d0bf031187b477521066b7a63eed041fca8036e6e2e8289affd1ee7e3f",
+    "controlSha256": "01089eb0dcf34feddc2aad25e0aad36377cf5b7fd6726ced2b533f34ec106b3f",
+    "scheme": {
+      "id": "MS:0478_w_22_13:5:MS_GRID:1:74.280",
+      "pdfSha256": "80def0b514327f1c4c7cf1ff866e5f04dddf43a25a8e88806b49230b555ead65",
+      "page": 5,
+      "bbox": [
+        123.36,
+        74.28,
+        732.84,
+        437.28
+      ],
+      "textSha256": "a92dc29e1320a45ee5918d0e2b2b82f63e7b07ebc33ef7fe22a6004294fc2642"
+    },
+    "correct": [
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "0478-W22-QP-13-Q6-B": {
+    "kind": "choiceGroup",
+    "questionPdfSha256": "6c3003d0bf031187b477521066b7a63eed041fca8036e6e2e8289affd1ee7e3f",
+    "controlSha256": "a3046d5c8d83a71fbce1fd9c12429870149fce4554cc6383caf4cf33eb9366a7",
+    "scheme": {
+      "id": "MS:0478_w_22_13:11:MS_GRID:1:205.160",
+      "pdfSha256": "80def0b514327f1c4c7cf1ff866e5f04dddf43a25a8e88806b49230b555ead65",
+      "page": 11,
+      "bbox": [
+        123.36,
+        205.16,
+        732.84,
+        230.3
+      ],
+      "textSha256": "2bd91dfba01cdcd5ce4642d4508a68752faae5b1dc51262eecfb3b3917cbe870"
+    },
+    "correct": [
+      1
+    ]
+  },
+  "0478-W24-QP-13-Q1-D": {
+    "kind": "binaryWorksheet",
+    "questionPdfSha256": "85882ff2d1b06c929a025cc728cc6e52753a855fb61dfd8c9c58ee47a9a897e3",
+    "controlSha256": "872b70c8943837ada6a03ed9396ef64f0f717d6025135c5b84db1fe24390e6d7",
+    "scheme": {
+      "id": "MS:0478_w_24_13:4:MS_GRID:1:540.580",
+      "pdfSha256": "f9387b1aac6a5c71c53b43d61192b9fe59bd783297e207ae292256b2212c040b",
+      "page": 4,
+      "bbox": [
+        109.4,
+        540.58,
+        500.64,
+        679.66
+      ],
+      "textSha256": "73b1a54ee2c690b9230441b16c246efeb18b672102f8293e56592a2ad1dbf320"
+    },
+    "result": "110101111",
+    "mode": "nibbles",
+    "overflowMark": true
+  },
+  "0478-W24-QP-21-Q3": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "3acc56ec25f3c9108bbf3fe5b117739ea7fb90588bbdc03ed0c93c48536e1cdd",
+    "controlSha256": "8097cafc3fde6a743ad8bf5c6a9d7f83b24cc2d37da421042d532bf5ea09ea0d",
+    "scheme": {
+      "id": "MS:0478_w_24_21:4:MS_GRID:3:206.120",
+      "pdfSha256": "5a2bba8d643759f76836a2f8ef561728c211051adeaf88b037084f9954070f5a",
+      "page": 4,
+      "bbox": [
+        122.229,
+        206.12,
+        734.589,
+        483.66
+      ],
+      "textSha256": "8f3c294cb1ca9002d639a9d81e1830a05949d532f576a9a824d931e4a6b566fb"
+    },
+    "correct": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "0478-W25-QP-11-Q1-E": {
+    "kind": "binaryWorksheet",
+    "questionPdfSha256": "da17c433036c5c4bc7c907f144aca8c0204860fff79a07d9ca5a26fd225c2178",
+    "controlSha256": "c52a75fe0aa37cd985827882e078b154f69d4020d672a1bd11effeed19bfcb98",
+    "scheme": {
+      "id": "MS:0478_w_25_11:6:MS_GRID:1:185.450",
+      "pdfSha256": "8fd70bde43eacb1f78207429631ed56da9fdcca6baa91f3b71540eb3d1e61542",
+      "page": 6,
+      "bbox": [
+        122.12,
+        185.45,
+        734.7,
+        285.57
+      ],
+      "textSha256": "af36eef9bd01828b91ef73518f5151ec43805357b2b3448819cc8cd95e92c30e"
+    },
+    "result": "10100110",
+    "mode": "nibbles",
+    "overflowMark": false
+  },
+  "0478-W25-QP-12-Q2-A": {
+    "kind": "binaryWorksheet",
+    "questionPdfSha256": "6f5b0d0102c5296cee32b3677b79e5e3db9874903536b9961c800667abb7fe70",
+    "controlSha256": "4746d8078d29211b7bcf5f885ebaff41423349e5cb824957cee12f9a869542b2",
+    "scheme": {
+      "id": "MS:0478_w_25_12:7:MS_GRID:1:74.900",
+      "pdfSha256": "df77f2e31ab8b66fd2f00b894774b0ff5b934a6ec906fdedcf132935e9f32b06",
+      "page": 7,
+      "bbox": [
+        122.173,
+        74.9,
+        734.753,
+        187.85
+      ],
+      "textSha256": "2570d1144fc1aa7d4c1853632a05e67116d2f806076d09e794dc2b0c7382f691"
+    },
+    "result": "100101110",
+    "mode": "nibbles",
+    "overflowMark": true
+  },
+  "0478-W25-QP-21-Q1": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "a4ab060e7a150dab44005fdd79a5ef15c47987694095e9666669f5f707e844c9",
+    "controlSha256": "2022d1588510be90a572ae36a9a730b36f3602390f03f3d3603b1f04aa910055",
+    "scheme": {
+      "id": "MS:0478_w_25_21:7:MS_GRID:1:74.900",
+      "pdfSha256": "043d76b72f6b88371e671d8d8101bf3babd3156b8747dce3c4c718b2375b3d67",
+      "page": 7,
+      "bbox": [
+        122.234,
+        74.9,
+        734.814,
+        335.35
+      ],
+      "textSha256": "8c8ecacbca9f090ee079199ed13950c1fcacafdefcbce2fdecbc97e21f41a329"
+    },
+    "correct": [
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "0478-W25-QP-23-Q2": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "f8b8f08300cff1451891740bb7f136c0d7c9b1628980b5864a6d2f0679ac3425",
+    "controlSha256": "53ddbe2b7a5e3c26b5ce34394c7258bad0a00819e47487263906ba4de4539296",
+    "scheme": {
+      "id": "MS:0478_w_25_23:7:MS_GRID:2:206.270",
+      "pdfSha256": "ae6fef72969f69ce5fcf2ecc32213fe57736f227df3461ce4df5e22f0da2d1b4",
+      "page": 7,
+      "bbox": [
+        122.234,
+        206.27,
+        734.814,
+        446.7
+      ],
+      "textSha256": "20ceddbd8dc4a44bdfd728ec70daae20e680fffde87abb0752c0d7eb2e40d922"
+    },
+    "correct": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "9618-S22-QP-11-Q5-A": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "d5940b47c52103b2e45fd52ba3a8540a99b248d376cb625014d39585e55b588a",
+    "controlSha256": "680140c695aaf9551367541ecace02fe82cbc0b0be2a3c4ea999895da068c937",
+    "scheme": {
+      "id": "MS:9618_s_22_11:7:MS_GRID:1:87.060",
+      "pdfSha256": "079139271e29aa289c9306d9139a40493a286f8e983b6a20367bd38ddabc135f",
+      "page": 7,
+      "bbox": [
+        113.46,
+        87.06,
+        502.98,
+        500.46
+      ],
+      "textSha256": "c8af020eaeeb68d61665cf80bd090f6379a626ba5d5efeeddeec323be20d8608"
+    },
+    "correct": [
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3,
+      3,
+      4
+    ]
+  },
+  "9618-S22-QP-12-Q1-A": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "5dc285d1b4e21b2d77d129f5a0ad8fda2d206a7505c5331985fe1132cb765ca4",
+    "controlSha256": "9b53f965a3c1d12fd8325df45ec1b3e6e5f26f9296fbfcde82e332795ac6dee9",
+    "scheme": {
+      "id": "MS:9618_s_22_12:3:MS_GRID:1:87.060",
+      "pdfSha256": "ea5a8e421c7c22acc7c569c3ded3eda7b6feae06ef1057de2183e1ce1021d23c",
+      "page": 3,
+      "bbox": [
+        113.46,
+        87.06,
+        496.14,
+        425.1
+      ],
+      "textSha256": "1b759989c2a3a70c342ac8855800ab749a67bfe7e1760af94c0bd1863d16877d"
+    },
+    "correct": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      2,
+      3
+    ]
+  },
+  "9618-S22-QP-13-Q3-C": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "6d9ba46ddfb085f308a290926a1363d1814be03ea8e2641d45c045fb70b72021",
+    "controlSha256": "9e3d6e40a35e198c545c71e26c04bc0e5e31af5de6aba5095b1b480df0ddb319",
+    "scheme": {
+      "id": "MS:9618_s_22_13:5:MS_GRID:1:294.480",
+      "pdfSha256": "a423949b98bc1edc38e64be94cc145988b48643d6f46aea47cc02869dfb0b43b",
+      "page": 5,
+      "bbox": [
+        113.46,
+        294.48,
+        496.14,
+        620.16
+      ],
+      "textSha256": "8d1daa37fb78ab4c3bf1338f600d7e6240ecb8d261b3207812b1eb0dbd328355"
+    },
+    "correct": [
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "9618-S23-QP-11-Q2-B-II": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "547b5fef50d13125e25642bef9a06c8e96b63e27a742b045043543a87b3c0843",
+    "controlSha256": "54928e23eac4278f2f73bdad2424e99441f0edd1ae75b29aba0601adfc5b27ae",
+    "scheme": {
+      "id": "MS:9618_s_23_11:4:MS_GRID:1:480.480",
+      "pdfSha256": "9955c377d09a08b7def28b097d0f1a2247d7097b30d59b525eaf73805055898c",
+      "page": 4,
+      "bbox": [
+        113.46,
+        480.48,
+        496.14,
+        714.96
+      ],
+      "textSha256": "298af3e5dd3ab579c497d151cff7d7030485d127bab2f5ff5c9ce30e2cf00073"
+    },
+    "correct": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "9618-S23-QP-11-Q3-D-V": {
+    "kind": "binaryWorksheet",
+    "questionPdfSha256": "547b5fef50d13125e25642bef9a06c8e96b63e27a742b045043543a87b3c0843",
+    "controlSha256": "cf68ea35c5f1201e0cfb330fd2487a116ec9e0f1a4ad8c2510c3a8b55279ed32",
+    "scheme": {
+      "id": "MS:9618_s_23_11:6:MS_GRID:1:352.860",
+      "pdfSha256": "9955c377d09a08b7def28b097d0f1a2247d7097b30d59b525eaf73805055898c",
+      "page": 6,
+      "bbox": [
+        113.46,
+        352.86,
+        496.14,
+        453.24
+      ],
+      "textSha256": "3488421f094595cfff188bb316dc2b9f0f41e4477f6a2055a2eeed728a32df43"
+    },
+    "result": "11001011",
+    "mode": "whole",
+    "overflowMark": false
+  },
+  "9618-S23-QP-12-Q3-A": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "2ce09e20a3bdc23506591fd65a99df636065d1a16a9939d4ad382660325a7d89",
+    "controlSha256": "0c8b7684d8f0fae6a302d984a3ec652039c8edf8381dc30280a48e0fa616b8da",
+    "scheme": {
+      "id": "MS:9618_s_23_12:6:MS_GRID:1:87.060",
+      "pdfSha256": "bc0db739175ead33ca2acb9af7fc46cdc2f8153a05ac867b943ccb1ad09f5a2c",
+      "page": 6,
+      "bbox": [
+        107.257,
+        87.06,
+        502.357,
+        477.96
+      ],
+      "textSha256": "f9ebcfcb4771e03be3abc372e1f4352fc9c73cf9072f49a5c41a11b5ad76d6ff"
+    },
+    "correct": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "groups": [
+      [
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "groupSide": 0
+  },
+  "9618-S23-QP-13-Q7-A": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "b53ac2c6e575164af41410a1f4620a102aa2de42ed51fd9bfb586e24221f0d90",
+    "controlSha256": "4ee92df4c55414fac0e07899e3d23467de3893785cc67225495212de4d1948ac",
+    "scheme": {
+      "id": "MS:9618_s_23_13:10:MS_GRID:1:87.060",
+      "pdfSha256": "e42d1cc9bdc1e41f9c08fa51f98bdc024d3a0b2984c98b50742f810a6c6762fd",
+      "page": 10,
+      "bbox": [
+        113.46,
+        87.06,
+        496.14,
+        591
+      ],
+      "textSha256": "ef8507d995ea562c14f02b917bd1f85ac4b5963917a61e9abe820e4b8989d1fa"
+    },
+    "correct": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        7
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "9618-W21-QP-11-Q1-B-I": {
+    "kind": "binaryWorksheet",
+    "questionPdfSha256": "69922d70a5e16ed0716a3e741e4addf2e2723da05d47f03ac9288705aac799f9",
+    "controlSha256": "392708b7bd3547ce243731435da53a1bdc6d4f20d1dca810088ba82309a49200",
+    "scheme": {
+      "id": "MS:9618_w_21_11:3:MS_GRID:1:482.640",
+      "pdfSha256": "6bba06b264a7ea85b3d9fc51dac1fae443bcb98017d1e7c5098aa7f1a2a6eab8",
+      "page": 3,
+      "bbox": [
+        109.38,
+        482.64,
+        500.7,
+        631.26
+      ],
+      "textSha256": "ab9484be95a527c726283972fad7af634bb06603ba78e0629df53d2bc731223c"
+    },
+    "result": "11100001",
+    "mode": "whole",
+    "overflowMark": false
+  },
+  "9618-W21-QP-12-Q1": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "9fa28bfd27645df25197c518aa07573c14ea301a3fe024c23b03c28dadea7b36",
+    "controlSha256": "034c965c8734328e43ee8f194e0840230a5123e093b608da238c311b6d34c5b3",
+    "scheme": {
+      "id": "MS:9618_w_21_12:3:MS_GRID:1:87.060",
+      "pdfSha256": "887e29a6dbf04654924c320b429ddf52c8bd9e8c31b24d8dc1e787c5bf0d2566",
+      "page": 3,
+      "bbox": [
+        109.493,
+        87.06,
+        500.693,
+        357.51
+      ],
+      "textSha256": "745f566b33fc42d7c6ace0319b1057f2abf3a2eccee5f736d43759fcbc984bbe"
+    },
+    "correct": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ]
+    ],
+    "groups": [
+      [
+        0,
+        3,
+        4
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "groupSide": 1
+  },
+  "9618-W21-QP-13-Q1-B-I": {
+    "kind": "binaryWorksheet",
+    "questionPdfSha256": "40ba3b0ec189a43aef2253b9331d037547751aa77a671f175bb41cb1d8ad3584",
+    "controlSha256": "9f70a94fdfaa29fd77afbf61f3e8f62d468b0f560ce46163fd9f8c96f2ad9fc5",
+    "scheme": {
+      "id": "MS:9618_w_21_13:3:MS_GRID:1:482.640",
+      "pdfSha256": "d9640b5963ac205e92f45fc85353d962e6d950e64d9044c936b243bc3418a2d3",
+      "page": 3,
+      "bbox": [
+        109.38,
+        482.64,
+        500.7,
+        631.26
+      ],
+      "textSha256": "ab9484be95a527c726283972fad7af634bb06603ba78e0629df53d2bc731223c"
+    },
+    "result": "11100001",
+    "mode": "whole",
+    "overflowMark": false
+  },
+  "9618-W23-QP-13-Q1-B": {
+    "kind": "matchingResponse",
+    "questionPdfSha256": "90c2b773f5d16f13ca83a637ca047c2afa31a7a7dad0664fe8522616a9ab3a4e",
+    "controlSha256": "80041ddaf9091ff0989d7a7420343114bc90c19beb0ddc57187b2016f889a6c0",
+    "scheme": {
+      "id": "MS:9618_w_23_13:3:MS_GRID:1:137.540",
+      "pdfSha256": "c658537dc541755e6829581b37db83a5f9ae4958d765a885732383b5015d12f6",
+      "page": 3,
+      "bbox": [
+        109.377,
+        137.54,
+        500.657,
+        422.89
+      ],
+      "textSha256": "bdcd711b50af0d14b222cdc1cecdeac7e7bfc0c143a747096f7d25b6555fd980"
+    },
+    "correct": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "scoreByCorrect": [
+      0,
+      1,
+      null,
+      2
+    ]
+  },
+  "9618-W25-QP-12-Q6-C-II": {
+    "kind": "bitGrid",
+    "questionPdfSha256": "ea65e75a4182f991cb2117827ee5c6734365b2c5e78686c6d6ef1e00d48fe65b",
+    "controlSha256": "4fca225dbaca575d2b3a2c10b20dccb02900a5d3eec7cab3afdbc07e362a23b5",
+    "scheme": {
+      "id": "MS:9618_w_25_12:9:MS_GRID:1:173.370",
+      "pdfSha256": "4fd455f74ae4abf71a8796095c912a06c77239d6d5a6679ce05ceff1032e7dd8",
+      "page": 9,
+      "bbox": [
+        109.392,
+        173.37,
+        501.122,
+        365.55
+      ],
+      "textSha256": "fde235b06a1730590f546535fc4831533bcb31e6c7ea34d68c668c8919ab9d17"
+    },
+    "target": [
+      2,
+      5
+    ]
+  }
+}

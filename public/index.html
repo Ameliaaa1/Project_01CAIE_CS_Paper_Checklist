@@ -3,39 +3,40 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CAIE Computer Science Past Paper Checklist Generator</title>
+    <title>PaperLens · Cambridge Computer Science revision</title>
     <meta
       name="description"
-      content="Generate CAIE Computer Science revision checklists from a maintained 2019-2025 past-paper and mark-scheme analysis corpus."
+      content="Find Cambridge 0478 and 9618 past-paper questions, read revision notes and track your checklist."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Manrope:wght@400;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/styles.css?v=revision-notes-1" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="stylesheet" href="/styles.css?v=exam-route-14" />
   </head>
   <body>
     <header class="topbar">
       <div class="topbar-navigation">
-        <a class="brand" href="#home" aria-label="PaperLens home">
-          <span class="brand-mark" aria-hidden="true">CS</span>
+        <a class="brand" href="#paper-1-checklist" aria-label="PaperLens · Checklist and Notes">
+          <span class="brand-mark" aria-hidden="true">PL</span>
           <span>PaperLens</span>
         </a>
         <button class="course-drawer-toggle" id="courseDrawerToggle" type="button" aria-controls="courseDrawer" aria-expanded="false">Contents</button>
       </div>
+      <nav class="workspace-tabs" aria-label="Workspace">
+        <a href="#paper-1-checklist" data-workspace-tab="study">Checklist &amp; Notes</a>
+        <a href="#question-finder" data-workspace-tab="find" aria-current="page">Question finder</a>
+        <a href="#past-paper-archive" data-workspace-tab="archive">Archive</a>
+      </nav>
       <div class="account-bar" id="accountBar" aria-live="polite">
         <span class="account-status" id="accountStatus">Guest preview</span>
         <a class="topbar-link auth-guest-action" href="signup.html">Sign up</a>
         <a class="topbar-link auth-guest-action" href="login.html">Log in</a>
+        <button class="topbar-link access-plan-trigger" id="accountPlansButton" type="button" data-access-plans hidden>Plans &amp; Redeem</button>
         <button class="topbar-button" id="logoutButton" type="button" hidden>Log out</button>
       </div>
     </header>
 
     <div class="page-shell">
       <aside class="sidebar" id="courseSidebar" aria-label="Course outline">
-        <div class="sidebar-title">Computer Science Checklist</div>
+        <div class="sidebar-title">Courses</div>
         <form class="knowledge-search" id="knowledgeSearch" role="search">
           <label for="knowledgeSearchInput">Find a syllabus section</label>
           <div class="search-input-row">
@@ -51,82 +52,161 @@
           <div class="search-results" id="knowledgeSearchResults"></div>
         </form>
         <nav class="sidebar-nav" id="sidebarNav">
-          <a class="nav-link level-0" href="#home">Home</a>
-          <a class="nav-link level-0" href="#question-finder">Question finder</a>
-          <a class="nav-link level-0" href="#igcse-0478">IGCSE 0478</a>
-          <a class="nav-link level-1" href="#past-paper-archive">Past paper archive</a>
-          <a class="nav-link level-1" href="#paper-1">Paper 1: Theory</a>
-          <a class="nav-link level-2" href="#paper-1-checklist">Checklist</a>
-          <div class="nav-branch">
-            <button class="nav-link level-3 nav-toggle" type="button" data-href="#chapter-1">1. Data representation</button>
-            <a class="nav-link level-4" href="#section-1-1">1.1 Number systems</a>
-            <a class="nav-link level-4" href="#section-1-2">1.2 Text, sound and images</a>
-            <a class="nav-link level-4" href="#section-1-3">1.3 Data storage and compression</a>
+          <div class="nav-branch course-nav-branch">
+            <div class="nav-branch-row">
+              <a class="nav-link level-0" href="#igcse-0478">IGCSE 0478</a>
+              <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-igcse-0478" aria-label="Contents of IGCSE 0478"></button>
+            </div>
+            <div class="checklist-nav-children" id="nav-igcse-0478">
+              <a class="nav-link level-1" href="#past-paper-archive">Past paper archive</a>
+              <div class="nav-branch paper-nav-branch">
+                <div class="nav-branch-row">
+                  <a class="nav-link level-1" href="#paper-1">Paper 1: Theory</a>
+                  <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-paper-1" aria-label="Contents of Paper 1: Theory"></button>
+                </div>
+                <div class="checklist-nav-children" id="nav-paper-1">
+                  <div class="nav-branch">
+                    <div class="nav-branch-row">
+                      <a class="nav-link level-2" href="#chapter-1">1. Data representation</a>
+                      <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-chapter-1" aria-label="Contents of 1. Data representation"></button>
+                    </div>
+                    <div class="checklist-nav-children" id="nav-chapter-1">
+                      <a class="nav-link level-3" href="#section-1-1">1.1 Number systems</a>
+                      <a class="nav-link level-3" href="#section-1-2">1.2 Text, sound and images</a>
+                      <a class="nav-link level-3" href="#section-1-3">1.3 Data storage and compression</a>
+                    </div>
+                  </div>
+                  <div class="nav-branch">
+                    <div class="nav-branch-row">
+                      <a class="nav-link level-2" href="#chapter-2">2. Data transmission</a>
+                      <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-chapter-2" aria-label="Contents of 2. Data transmission"></button>
+                    </div>
+                    <div class="checklist-nav-children" id="nav-chapter-2">
+                      <a class="nav-link level-3" href="#section-2-1">2.1 Types and methods of data transmission</a>
+                      <a class="nav-link level-3" href="#section-2-2">2.2 Methods of error detection</a>
+                      <a class="nav-link level-3" href="#section-2-3">2.3 Encryption</a>
+                    </div>
+                  </div>
+                  <div class="nav-branch">
+                    <div class="nav-branch-row">
+                      <a class="nav-link level-2" href="#chapter-3">3. Hardware</a>
+                      <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-chapter-3" aria-label="Contents of 3. Hardware"></button>
+                    </div>
+                    <div class="checklist-nav-children" id="nav-chapter-3">
+                      <a class="nav-link level-3" href="#section-3-1">3.1 Computer architecture</a>
+                      <a class="nav-link level-3" href="#section-3-2">3.2 Input and output devices</a>
+                      <a class="nav-link level-3" href="#section-3-3">3.3 Data storage</a>
+                      <a class="nav-link level-3" href="#section-3-4">3.4 Network hardware</a>
+                    </div>
+                  </div>
+                  <div class="nav-branch">
+                    <div class="nav-branch-row">
+                      <a class="nav-link level-2" href="#chapter-4">4. Software</a>
+                      <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-chapter-4" aria-label="Contents of 4. Software"></button>
+                    </div>
+                    <div class="checklist-nav-children" id="nav-chapter-4">
+                      <a class="nav-link level-3" href="#section-4-1">4.1 Types of software and interrupts</a>
+                      <a class="nav-link level-3" href="#section-4-2">4.2 Programming languages, translators and IDEs</a>
+                    </div>
+                  </div>
+                  <div class="nav-branch">
+                    <div class="nav-branch-row">
+                      <a class="nav-link level-2" href="#chapter-5">5. The internet and its uses</a>
+                      <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-chapter-5" aria-label="Contents of 5. The internet and its uses"></button>
+                    </div>
+                    <div class="checklist-nav-children" id="nav-chapter-5">
+                      <a class="nav-link level-3" href="#section-5-1">5.1 The internet and the world wide web</a>
+                      <a class="nav-link level-3" href="#section-5-2">5.2 Digital currency</a>
+                      <a class="nav-link level-3" href="#section-5-3">5.3 Cyber security</a>
+                    </div>
+                  </div>
+                  <div class="nav-branch">
+                    <div class="nav-branch-row">
+                      <a class="nav-link level-2" href="#chapter-6">6. Automated and emerging technologies</a>
+                      <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-chapter-6" aria-label="Contents of 6. Automated and emerging technologies"></button>
+                    </div>
+                    <div class="checklist-nav-children" id="nav-chapter-6">
+                      <a class="nav-link level-3" href="#section-6-1">6.1 Automated systems</a>
+                      <a class="nav-link level-3" href="#section-6-2">6.2 Robotics</a>
+                      <a class="nav-link level-3" href="#section-6-3">6.3 Artificial intelligence</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="nav-branch paper-nav-branch">
+                <div class="nav-branch-row">
+                  <a class="nav-link level-1" href="#paper-2">Paper 2: Algorithms and programming</a>
+                  <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-paper-2" aria-label="Contents of Paper 2: Algorithms and programming"></button>
+                </div>
+                <div class="checklist-nav-children" id="nav-paper-2">
+                  <div class="nav-branch">
+                    <div class="nav-branch-row">
+                      <a class="nav-link level-2" href="#chapter-7">7. Algorithm design and problem-solving</a>
+                      <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-chapter-7" aria-label="Contents of 7. Algorithm design and problem-solving"></button>
+                    </div>
+                    <div class="checklist-nav-children" id="nav-chapter-7">
+                      <a class="nav-link level-3" href="#section-7-1">7.1 Program development and decomposition</a>
+                      <a class="nav-link level-3" href="#section-7-2">7.2 Standard methods, validation and testing</a>
+                      <a class="nav-link level-3" href="#section-7-3">7.3 Trace tables, errors and algorithm writing</a>
+                    </div>
+                  </div>
+                  <div class="nav-branch">
+                    <div class="nav-branch-row">
+                      <a class="nav-link level-2" href="#chapter-8">8. Programming</a>
+                      <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-chapter-8" aria-label="Contents of 8. Programming"></button>
+                    </div>
+                    <div class="checklist-nav-children" id="nav-chapter-8">
+                      <a class="nav-link level-3" href="#section-8-1">8.1 Programming concepts</a>
+                      <a class="nav-link level-3" href="#section-8-2">8.2 Arrays</a>
+                      <a class="nav-link level-3" href="#section-8-3">8.3 File handling</a>
+                    </div>
+                  </div>
+                  <div class="nav-branch">
+                    <div class="nav-branch-row">
+                      <a class="nav-link level-2" href="#chapter-9">9. Databases</a>
+                      <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-chapter-9" aria-label="Contents of 9. Databases"></button>
+                    </div>
+                    <div class="checklist-nav-children" id="nav-chapter-9">
+                      <a class="nav-link level-3" href="#section-9">9 Single-table databases and SQL</a>
+                    </div>
+                  </div>
+                  <div class="nav-branch">
+                    <div class="nav-branch-row">
+                      <a class="nav-link level-2" href="#chapter-10">10. Boolean logic</a>
+                      <button type="button" class="nav-branch-toggle" data-course-branch-toggle aria-expanded="false" aria-controls="nav-chapter-10" aria-label="Contents of 10. Boolean logic"></button>
+                    </div>
+                    <div class="checklist-nav-children" id="nav-chapter-10">
+                      <a class="nav-link level-3" href="#section-10">10 Logic gates, circuits, expressions and truth tables</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="nav-branch">
-            <button class="nav-link level-3 nav-toggle" type="button" data-href="#chapter-2">2. Data transmission</button>
-            <a class="nav-link level-4" href="#section-2-1">2.1 Types and methods</a>
-            <a class="nav-link level-4" href="#section-2-2">2.2 Error detection</a>
-            <a class="nav-link level-4" href="#section-2-3">2.3 Encryption</a>
-          </div>
-          <div class="nav-branch">
-            <button class="nav-link level-3 nav-toggle" type="button" data-href="#chapter-3">3. Hardware</button>
-            <a class="nav-link level-4" href="#section-3-1">3.1 Computer architecture</a>
-            <a class="nav-link level-4" href="#section-3-2">3.2 Input/output devices</a>
-            <a class="nav-link level-4" href="#section-3-3">3.3 Data storage</a>
-            <a class="nav-link level-4" href="#section-3-4">3.4 Network hardware</a>
-          </div>
-          <a class="nav-link level-3" href="#chapter-4">4. Software</a>
-          <a class="nav-link level-3" href="#chapter-5">5. Internet and uses</a>
-          <a class="nav-link level-3" href="#chapter-6">6. Emerging tech</a>
-          <a class="nav-link level-1" href="#paper-2">Paper 2: Algorithms and programming</a>
-          <a class="nav-link level-2" href="#paper-2-checklist">Checklist</a>
-          <div class="nav-branch">
-            <button class="nav-link level-3 nav-toggle" type="button" data-href="#chapter-7">7. Algorithm design</button>
-            <a class="nav-link level-4" href="#section-7-1">7.1 Development</a>
-            <a class="nav-link level-4" href="#section-7-2">7.2 Testing</a>
-            <a class="nav-link level-4" href="#section-7-3">7.3 Trace tables</a>
-          </div>
-          <div class="nav-branch">
-            <button class="nav-link level-3 nav-toggle" type="button" data-href="#chapter-8">8. Programming</button>
-            <a class="nav-link level-4" href="#section-8-1">8.1 Concepts</a>
-            <a class="nav-link level-4" href="#section-8-2">8.2 Arrays</a>
-            <a class="nav-link level-4" href="#section-8-3">8.3 File handling</a>
-          </div>
-          <a class="nav-link level-3" href="#chapter-9">9. Databases</a>
-          <a class="nav-link level-3" href="#chapter-10">10. Boolean logic</a>
         </nav>
       </aside>
 
       <main id="app" class="page-content">
-      <section class="hero" id="home">
-        <div class="hero-copy">
-          <h1>Computer Science revision</h1>
-          <p class="hero-text">Find Cambridge 0478 and 9618 questions by topic. Practise your answers and check the official mark scheme.</p>
-          <a class="button primary hero-cta" href="#question-finder">Find exam questions</a>
-        </div>
-        <figure class="hero-media">
-          <img src="/assets/study-workspace.png" alt="Computer science revision workspace with papers and laptop" />
-        </figure>
-      </section>
-
-      <section class="question-finder-section" id="question-finder">
+      <span id="home"></span>
+      <section class="question-finder-section" id="question-finder" data-workspace-view="find">
         <div class="question-finder-topline">
           <div class="section-head question-finder-head">
-            <h2>Question finder</h2>
-            <p>Search by topic or past-paper question ID.</p>
+            <h1>Question finder</h1>
+            <p>Find Cambridge Computer Science questions by topic or question ID.</p>
           </div>
           <div class="question-access-bar" id="questionFinderAccessBar">
-            <span class="question-access-indicator" aria-hidden="true"></span>
-            <div>
-              <strong id="questionFinderAccessTitle">Search as a guest</strong>
-              <span id="questionFinderAccessDetail">Log in or sign up to open questions. Two successful searches are included.</span>
+            <div class="question-access-copy" role="status" aria-atomic="true">
+              <strong id="questionFinderAccessTitle">Guest preview · 2 free searches after log in</strong>
+              <span id="questionFinderAccessDetail">Log in or sign up to open questions. Only distinct searches with results use your allowance.</span>
             </div>
+            <span class="question-access-quota" id="questionFinderAccessQuota" aria-hidden="true" hidden></span>
+            <button class="question-access-action access-plan-trigger" id="finderPlansButton" type="button" data-access-plans hidden>Plans &amp; Access</button>
             <a class="question-access-action" id="questionFinderLoginLink" href="/login.html?returnTo=%2Findex.html%23question-finder">Log in</a>
           </div>
         </div>
 
         <div class="question-finder-shell">
+          <div class="workspace-search">
           <form class="question-finder-search" id="questionFinderSearch" role="search" aria-label="Search exam questions">
             <label for="questionFinderInput">Knowledge point or question ID</label>
             <div class="question-search-row">
@@ -134,7 +214,7 @@
                 id="questionFinderInput"
                 type="search"
                 autocomplete="off"
-                placeholder="e.g. binary search"
+                placeholder="e.g. AI, IP, OS, 0478/11/M/J/25 Q1"
               />
               <button id="questionFinderSubmit" type="submit">Search</button>
             </div>
@@ -155,66 +235,28 @@
                 </span>
               </label>
             </fieldset>
-            <label for="questionFinderPaper">Paper</label>
-            <select id="questionFinderPaper">
-              <option value="">All papers</option>
-              <option value="1">Paper 1</option>
-              <option value="2">Paper 2</option>
-              <option value="3">Paper 3 · 9618</option>
-              <option value="4">Paper 4 · 9618</option>
-            </select>
-            <p class="question-finder-hint">For an exact question, enter 0478/11/M/J/25 Q1 or 0478-S25-QP-11-Q1.</p>
-            <div class="question-finder-topics">
-              <span>Suggested topics</span>
-              <div class="topic-suggestion-row"></div>
-            </div>
-            <div id="questionFinderHistory" class="question-finder-topics" hidden>
+            <div id="questionFinderHistory" class="question-finder-history" hidden>
               <span>Recent searches</span>
               <div class="question-history-row"></div>
             </div>
-            <a id="questionFinderResultsLink" class="question-finder-results-link" href="#questionFinderStatus" hidden>View results ↓</a>
           </form>
-
+          </div>
           <div class="question-builder-panel">
             <div class="question-builder-summary">
               <div>
-                <span id="questionFinderStatus" role="status">Search a topic or question ID in the selected papers.</span>
+                <span id="questionFinderStatus" role="status">Search a topic or question ID in the selected syllabuses.</span>
               </div>
               <button type="button" id="questionFinderResetScope" class="question-finder-reset" hidden>Clear filters</button>
             </div>
             <div class="question-results" id="questionFinderResults"></div>
           </div>
         </div>
-        <details class="question-unlocked" id="questionFinderUnlocked" hidden>
-          <summary>Unlocked from your trial searches<span id="questionFinderUnlockedCount"></span></summary>
-          <ul id="questionFinderUnlockedList"></ul>
-        </details>
       </section>
 
-      <section class="igcse-hub" id="igcse-0478">
-        <div class="section-head">
-          <p class="eyebrow">IGCSE 0478</p>
-          <h2>Paper framework.</h2>
-          <p>
-            This is the first syllabus area. Each paper is divided into Checklist and Past paper boards. Past papers are
-            grouped by session and component.
-          </p>
-        </div>
+      <section class="igcse-hub" id="igcse-0478" data-workspace-view="study" data-workspace-syllabus="0478" hidden>
+        <div class="section-head"><h1>IGCSE Computer Science</h1></div>
 
         <div class="syllabus-shell">
-          <section class="empty-board past-paper-board full-past-paper-board archive-after-finder" id="past-paper-archive">
-            <div class="archive-toolbar">
-              <h3>Past paper archive</h3>
-              <label for="pastPaper0478Filter">Filter by paper</label>
-              <select id="pastPaper0478Filter">
-                <option value="">All papers</option>
-                <option value="1">Paper 1</option>
-                <option value="2">Paper 2</option>
-              </select>
-            </div>
-            <div class="past-paper-catalog combined-past-paper-catalog" id="pastPaperArchive"></div>
-          </section>
-
           <article class="paper-group" id="paper-1">
             <div class="paper-heading">
               <span class="zone-icon">P1</span>
@@ -250,29 +292,10 @@
         </div>
       </section>
 
-      <section class="igcse-hub" id="as-a-level-9618">
-        <div class="section-head">
-          <p class="eyebrow">AS & A Level 9618</p>
-          <h2>AS &amp; A Level Computer Science</h2>
-          <p>Review AS theory and programming in Papers 1 and 2, and A Level theory and practical programming in Papers 3 and 4.</p>
-        </div>
+      <section class="igcse-hub" id="as-a-level-9618" data-workspace-view="study" data-workspace-syllabus="9618" hidden>
+        <div class="section-head"><h1>AS &amp; A Level Computer Science</h1></div>
 
         <div class="syllabus-shell">
-          <section class="empty-board past-paper-board full-past-paper-board archive-after-finder" id="9618-past-paper-archive">
-            <div class="archive-toolbar">
-              <h3>Past paper archive</h3>
-              <label for="pastPaper9618Filter">Filter by paper</label>
-              <select id="pastPaper9618Filter">
-                <option value="">All papers</option>
-                <option value="1">Paper 1</option>
-                <option value="2">Paper 2</option>
-                <option value="3">Paper 3</option>
-                <option value="4">Paper 4</option>
-              </select>
-            </div>
-            <div class="past-paper-catalog combined-past-paper-catalog" id="pastPaperArchive9618"></div>
-          </section>
-
           <article class="paper-group" id="9618-paper-1">
             <div class="paper-heading">
               <span class="zone-icon">P1</span>
@@ -338,6 +361,44 @@
           </article>
         </div>
       </section>
+          <section class="empty-board past-paper-board full-past-paper-board archive-after-finder" id="past-paper-archive" data-workspace-view="archive" data-workspace-syllabus="0478" hidden>
+            <nav class="archive-courses" aria-label="Archive course">
+              <a href="#past-paper-archive" aria-current="page">0478</a>
+              <a href="#9618-past-paper-archive">9618</a>
+            </nav>
+            <div class="archive-toolbar">
+              <h1>Past paper archive</h1>
+              <p>0478 · IGCSE Computer Science</p>
+              <label for="pastPaper0478Filter">Filter by paper</label>
+              <select id="pastPaper0478Filter">
+                <option value="">All papers</option>
+                <option value="1">Paper 1</option>
+                <option value="2">Paper 2</option>
+              </select>
+            </div>
+            <div class="past-paper-catalog combined-past-paper-catalog" id="pastPaperArchive"></div>
+          </section>
+
+          <section class="empty-board past-paper-board full-past-paper-board archive-after-finder" id="9618-past-paper-archive" data-workspace-view="archive" data-workspace-syllabus="9618" hidden>
+            <nav class="archive-courses" aria-label="Archive course">
+              <a href="#past-paper-archive">0478</a>
+              <a href="#9618-past-paper-archive" aria-current="page">9618</a>
+            </nav>
+            <div class="archive-toolbar">
+              <h1>Past paper archive</h1>
+              <p>9618 · AS &amp; A Level Computer Science</p>
+              <label for="pastPaper9618Filter">Filter by paper</label>
+              <select id="pastPaper9618Filter">
+                <option value="">All papers</option>
+                <option value="1">Paper 1</option>
+                <option value="2">Paper 2</option>
+                <option value="3">Paper 3</option>
+                <option value="4">Paper 4</option>
+              </select>
+            </div>
+            <div class="past-paper-catalog combined-past-paper-catalog" id="pastPaperArchive9618"></div>
+          </section>
+
       </main>
     </div>
 
@@ -387,7 +448,6 @@
             <div class="practice-part-list" id="practicePartList" role="group" aria-label="Question parts"></div>
             <div class="practice-header-actions">
               <button class="practice-preview-link" id="practicePreviewButton" type="button" hidden>Open original question</button>
-              <button class="practice-preview-link practice-full-question-toggle" id="practiceFullQuestionButton" type="button" aria-controls="practiceCanonicalContent" aria-pressed="false" hidden>Show full question</button>
             </div>
           </div>
         </header>
@@ -399,49 +459,60 @@
           </div>
           <button class="practice-preview-link practice-back-to-results" id="practiceReturnToResults" type="button">Back to results</button>
         </div>
-        <div class="practice-layout" id="practiceWorkArea">
-          <div class="practice-question-pane" role="region" aria-label="Question text" tabindex="0">
+        <p class="practice-status practice-viewer-status" id="practiceViewerStatus" aria-live="polite"></p>
+        <div class="practice-layout" id="practiceWorkArea" role="region" aria-label="Question and answer" tabindex="0">
+          <div class="practice-question-pane">
             <div class="practice-canonical" id="practiceCanonicalContent"></div>
+            <p class="practice-question" id="practiceQuestionText" hidden></p>
           </div>
-          <form class="practice-answer-pane" id="practiceForm">
-            <div class="practice-current-question">
-              <span id="practiceQuestionLabel"></span>
-              <p id="practiceQuestionText"></p>
-            </div>
-            <div id="practiceAssessmentNotice" class="practice-notice" role="status" hidden></div>
-            <details class="practice-official-scheme" id="practiceOfficialScheme" hidden>
-              <summary>Official mark scheme</summary>
-              <div id="practiceSchemeContent"></div>
-            </details>
-            <fieldset class="practice-answer-fields" id="practiceAnswerFields">
-              <legend class="screen-reader-only">Answer and explanation</legend>
-              <div class="practice-mode-tabs" role="group" aria-label="Answer mode">
-                <button type="button" class="is-active" data-practice-mode="free" aria-pressed="true">Free answer</button>
-                <button type="button" data-practice-mode="template" aria-pressed="false">Keyword blanks</button>
-                <button type="button" data-practice-mode="outline" aria-pressed="false">Answer frame</button>
-              </div>
-              <label for="practiceAnswer">Your answer</label>
-              <div class="practice-template" id="practiceTemplate" hidden></div>
-              <div class="keyword-input-grid" id="keywordInputGrid" hidden></div>
-              <div id="practiceStructuredFields" hidden></div>
-              <textarea id="practiceAnswer" rows="8" placeholder="Write your exam-style answer here..."></textarea>
-              <div class="practice-actions">
-                <button class="practice-submit" id="practiceSubmitButton" type="submit">Check answer</button>
-                <button class="practice-preview-link" id="practiceExplainButton" type="button">Explain with sources</button>
-              </div>
-            </fieldset>
-            <p class="practice-status" id="practiceStatus" aria-live="polite"></p>
-            <details class="practice-related" id="practiceRelated" hidden>
-              <summary>Find similar questions</summary>
-              <div id="practiceRelatedContent"></div>
-            </details>
-            <div class="practice-feedback" id="practiceFeedback" hidden></div>
-          </form>
+          <div id="practiceFallbackControls"></div>
         </div>
       </div>
     </div>
 
+    <div class="access-plans-modal" id="accessPlansModal" hidden>
+      <section class="access-plans-dialog" role="dialog" aria-modal="true" aria-labelledby="accessPlansTitle">
+        <header class="access-plans-header">
+          <h2 id="accessPlansTitle" tabindex="-1">Plans &amp; Access</h2>
+          <button class="practice-close" id="accessPlansClose" type="button" aria-label="Close plans and access">×</button>
+        </header>
+        <div class="access-plan-columns">
+          <section class="access-plan-card" aria-labelledby="accessFreePlan">
+            <h3 id="accessFreePlan">Free / Public Beta</h3>
+            <p id="accessFreeSummary">With an account during the public beta, search and practise across the full archive.</p>
+            <ul>
+              <li id="accessFreeContent">Full Checklist, Notes, papers and mark schemes</li>
+              <li>Instant checks for supported objective questions and Show answer</li>
+              <li id="accessFreeCoach">Daily AI Coach allowance</li>
+            </ul>
+          </section>
+          <section class="access-plan-card access-plan-full" aria-labelledby="accessFullPlan">
+            <h3 id="accessFullPlan">Full Access</h3>
+            <p>Full study access continues after the public beta.</p>
+            <ul>
+              <li>Unlimited searches and the complete archive</li>
+              <li>All Checklist chapters, Notes and practice tools</li>
+              <li>No free-account daily cap on AI Coach</li>
+            </ul>
+          </section>
+        </div>
+        <p class="access-contact">Contact the PaperLens author to request an activation code.</p>
+        <div class="access-guest-links" id="accessGuestLinks" hidden>
+          <a class="practice-submit" href="/signup.html">Sign up free</a>
+          <a class="practice-preview-link" href="/login.html">Log in</a>
+        </div>
+        <form class="access-redeem-form" id="accessRedeemForm" hidden>
+          <label for="accessRedeemCode">Activation code</label>
+          <div class="access-redeem-row">
+            <input id="accessRedeemCode" name="code" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="128" required />
+            <button class="practice-submit" type="submit">Redeem code</button>
+          </div>
+        </form>
+        <p class="access-redeem-status" id="accessRedeemStatus" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
     <script src="/assets/paperlens-data.js?v=grounded-viewer-1"></script>
-    <script src="/app.js?v=revision-notes-1"></script>
+    <script src="/app.js?v=exam-route-14"></script>
   </body>
 </html>
