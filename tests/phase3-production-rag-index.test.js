@@ -261,6 +261,11 @@ test("Finder accepts verified alias groups, compounds and bounded OOV edits", ()
     record("separate-map", "Draw a map of Karnaugh's school."),
     record("flip-flop", "Describe the flip-flop circuit."),
     record("truth-table", "Complete the truth table."),
+    record("page-table", "Explain how a page table is used."),
+    record("sjf", "Describe shortest job first scheduling."),
+    record("structure", "Draw a structure chart."),
+    record("transition", "Complete the state transition diagram."),
+    record("separate-terms", "On this page, use a table. Show the structure in a chart and a transition in a diagram."),
     record("pseudo-code", "Write pseudocode."),
     record("split-code", "Give pseudo-code."),
     record("complement", "Use two’s complement."),
@@ -275,6 +280,8 @@ test("Finder accepts verified alias groups, compounds and bounded OOV edits", ()
   }
   for (const [query, expected] of [
     ["flipflop", ["flip-flop"]], ["truthtable", ["truth-table"]],
+    ["page tables", ["page-table"]], ["SJF", ["sjf"]],
+    ["structure charts", ["structure"]], ["transition diagrams", ["transition"]],
     ["pseudo-code", ["pseudo-code", "split-code"]], ["psuedocode", ["pseudo-code", "split-code"]],
     ["twos complement", ["complement"]], ["2s complement", ["complement"]],
     ["dualcore", ["dual-core", "source-phrase"]], ["check-sum", ["checksum"]],
