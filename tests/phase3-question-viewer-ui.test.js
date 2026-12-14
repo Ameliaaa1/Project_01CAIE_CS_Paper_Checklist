@@ -7,15 +7,16 @@ const { test } = require("node:test");
 const publicDir = path.resolve(__dirname, "../public");
 const html = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
 
-function bootBrowser(respond = () => ({})) {
+function bootBrowser(respond = () => ({}), storage = new Map()) {
   const nodes = new Map();
   const requests = [];
-  const storage = new Map();
+  const session = new Map();
+  const listeners = new Map();
   const element = () => ({
     value: "", innerHTML: "", textContent: "", checked: false, hidden: false, dataset: {}, style: {},
     disabled: false, open: false, isConnected: true,
     classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
-    addEventListener() {}, append() {}, remove() {}, focus() {}, setAttribute() {}, removeAttribute() {},
+    addEventListener(type, handler) { this[type] = handler; }, append() {}, remove() {}, focus() {}, setAttribute() {}, removeAttribute() {},
     replaceChildren() { this.innerHTML = ""; this.textContent = ""; },
     querySelector: () => null, querySelectorAll: () => [], closest: () => null, scrollIntoView() {},
     getBoundingClientRect: () => ({ top: 0, height: 0 })
@@ -34,7 +35,7 @@ function bootBrowser(respond = () => ({})) {
   const context = {
     console, setTimeout, clearTimeout, URLSearchParams, Blob,
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
-    sessionStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
+    sessionStorage: { getItem: key => session.get(key) ?? null, setItem: (key, value) => session.set(key, value) },
     document: {
       body: element(), documentElement: element(), getElementById, querySelector: () => null,
       querySelectorAll: selector => selector === ".question-syllabus-input:checked"
@@ -43,7 +44,7 @@ function bootBrowser(respond = () => ({})) {
       addEventListener() {}, createElement: element
     },
     location: { protocol: "http:", search: "", hash: "", href: "http://localhost/" },
-    requestAnimationFrame() {}, addEventListener() {}, removeEventListener() {},
+    requestAnimationFrame() {}, addEventListener(type, handler) { listeners.set(type, handler); }, removeEventListener() {},
     fetch: async (url, options) => {
       const body = options?.body ? JSON.parse(options.body) : undefined;
       requests.push({ url, body });
@@ -58,8 +59,9 @@ function bootBrowser(respond = () => ({})) {
   context.window = context;
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(publicDir, "assets/paperlens-data.js"), "utf8"), context);
+  vm.runInContext(fs.readFileSync(path.join(publicDir, "assets/9618.js"), "utf8"), context);
   vm.runInContext(fs.readFileSync(path.join(publicDir, "app.js"), "utf8"), context);
-  return { nodes, getElementById, requests, context, selectSyllabuses, run: script => vm.runInContext(script, context) };
+  return { nodes, getElementById, requests, context, selectSyllabuses, listeners, run: script => vm.runInContext(script, context) };
 }
 
 const qp = { url: "/textbook_syllabus/pastpaper/9618_qp_31.pdf", pages: [4] };
@@ -1099,7 +1101,7 @@ test("grounded grading submits the selected scope and retains exact source citat
   assert.ok(!browser.requests.some(({ url }) => ["/api/explain-question", "/api/similar-questions"].includes(url)));
 });
 
-test("completion is account-bound and requires every gradable part", async () => {
+test("completion is account-bound and requires all grades and an explicit visual self-review", async () => {
   const question = gradedQuestion();
   const first = question.assessmentScopes[1];
   const second = { ...first, questionId: question.id + "-B", printedReference: "(b)" };
@@ -1122,7 +1124,17 @@ test("completion is account-bound and requires every gradable part", async () =>
   browser.run("selectPracticePart(1)");
   browser.getElementById("practiceAnswer-" + second.questionId).value = "Second attempt";
   await browser.run('requestPracticeReview()');
+  assert.equal(browser.run("isQuestionCompleted(question.id)"), false);
+  assert.equal(browser.run("questionProgress(question.id).label"), "Self-review required · Needs revision");
+  browser.run('selectPracticePart(2); setPracticeAnswerVisible(true, { focus: false })');
+  assert.equal(browser.run("isQuestionCompleted(question.id)"), false);
+  browser.run('recordSelfReview(activePracticeView(), "correct")');
+  assert.equal(browser.run("isQuestionCompleted(question.id)"), false, "missing figure cannot be assessed");
+  readyOfficialFigure(browser);
+  browser.run('recordSelfReview(activePracticeView(), "correct")');
   assert.equal(browser.run("isQuestionCompleted(question.id)"), true);
+  assert.equal(browser.run("questionProgress(question.id).label"), "Completed · Needs revision");
+  assert.equal(browser.run('sortQuestionMatches([question, {id:"other"}])[0].id'), question.id);
   assert.equal(browser.run('practiceAccountScope = "user:test-second"; isQuestionCompleted(question.id)'), false);
   assert.equal(browser.run('practiceAccountScope = "user:test-first"; isQuestionCompleted(question.id)'), true);
 });
@@ -1776,4 +1788,326 @@ test("a verified hint uses its bound scope once and is unavailable for visual or
     await browser.run("requestPracticeHint()");
   }
   assert.equal(browser.requests.filter(row => row.url === "/api/explain-question").length, 1);
+});
+
+function readyOfficialFigure(browser) {
+  const viewControl = browser.run('practiceControl(activePracticeView(), "practiceSchemeContent")');
+  viewControl.querySelectorAll = selector => selector === "figure"
+    ? [{ querySelector: () => ({ complete: true, naturalWidth: 240 }) }] : [];
+}
+
+function editAnswer(browser, text) {
+  const target = browser.run('practiceControl(activePracticeView(), "practiceAnswer")');
+  target.dataset = { practiceScope: browser.run("activePracticePart().scopeId") };
+  target.hasAttribute = name => name === "data-practice-answer";
+  target.value = text;
+  browser.getElementById("practiceModal").input({ target });
+}
+
+function checkedGrade(scopeId, score = 5) {
+  return { status: "VERIFIED_SOURCE_REFERENCES", scopeId, grading: { score, maxScore: 5, feedback: "Checked" } };
+}
+
+test("a failed first check keeps the draft without a progress badge until a successful retry", async () => {
+  for (const failure of [502, 429, "offline"]) {
+    let retry = false;
+    const browser = bootBrowser((url, body) => {
+      if (url !== "/api/grade-answer") return {};
+      if (retry) return checkedGrade(body.scopeId);
+      if (failure === "offline") throw new Error("Network unavailable");
+      return { httpStatus: failure };
+    });
+    await browser.run("practiceAccountReady");
+    const question = gradedQuestion();
+    const mixed = failure === 429;
+    if (mixed) question.assessmentScopes.push({
+      ...question.assessmentScopes[1], questionId: question.id + "-B", printedReference: "(b)",
+      gradingStatus: "VISUAL_MARK_SCHEME_REQUIRED"
+    });
+    browser.context.question = question;
+    browser.run("openPracticeModal(question)");
+    editAnswer(browser, "My first answer");
+    await browser.run("requestPracticeReview()");
+    assert.equal(browser.requests.filter(row => row.url === "/api/grade-answer").length, 1);
+    assert.equal(browser.run("loadPracticeDraft(practiceDraftKey()).answer"), "My first answer");
+    assert.equal(browser.run("readPracticeProgress(progressKey(question.id))"), null);
+    assert.doesNotMatch(browser.run("questionResultMarkup(question)"), /question-complete-badge/);
+    retry = true;
+    await browser.run("requestPracticeReview()");
+    assert.match(browser.run("questionResultMarkup(question)"), mixed ? /Self-review required/ : /Completed/);
+  }
+});
+
+test("a late review or a later edit cannot grade the revised draft, and a fresh check clears the warning", async () => {
+  let release;
+  const browser = bootBrowser((url, body) => url === "/api/grade-answer"
+    ? new Promise(resolve => { release = () => resolve(checkedGrade(body.scopeId)); }) : {});
+  await browser.run("practiceAccountReady");
+  browser.context.question = gradedQuestion();
+  browser.run("openPracticeModal(question)");
+  editAnswer(browser, "First <answer>");
+  const pending = browser.run("requestPracticeReview()");
+  await new Promise(resolve => setImmediate(resolve));
+  editAnswer(browser, "My next answer");
+  release();
+  await pending;
+  const feedback = browser.getElementById("practiceFeedback");
+  assert.match(feedback.innerHTML, /Re-check.*<details><summary>Previous attempt<\/summary>.*First &lt;answer&gt;.*5\/5.*<\/details>/s);
+  assert.equal(browser.run("isQuestionCompleted(question.id)"), false);
+  assert.equal(browser.getElementById("practiceAnswer").value, "My next answer");
+  const next = browser.run("requestPracticeReview()");
+  await new Promise(resolve => setImmediate(resolve));
+  release();
+  await next;
+  assert.equal(browser.run("questionProgress(question.id).label"), "Completed");
+  assert.doesNotMatch(feedback.innerHTML, /Previous attempt/);
+  assert.equal(browser.run('sortQuestionMatches([question, {id:"other"}])[0].id'), "other");
+  editAnswer(browser, "A third version");
+  assert.match(feedback.innerHTML, /Previous attempt.*My next answer.*5\/5/s);
+  assert.equal(browser.run("isQuestionCompleted(question.id)"), false);
+  assert.equal(browser.run("loadPracticeDraft(practiceDraftKey()).answer"), "A third version");
+});
+
+test("an inline cell edit invalidates its review even if a learner types the same value back", async () => {
+  const browser = bootBrowser((url, body) => url === "/api/grade-answer" ? checkedGrade(body.scopeId) : {});
+  await browser.run("practiceAccountReady");
+  const question = gradedQuestion();
+  const part = question.assessmentScopes[1];
+  question.renderingContract.renderedFlow.question.push({
+    type: "response", responseType: "inline_blank", leafId: part.questionId, areaId: part.questionId + "::blank"
+  });
+  browser.context.question = question;
+  browser.run("openPracticeModal(question)");
+  const fieldKey = browser.run("[...activePracticeView().fields.keys()][0]");
+  const target = browser.getElementById("inline");
+  target.dataset = { practiceScope: part.questionId, practiceField: fieldKey };
+  const input = browser.getElementById("practiceModal").input;
+  target.value = "alpha";
+  input({ target });
+  await browser.run("requestPracticeReview()");
+  assert.equal(browser.run("isQuestionCompleted(question.id)"), true);
+  for (const value of ["beta", "alpha"]) { target.value = value; input({ target }); }
+  assert.equal(browser.run("isQuestionCompleted(question.id)"), false);
+  assert.match(browser.getElementById("practiceFeedback").innerHTML, /Previous attempt/);
+});
+
+test("visual self-review is explicit, stored without a score, and reset when the drawing changes", async () => {
+  const storage = new Map();
+  const question = visualPracticeQuestion("drawingResponse", "VISUAL_MARK_SCHEME_REQUIRED");
+  for (const step of [1, 2]) {
+    const browser = bootBrowser(() => ({}), storage);
+    await browser.run("practiceAccountReady");
+    browser.context.question = question;
+    browser.run("openPracticeModal(question)");
+    assert.match(browser.getElementById("practiceFallbackControls").innerHTML, /data-self-review="partial"/);
+    readyOfficialFigure(browser);
+    if (step === 1) {
+      browser.run('recordSelfReview(activePracticeView(), "correct")');
+      assert.equal(browser.run("isQuestionCompleted(question.id)"), false);
+      browser.run('setPracticeAnswerVisible(true, {focus:false}); recordSelfReview(activePracticeView(), "retry")');
+      assert.equal(browser.run("questionProgress(question.id).label"), "Completed · Needs revision");
+      browser.run('recordSelfReview(activePracticeView(), "partial")');
+      assert.equal(browser.run("partProgress(activePracticeView()).last.score"), undefined);
+    } else {
+      assert.equal(browser.run("partProgress(activePracticeView()).last.self"), "partial");
+      browser.run('setPracticeAnswerVisible(true, {focus:false}); recordSelfReview(activePracticeView(), "correct")');
+      assert.equal(browser.run("questionProgress(question.id).label"), "Completed");
+      browser.run('updateVisualDraft(practiceDraftKey(), activePracticePart().scopeId + "::visual", [{kind:"label",x:100,y:200,text:"Changed"}])');
+      assert.equal(browser.run("questionProgress(question.id).label"), "Self-review required");
+    }
+    await browser.run("requestPracticeReview()");
+    assert.equal(browser.requests.some(row => row.url === "/api/grade-answer"), false);
+  }
+});
+
+test("two tabs finish different questions and parts without overwriting each other or trusting a V2 Done flag", async () => {
+  const q3 = gradedQuestion();
+  const q4 = gradedQuestion();
+  q4.id = q4.id.replace("Q3", "Q4");
+  q4.assessmentScopes[1].questionId = q4.id + "-A";
+  const storage = new Map([["paperlensPracticeProgressV2:user:alice",
+    JSON.stringify([[q3.id, { scopes: [q3.id + "-A"], done: [q3.id + "-A"] }]])]]);
+  const load = async () => {
+    const browser = bootBrowser((url, body) => url === "/api/grade-answer"
+      ? checkedGrade(body.scopeId) : { user: { id: "alice" } }, storage);
+    await browser.run("practiceAccountReady");
+    Object.assign(browser.context, { q3, q4 });
+    browser.run("sortQuestionMatches([q3,q4])");
+    return browser;
+  };
+  const a = await load();
+  const b = await load();
+  assert.equal(a.run("questionProgress(q3.id).label"), "Previously checked");
+  assert.equal(a.run("isQuestionCompleted(q3.id)"), false);
+  a.run("openPracticeModal(q3)");
+  b.run("openPracticeModal(q4)");
+  for (const tab of [a,b]) {
+    editAnswer(tab, "private response");
+    await tab.run("requestPracticeReview()");
+  }
+  const fresh = await load();
+  assert.ok(fresh.run("isQuestionCompleted(q3.id) && isQuestionCompleted(q4.id)"));
+  q3.assessmentScopes.push({ ...q3.assessmentScopes[1], questionId: q3.id + "-B", printedReference: "(b)" });
+  for (const [i, tab] of [a,b].entries()) {
+    tab.run("openPracticeModal(q3)");
+    tab.getElementById("practiceAnswer-" + q3.id + (i ? "-B" : "-A")).value = "private response";
+    await tab.run("requestPracticeReview(q3.assessmentScopes[" + (i+1) + "].questionId)");
+  }
+  assert.ok((await load()).run("isQuestionCompleted(q3.id) && isQuestionCompleted(q4.id)"));
+  assert.doesNotMatch([...storage.values()].join(), /private response/);
+});
+
+test("an earlier tab's delayed score cannot replace a newer attempt for the same part", async () => {
+  let release;
+  const storage = new Map();
+  const first = bootBrowser((url, body) => url === "/api/grade-answer"
+    ? new Promise(resolve => { release = () => resolve(checkedGrade(body.scopeId)); }) : {}, storage);
+  const second = bootBrowser((url, body) => url === "/api/grade-answer" ? checkedGrade(body.scopeId, 0) : {}, storage);
+  for (const tab of [first, second]) {
+    await tab.run("practiceAccountReady");
+    tab.context.question = gradedQuestion();
+    tab.run("openPracticeModal(question)");
+  }
+  editAnswer(first, "A");
+  const pending = first.run("requestPracticeReview()");
+  await new Promise(resolve => setImmediate(resolve));
+  editAnswer(second, "B");
+  await second.run("requestPracticeReview()");
+  release();
+  await pending;
+  assert.equal(first.run("partProgress(activePracticeView()).last.score"), 0);
+  assert.match(first.getElementById("practiceFeedback").innerHTML, /Previous attempt/);
+  assert.equal(second.run("questionProgress(question.id).label"), "Completed · Needs revision");
+});
+
+test("search chips use separate verified owners, ignore unowned V2 history and follow cross-tab removal", async () => {
+  const storage = new Map([["paperlensSuccessfulQuestionSearchHistoryV2", '["private"]']]);
+  const browser = bootBrowser(() => ({}), storage);
+  await browser.run("practiceAccountReady");
+  const history = browser.getElementById("questionFinderHistory");
+  const row = browser.getElementById("row");
+  history.querySelector = () => row;
+  assert.equal(browser.run("loadQuestionSearchHistory().length"), 0);
+  browser.run('saveQuestionSearchHistory("guest"); acceptAccount({id:"alice"}); saveQuestionSearchHistory("class")');
+  browser.getElementById("questionFinderInput").value = "class";
+  browser.run("acceptAccount(null)");
+  assert.match(row.innerHTML, /guest/);
+  assert.doesNotMatch(row.innerHTML, /data-question-history-query="class"/);
+  assert.equal(browser.getElementById("questionFinderInput").value, "");
+  browser.run('acceptAccount({id:"bob"}); saveQuestionSearchHistory("array"); acceptAccount({id:"alice"})');
+  assert.equal(browser.run("loadQuestionSearchHistory().join()"), "class");
+  assert.doesNotMatch(row.innerHTML, /array/);
+  browser.run('["one","two","three","four","five","six","ONE"].forEach(saveQuestionSearchHistory)');
+  assert.equal(browser.run("loadQuestionSearchHistory().join()"), "ONE,six,five,four,three,two");
+  const key = browser.run("searchHistoryKey()");
+  storage.delete(key);
+  browser.listeners.get("storage")({ key });
+  assert.equal(history.hidden, true);
+  assert.equal(row.innerHTML, "");
+  browser.run('acceptAccount(null, undefined, {verified:false}); saveQuestionSearchHistory("unverified"); acceptAccount(null)');
+  assert.equal(browser.run("loadQuestionSearchHistory().join()"), "guest");
+});
+
+test("a confirmed refund restores AI balance on grading and hints without promising credit on an uncertain settlement", async () => {
+  const resetsAt = "2026-12-13T00:00:00.000Z";
+  const browser = bootBrowser(url => url === "/api/auth/bootstrap" ? {
+    user: { id: "alice", aiCoachQuota: { used: 9, limit: 10, remaining: 1, resetsAt } }
+  } : { httpStatus: 502, quotaRefunded: true, quotaConsumed: false,
+    aiCoachQuota: { used: 8, remaining: 2, limit: 10, resetsAt } });
+  await browser.run("practiceAccountReady");
+  browser.context.question = gradedQuestion();
+  browser.run("openPracticeModal(question)");
+  editAnswer(browser, "my answer");
+  await browser.run("requestPracticeReview()");
+  assert.match(browser.getElementById("practiceStatus").textContent, /No AI credit was used/);
+  assert.equal(browser.getElementById("practiceSubmitButton").textContent, "AI Coach Review (2 left)");
+  await browser.run("requestPracticeHint()");
+  assert.match(browser.getElementById("practiceStatus").textContent, /No AI credit was used/);
+  assert.equal(browser.run('coachFailureMessage({quotaConsumed:true}, "failed")'), "failed");
+  assert.equal(browser.getElementById("practiceAnswer").value, "my answer");
+});
+
+test("editing in an older tab invalidates a newer grade even when the older tab had unsent changes", async () => {
+  const storage = new Map();
+  const open = async () => {
+    const tab = bootBrowser((url, body) => url === "/api/grade-answer" ? checkedGrade(body.scopeId) : {}, storage);
+    await tab.run("practiceAccountReady");
+    tab.context.question = gradedQuestion();
+    tab.run("openPracticeModal(question)");
+    return tab;
+  };
+  const first = await open();
+  const second = await open();
+  editAnswer(first, "unsent");
+  editAnswer(second, "checked");
+  await second.run("requestPracticeReview()");
+  assert.equal(first.run("isQuestionCompleted(question.id)"), true);
+  editAnswer(first, "more unsent changes");
+  assert.equal(second.run("questionProgress(question.id).label"), "In progress");
+});
+
+test("a grading response that requires a scoring image switches the scope to explicit self-review only", async () => {
+  const browser = bootBrowser(url => url === "/api/grade-answer" ? { status: "VISUAL_MARK_SCHEME_REQUIRED" } : {});
+  await browser.run("practiceAccountReady");
+  browser.context.question = gradedQuestion();
+  browser.run("openPracticeModal(question)");
+  editAnswer(browser, "my work");
+  await browser.run("requestPracticeReview()");
+  assert.equal(browser.run("questionProgress(question.id).label"), "Self-review required");
+  browser.run('setPracticeAnswerVisible(true, {focus:false}); recordSelfReview(activePracticeView(), "correct")');
+  assert.equal(browser.run("isQuestionCompleted(question.id)"), false);
+  readyOfficialFigure(browser);
+  browser.run('recordSelfReview(activePracticeView(), "correct")');
+  assert.equal(browser.run("questionProgress(question.id).label"), "Completed");
+  await browser.run("requestPracticeReview()");
+  assert.equal(browser.requests.filter(row => row.url === "/api/grade-answer").length, 1);
+});
+
+test("a session notification clears private content before a slow account refresh returns", async () => {
+  let delay = false, release;
+  const browser = bootBrowser(url => url === "/api/auth/bootstrap" && delay
+    ? new Promise(resolve => { release = resolve; }) : { user: { id: "alice" } });
+  await browser.run("practiceAccountReady");
+  browser.context.question = gradedQuestion();
+  browser.run('openPracticeModal(question); saveQuestionSearchHistory("class"); renderQuestionFinderHistory()');
+  browser.getElementById("questionFinderInput").value = "private query";
+  delay = true;
+  browser.listeners.get("storage")({ key: "paperlensSessionChangedV1" });
+  assert.equal(browser.getElementById("questionFinderInput").value, "");
+  assert.equal(browser.getElementById("questionFinderHistory").hidden, true);
+  assert.equal(browser.run("state.activePracticeQuestion"), null);
+  release({ user: null });
+  await browser.run("practiceAccountReady");
+  assert.equal(browser.run("practiceUserScope()"), "guest");
+  assert.equal(browser.run("loadQuestionSearchHistory().length"), 0);
+});
+
+test("overlapping hint and grade reconcile a late pre-refund quota snapshot without re-requesting AI", async () => {
+  let release;
+  const quota = used => ({ used, limit: 10, remaining: 10 - used, resetsAt: "2026-12-13T00:00:00.000Z" });
+  const browser = bootBrowser((url, body) => {
+    if (url === "/api/auth/bootstrap") return { user: { id: "alice", aiCoachQuota: quota(8) } };
+    if (url === "/api/grade-answer") return new Promise(resolve => {
+      release = () => resolve({ ...checkedGrade(body.scopeId), aiCoachQuota: quota(10) });
+    });
+    if (url === "/api/explain-question") return {
+      httpStatus: 502, quotaRefunded: true, quotaConsumed: false, aiCoachQuota: quota(9)
+    };
+    if (url === "/api/question-finder/access") return { loggedIn: true, aiCoachQuota: quota(9) };
+    return {};
+  });
+  await browser.run("practiceAccountReady");
+  browser.context.question = gradedQuestion();
+  browser.run("openPracticeModal(question)");
+  editAnswer(browser, "my answer");
+  const pending = browser.run("requestPracticeReview()");
+  await new Promise(resolve => setImmediate(resolve));
+  await browser.run("requestPracticeHint()");
+  release();
+  await pending;
+  assert.equal(browser.getElementById("practiceSubmitButton").disabled, false);
+  assert.equal(browser.getElementById("practiceSubmitButton").textContent, "AI Coach Review (1 left)");
+  for (const route of ["grade-answer", "explain-question", "question-finder/access"]) {
+    assert.equal(browser.requests.filter(row => row.url === "/api/" + route).length, 1);
+  }
 });

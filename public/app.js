@@ -1,7 +1,7 @@
-const paperLensData = globalThis.PaperLensData;
-if (!paperLensData) {
-  throw new Error("PaperLens shared data did not load. Ensure /assets/paperlens-data.js is served before /app.js.");
+if (!globalThis.PaperLensData || !globalThis.PaperLensSyllabus) {
+  throw new Error("PaperLens shared data did not load. Load paperlens-data.js and 9618.js before app.js.");
 }
+const paperLensData = globalThis.PaperLensSyllabus.current(globalThis.PaperLensData);
 
 const {
   topicBank,
@@ -80,7 +80,7 @@ const finderReturnKey = "paperlensFinderReturnV1";
 const finderReturnPath = "/index.html#question-finder";
 const finderReturnMaxAge = 10 * 60 * 1000;
 const practiceProgressStorageKey = "paperlensPracticeProgressV2";
-const questionSuggestionHistoryStorageKey = "paperlensSuccessfulQuestionSearchHistoryV2";
+const questionSuggestionHistoryStorageKey = "paperlensSuccessfulQuestionSearchHistoryV3:";
 const syllabusPaperConfigs = {
   "caie-igcse-0478": {
     subjectCode: "0478",
@@ -117,13 +117,12 @@ let revisionNotes;
 let checkedSyllabusItems;
 let loadedChecklistOwner;
 let confirmedChecklistOwner = null;
-const supplementalLogicKey = "caie-as-a-level-9618:paper1:official-as-3.2";
 const syllabusChecklistIndex = syllabusProgressIndex();
-const notesAsset = "/assets/phase-d-notes-v1.json";
+const notesAsset = "/assets/notes-2026.json";
 const notesStatus = {
   PERSONAL: "Based on personal exam notes",
   REFERENCE: "Based on course references",
-  PENDING: "Notes pending",
+  PENDING: "Exam practice · Notes pending",
 };
 let questionFinderRequest = 0;
 let questionFinderLoading = false;
@@ -136,12 +135,57 @@ let practiceAccountReady;
 let accountRequest = 0;
 let accountRefresh;
 let accessRedeemPending = false;
-const practiceProgress = new Map();
+const progressFallback = new Map();
+let coachBalanceBatch = null;
 const modalLayers = [];
 const modalInertBefore = new Map();
 const courseDrawerViewport = window.matchMedia?.("(max-width: 760px)");
 const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 let sidebarScrollFrame = false;
+
+const revision = window.PaperLensRevision?.create({
+  owner: () => confirmedChecklistOwner,
+  sectionFor: revisionSection,
+  bank: loadSectionQuestionIndex,
+  escape: escapeHtml
+});
+
+function revisionSection(key) {
+  if (!syllabusChecklistIndex.sections.has(key)) return null;
+  const [syllabus, paper, code] = key.split(":");
+  const section = syllabusPapers(syllabus)[paper].flatMap(chapter => chapter.sections).find(item => item.code === code);
+  return { title: sectionDisplayTitle(section), anchor: sectionId(code, syllabus, paper), course: sectionCoursePaper(syllabus, paper) };
+}
+
+function refreshRevision() {
+  if (!revision) return;
+  const panel = $("revisionContent");
+  if (!panel) return;
+  if (!confirmedChecklistOwner || $("my-revision")?.hidden) {
+    panel.replaceChildren();
+    return;
+  }
+  const scope = document.activeElement?.closest?.("[data-question-practice-id]")?.dataset.questionPracticeId;
+  revision.render(panel).then(() => {
+    if (!scope || document.activeElement !== document.body) return;
+    const next = [...panel.querySelectorAll("[data-question-practice-id]")].find(button => button.dataset.questionPracticeId === scope);
+    (next || $("my-revision").querySelector("h1"))?.focus({ preventScroll: true });
+  });
+}
+
+$("revisionContent")?.addEventListener("click", event => {
+  const remove = event.target.closest("[data-revision-delete]");
+  if (remove && revision && window.confirm("Delete this practice history from this browser? Drafts and checklist ticks will stay.")) {
+    revision.clear(remove.dataset.revisionDelete);
+    refreshRevision();
+    $("my-revision").querySelector("h1")?.focus();
+  }
+  const notes = event.target.closest("[data-review-notes]");
+  if (notes) {
+    const panel = targetFromHash(notes.hash)?.querySelector("[data-notes-section]");
+    if (panel) panel.open = true;
+  }
+});
 
 $("targetScore")?.addEventListener("input", (event) => {
   $("targetLabel").textContent = `${event.target.value}%`;
@@ -219,6 +263,18 @@ document.addEventListener("toggle", handleRevisionNotesToggle, true);
 document.addEventListener("change", handleSyllabusChecklistChange);
 document.addEventListener("click", handleNotesClick);
 window.addEventListener("storage", event => {
+  if (event.key === "paperlensSessionChangedV1") {
+    // Only a change notification crosses tabs. Verify the cookie with the server.
+    refreshAccountOnReturn({ force: true });
+    return;
+  }
+  if (event.key === null || event.key === searchHistoryKey()) renderQuestionFinderHistory();
+  if (event.key === null || revision?.owns(event.key)) refreshRevision();
+  if (event.key === null || event.key.startsWith(progressPrefix())) {
+    if (event.key === null) progressFallback.clear();
+    else progressFallback.delete(event.key);
+    refreshProgressDisplay();
+  }
   if (!confirmedChecklistOwner ||
       (event.key !== null && !event.key.startsWith(syllabusProgressStorageKey(confirmedChecklistOwner)))) return;
   loadedChecklistOwner = undefined;
@@ -227,6 +283,7 @@ window.addEventListener("storage", event => {
 document.addEventListener("click", handleSectionQuestionClick);
 document.addEventListener("keydown", handleModalKeys);
 $("questionFinderSearch")?.addEventListener("click", async (event) => {
+  if (accountRefresh) return;
   const remove = event.target.closest("[data-question-history-remove]");
   if (remove) {
     writeQuestionSearchHistory(loadQuestionSearchHistory().filter(query => query !== remove.dataset.questionHistoryRemove));
@@ -340,7 +397,6 @@ function renderSyllabusChecklist(containerId, chapters = [], syllabusId = defaul
 }
 
 function chapterSectionList(chapter, syllabusId, paperKey, locked) {
-  const supplementaryLogic = syllabusId === advancedSyllabusId && paperKey === "paper1" && String(chapter.chapter) === "3";
   return `
     <div class="syllabus-section-list" ${locked ? "inert" : ""}>
       ${chapter.sections
@@ -364,7 +420,6 @@ function chapterSectionList(chapter, syllabusId, paperKey, locked) {
         `;
         })
         .join("")}
-      ${supplementaryLogic ? revisionNotesMarkup(supplementalLogicKey, { supplemental: true }) : ""}
     </div>
   `;
 }
@@ -402,6 +457,7 @@ async function logoutAccess() {
   accountRequest++;
   discardFinderReturn();
   acceptAccount(null);
+  try { localStorage.setItem("paperlensSessionChangedV1", String(Date.now())); } catch {}
   loadQuestionFinderAccess();
 }
 
@@ -427,15 +483,19 @@ function acceptAccount(user, access, { verified = true } = {}) {
   const betaMode = access?.betaMode ?? user?.betaMode ?? prior.betaMode;
   const aiCoachQuota = loggedIn ? access?.aiCoachQuota || user?.aiCoachQuota || null : null;
   const identityChanged = prior.user?.id !== user?.id;
+  if (identityChanged) coachBalanceBatch = null;
   const previousFullAccess = hasFullAccess();
   state.auth = { loggedIn, purchased, betaMode, aiCoachQuota, user: user || null };
   if ((identityChanged || previousFullAccess && !hasFullAccess()) && practiceAccountScope !== null) {
     resetPracticeAccountView();
     state.questionAccess = null;
+    if (identityChanged && $("questionFinderInput")) $("questionFinderInput").value = "";
     resetQuestionFinderResults();
   }
   practiceAccountScope = user?.id ? `user:${user.id}` : "guest";
   confirmedChecklistOwner = verified ? practiceAccountScope : null;
+  refreshRevision();
+  renderQuestionFinderHistory();
   if (identityChanged || previousFullAccess !== hasFullAccess()) {
     refreshAccessControlledContent();
     restoreAnchorLocation();
@@ -468,12 +528,21 @@ async function syncAuthStateFromServer() {
   }
 }
 
-function refreshAccountOnReturn() {
-  if (accountRefresh) return accountRefresh;
+function refreshAccountOnReturn({ force = false } = {}) {
+  if (accountRefresh && !force) return accountRefresh;
+  if (force) {
+    resetPracticeAccountView();
+    resetQuestionFinderResults();
+    if ($("questionFinderInput")) $("questionFinderInput").value = "";
+    confirmedChecklistOwner = null;
+    refreshRevision();
+    renderQuestionFinderHistory();
+  }
   const checking = syncAuthStateFromServer();
   practiceAccountReady = accountRefresh = checking;
-  if (state.auth.loggedIn) document.body.classList.add("is-revalidating-account");
+  if (force || state.auth.loggedIn) document.body.classList.add("is-revalidating-account");
   checking.finally(() => {
+    if (accountRefresh !== checking) return;
     accountRefresh = undefined;
     document.body.classList.remove("is-revalidating-account");
   });
@@ -619,7 +688,8 @@ function syllabusKey(...parts) {
 
 function syllabusItemId(sectionKey, text) {
   // Wording and scope are stable under reordering. Revised wording needs a new check.
-  return JSON.stringify([sectionKey, text.normalize("NFC").replace(/\s+/g, " ").trim()]);
+  const originalKey = paperLensData.progressKeys.get(sectionKey + "|" + text) || sectionKey;
+  return JSON.stringify([originalKey, text.normalize("NFC").replace(/\s+/g, " ").trim()]);
 }
 
 function syllabusProgressIndex() {
@@ -753,11 +823,10 @@ function handleSyllabusChecklistChange(event) {
   fillSyllabusProgress();
 }
 
-function revisionNotesMarkup(key, { supplemental = false, practiceMarkup = "" } = {}) {
-  const record = revisionNotes?.sections[key] || revisionNotes?.supplements?.[key];
-  return `<details class="section-notes${supplemental ? " supplementary-notes" : ""}" ${supplemental ? 'id="as-logic-gates-notes"' : ""}
-      data-notes-section="${escapeHtml(key)}">
-    <summary><span>${supplemental ? "AS logic gates · Cambridge 3.2" : "Revision notes"}</span>
+function revisionNotesMarkup(key, { practiceMarkup = "" } = {}) {
+  const record = revisionNotes?.sections[key];
+  return `<details class="section-notes" data-notes-section="${escapeHtml(key)}">
+    <summary><span>Revision notes</span>
       <small data-notes-status>${record ? notesStatus[record.coverage] : ""}</small></summary>
     <div class="notes-content" data-notes-content></div>
     ${practiceMarkup}
@@ -817,15 +886,19 @@ function loadRevisionNotes() {
     const data = await response.json();
     if (data?.version !== 1 || !data.sections || !data.sources ||
         Object.keys(data.sections).length !== syllabusChecklistIndex.sections.size ||
-        [...syllabusChecklistIndex.sections].some(key => !validRevisionNote(data.sections[key], data.sources)) ||
-        !validRevisionNote(data.supplements?.[supplementalLogicKey], data.sources)) {
+        [...syllabusChecklistIndex.sections].some(key => {
+          const record = data.sections[key];
+          return !validRevisionNote(record, data.sources) || (record.practiceKeys !== undefined &&
+            (!Array.isArray(record.practiceKeys) || !record.practiceKeys.every(id =>
+              typeof id === "string" && id.startsWith(key.split(":9618-")[0] + ":9618-"))));
+        })) {
       throw new Error("Notes do not match this checklist.");
     }
     revisionNotes = data;
     document.querySelectorAll("[data-notes-section]").forEach(panel => {
       const key = panel.dataset.notesSection;
       const status = panel.querySelector("[data-notes-status]");
-      const record = data.sections[key] || data.supplements?.[key];
+      const record = data.sections[key];
       if (status && record) status.textContent = notesStatus[record.coverage];
     });
     return data;
@@ -836,6 +909,25 @@ function loadRevisionNotes() {
   return revisionNotesRequest;
 }
 
+let practiceNotesRequest;
+async function supplementFor(key) {
+  practiceNotesRequest ??= fetch("/assets/section-practice-notes-v1.json")
+    .then(response => {
+      if (!response.ok) throw new Error("Practice notes unavailable");
+      return response.json();
+    }).catch(() => { practiceNotesRequest = undefined; return null; });
+  const data = await practiceNotesRequest;
+  const note = data?.sections?.[key];
+  if (data?.version !== 1 || !data.sources || note?.kind !== "EXAM_PRACTICE" ||
+      note.coverage !== "REFERENCE" || !validRevisionNote(note, data.sources) ||
+      !note.sources?.length || !note.scopeId || exactQuestionFinderId(note.scopeId) !== note.scopeId ||
+      !note.scopeId.startsWith("9618-") || note.scopeId.split("-")[3]?.[0] !== key.split(":")[1].slice(5)) return "";
+  return `<section class="note-exam"><h4>Exam practice · ${escapeHtml(note.title)}</h4>
+    ${renderRevisionNote(note)}
+    <p class="note-evidence">${note.sources.map(ref => escapeHtml(ref.locator)).join(" · ")}</p>
+    <button type="button" class="rev-action" data-question-practice-id="${escapeHtml(note.scopeId)}">Practise ${escapeHtml(note.scopeId)}</button></section>`;
+}
+
 function handleRevisionNotesToggle(event) {
   const panel = event.target;
   if (!panel.matches?.("details[data-notes-section]") || !panel.open || !isVisibleStudyContent(panel)) return;
@@ -843,18 +935,30 @@ function handleRevisionNotesToggle(event) {
   if (!section || section.open) populateRevisionNotes(panel);
 }
 
-async function populateRevisionNotes(panel) {
+const pendingNotes = new WeakMap();
+
+function populateRevisionNotes(panel) {
+  if (pendingNotes.has(panel)) return pendingNotes.get(panel);
+  const request = fillRevisionNotes(panel).finally(() => pendingNotes.delete(panel));
+  pendingNotes.set(panel, request);
+  return request;
+}
+
+async function fillRevisionNotes(panel) {
   const content = panel.querySelector("[data-notes-content]");
   if (!content || ["busy", "ready"].includes(panel.dataset.notesState)) return;
   panel.dataset.notesState = "busy";
   content.setAttribute("aria-busy", "true");
   content.textContent = "Loading notes…";
   try {
-    const { sections, supplements } = await loadRevisionNotes();
+    const { sections } = await loadRevisionNotes();
     const key = panel.dataset.notesSection;
-    const record = sections[key] || supplements?.[key];
+    const record = sections[key];
     if (!record) throw new Error("Section notes are unavailable.");
-    content.innerHTML = renderRevisionNote(record);
+    const extra = (await Promise.all((record.practiceKeys || []).map(supplementFor))).join("");
+    content.innerHTML = extra && record.coverage === "PENDING"
+      ? extra + '<p class="note-evidence">Full section notes are pending. This example covers one assessed task.</p>'
+      : renderRevisionNote(record) + extra;
     panel.dataset.notesState = "ready";
   } catch {
     panel.dataset.notesState = "error";
@@ -974,13 +1078,17 @@ function sectionPracticeCard(match, sectionTitle) {
   const preview = cleanQuestionText(excerpt);
   const number = questionId.match(/-Q(\d+)$/)?.[1];
   const prompt = number && preview.startsWith(number + " ") ? preview.slice(number.length + 1) : preview;
-  const metadata = [paper, Number.isFinite(marks) ? `${marks} ${marks === 1 ? "mark" : "marks"}` : ""].filter(Boolean);
+  const progress = questionProgress(questionId);
+  const legacy = match.studyPaperNumber && Number(component[0]) !== match.studyPaperNumber
+    ? "Legacy Paper " + component[0] : "";
+  const metadata = [paper, legacy, Number.isFinite(marks) ? `${marks} ${marks === 1 ? "mark" : "marks"}` : ""].filter(Boolean);
   return `
-    <article class="section-practice-card">
+    <article class="section-practice-card" data-question-card="${escapeHtml(questionId)}">
       <div class="section-practice-copy">
         <button class="question-card-open section-practice-open" type="button" data-section-question-scope="${escapeHtml(scopeId)}"
           data-question-practice-id="${escapeHtml(scopeId)}">
           <span class="section-practice-meta"><strong>${escapeHtml(label)}</strong>
+            ${progressBadge(progress)}
             ${metadata.length ? `<span>${escapeHtml(metadata.join(" · "))}</span>` : ""}</span>
           <span class="section-practice-preview">${escapeHtml(prompt || sectionTitle || "")}</span>
         </button>
@@ -990,7 +1098,7 @@ function sectionPracticeCard(match, sectionTitle) {
         </div>
       </div>
       <button class="question-practice-button" type="button" data-question-practice-id="${escapeHtml(scopeId)}"
-        aria-label="${escapeHtml(`Open ${label}${paper ? " from " + paper : ""}`)}">Open question</button>
+        aria-label="${escapeHtml(`Open ${label}${paper ? " from " + paper : ""}`)}">${progress.completed ? "Review" : "Open question"}</button>
     </article>
   `;
 }
@@ -1479,6 +1587,7 @@ function handleAnchorClick(event) {
 }
 
 function targetFromHash(hash) {
+  if (hash === "#as-logic-gates-notes") return $(sectionId("9618-3.2", advancedSyllabusId, "paper1"));
   if (!hash || hash === "#") return null;
 
   try {
@@ -1492,6 +1601,7 @@ function showWorkspace(target) {
   const view = target?.closest("[data-workspace-view]") || $("question-finder");
   if (!view?.dataset?.workspaceView) return;
   document.querySelectorAll("[data-workspace-view]").forEach(panel => { panel.hidden = panel !== view; });
+  refreshRevision();
   const code = view.dataset.workspaceSyllabus;
   const studyHash = code === "9618" ? "#9618-paper-1-checklist" : "#paper-1-checklist";
   if (code) document.querySelector(".topbar .brand")?.setAttribute("href", studyHash);
@@ -1532,7 +1642,19 @@ function scrollToAnchorTarget(hash, options = {}) {
   }
   const top = target.id === "home" ? 0 : target.getBoundingClientRect().top + window.scrollY - anchorScrollOffset();
   const behavior = options.behavior || (reduceMotion?.matches ? "instant" : "smooth");
+  // Near the end of Paper 4 the page can be shorter than the requested
+  // anchor until the notes arrive. Do not pull a reader back after scrolling.
+  const maxTop = document.documentElement?.scrollHeight - window.innerHeight;
   window.scrollTo?.({ top: Math.max(0, top), behavior });
+  if (top > maxTop + 1 && target.matches(".syllabus-section")) {
+    const loading = pendingNotes.get(target.querySelector("[data-notes-section]"));
+    loading?.then(() => {
+      if (window.location.hash !== hash || !target.open || !isVisibleStudyContent(target) ||
+          Math.abs(window.scrollY - maxTop) > 2) return;
+      const y = target.getBoundingClientRect().top + window.scrollY - anchorScrollOffset();
+      window.scrollTo({ top: y, behavior: "instant" });
+    });
+  }
   return true;
 }
 
@@ -1643,8 +1765,6 @@ function sidebarPaperGroup(group) {
 
 function sidebarChapterBranch(chapter, syllabusId = defaultSyllabusId, paperKey = "") {
   const id = chapterId(chapter.chapter, syllabusId, paperKey);
-  const logicNotes = syllabusId === advancedSyllabusId && paperKey === "paper1" && String(chapter.chapter) === "3"
-    ? '<a class="nav-link level-3" href="#as-logic-gates-notes">3.2 AS logic gates</a>' : "";
   return `
     <div class="nav-branch">
       ${sidebarBranchHeading(id, `nav-${id}`, `${chapter.chapter}. ${chapter.title}`, 2)}
@@ -1652,7 +1772,6 @@ function sidebarChapterBranch(chapter, syllabusId = defaultSyllabusId, paperKey 
         ${chapter.sections
           .map((section) => `<a class="nav-link level-3" href="#${sectionId(section.code, syllabusId, paperKey)}">${sectionDisplayTitle(section)}</a>`)
           .join("")}
-        ${logicNotes}
       </div>
     </div>
   `;
@@ -1904,8 +2023,10 @@ async function renderQuestionFinderResults(query) {
 function displayFinderResults(payload, { exact, trimmed, syllabusIds }) {
   const status = $("questionFinderStatus");
   const resultsContainer = $("questionFinderResults");
-  const matches = sortQuestionMatches((payload.matches || []).filter(match => exact || match.assessmentStatus !== withdrawnStatus));
+  const owner = practiceUserScope();
   if (payload.access) applyFinderAccess(payload.access);
+  if (owner !== practiceUserScope()) return [];
+  const matches = sortQuestionMatches((payload.matches || []).filter(match => exact || match.assessmentStatus !== withdrawnStatus));
   state.questionMatches = matches;
   if (matches.length) {
     saveQuestionSearchHistory(trimmed);
@@ -1922,6 +2043,13 @@ function displayFinderResults(payload, { exact, trimmed, syllabusIds }) {
   resultsContainer.innerHTML = matches.length
     ? questionFinderResultGroups(matches)
     : '<p class="question-empty-state">Try a more specific syllabus term, a question ID, or a different syllabus.</p>';
+  if (!matches.length && payload.suggestedSections?.length) {
+    const options = payload.suggestedSections.map(({sectionKey, query}) => {
+      const item = revisionSection(sectionKey);
+      return item && query ? `<button class="rev-action" type="button" data-topic-query="${escapeHtml(query)}">${escapeHtml(item.course + " · " + item.title)}</button>` : "";
+    }).join("");
+    if (options) resultsContainer.insertAdjacentHTML("beforeend", `<div class="finder-topic-options"><strong>Try a related section</strong>${options}</div>`);
+  }
   if (payload.recommendations?.length) {
     resultsContainer.insertAdjacentHTML("beforeend", `<section class="question-finder-recommendations">
       <h3>Related suggestions</h3>
@@ -1965,57 +2093,154 @@ function practiceUserScope() {
   return practiceAccountScope;
 }
 
-function practiceProgressForAccount() {
-  const scope = practiceUserScope();
-  if (!practiceProgress.has(scope)) {
-    let stored;
-    try {
-      if (scope) stored = JSON.parse(localStorage.getItem(`${practiceProgressStorageKey}:${scope}`));
-    } catch {}
-    practiceProgress.set(scope, new Map(Array.isArray(stored)
-      ? stored.filter(entry => Array.isArray(entry) && entry.length === 2 && typeof entry[0] === "string")
-      : []));
+// V3 keeps the question outline separate from each part. Two tabs completing
+// different parts never overwrite the other tab's results with a cached map.
+const selfReviewOptions = { correct: "Correct", partial: "Partially correct", retry: "Try again" };
+
+function progressPrefix() {
+  return "paperlensPracticeProgressV3:" + encodeURIComponent(practiceUserScope() || "") + ":";
+}
+
+function progressKey(questionId, scopeId) {
+  return progressPrefix() + JSON.stringify([questionId, scopeId || null]);
+}
+
+function readPracticeProgress(key) {
+  if (progressFallback.has(key)) return progressFallback.get(key);
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+}
+
+function writePracticeProgress(key, value) {
+  try {
+    if (!practiceUserScope()) throw new Error("No confirmed account");
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+    progressFallback.delete(key);
+  } catch { progressFallback.set(key, value); }
+}
+
+// A pending check coordinates tabs without creating a progress record.
+function practiceAttemptKey(view) {
+  return progressKey(state.activePracticeQuestion.id, view.part.scopeId) + ":attempt";
+}
+
+function partProgress(view) {
+  return readPracticeProgress(progressKey(state.activePracticeQuestion.id, view.part.scopeId)) || {};
+}
+
+function updatePartProgress(view, record) {
+  const question = state.activePracticeQuestion;
+  const outline = [...practiceScopeViews.values()].map(item => [item.part.scopeId, item.status]);
+  writePracticeProgress(progressKey(question.id), outline);
+  writePracticeProgress(progressKey(question.id, view.part.scopeId), record);
+  refreshProgressDisplay(question.id);
+}
+
+function recordPracticeOutcome(view, outcome, detail) {
+  const prior = partProgress(view);
+  view.edited = false;
+  // Only compact grading metadata goes to localStorage. Never persist the answer here.
+  updatePartProgress(view, { last: { ...outcome, at: Date.now() }, previous: prior.last });
+  revision?.record(state.activePracticeQuestion, view.part.scopeId, outcome, detail);
+}
+
+function questionProgress(questionId) {
+  const outline = readPracticeProgress(progressKey(questionId));
+  if (!Array.isArray(outline) || !outline.length) {
+    // V2 had no scores or visual assessments. It cannot establish completion.
+    const legacy = readPracticeProgress(practiceProgressStorageKey + ":" + practiceUserScope());
+    const checked = Array.isArray(legacy) && legacy.some(row => row?.[0] === questionId && row[1]?.done?.length);
+    return { completed: false, label: checked ? "Previously checked" : "" };
   }
-  return practiceProgress.get(scope);
+  let reviewed = 0;
+  let needsRevision = false;
+  let pendingVisual = false;
+  for (const entry of outline) {
+    if (!Array.isArray(entry)) continue;
+    const [id, status] = entry;
+    const record = readPracticeProgress(progressKey(questionId, id));
+    const last = record?.edited ? null : record?.last;
+    if (status === visualSchemeStatus) {
+      if (!Object.hasOwn(selfReviewOptions, last?.self)) {
+        pendingVisual = true;
+        continue;
+      }
+      needsRevision ||= last.self !== "correct";
+    } else if (status === "BOUND" && Number.isInteger(last?.score) && Number.isInteger(last.maxScore)
+        && last.score >= 0 && last.score <= last.maxScore) {
+      needsRevision ||= last.score < last.maxScore;
+    } else continue;
+    reviewed++;
+  }
+  const completed = reviewed === outline.length;
+  const label = [completed ? "Completed" : pendingVisual ? "Self-review required" : "In progress",
+    needsRevision && "Needs revision"].filter(Boolean).join(" · ");
+  return { completed, needsRevision, pendingVisual, label };
 }
 
 function isQuestionCompleted(questionId) {
-  const progress = practiceProgressForAccount().get(questionId);
-  return Array.isArray(progress?.scopes) && progress.scopes.length > 0 &&
-    Array.isArray(progress.done) && progress.scopes.every(id => progress.done.includes(id));
+  return questionProgress(questionId).completed;
 }
 
 function sortQuestionMatches(matches) {
-  return [...matches].sort((a, b) => {
-    const completedOrder = Number(isQuestionCompleted(a.id)) - Number(isQuestionCompleted(b.id));
-    return completedOrder || 0;
+  return matches.map(match => {
+    const progress = questionProgress(match.id);
+    return { match, defer: progress.completed && !progress.needsRevision };
+  }).sort((a, b) => Number(a.defer) - Number(b.defer)).map(entry => entry.match);
+}
+
+function progressBadge(progress) {
+  if (!progress.label) return "";
+  const tone = progress.needsRevision || progress.pendingVisual ? "needs-review" : progress.completed ? "complete" : "started";
+  return `<span class="question-complete-badge" data-progress-tone="${tone}">${escapeHtml(progress.label)}</span>`;
+}
+
+function refreshProgressDisplay(questionId) {
+  for (const card of document.querySelectorAll("[data-question-card]")) {
+    const id = card.dataset.questionCard;
+    if ((questionId && questionId !== id) || card.querySelector(".question-withdrawn-badge")) continue;
+    const progress = questionProgress(id);
+    card.classList.toggle("is-completed", progress.completed);
+    const button = card.querySelector(".question-practice-button");
+    if (button) button.textContent = progress.completed ? "Review" : "Open question";
+    card.querySelector(".question-complete-badge")?.remove();
+    card.querySelector(".question-title-line, .section-practice-meta")?.insertAdjacentHTML("beforeend", progressBadge(progress));
+  }
+  if (!questionId || questionId === state.activePracticeQuestion?.id) {
+    for (const view of practiceScopeViews.values()) refreshSelfReview(view);
+  }
+}
+
+function officialFiguresReady(view) {
+  const figures = [...practiceControl(view, "practiceSchemeContent").querySelectorAll("figure")];
+  return figures.length > 0 && figures.every(figure => {
+    const image = figure.querySelector("img");
+    return image?.complete && image.naturalWidth > 0;
   });
 }
 
-function markPracticeScopeCompleted(question, part) {
-  const scopes = state.activePracticeParts.filter(item => item.gradingStatus === "BOUND" &&
-    practicePolicyStatus(question, item) === "BOUND").map(item => item.scopeId);
-  if (!scopes.includes(part.scopeId)) return;
-  const progress = practiceProgressForAccount();
-  const previous = progress.get(question.id)?.done;
-  const done = [...new Set([...(Array.isArray(previous) ? previous : []), part.scopeId])];
-  progress.set(question.id, { scopes, done: done.filter(id => scopes.includes(id)) });
-  const account = practiceUserScope();
-  try {
-    if (account) localStorage.setItem(`${practiceProgressStorageKey}:${account}`, JSON.stringify([...progress]));
-  } catch {}
-
-  const completed = isQuestionCompleted(question.id);
-  for (const card of document.querySelectorAll("[data-question-card]")) {
-    if (card.dataset.questionCard !== question.id) continue;
-    card.classList.toggle("is-completed", completed);
-    const button = card.querySelector(".question-practice-button");
-    if (button) button.textContent = completed ? "Review" : "Open question";
-    const badge = card.querySelector(".question-complete-badge");
-    if (badge && !completed) badge.remove();
-    if (!badge && completed) card.querySelector(".question-title-line")?.insertAdjacentHTML("beforeend",
-      '<span class="question-complete-badge">Done</span>');
+function refreshSelfReview(view) {
+  const container = practiceControl(view, "practiceSelfReview");
+  if (!container) return;
+  container.hidden = view.status !== visualSchemeStatus;
+  if (container.hidden) return;
+  const ready = officialFiguresReady(view);
+  container.disabled = !ready;
+  const record = partProgress(view);
+  const choice = !record.edited && record.last?.self;
+  for (const button of container.querySelectorAll("[data-self-review]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.selfReview === choice));
   }
+  const message = container.querySelector("[role=status]");
+  if (message) message.textContent = !ready ? "Self-review requires the official scoring figure to load."
+    : choice && Object.hasOwn(selfReviewOptions, choice)
+    ? "Self-review saved · " + selfReviewOptions[choice] : "Compare your work with the official answer, then select a result.";
+}
+
+function recordSelfReview(view, choice) {
+  if (view.status !== visualSchemeStatus || !officialFiguresReady(view) || !Object.hasOwn(selfReviewOptions, choice) ||
+      practiceControl(view, "practiceOfficialScheme").hidden || practiceControl(view, "practiceShowAnswerButton").hidden) return;
+  recordPracticeOutcome(view, { self: choice });
 }
 
 async function questionApi(path, body) {
@@ -2034,6 +2259,13 @@ async function questionApi(path, body) {
   }
   return payload;
 }
+
+$("questionFinderResults")?.addEventListener("click", event => {
+  const option = event.target.closest("[data-topic-query]");
+  if (!option) return;
+  $("questionFinderInput").value = option.dataset.topicQuery;
+  $("questionFinderInput").focus();
+});
 
 async function findQuestionMatchesFromApi(query, syllabusIds, paperNumbers) {
   return questionApi("/api/question-search", { query, syllabusIds, paperNumbers });
@@ -2056,9 +2288,16 @@ function renderQuestionFinderHistory() {
   updateQuestionFinderControls();
 }
 
+// The shared V2 history has no trustworthy owner. Never import it into a new account.
+function searchHistoryKey() {
+  return confirmedChecklistOwner ? questionSuggestionHistoryStorageKey + encodeURIComponent(confirmedChecklistOwner) : null;
+}
+
 function loadQuestionSearchHistory() {
+  const key = searchHistoryKey();
+  if (!key) return [];
   try {
-    const saved = JSON.parse(localStorage.getItem(questionSuggestionHistoryStorageKey) || "[]");
+    const saved = JSON.parse(localStorage.getItem(key) || "[]");
     return Array.isArray(saved) ? saved.filter(query => typeof query === "string" && query.trim()).slice(0, 6) : [];
   } catch {
     return [];
@@ -2067,7 +2306,8 @@ function loadQuestionSearchHistory() {
 
 function writeQuestionSearchHistory(history) {
   try {
-    localStorage.setItem(questionSuggestionHistoryStorageKey, JSON.stringify(history));
+    const key = searchHistoryKey();
+    if (key) localStorage.setItem(key, JSON.stringify(history));
   } catch {}
 }
 
@@ -2384,8 +2624,7 @@ function practiceControl(view, id) {
   return $(practiceControlId(view, id));
 }
 
-function practiceDraftKey(scopeId = activePracticePart()?.scopeId) {
-  const question = state.activePracticeQuestion;
+function practiceDraftKey(scopeId = activePracticePart()?.scopeId, question = state.activePracticeQuestion) {
   if (!question || !scopeId) return null;
   const user = practiceUserScope();
   return {
@@ -2488,6 +2727,35 @@ function syncPracticeDraftInputs(view = activePracticeView()) {
   });
 }
 
+function archivePracticeFeedback(view) {
+  if (!view.checked) return;
+  const feedback = practiceControl(view, "practiceFeedback");
+  feedback.innerHTML = `<div class="practice-previous-review">
+    <p>Answer changed · Re-check to grade the current answer.</p>
+    <details><summary>Previous attempt</summary>
+      <pre>${escapeHtml(view.checked.answer)}</pre>${view.checked.markup}
+    </details></div>`;
+  view.checked = null;
+}
+
+function practiceAnswerChanged(view) {
+  if (!view?.editable || practiceScopeViews.get(view.part.scopeId) !== view) return;
+  archivePracticeFeedback(view);
+  if (revision) {
+    const draft = loadPracticeDraft(practiceDraftKey(view.part.scopeId));
+    const hasInput = draft.answer.trim() || Object.values(draft.fields).some(value => value?.trim?.()) ||
+      Object.values(draft.visuals).some(entries => entries?.length);
+    revision.draft(state.activePracticeQuestion, view.part.scopeId, !!hasInput);
+  }
+  const key = practiceAttemptKey(view);
+  if (readPracticeProgress(key)) writePracticeProgress(key, null);
+  const { last, previous, edited } = partProgress(view);
+  if ((!view.edited || !edited) && (last || view.status === visualSchemeStatus)) {
+    updatePartProgress(view, { last, previous, edited: true });
+  }
+  view.edited = true;
+}
+
 function bindPracticeDraftInputs() {
   $("practiceModal")?.addEventListener("input", ({ target }) => {
     if (target.disabled) return;
@@ -2522,6 +2790,8 @@ function bindPracticeDraftInputs() {
     }
     resizePracticeAnswerBlock(target);
     persistPracticeDraft(draftKey, draft);
+    practiceAnswerChanged(view);
+    if (view.kmap?.fill === view && view.kmap.loop !== view) practiceAnswerChanged(view.kmap.loop);
     if (!practiceControl(view, "practiceOfficialScheme")?.hidden && view.status === visualSchemeStatus) renderPracticeVisualComparison(view);
   });
 }
@@ -2801,6 +3071,7 @@ function persistPracticeDraft(draftKey, draft) {
 function updateVisualDraft(draftKey, areaId, value, view = activePracticeView()) {
   const draft = loadPracticeDraft(draftKey);
   draft.visuals[areaId] = value;
+  practiceAnswerChanged(view);
   persistPracticeDraft(draftKey, draft);
   if (view?.kmap && view.kmap.loop === view) updatePracticeKmapSummary(view.kmap, value);
   if (view && !practiceControl(view, "practiceOfficialScheme")?.hidden) renderPracticeVisualComparison(view);
@@ -4383,12 +4654,15 @@ function setPracticeAnswerVisible(visible, { focus = true, view = activePractice
   button.textContent = visible ? "Hide answer" : visualPractice ? "Finish practice · Compare with official answer" : "Show answer";
   button.setAttribute("aria-expanded", String(visible));
   if (visible) {
+    if (view.status === "BOUND") revision?.help(view.part.scopeId, "seen");
     renderPracticeVisualComparison(view);
     if (focus) {
       scheme.focus({ preventScroll: true });
       scheme.scrollIntoView({ block: "nearest" });
     }
-    loadPracticeSchemeFigures(scheme).catch(() => {});
+    loadPracticeSchemeFigures(scheme).catch(() => {}).finally(() => {
+      if (visualPractice && practiceScopeViews.get(view.part.scopeId) === view) refreshSelfReview(view);
+    });
   } else {
     discardPracticeComparison(view);
     const comparison = practiceControl(view, "practiceVisualComparison");
@@ -4403,6 +4677,7 @@ async function loadPracticeSchemeFigures(scheme) {
   figures.forEach(figure => { figure.dataset.loading = "true"; });
   const source = state.activePracticeQuestion?.sourceReferences?.markScheme;
   const fail = (figure) => {
+    delete figure.dataset.loading;
     const status = figure.querySelector("[role=status]");
     if (status) status.textContent = "This scoring figure could not be displayed.";
   };
@@ -4483,7 +4758,8 @@ function questionResultSections(sectionKeys) {
 function questionResultMarkup(match) {
   const questionPdfUrl = safeOfficialPdfUrl(match.selectedSourceReferences?.questionPaper) || paperPdfUrlForQuestion(match, "qp");
   const withdrawn = match.assessmentStatus === withdrawnStatus;
-  const completed = !withdrawn && isQuestionCompleted(match.id);
+  const progress = withdrawn ? {} : questionProgress(match.id);
+  const completed = progress.completed;
   const title = questionCardTitle(match);
   const summary = questionCardSummary(match);
   const source = match.source || match.id;
@@ -4496,7 +4772,7 @@ function questionResultMarkup(match) {
           <button class="question-card-open" type="button" data-question-practice-id="${escapeHtml(scopeId)}" aria-label="${escapeHtml(`${withdrawn ? "View official notice" : "View question"} · ${title} · ${source}`)}">
             <span class="question-title-line">
               <strong>${escapeHtml(title)}</strong>
-              ${completed ? '<span class="question-complete-badge">Done</span>' : ""}
+              ${progressBadge(progress)}
               ${withdrawn ? '<span class="question-withdrawn-badge">Withdrawn · not assessed</span>' : ""}
             </span>
             <span class="question-card-prompt">${withdrawn ? escapeHtml(match.officialNotice || "Withdrawn by the official mark scheme.") : highlightSearchTerm(summary, $("questionFinderInput")?.value || "")}</span>
@@ -4550,6 +4826,15 @@ async function openPracticeQuestion(questionId, trigger, { expired = false } = {
     const { question } = await questionApi("/api/question-viewer", { questionId });
     if (!question) throw new Error("The question could not be loaded.");
     if (request === practiceOpenRequest) {
+      const from = trigger?.dataset?.revisionFrom;
+      if (revision && from && question.assessmentStatus !== withdrawnStatus && question.selectedScopeId === questionId) {
+        revision.start(questionId, from);
+        if (from === "retry" && !revision.hasDraft(questionId)) {
+          const key = practiceDraftKey(questionId, question);
+          practiceDrafts.delete(key.key);
+          try { sessionStorage.removeItem(key.key); } catch {}
+        }
+      }
       openPracticeModal(question);
       $("practiceTitle").focus({ preventScroll: true });
     }
@@ -4620,6 +4905,7 @@ function closePracticeModal() {
   practiceScopeViews.clear();
   state.activePracticeParts = [];
   state.activePracticePartIndex = 0;
+  refreshRevision();
 }
 
 function resetPracticeAccountView() {
@@ -4798,6 +5084,7 @@ function handlePracticeWorkspaceClick(event) {
   if (control.hasAttribute("data-practice-show-answer")) {
     setPracticeAnswerVisible(practiceControl(view, "practiceOfficialScheme").hidden, { view });
   }
+  if (control.hasAttribute("data-self-review")) recordSelfReview(view, control.dataset.selfReview);
   if (control.hasAttribute("data-drawing-import")) importPracticeDrawingLabels(view);
   if (control.hasAttribute("data-practice-revise")) focusPracticeRevision(view);
   if (control.hasAttribute("data-practice-hint")) requestPracticeHint(view);
@@ -4885,12 +5172,19 @@ function practiceControlsMarkup(view) {
     <p class="practice-status" id="${id("practiceStatus")}" aria-live="polite"></p>
     <section class="practice-feedback-note practice-hint-panel" id="${id("practiceHintPanel")}" data-practice-hint-panel aria-label="Hint" hidden></section>
     <div class="practice-feedback" id="${id("practiceFeedback")}" data-practice-feedback role="status" aria-live="polite" hidden></div>
+    ${view.editable ? revision?.previous(view.part.scopeId) || "" : ""}
     <section class="practice-official-scheme" id="${id("practiceOfficialScheme")}" data-practice-scheme aria-labelledby="${id("practiceSchemeTitle")}" tabindex="-1" hidden>
       <h3 id="${id("practiceSchemeTitle")}">Official mark scheme</h3>
       <div class="practice-visual-scheme-grid">
         <div id="${id("practiceVisualComparison")}" data-practice-comparison hidden></div>
         <div id="${id("practiceSchemeContent")}"></div>
       </div>
+      <fieldset class="practice-self-review" id="${id("practiceSelfReview")}" hidden>
+        <legend>Self-review · No automatic score</legend>
+        <p role="status"></p>
+        <div>${Object.entries(selfReviewOptions).map(([key, label]) =>
+          `<button type="button" data-self-review="${key}" aria-pressed="false">${label}</button>`).join("")}</div>
+      </fieldset>
     </section>
   </form>`;
 }
@@ -4919,10 +5213,20 @@ function initializePracticeControls(view, question) {
   fields.hidden = !view.editable;
   fields.disabled = fields.hidden;
   const feedback = control("practiceFeedback");
+  view.checked = null;
   feedback.hidden = true;
   feedback.innerHTML = "";
   const schemeHtml = officialSchemeMarkup(view.part, question);
-  control("practiceSchemeContent").innerHTML = schemeHtml;
+  const content = control("practiceSchemeContent");
+  if (view.status === visualSchemeStatus) {
+    const onImage = () => {
+      if (practiceScopeViews.get(view.part.scopeId) === view) refreshSelfReview(view);
+    };
+    content.addEventListener("load", onImage, true);
+    content.addEventListener("error", onImage, true);
+  }
+  content.innerHTML = schemeHtml;
+  refreshSelfReview(view);
   control("practiceShowAnswerButton").hidden = !schemeHtml;
   setPracticeAnswerVisible(false, { focus: false, view });
   const notice = control("practiceAssessmentNotice");
@@ -5105,21 +5409,50 @@ function refreshPracticeCoachActions() {
   for (const view of practiceScopeViews.values()) updatePracticeCoachActions(view);
 }
 
-function acceptCoachQuota(payload, accountId) {
+// Concurrent responses can include a quota snapshot taken before another
+// request's refund. Reconcile once after the last overlapping call settles.
+function beginCoachCall(accountId) {
+  if (!accountId) return null;
+  if (coachBalanceBatch?.accountId !== accountId || !coachBalanceBatch.pending) {
+    coachBalanceBatch = { accountId, pending: 0, overlap: false };
+  }
+  coachBalanceBatch.overlap ||= coachBalanceBatch.pending > 0;
+  coachBalanceBatch.pending++;
+  return coachBalanceBatch;
+}
+
+async function finishCoachCall(batch) {
+  if (!batch || --batch.pending || !batch.overlap || batch !== coachBalanceBatch ||
+      batch.accountId !== state.auth.user?.id) return;
+  try {
+    const access = await questionApi("/api/question-finder/access", {});
+    if (batch === coachBalanceBatch && access.loggedIn) acceptCoachQuota(access, batch.accountId, true);
+  } catch {
+    // A later account refresh can reconcile usage. Do not lose verified feedback.
+  }
+}
+
+function acceptCoachQuota(payload, accountId, authoritative = false) {
   const quota = payload?.aiCoachQuota;
   if (!quota || !accountId || accountId !== state.auth.user?.id || (state.auth.purchased && !quota.unlimited)) return;
   const prior = state.auth.aiCoachQuota;
   if (prior?.resetsAt && quota.resetsAt && (prior.resetsAt > quota.resetsAt ||
-      (prior.resetsAt === quota.resetsAt && prior.used > quota.used))) return;
+      (prior.resetsAt === quota.resetsAt && prior.used > quota.used && !payload.quotaRefunded && !authoritative))) return;
   state.auth.aiCoachQuota = quota;
   updateAccountUi();
   refreshPracticeCoachActions();
+}
+
+function coachFailureMessage(payload, fallback) {
+  return payload?.quotaRefunded && payload.quotaConsumed === false ? fallback + " No AI credit was used." : fallback;
 }
 
 function updateReviewPolicy(view, question, payload) {
   if (![withdrawnStatus, visualSchemeStatus].includes(payload?.status)) return false;
   const part = view.part;
   part.gradingStatus = payload.status;
+  const active = state.activePracticeParts.find(item => item.scopeId === part.scopeId);
+  if (active) active.gradingStatus = payload.status;
   part.visualEvidence = payload.visualEvidence || [];
   view.status = payload.status;
   if (payload.status === withdrawnStatus) {
@@ -5129,6 +5462,7 @@ function updateReviewPolicy(view, question, payload) {
     renderActivePracticePart();
   } else {
     initializePracticeControls(view, question);
+    practiceAnswerChanged(view);
     setPracticeStatus("", false, view);
   }
   return true;
@@ -5161,6 +5495,7 @@ async function requestPracticeHint(view = activePracticeView()) {
   if (state.activePracticeQuestion !== question || practiceScopeViews.get(scopeId) !== view || view.hintPending || hint.disabled) return;
   const accountId = state.auth.user?.id;
   const current = () => state.activePracticeQuestion === question && practiceScopeViews.get(scopeId) === view;
+  const batch = beginCoachCall(accountId);
   view.hintPending = true;
   updatePracticeCoachActions(view);
   setPracticeStatus("Preparing a hint…", false, view);
@@ -5170,6 +5505,7 @@ async function requestPracticeHint(view = activePracticeView()) {
     if (!current() || updateReviewPolicy(view, question, payload)) return;
     if (payload.status !== "VERIFIED_SOURCE_REFERENCES" || (payload.scopeId && payload.scopeId !== scopeId) ||
         typeof payload.text !== "string" || !payload.text.trim()) throw new Error("No verified hint.");
+    revision?.help(scopeId, "hint");
     panel.innerHTML = `<strong>Hint</strong><p>${escapeHtml(payload.text)}</p>${practiceCitationsMarkup(payload.citations)}`;
     panel.hidden = false;
     hint.setAttribute("aria-expanded", "true");
@@ -5178,13 +5514,15 @@ async function requestPracticeHint(view = activePracticeView()) {
     acceptCoachQuota(error.payload, accountId);
     if (current() && !updateReviewPolicy(view, question, error.payload)) {
       setPracticeStatus(error.payload?.code === "AI_COACH_QUOTA_EXHAUSTED"
-        ? "Today's AI Coach allowance is used." : "Couldn't load a hint. You can still view the official answer.", true, view);
+        ? "Today's AI Coach allowance is used."
+        : coachFailureMessage(error.payload, "Couldn't load a hint. You can still view the official answer."), true, view);
     }
   } finally {
     if (current()) {
       view.hintPending = false;
       updatePracticeCoachActions(view);
     }
+    await finishCoachCall(batch);
   }
 }
 
@@ -5208,8 +5546,17 @@ async function requestPracticeReview(scopeId = activePracticePart()?.scopeId) {
     return;
   }
 
+  // The latest submitted version owns this scope, even across browser tabs.
+  const attempt = window.crypto?.randomUUID?.() || Date.now() + "-" + Math.random();
+  const attemptKey = practiceAttemptKey(view);
+  const support = revision?.support(scopeId);
+  const latest = () => readPracticeProgress(attemptKey) === attempt;
+  const applyPolicy = payload => latest() && updateReviewPolicy(view, question, payload);
+  view.edited = false;
+  writePracticeProgress(attemptKey, attempt);
   const localOnly = instantPracticeCheck(view);
   const accountId = state.auth.user?.id;
+  const batch = localOnly ? null : beginCoachCall(accountId);
   view.pending = true;
   updatePracticeCoachActions(view);
   setPracticeStatus(localOnly ? "Checking your selections…" : "Reviewing against the official mark scheme…", false, view);
@@ -5221,18 +5568,25 @@ async function requestPracticeReview(scopeId = activePracticePart()?.scopeId) {
       questionId: question.id, scopeId, userAnswer, ...(localOnly && { localOnly: true })
     });
     acceptCoachQuota(payload, accountId);
-    if (!current() || updateReviewPolicy(view, question, payload)) return;
+    if (!current() || applyPolicy(payload)) return;
     if (payload.status !== "VERIFIED_SOURCE_REFERENCES" || (payload.scopeId && payload.scopeId !== scopeId)) {
       const error = new Error("An official source could not be verified for this part.");
       error.payload = payload;
       throw error;
     }
-    renderPracticeFeedback(view, payload.grading || payload, payload.citations, payload.gradingMode);
-    markPracticeScopeCompleted(question, part);
+    const grading = payload.grading || payload;
+    renderPracticeFeedback(view, grading, payload.citations, payload.gradingMode);
+    view.checked = { answer: userAnswer, markup: practiceControl(view, "practiceFeedback").innerHTML };
+    if (view.edited || userAnswer !== practiceAnswerValue(view) || !latest()) {
+      archivePracticeFeedback(view);
+    } else {
+      recordPracticeOutcome(view, { score: grading.score, maxScore: grading.maxScore },
+        { grading, citations: payload.citations, answer: userAnswer, mode: payload.gradingMode, support });
+    }
     setPracticeStatus("", false, view);
   } catch (error) {
     acceptCoachQuota(error.payload, accountId);
-    if (current() && !updateReviewPolicy(view, question, error.payload)) {
+    if (current() && !applyPolicy(error.payload)) {
       const code = error.payload?.code || error.payload?.status;
       let message = "We couldn't check this answer. Your draft is still here.";
       if (code === "AI_COACH_QUOTA_EXHAUSTED") {
@@ -5240,13 +5594,15 @@ async function requestPracticeReview(scopeId = activePracticePart()?.scopeId) {
       } else if (code === "INSTANT_CHECK_UNAVAILABLE") {
         message = "An instant check couldn't verify this response. Review your entries or view the official answer.";
       }
-      setPracticeStatus(message, true, view);
+      setPracticeStatus(coachFailureMessage(error.payload, message), true, view);
     }
   } finally {
+    if (latest()) writePracticeProgress(attemptKey, null);
     if (current()) {
       view.pending = false;
       updatePracticeCoachActions(view);
     }
+    await finishCoachCall(batch);
   }
 }
 

@@ -3,7 +3,7 @@ const http = require("node:http");
 const crypto = require("node:crypto");
 const path = require("node:path");
 const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
-const sharedData = require("./public/assets/paperlens-data");
+const sharedData = require("./public/assets/9618").current(require("./public/assets/paperlens-data"));
 const userStore = require("./src/server/users");
 const sessionStore = require("./src/server/sessions");
 const purchaseStore = require("./src/server/purchases");
@@ -11,13 +11,15 @@ const questionSearchStore = require("./src/server/questionSearches");
 const { loadProductionRagIndex, loadEmbeddingProvider } = require("./src/retrieval/productionRagIndex");
 const { createQueryVocabulary, normalizeTopicText } = require("./src/retrieval/queryVocabulary");
 const { SECTION_SEARCH_ALIASES } = require("./src/retrieval/questionSectionIndex");
+const { searchStudyFinder } = require("./src/retrieval/studyFinder");
 const { loadPhaseBCandidate, loadPhaseBRelease } = require("./src/retrieval/phaseBCandidate");
 const { loadSpecialQuestionOverlay, SPECIAL_OVERLAY_DIRECTORY } = require("./src/retrieval/specialQuestionOverlay");
 const { resolveEvidence, reviewQuestion, VISUAL_REQUIRED } = require("./src/retrieval/groundedQuestionReview");
 const { requestGroundedOpenAI } = require("./src/server/groundedQuestionProvider");
-const { getAiCoachQuota, reserveAiCoachCall } = require("./src/server/aiCoachQuota");
+const { getAiCoachQuota, reserveAiCoachCall, settleAiCoachCall } = require("./src/server/aiCoachQuota");
 const { objectivePolicy, gradeObjectiveAnswer } = require("./src/retrieval/objectiveAnswerGrader");
-const { questionId: withdrawnQuestionId } = require("./data/human-gate2-withdrawal-review.json");
+const { removalNotice, removedQuestionIds } = require("./src/retrieval/scopeEvidence");
+const withdrawnIds = new Set([require("./data/human-gate2-withdrawal-review.json").questionId, ...removedQuestionIds]);
 const {
   getQuestionFinderAccessState
 } = require("./src/server/questionFinderAccess");
@@ -88,8 +90,12 @@ const publicStaticFiles = new Set([
   "favicon.ico",
   "assets/paperlens-data.js",
   "assets/phase-d-notes-v1.json",
+  "assets/9618.js",
+  "assets/notes-2026.json",
+  "assets/section-practice-notes-v1.json",
   "assets/question-index.json",
   "app.js",
+  "revision.js",
   "auth.js",
   "styles.css",
   "auth.css",
@@ -330,7 +336,9 @@ async function handleRequest(req, res) {
     sendJson(res, {
       error: error.status ? error.message : "Server error",
       ...(error.status && typeof error.code === "string" && { code: error.code }),
-      ...(error.aiCoachQuota && { aiCoachQuota: error.aiCoachQuota, quotaConsumed: error.quotaConsumed === true })
+      ...(error.aiCoachQuota && { aiCoachQuota: error.aiCoachQuota }),
+      ...((error.aiCoachQuota || error.quotaConsumed) && { quotaConsumed: error.quotaConsumed === true }),
+      ...(error.quotaRefunded && { quotaRefunded: true })
     }, error.status || 500);
   }
 }
@@ -665,9 +673,10 @@ async function questionFinderSelection(body) {
 async function questionFinderResults(selection) {
   const { lookup, syllabusIds, paperNumbers, exact, sectionRows } = selection;
   const rag = await ragIndex();
-  if (sectionRows) return findSectionMatches(rag, selection);
+  const candidate = rag && !exact ? await phaseBCandidate() : null;
+  if (sectionRows) return findSectionMatches(rag, selection, candidate);
   const found = rag
-    ? await findCanonicalMatches(rag, lookup, syllabusIds, paperNumbers, exact)
+    ? await findCanonicalMatches(rag, lookup, syllabusIds, paperNumbers, exact, candidate)
     : findLegacyFinderMatches(lookup, syllabusIds, paperNumbers, exact);
   if (rag && (found.matches.length || found.recommendations.length)) {
     const candidate = await phaseBCandidate();
@@ -715,8 +724,9 @@ function trialQuestionIds(searches) {
     .flatMap(search => search.questionIds || []).map(canonicalQuestionIdentifier))];
 }
 
-function finderMatchInSelection(match, { syllabusIds, paperNumbers }) {
-  return syllabusIds.includes(match.syllabusId) && paperNumbers.includes(match.paperNumber);
+function finderMatchInSelection(match, { syllabusIds, paperNumbers, sectionRows }) {
+  const row = sectionRows?.find(item => item.questionId === match.id && item.scopeId === match.selectedScopeId);
+  return syllabusIds.includes(match.syllabusId) && paperNumbers.includes(row?.studyPaperNumber ?? match.paperNumber);
 }
 
 function historyQuestion(index, id) {
@@ -945,6 +955,7 @@ function catalogueQuestion(record) {
   const { questionId, syllabusId, syllabusCode, year, session, component, questionReference } = record.identity;
   const paper = paperCatalogueLabel({ syllabusCode, component, session, year });
   const scope = record.content.subQuestionStructure[0];
+  const notice = removalNotice(record);
   const withdrawn = record.content.subQuestionStructure
     .flatMap(item => item.markScheme?.entries || []).filter(entry => entry.assessmentStatus === "WITHDRAWN_BY_SCHEME");
   return {
@@ -954,8 +965,8 @@ function catalogueQuestion(record) {
     question: scope.prompt || record.content.questionText.slice(0, 380),
     knowledge: record.metadata.topic || "Computer Science",
     sourceReferences: record.sourceReferences,
-    assessmentStatus: withdrawn.length ? "WITHDRAWN_BY_SCHEME" : "ASSESSABLE",
-    ...(withdrawn.length ? { officialNotice: withdrawn.flatMap(entry => entry.answerText).join("\n") } : {})
+    assessmentStatus: notice || withdrawn.length ? "WITHDRAWN_BY_SCHEME" : "ASSESSABLE",
+    ...(notice || withdrawn.length ? { officialNotice: notice || withdrawn.flatMap(entry => entry.answerText).join("\n") } : {})
   };
 }
 
@@ -1001,7 +1012,7 @@ function sectionCatalogueQuestion(result, sectionKey, excerpt) {
   };
 }
 
-function findSectionMatches(index, selection) {
+async function findSectionMatches(index, selection, candidate) {
   const { lookup, syllabusIds, paperNumbers, exact, sectionKey, sectionRows } = selection;
   const empty = { sectionKey, matches: [], recommendations: [], truncated: false };
   if (!sectionRows.length || !syllabusIds.length || !paperNumbers.length) return empty;
@@ -1011,9 +1022,10 @@ function findSectionMatches(index, selection) {
     const match = sectionCatalogueQuestion(result, sectionKey);
     return finderMatchInSelection(match, selection) ? { ...empty, matches: [{ ...match, isExact: true }] } : empty;
   }
-  const found = index.searchSectionDiscovery(lookup, {
-    sectionRows, filters: { syllabusIds, paperNumbers }, limit: questionFinderResultLimit
+  const found = await searchStudyFinder(index, candidate, lookup, {
+    sectionRows, sectionKey, filters: { syllabusIds, paperNumbers }, limit: questionFinderResultLimit
   });
+  if (found.suggestedSections) return { ...empty, suggestedSections: found.suggestedSections };
   const display = hit => {
     const result = index.getSectionQuestion(sectionRows, hit.scopeId, lookup);
     return { ...sectionCatalogueQuestion(result, sectionKey, hit.excerpt), score: hit.score };
@@ -1021,7 +1033,7 @@ function findSectionMatches(index, selection) {
   return { sectionKey, matches: found.matches.map(display), recommendations: found.recommendations.map(display), truncated: found.truncated };
 }
 
-async function findCanonicalMatches(index, query, syllabusIds, paperNumbers, exact) {
+async function findCanonicalMatches(index, query, syllabusIds, paperNumbers, exact, candidate) {
   if (!paperNumbers.length) return { matches: [], recommendations: [], truncated: false };
   if (exact) {
     const result = index.getQuestion(query);
@@ -1030,11 +1042,14 @@ async function findCanonicalMatches(index, query, syllabusIds, paperNumbers, exa
     const matches = finderMatchInSelection(match, { syllabusIds, paperNumbers }) ? [{ ...match, isExact: true }] : [];
     return { matches, recommendations: [], truncated: false };
   }
-  const { matches, recommendations, truncated } = await index.searchDiscovery(query, {
+  const { matches, recommendations, truncated, suggestedSections } = await searchStudyFinder(index, candidate, query, {
     filters: { syllabusIds, paperNumbers }, limit: questionFinderResultLimit
   });
-  const display = hit => summaryMatch(hit.summary, hit.score, hit);
-  return { matches: matches.map(display), recommendations: recommendations.map(display), truncated };
+  const display = hit => hit.sectionKey
+    ? sectionCatalogueQuestion(index.getQuestion(hit.scopeId), hit.sectionKey)
+    : summaryMatch(hit.summary, hit.score, hit);
+  return { matches: matches.map(display), recommendations: recommendations.map(display), truncated,
+    ...(suggestedSections?.length && { suggestedSections }) };
 }
 
 function findLegacyFinderMatches(query, syllabusIds, paperNumbers, exact) {
@@ -1042,7 +1057,7 @@ function findLegacyFinderMatches(query, syllabusIds, paperNumbers, exact) {
   const empty = { matches: [], recommendations: [], truncated: false };
   if (exact) {
     const entry = questionById(query);
-    return entry && eligible(entry) ? { ...empty, matches: [{ ...entry, isExact: true }] } : empty;
+    return entry && !withdrawnIds.has(canonicalQuestionIdentifier(entry.id)) && eligible(entry) ? { ...empty, matches: [{ ...entry, isExact: true }] } : empty;
   }
   const terms = [...new Set(searchTokens(query))];
   const vocabulary = new Set(questionSearchIndex().filter(eligible).flatMap(entry => entry.tokens));
@@ -1141,6 +1156,7 @@ async function viewCanonicalQuestion(questionId, user) {
       const objectiveCheck = evidence.status === "BOUND" && Boolean(objectivePolicy(record, displayedFlow, evidence, sourceStructures));
       return {
         ...scope,
+        ...presentationCandidate?.studyScopeFor?.(scope.questionId),
         gradingStatus: evidence.status,
         ...(objectiveCheck && { objectiveCheck, gradingMode: "local_objective" }),
         ...(evidence.status === VISUAL_REQUIRED && { visualEvidence: evidence.visualEvidence })
@@ -1226,26 +1242,32 @@ async function reviewCanonicalQuestion(body, user, task) {
   }
 
   if (!openaiApiKey) throwHttpError("Grounded AI is not configured on the server.", 503);
-  let providerResult;
-  let usage;
-  let result;
+  let reservation;
+  let response;
   try {
-    result = await reviewQuestion(record, { task, leafId, answer }, async bound => {
+    let providerResult;
+    const result = await reviewQuestion(record, { task, leafId, answer }, async bound => {
       providerResult = await requestGroundedOpenAI({
         record, evidence: bound, apiKey: openaiApiKey, model: openaiGradingModel,
-        beforeRequest: async () => { usage = await reserveAiCoachCall(user.id); },
+        beforeRequest: async () => { reservation = await reserveAiCoachCall(user.id); },
       });
       return providerResult;
     });
+    response = result.status === "VERIFIED_SOURCE_REFERENCES"
+      ? verifiedCoachFeedback(question, result, providerResult)
+      : { ok: false, ...scope, ...result };
   } catch (error) {
-    if (usage) Object.assign(error, usage);
+    if (reservation) Object.assign(error, await settleAiCoachCall(reservation, { delivered: false }));
     throw error;
   }
-  if (result.status !== "VERIFIED_SOURCE_REFERENCES") return { ok: false, ...scope, ...result, ...usage };
+  return { ...response, ...await settleAiCoachCall(reservation, { delivered: response.ok }) };
+}
+
+function verifiedCoachFeedback(question, result, providerResult) {
   return {
-    ok: true, questionId: question.id, source: question.source, ...result, ...usage,
-    ...(task === "grade" && { gradingMode: "ai_coach" }),
-    ...(task === "grade" && {
+    ok: true, questionId: question.id, source: question.source, ...result,
+    ...(result.task === "grade" && {
+      gradingMode: "ai_coach",
       grading: {
         score: result.score,
         maxScore: result.maxScore,
@@ -1301,7 +1323,7 @@ function findQuestionMatches(query, syllabusIds, paperNumbers) {
 
   const allowedSyllabuses = new Set(normaliseSyllabusIds(syllabusIds));
   return groupQuestionMatches(questionSearchIndex()
-    .filter((entry) => canonicalQuestionIdentifier(entry.id) !== withdrawnQuestionId && allowedSyllabuses.has(entry.syllabusId) && paperNumbers.includes(entry.paperNumber))
+    .filter((entry) => !withdrawnIds.has(canonicalQuestionIdentifier(entry.id)) && allowedSyllabuses.has(entry.syllabusId) && paperNumbers.includes(entry.paperNumber))
     .map((entry) => {
       const exactPhrase = entry.searchText.includes(normalisedQuery);
       const tokenScore = queryTokens.reduce((total, token) => {
@@ -1408,7 +1430,7 @@ async function buildQuestionPdf(body = {}) {
       .map(({ record }) => ({
         ...catalogueQuestion(record), question: record.content.questionText, answer: record.content.markSchemeText
       }))
-    : requestedIds.filter(id => canonicalQuestionIdentifier(id) !== withdrawnQuestionId).map(questionById).filter(Boolean);
+    : requestedIds.filter(id => !withdrawnIds.has(canonicalQuestionIdentifier(id))).map(questionById).filter(Boolean);
   if (!questions.length) throwHttpError("Select at least one indexed question.", 400);
 
   const title = `${String(body.query || "Custom").trim() || "Custom"} practice set`;

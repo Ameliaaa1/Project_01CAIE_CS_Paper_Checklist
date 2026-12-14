@@ -44,6 +44,7 @@ async function fixture(t) {
     "generated/production-question-index.json": await put("generated/production-question-index.json", { legacy: "private" }),
     "public/assets/question-index.json": await put("public/assets/question-index.json", { legacy: "public" }),
   };
+  await put("public/assets/9618.js", "globalThis.fixture = 1;\n");
   await put("public/assets/paperlens-data.js", "globalThis.fixture = 1;\n");
   const r5Evidence = {
     "data/phase1-gate1-r5-final.json": await put("data/phase1-gate1-r5-final.json", { status: "PASS" }),

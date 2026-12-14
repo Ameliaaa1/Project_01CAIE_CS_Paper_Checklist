@@ -149,7 +149,8 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
   const originalFetch = global.fetch;
   const originalEnv = { ...process.env };
   const calls = [];
-  let fabricated = false;
+  const providerReplies = [];
+  const modelReply = answer => new Response(JSON.stringify({ output_text: JSON.stringify(answer) }));
   let discoveryCalls = 0;
   process.env.DATA_DIR = dataDir;
   process.env.PAPERLENS_RAG_INDEX_DIR = dataDir;
@@ -204,9 +205,9 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
       issues: [{ type: "Incomplete logic chain", comment: "Give Example an explicit initial value." }],
       improvedAnswer: "DECLARE Example : INTEGER\nExample ← 0",
       nextTimeTip: "After declaring a variable, check whether the instruction also asks you to initialise it.",
-      citations: [{ id: citation.id, quote: fabricated ? "made up quote" : citation.text }]
+      citations: [{ id: citation.id, quote: citation.text }]
     };
-    return new Response(JSON.stringify({ output_text: JSON.stringify(answer) }));
+    return (providerReplies.shift() || modelReply)(answer);
   };
   let cookie = "";
   let clientAddress;
@@ -335,12 +336,94 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     assert.equal(calls.length, 2);
     assert.equal((await post("grade-answer", { questionId: NORMAL, userAnswer: "DECLARE Example : INTEGER" })).body.status,
       "SELECT_ASSESSED_LEAF");
-    fabricated = true;
-    const unverified = await post("explain-question", { questionId: NORMAL, scopeId: NORMAL + "-A" });
-    assert.equal(unverified.response.status, 502);
-    assert.equal(unverified.body.status, "UNVERIFIED_CITATION");
-    assert.equal(unverified.body.text, undefined);
-    assert.equal(unverified.body.aiCoachQuota.used, 3);
+    assert.equal((await post("auth/bootstrap", {})).body.access.aiCoachQuota.used, 2);
+  });
+  await t.test("provider and validation failures restore the allowance and each valid retry costs one review", async () => {
+    const input = { questionId: NORMAL, scopeId: NORMAL + "-A", userAnswer: "DECLARE Example : INTEGER" };
+    const cases = [
+      ["explain-question", answer => modelReply({ ...answer,
+        citations: [{ ...answer.citations[0], quote: "made up quote" }] }), "UNVERIFIED_CITATION"],
+      ["grade-answer", answer => modelReply({ ...answer, score: 16 }), "INVALID_SCORE"],
+      ["explain-question", answer => modelReply({ ...answer, text: "  " }), "UNVERIFIED_CITATION"],
+      ["grade-answer", () => { throw new DOMException("Timed out", "TimeoutError"); }],
+      ["explain-question", () => new Response("Unavailable", { status: 503 })],
+      ["grade-answer", () => new Response("Invalid JSON")],
+      ["explain-question", () => new Response(JSON.stringify({ output_text: "{" }))]
+    ];
+    try {
+      for (const [index, [route, reply, expectedStatus]] of cases.entries()) {
+        clientAddress = "192.0.2." + (20 + index);
+        const prior = (await post("auth/bootstrap", {})).body.access.aiCoachQuota;
+        providerReplies.push(reply);
+        const failed = await post(route, input);
+        assert.equal(failed.response.status, 502);
+        if (expectedStatus) assert.equal(failed.body.status, expectedStatus);
+        else assert.match(failed.body.error, /provider could not complete/);
+        assert.equal(failed.body.text, undefined);
+        assert.equal(failed.body.grading, undefined);
+        assert.equal(failed.body.quotaConsumed, false);
+        assert.equal(failed.body.quotaRefunded, true);
+        assert.deepEqual(failed.body.aiCoachQuota, prior);
+        assert.deepEqual((await post("auth/bootstrap", {})).body.access.aiCoachQuota, prior);
+        const retry = await post(route, input);
+        assert.equal(retry.response.status, 200);
+        assert.equal(retry.body.status, "VERIFIED_SOURCE_REFERENCES");
+        assert.equal(retry.body.quotaConsumed, true);
+        assert.equal(retry.body.quotaRefunded, undefined);
+        assert.equal(retry.body.aiCoachQuota.used, prior.used + 1);
+      }
+    } finally {
+      clientAddress = undefined;
+    }
+  });
+  await t.test("a failed refund preserves the original AI error without claiming a credit or balance", async t => {
+    const log = t.mock.method(console, "error", () => {});
+    clientAddress = "192.0.2.30";
+    const usersPath = path.join(dataDir, "users.json");
+    const snapshot = fs.readFileSync(usersPath, "utf8");
+    try {
+      providerReplies.push(() => {
+        const users = JSON.parse(snapshot);
+        delete users.users[0].aiCoachUsage;
+        fs.writeFileSync(usersPath, JSON.stringify(users));
+        return new Response("Unavailable", { status: 503 });
+      });
+      const { response, body } = await post("explain-question", { questionId: NORMAL });
+      assert.equal(response.status, 502);
+      assert.equal(body.error, "The grounded AI provider could not complete this request.");
+      assert.equal(body.code, undefined);
+      assert.equal(body.quotaConsumed, true);
+      assert.equal(log.mock.callCount(), 1);
+      assert.equal(body.quotaRefunded, undefined);
+      assert.equal(body.aiCoachQuota, undefined);
+    } finally {
+      fs.writeFileSync(usersPath, snapshot);
+      clientAddress = undefined;
+    }
+  });
+  await t.test("the last slot blocks a concurrent hint until the failed grade is refunded", async () => {
+    const before = calls.length;
+    const input = { questionId: NORMAL, scopeId: NORMAL + "-A", userAnswer: "DECLARE Example : INTEGER" };
+    const prior = (await post("auth/bootstrap", {})).body.access.aiCoachQuota;
+    assert.equal(prior.remaining, 1);
+    let concurrent;
+    providerReplies.push(async () => {
+      concurrent = await post("explain-question", input);
+      return new Response("Unavailable", { status: 503 });
+    });
+    const failure = await post("grade-answer", input);
+    assert.equal(calls.length, before + 1);
+    assert.equal(concurrent.response.status, 429);
+    assert.equal(concurrent.body.code, "AI_COACH_QUOTA_EXHAUSTED");
+    assert.equal(concurrent.body.quotaRefunded, undefined);
+    assert.equal(concurrent.body.aiCoachQuota.remaining, 0);
+    assert.equal(failure.response.status, 502);
+    assert.deepEqual(failure.body.aiCoachQuota, prior);
+    assert.equal(failure.body.quotaRefunded, true);
+    const retry = await post("explain-question", input);
+    assert.equal(retry.response.status, 200);
+    assert.equal(retry.body.aiCoachQuota.remaining, 0);
+    assert.equal(calls.length, before + 2);
   });
   await t.test("withdrawn questions and original-figure-only grading never call AI", async () => {
     const before = calls.length;

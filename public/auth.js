@@ -113,6 +113,7 @@ async function handleSubmit(event) {
     setMessage(authErrorMessage(response.ok ? 500 : response.status), true);
     return;
   }
+  try { localStorage.setItem("paperlensSessionChangedV1", String(Date.now())); } catch {}
   window.location.replace(returnPath || "/index.html");
 }
 

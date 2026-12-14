@@ -6,6 +6,9 @@ const { hasPaidEntitlement } = require("./purchases");
 
 const DEFAULT_DAILY_LIMIT = 10;
 const DAY_MS = 86_400_000;
+// Each server-side reservation object identifies one in-flight provider call.
+// Keep its account, UTC day and settlement private for the request's lifetime.
+const reservations = new WeakMap();
 
 function freeAiDailyLimit(env = process.env) {
   const value = String(env.PAPERLENS_FREE_AI_DAILY_LIMIT || "").trim();
@@ -97,13 +100,63 @@ async function reserveAiCoachCall(userId, options = {}) {
       error.status = 401;
       throw error;
     }
+    // An older request awaiting the entitlement check must not rewind a new day.
+    if (account.aiCoachUsage?.day > day) assertAvailableQuota(limit, limit, now);
     used = currentUsage(account.aiCoachUsage, day);
     assertAvailableQuota(used, limit, now);
     used += 1;
     account.aiCoachUsage = { day, used };
     writeUsersDb(file);
   }
-  return { quotaConsumed: true, aiCoachQuota: quotaView(used, limit, now) };
+  const reservation = { quotaConsumed: true, aiCoachQuota: quotaView(used, limit, now) };
+  reservations.set(reservation, { userId, day, prisma, limit, now: options.now });
+  return reservation;
 }
 
-module.exports = { freeAiDailyLimit, getAiCoachQuota, reserveAiCoachCall };
+async function settleReservation({ userId, day, prisma, limit }, delivered, now) {
+  const today = dailyKey(now);
+  try {
+    let used;
+    if (prisma) {
+      if (!delivered) {
+        const rows = await prisma.$queryRaw`
+          UPDATE "AiCoachDailyUsage" SET "used" = "used" - 1
+          WHERE "userId" = ${userId} AND "day" = CAST(${day} AS date) AND "used" > 0
+          RETURNING "used"
+        `;
+        used = rows[0]?.used;
+      }
+      // Other concurrent requests may have settled, or the UTC day may have changed.
+      if (delivered || today !== day) used = await databaseUsage(prisma, userId, today);
+    } else {
+      const file = readUsersDbIfExists();
+      const entry = file?.users.find(candidate => candidate.id === userId)?.aiCoachUsage;
+      if (typeof entry?.day !== "string" || entry.day < day || entry.day > today ||
+          !Number.isInteger(entry.used) || entry.used < 0) throw new Error("Missing AI Coach usage");
+      if (!delivered && entry.day === day) {
+        if (!entry.used) throw new Error("Missing AI Coach reservation");
+        entry.used -= 1;
+        writeUsersDb(file);
+      }
+      used = currentUsage(entry, today);
+    }
+    if (!Number.isInteger(used) || used < 0) throw new Error("Invalid AI Coach usage");
+    return { quotaConsumed: delivered, ...(!delivered && { quotaRefunded: true }),
+      aiCoachQuota: quotaView(used, limit, now) };
+  } catch {
+    // A failed balance refresh must not discard usable feedback. A failed
+    // decrement has an unknown outcome, so never promise a credit or replay it.
+    if (!delivered) console.error("AI Coach quota refund could not be confirmed. No retry attempted.");
+    return { quotaConsumed: true };
+  }
+}
+
+function settleAiCoachCall(reservation, { delivered, now }) {
+  if (!reservation?.quotaConsumed) return reservation;
+  const request = reservations.get(reservation);
+  if (!request) throw new Error("Unknown AI Coach reservation");
+  // Repeated callbacks share the first result, including an ambiguous write failure.
+  return request.outcome ??= settleReservation(request, delivered, now || request.now || new Date());
+}
+
+module.exports = { freeAiDailyLimit, getAiCoachQuota, reserveAiCoachCall, settleAiCoachCall };

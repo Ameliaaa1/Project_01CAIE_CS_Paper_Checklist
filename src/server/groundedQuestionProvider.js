@@ -133,6 +133,9 @@ async function requestGroundedOpenAI({ record, evidence, apiKey, model, beforeRe
           "Keep explanations and grading feedback concise while covering the relevant scoring points.",
           ...(task === "grade" ? [
             "Act as an experienced CAIE 0478/9618 examiner and marks coach. Apply the official marking rules, including caps, alternatives, and code or precision requirements.",
+            "Assess separately listed facts independently. Do not credit a missing address, attribute or condition by implication. Do not penalise one error twice.",
+            "For code, distinguish a correct signature and return mechanism from the calculation. Check each getter returns its own attribute. Check actual array capacity and full initialisation separately from index labels. Enforce specific bounds when the criterion requires them. Flag any mismatch with the problem domain even when it carries no separate mark.",
+            "For postfix expressions compare expression trees. Unless exact order is required, equivalent operand order for addition is valid. Preserve operator order and the operand order of subtraction and division.",
             "For missed points, identify what the student actually wrote, why it earns no credit, and the precise missing keyword or reasoning step. Say when the student omitted a step. Never invent wording from the student.",
             "Use consistent lost-mark patterns where applicable: Missing keyword, Not in context, Incomplete logic chain, Code / boundary defect, Precision / unit issue. Give one concrete corrective action in each comment.",
             "In improvedAnswer, retain correct wording and structure from the student's answer and add the missing scoring points in a coherent upgrade. Keep appropriate code formatting and do not fill it with rubric labels.",

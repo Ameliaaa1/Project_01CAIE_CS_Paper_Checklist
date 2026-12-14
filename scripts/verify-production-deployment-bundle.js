@@ -22,6 +22,7 @@ const RUNTIME_FILES = [
   "generated/production-question-index.json",
   "public/assets/question-index.json",
   "public/assets/paperlens-data.js",
+  "public/assets/9618.js",
   BASELINE_RELATIVE_PATH,
   WITHDRAWAL_LEDGER,
 ];
@@ -104,7 +105,7 @@ async function verifyProductionDeploymentBundle({ root = ROOT, phaseBMode = "dis
   const baseline = JSON.parse(await fs.readFile(baselinePath));
   for (const file of RUNTIME_FILES.filter(file => file !== BASELINE_RELATIVE_PATH)) {
     const expected = file === WITHDRAWAL_LEDGER ? baseline.evidenceSha256?.[file] : baseline.productionIndexSha256?.[file];
-    if (file !== "public/assets/paperlens-data.js" && !SHA256.test(expected)) {
+    if (!["public/assets/paperlens-data.js", "public/assets/9618.js"].includes(file) && !SHA256.test(expected)) {
       throw new Error(`Approved baseline lacks deployment binding: ${file}`);
     }
     runtimeFiles[file] = await checkFile(file, expected ? { sha256: expected } : null);

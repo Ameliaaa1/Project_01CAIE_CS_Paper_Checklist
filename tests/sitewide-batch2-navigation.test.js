@@ -54,12 +54,13 @@ test("only chapter one’s first syllabus section starts open for each unlocked 
 });
 
 test("a Notes card opens its exact subpart from the clickable copy, with separate PDF buttons", () => {
+  const progress = new Map();
   const { sectionPracticeCard } = loadMarkupFunctions([
     "sectionPracticeCard", "safeOfficialPdfUrl", "rootFinderQuestionId",
-    "questionCardTitle", "escapeHtml", "cleanQuestionText"
-  ]);
+    "questionCardTitle", "escapeHtml", "cleanQuestionText", "progressBadge"
+  ], { questionProgress: id => progress.get(id) || { completed: false, label: "" } });
   for (const variantId of ["0478-S25-QP-11-Q1-A-I", "0478-S25-QP-13-Q1-A-I"]) {
-    const card = sectionPracticeCard({
+    const match = {
       scopeId: variantId,
       printedReference: "1(a)(i)",
       excerpt: "1 Compare <two> binary values.",
@@ -68,7 +69,8 @@ test("a Notes card opens its exact subpart from the clickable copy, with separat
         questionPaper: { url: "/textbook_syllabus/pastpaper/question.pdf", pages: [3] },
         markScheme: { url: "/textbook_syllabus/pastpaper/answers.pdf", pages: [7] }
       }
-    }, "Data representation");
+    };
+    const card = sectionPracticeCard(match, "Data representation");
     const buttons = [...card.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
     assert.equal(buttons.length, 4);
     assert.equal(buttons[0][1].match(/data-section-question-scope="([^"]+)"/)[1], variantId);
@@ -83,6 +85,12 @@ test("a Notes card opens its exact subpart from the clickable copy, with separat
     assert.equal(buttons[3][1].match(/data-question-practice-id="([^"]+)"/)[1], variantId);
     assert.equal(buttons[3][2], "Open question");
     assert.equal([...card.matchAll(/data-section-question-scope=/g)].length, 1);
+    const rootId = variantId.replace(/-A-I$/, "");
+    progress.set(rootId, { completed: true, needsRevision: true, label: "Completed · Needs revision" });
+    const reviewed = sectionPracticeCard(match, "Data representation");
+    assert.match(reviewed, /data-progress-tone="needs-review">Completed · Needs revision</);
+    assert.match(reviewed, />Review<\/button>/);
+    assert.ok(reviewed.includes(`data-question-practice-id="${variantId}"`));
   }
 });
 

@@ -5,6 +5,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { inflateRawSync } = require("node:zlib");
 const { buildHybridRetriever, matches, tokenize, validateFilters, CONFIG } = require("./hybridRetriever");
+const { removalNotice } = require("./scopeEvidence");
 const { normalizeRetrievalText } = require("./inputQuality");
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -144,6 +145,7 @@ async function loadProductionRagIndex({
   const questions = new Map();
   const scopes = new Map();
   const withdrawnQuestions = new Set();
+  const additionalNotices = new Map();
   const localDocuments = [];
   let totalAssessments = 0;
   let withdrawnAssessments = 0;
@@ -162,6 +164,8 @@ async function loadProductionRagIndex({
     if (JSON.stringify(row) !== JSON.stringify(catalogueRow(record, row.offset, row.compressedBytes, bytes))) {
       throw new Error(`Production RAG catalogue does not match source: ${questionId}`);
     }
+    const notice = removalNotice(record);
+    if (notice) additionalNotices.set(row, notice);
     questions.set(questionId, row);
     localDocuments.push(localSearchDocument(row, record.content));
     if (row.withdrawn) withdrawnQuestions.add(questionId);
@@ -177,6 +181,14 @@ async function loadProductionRagIndex({
       questions.size !== manifest.summary.questions || totalAssessments !== manifest.summary.assessmentScopes ||
       withdrawnAssessments !== manifest.summary.withdrawnAssessmentScopes) {
     throw new Error("Production RAG archive does not reproduce the approved R6 records");
+  }
+
+  // Apply only to the in-memory discovery catalogue after R6 verification.
+  // Phase B still reconstructs its signed base from untouched record bytes.
+  for (const [row, officialNotice] of additionalNotices) {
+    withdrawnQuestions.add(row.identity.questionId);
+    row.withdrawn = true;
+    Object.assign(row.assessmentScopes[0], { withdrawn: true, assessmentStatus: WITHDRAWN, officialNotice });
   }
 
   const local = buildHybridRetriever(localDocuments, { savedIndex: JSON.parse(sparseBytes) });
@@ -277,20 +289,32 @@ async function loadProductionRagIndex({
     return hits.map(hit => ({ ...hit, rankingSource, summary: getQuestionSummary(hit.questionId) }));
   }
 
-  function discoveryResult(hit, terms) {
+  function discoveryResult(hit, terms, taskMatch) {
     const question = getQuestion(hit.questionId);
-    const candidates = question.record.content.subQuestionStructure
+    const available = question.record.content.subQuestionStructure
       .filter(scope => scope.prompt && !scopes.get(scope.questionId)?.scope.withdrawn)
       .map(scope => {
         const prompt = normalizeRetrievalText(scope.prompt);
         const tokens = new Set(tokenize(prompt));
         const score = terms.filter(term => tokens.has(term)).length;
-        return { scope, prompt, score };
-      })
-      .filter(item => item.score > 0)
-      .sort((left, right) => right.score - left.score ||
+        return { scope, prompt, score, preferred: !!taskMatch?.(scope) };
+      });
+    const candidates = available.filter(item => item.score > 0 || item.preferred)
+      .sort((left, right) => Number(right.preferred) - Number(left.preferred) || right.score - left.score ||
         Number(right.scope.kind === "LEAF") - Number(left.scope.kind === "LEAF"));
-    const choice = candidates[0];
+    let choice = candidates[0];
+    if (!choice && hit.rankingSource === "LOCAL_SPARSE") {
+      // A verified MS entry can locate an existing hit when the question
+      // uses a paraphrase. Score each entry separately. On a tie, keep the
+      // whole question. Only print the original prompt, never the answer.
+      const score = local.scopeClues(terms);
+      const parts = question.record.content.subQuestionStructure;
+      const anchored = available.filter(({ scope }) => parts.length === 1 || scope.kind === "LEAF")
+        .map(item => ({ item, strength: Math.max(score(item.prompt),
+          ...(item.scope.markScheme?.entries || []).map(entry => score(entry.answerText?.join(" ") || ""))) }))
+        .sort((left, right) => right.strength - left.strength);
+      if (anchored[0]?.strength > (anchored[1]?.strength || 0)) choice = anchored[0].item;
+    }
     const scopeDetails = choice && {
       excerpt: choice.prompt.slice(0, 420),
       matchedScopeId: choice.scope.questionId,
@@ -298,25 +322,39 @@ async function loadProductionRagIndex({
       matchedPages: choice.scope.physicalPages,
       matchedMarks: choice.scope.marks,
     };
-    return { ...hit, summary: getQuestionSummary(hit.questionId), ...scopeDetails };
+    return { ...hit, summary: getQuestionSummary(hit.questionId), ...scopeDetails, ...(taskMatch && { preferred: !!choice?.preferred }) };
   }
 
   async function searchDiscovery(query, {
     filters = {}, limit = 10, algorithm = "hybrid", excludeQuestionId, includeWithdrawn = false,
-    includeRecommendations = true
+    includeRecommendations = true, promptPriority, taskMatch
   } = {}) {
     const normalized = normalizeRetrievalText(query);
     const excluded = excludedQuestions(excludeQuestionId, includeWithdrawn);
-    const { hits, relatedHits = [], total, queryRecognized, resolvedQuery, groupBound } = local.discover(normalized, {
-      filters, limit, algorithm, excludeQuestionIds: excluded
-    });
+    const poolLimit = promptPriority && Number.isInteger(limit) && limit > 0 && limit <= 100
+      ? Math.min(100, limit * 4) : limit;
+    const options = { filters, limit: poolLimit, algorithm, excludeQuestionIds: excluded };
+    const { hits: pool, relatedHits = [], total, queryRecognized, resolvedQuery, groupBound } = local.discover(normalized, options);
+    // Keep the best exact matches at the front. When an instruction uses
+    // plurals, also consider singular forms for the remaining slots, with
+    // identical filters and evidence thresholds. Neither call embeds text.
+    const expanded = promptPriority && pool.length > 0 && /\b[a-z]{4,}s\b/i.test(normalized)
+      ? local.discover(normalized, { ...options, matchPlural: true }) : null;
+    const fixed = new Map(pool.slice(0, 2).map(hit => [hit.questionId, hit]));
+    const candidates = expanded ? [...fixed.values(), ...expanded.hits.filter(hit => !fixed.has(hit.questionId))] : pool;
+    const hits = !promptPriority ? pool : candidates.map(hit => ({
+      hit, priority: fixed.has(hit.questionId) ? Infinity : promptPriority(getQuestion(hit.questionId).record)
+    })).sort((a, b) => b.priority - a.priority || a.hit.rank - b.hit.rank)
+      .slice(0, limit).map(({ hit }, i) => ({ ...hit, rank: i + 1 }));
+    const totalMatches = expanded ? Math.max(total, expanded.total, candidates.length) : total;
     const terms = [...new Set(tokenize(resolvedQuery || normalized))];
-    const recommendations = includeRecommendations ? relatedHits.map((hit, index) => discoveryResult({
+    const primaryIds = new Set(hits.map(hit => hit.questionId));
+    const recommendations = includeRecommendations ? relatedHits.filter(hit => !primaryIds.has(hit.questionId)).map((hit, index) => discoveryResult({
       ...hit, rank: index + 1, rankingSource: "LOCAL_SPARSE_RECOMMENDATION"
     }, terms)) : [];
     const recommendationLimit = Math.min(8, limit);
     if (includeRecommendations && dense && queryRecognized && !groupBound && algorithm === "hybrid" &&
-        total < limit && recommendations.length < recommendationLimit) {
+        totalMatches < limit && recommendations.length < recommendationLimit) {
       try {
         const lexical = new Set([...hits, ...relatedHits].map(hit => hit.questionId));
         const supplemental = (await denseMatches(resolvedQuery || normalized, filters, excluded))
@@ -329,10 +367,12 @@ async function loadProductionRagIndex({
       }
     }
     return {
-      matches: hits.map(hit => discoveryResult({ ...hit, rankingSource: "LOCAL_SPARSE" }, terms)),
+      matches: hits.map(hit => discoveryResult({ ...hit, rankingSource: "LOCAL_SPARSE" }, terms, taskMatch))
+        .sort((a, b) => Number(!!b.preferred) - Number(!!a.preferred))
+        .map(({ preferred, ...hit }, index) => ({ ...hit, rank: index + 1 })),
       recommendations,
-      truncated: total > hits.length,
-      totalMatches: total
+      truncated: totalMatches > hits.length,
+      totalMatches
     };
   }
 
@@ -343,8 +383,8 @@ async function loadProductionRagIndex({
     if (cached) return cached;
 
     const questions = new Map();
-    for (const { questionId, scopeId } of sectionRows) {
-      const question = questions.get(questionId) || { record: getQuestion(questionId)?.record, scopes: [] };
+    for (const { questionId, scopeId, studyPaperNumber } of sectionRows) {
+      const question = questions.get(questionId) || { record: getQuestion(questionId)?.record, scopes: [], studyPaperNumber };
       const binding = scopes.get(scopeId);
       const scope = question.record?.content.subQuestionStructure.find(item => item.questionId === scopeId);
       if (!scope || binding?.row.identity.questionId !== questionId || binding.row.withdrawn || binding.scope.withdrawn) {
@@ -356,8 +396,8 @@ async function loadProductionRagIndex({
       questions.set(questionId, question);
     }
 
-    const documents = [...questions.values()].map(({ record, scopes: eligible }) => ({
-      identity: record.identity,
+    const documents = [...questions.values()].map(({ record, scopes: eligible, studyPaperNumber }) => ({
+      identity: record.identity, studyPaperNumber,
       content: {
         questionText: eligible.map(item => item.prompt).join(" "),
         markSchemeText: eligible.map(item => item.answer).join(" "),

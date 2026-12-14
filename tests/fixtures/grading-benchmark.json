@@ -1,0 +1,3723 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT_REQUIRES_TWO_INDEPENDENT_REVIEWS",
+  "description": "Synthetic student responses and proposed one-mark criteria derived from official papers. Candidate awards are not human judgments. Apply each printed maximum after counting points.",
+  "cases": [
+    {
+      "scopeId": "0478-W23-QP-13-Q2-B",
+      "type": "conversion",
+      "split": "holdout",
+      "maxScore": 3,
+      "evidenceSha256": "13cf1d0127f0a8a6a9e92b671b387068c145215e3f0b10fcd1c950efbcd25531",
+      "question": {
+        "fileHash": "994ed95b3c42d47791fb2c6d1f590cfbba84bfa58a2202bcb488b402c45cebce",
+        "pages": [
+          3
+        ]
+      },
+      "scheme": {
+        "fileHash": "33fa060f0a5a0c04dcd37892d84d7110dd5921c20e967dcaa8cee2cb3e676f69",
+        "pages": [
+          4
+        ],
+        "id": "MS:0478_w_23_13:4:MS_GRID:2:557.260"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "− (0000)1110"
+        },
+        {
+          "key": "P2",
+          "quote": "− (00)111011"
+        },
+        {
+          "key": "P3",
+          "quote": "− 11101010"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "14 = 00001110\n59 = 00111011\n234 = 11101010",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "1110, 111011, 11101010",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "14: 1110\n59: 111011\n234: 11100010",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "10001, 111101, 11011010",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "The input is typed on a keyboard.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-M21-QP-12-Q8-B-I",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "33f73490113eaf07e4a91b52665482e6341fdcf178d709b5a6d6bc3092ffff73",
+      "question": {
+        "fileHash": "7d752c8080dbc8ceaff095804a4b1c7684d06d8b329c506326681e809cdd1d4c",
+        "pages": [
+          13
+        ]
+      },
+      "scheme": {
+        "fileHash": "4c1949e7d7f83955e568ddbec61960a1b2c9497c9bf9e3fbbf8d6c8c3d72ad5d",
+        "pages": [
+          10
+        ],
+        "id": "MS:0478_m_21_12:10:MS_GRID:1:138.240"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "− Holds the address …"
+        },
+        {
+          "key": "P2",
+          "quote": "− … of next / current instruction"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "The PC holds the address of the next instruction to fetch.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "It stores the memory location of the instruction about to be read.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "It stores a memory address.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "It counts how many instructions have been executed.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "RAM contents disappear without power.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-S20-QP-12-Q5-B-I",
+      "type": "explanation",
+      "split": "holdout",
+      "maxScore": 2,
+      "evidenceSha256": "fbeee1dd3c894771f569c99f08b24abc00093272eb56d0aace400fe6419dbc89",
+      "question": {
+        "fileHash": "8d82a5e6da0764074bd740d73640429cea1f3e96f71b45c1edbf533e72ea80c9",
+        "pages": [
+          5
+        ]
+      },
+      "scheme": {
+        "fileHash": "1ee1113db421509a0678a9217a3ceac794ec44b1e8defdc68cb2f4ed4470e1c8",
+        "pages": [
+          7
+        ],
+        "id": "MS:0478_s_20_12:7:MS_GRID:1:74.280"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "− Carries out authentication of server and client"
+        },
+        {
+          "key": "P2",
+          "quote": "− Handles encryption algorithms / keys"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "It authenticates both server and client and negotiates the encryption keys.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Checks both parties' identities and agrees which encryption algorithm to use.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "Negotiates encryption keys.",
+          "points": [
+            "P2"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "The layer breaks data into records and then routes the packets.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A cookie can remember my chosen language.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-S25-QP-13-Q5-C-II",
+      "type": "identification",
+      "split": "holdout",
+      "maxScore": 2,
+      "evidenceSha256": "ed51a8ab6cfb8185eac4130c784d2569fbf0a012c1402e81884e2d3b18b61ad1",
+      "question": {
+        "fileHash": "e8ec80c28a3f672e68c36ee28df27ddd7145b154747c2512cf0834a50b7433f5",
+        "pages": [
+          8
+        ]
+      },
+      "scheme": {
+        "fileHash": "213493b088352161346c2b066166ea26d3734b48213c557b8cee5de431897962",
+        "pages": [
+          11
+        ],
+        "id": "MS:0478_s_25_13:11:MS_GRID:1:470.620"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• Hide a public IP address"
+        },
+        {
+          "key": "P2",
+          "quote": "• Caching"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Hide the user's public IP address and cache pages.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "The site sees the proxy's address in place of the client's public IP. The proxy keeps copies of requested pages for reuse.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "It caches previously visited pages.",
+          "points": [
+            "P2"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "It blocks forbidden ports and filters traffic against firewall rules.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A web page is styled with CSS.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-S22-QP-13-Q4-B",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "2bff7d3619e3d50ffdfabc240100eab752d7d41949cb497db1acf4290ce16a1f",
+      "question": {
+        "fileHash": "ef53cefa18c85f539bdf5f929267bfa2d6f6a7d4d6f9bd2eaba76a03d2dbb040",
+        "pages": [
+          5
+        ]
+      },
+      "scheme": {
+        "fileHash": "7340831eb06fa51b5270beeebd11e24ffeef008c9d915b59f8ac39ec68c2d14a",
+        "pages": [
+          9
+        ],
+        "id": "MS:0478_s_22_13:9:MS_GRID:1:74.280"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• It is sent to a DNS …"
+        },
+        {
+          "key": "P2",
+          "quote": "• which looks up the corresponding/matching IP address"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "The browser sends the domain to DNS, which looks up the matching IP address.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "A DNS server receives the website name and finds its corresponding IP in a record.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "Send the domain to a DNS server.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "IP numbers are calculated by adding up the ASCII codes of the URL.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "HTTPS encrypts web traffic.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-S25-QP-13-Q7-A",
+      "type": "explanation",
+      "split": "holdout",
+      "maxScore": 2,
+      "evidenceSha256": "094635a15c1a360f407a4def31cebb1f3ee07a0d98bcbb20294a3958f0a962cf",
+      "question": {
+        "fileHash": "e8ec80c28a3f672e68c36ee28df27ddd7145b154747c2512cf0834a50b7433f5",
+        "pages": [
+          12
+        ]
+      },
+      "scheme": {
+        "fileHash": "213493b088352161346c2b066166ea26d3734b48213c557b8cee5de431897962",
+        "pages": [
+          15
+        ],
+        "id": "MS:0478_s_25_13:15:MS_GRID:1:74.900"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• It can suffer Interference/crosstalk."
+        },
+        {
+          "key": "P2",
+          "quote": "• … that could have caused data loss/gained/changed."
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Interference can change one or more of the bits in transit.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Crosstalk from an adjacent cable can cause bits to be lost.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "Interference from a nearby cable.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "The computer has a small monitor, so network data is corrupted.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A parity bit can be even or odd.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-S22-QP-13-Q7-A",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 3,
+      "evidenceSha256": "84a783e6199aee318b73e3012152bdb1ec9db6eee5a140c53380a5a83c12fd29",
+      "question": {
+        "fileHash": "ef53cefa18c85f539bdf5f929267bfa2d6f6a7d4d6f9bd2eaba76a03d2dbb040",
+        "pages": [
+          10
+        ]
+      },
+      "scheme": {
+        "fileHash": "7340831eb06fa51b5270beeebd11e24ffeef008c9d915b59f8ac39ec68c2d14a",
+        "pages": [
+          13
+        ],
+        "id": "MS:0478_s_22_13:13:MS_GRID:1:74.280"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• Data is sent multiple bits at a time"
+        },
+        {
+          "key": "P2",
+          "quote": "• … down multiple wires"
+        },
+        {
+          "key": "P3",
+          "quote": "• Data is sent in one direction only"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Several bits travel simultaneously along separate wires, only from sender to receiver.",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Many conductors carry different bits at once. Data cannot travel back.",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "More than one bit at once using several wires.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "A single wire carries one bit at a time in both directions.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "The file is protected with a password.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-M24-QP-12-Q8-B-I",
+      "type": "conversion",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "f3176bd06ee52deecd1dfbb832e374db294336ffc4d44c68f7341b02309cfbf0",
+      "question": {
+        "fileHash": "e81e4abcacd86db63c02d35ec8d149e8eadffea50b54b3fd69679bac88494780",
+        "pages": [
+          14
+        ]
+      },
+      "scheme": {
+        "fileHash": "ee9ef355595ded1fbdb12bfa2847cd3507a77e0cbbcb7d926389b87135d85d19",
+        "pages": [
+          13
+        ],
+        "id": "MS:0478_m_24_12:13:MS_GRID:1:74.900"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "One mark for working"
+        },
+        {
+          "key": "P2",
+          "quote": "–73"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Invert 10110111 to get 01001000. Add 1 to get 01001001, so the value is −73.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "−128 + 32 + 16 + 4 + 2 + 1 = −73",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "Flip to 01001000 and add 1 to give 01001001.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "183",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A floating-point number has an exponent.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-S25-QP-13-Q2-C",
+      "type": "explanation",
+      "split": "holdout",
+      "maxScore": 2,
+      "evidenceSha256": "8ba828b141bc88203627117bfef054c4af327ad418888926d8323ac70b169dc0",
+      "question": {
+        "fileHash": "e8ec80c28a3f672e68c36ee28df27ddd7145b154747c2512cf0834a50b7433f5",
+        "pages": [
+          5
+        ]
+      },
+      "scheme": {
+        "fileHash": "213493b088352161346c2b066166ea26d3734b48213c557b8cee5de431897962",
+        "pages": [
+          7
+        ],
+        "id": "MS:0478_s_25_13:7:MS_GRID:1:228.700"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• It is not directly accessed by the CPU."
+        },
+        {
+          "key": "P2",
+          "quote": "• It stores data permanently until it is deleted by the user // non-volatile."
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "The CPU does not access it directly. The disk is non-volatile.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "The processor must load data from it before working on that data, and the contents survive power-off.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "It keeps files when the power goes off.",
+          "points": [
+            "P2"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "The HDD is a fast volatile register inside the CPU.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "Disk throughput is measured in bytes per second.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-M19-QP-12-Q6-C-III",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "fb8d67c6019a10ab7c56f8c4fae3d4594c1634702826533b8c00215be68b8a9d",
+      "question": {
+        "fileHash": "be7caf4bdc0e0b6f60968af52f618b589006a140e8f87da0ba46eaa18341084d",
+        "pages": [
+          11
+        ]
+      },
+      "scheme": {
+        "fileHash": "f407e6504a092467dace7e8265bf5f944bab88c113ee5831b6beeee2b5280b14",
+        "pages": [
+          9
+        ],
+        "id": "MS:0478_m_19_12:9:MS_GRID:1:217.740"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "− Magnetic is cheaper per unit of data"
+        },
+        {
+          "key": "P2",
+          "quote": "− Magnetic has more longevity // Magnetic can perform more read/write cycles"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Magnetic storage costs less per gigabyte and survives more write cycles.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "It has a lower cost for the same capacity and a longer working life.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "It is cheaper for each GB of storage.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "It is lighter and has no moving parts.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "The files contain sound samples.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-W25-QP-23-Q8-B",
+      "type": "sql",
+      "split": "holdout",
+      "maxScore": 3,
+      "evidenceSha256": "37b47b4f32900b3f3b2c5f7b45cae9360acee1e6837d18a153b87a2f3f4a6d6c",
+      "question": {
+        "fileHash": "f8b8f08300cff1451891740bb7f136c0d7c9b1628980b5864a6d2f0679ac3425",
+        "pages": [
+          10
+        ]
+      },
+      "scheme": {
+        "fileHash": "ae6fef72969f69ce5fcf2ecc32213fe57736f227df3461ce4df5e22f0da2d1b4",
+        "pages": [
+          15
+        ],
+        "id": "MS:0478_w_25_23:15:MS_GRID:1:74.900"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• SELECT Description, Name"
+        },
+        {
+          "key": "P2",
+          "quote": "• FROM EquipmentLoan"
+        },
+        {
+          "key": "P3",
+          "quote": "• WHERE Returned = \"No\";"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "SELECT Description, Name\nFROM EquipmentLoan\nWHERE Returned = \"No\";",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "select Description, Name from EquipmentLoan where Returned = 'No';",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "SELECT Description, Name FROM EquipmentLoan WHERE Returned = \"Yes\";",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "SELECT * FROM Students WHERE Name = 'No';",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A primary key cannot contain duplicate values.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-M23-QP-22-Q10-A",
+      "type": "pseudocode",
+      "split": "development",
+      "maxScore": 3,
+      "evidenceSha256": "44e6e505541c9f22a49ea22dbd88cf5fc2ece0c548326bfb4275a131a43752db",
+      "question": {
+        "fileHash": "128d7caa1b8e134ce84529cc249e17bdd88cc6851676044053944a2f92654692",
+        "pages": [
+          12
+        ]
+      },
+      "scheme": {
+        "fileHash": "a0bb1979dd3ab28c644bce8c2c85b04b9ca337c504f2f05a6a1f1aea7a450779",
+        "pages": [
+          11
+        ],
+        "id": "MS:0478_m_23_22:11:MS_GRID:1:74.300"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "DECLARE X : INTEGER"
+        },
+        {
+          "key": "P2",
+          "quote": "DECLARE Y : REAL"
+        },
+        {
+          "key": "P3",
+          "quote": "DECLARE Z : BOOLEAN"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "DECLARE X : INTEGER\nDECLARE Y : REAL\nDECLARE Z : BOOLEAN",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "DECLARE Z: BOOLEAN\nDECLARE X: INTEGER\nDECLARE Y: REAL",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "DECLARE X : INTEGER\nDECLARE Y : STRING\nDECLARE Z : BOOLEAN",
+          "points": [
+            "P1",
+            "P3"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "DECLARE X : REAL\nDECLARE Y : INTEGER\nDECLARE Z : CHAR",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "OUTPUT \"Finished\"",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-S23-QP-22-Q3",
+      "type": "identification",
+      "split": "holdout",
+      "maxScore": 3,
+      "evidenceSha256": "150d76e3193726edadfdeacdb1977e3965652aa46d3305381099bb77afb86c0b",
+      "question": {
+        "fileHash": "7093001982117f57790650cecaf8380789a8bc485fcbb8050ac028068e2c8d43",
+        "pages": [
+          2
+        ]
+      },
+      "scheme": {
+        "fileHash": "d5c0ceed0cd0e1ffe6b3d13c2814cd629871b8056b472036e7c2246519bcb32c",
+        "pages": [
+          4
+        ],
+        "id": "MS:0478_s_23_22:4:MS_GRID:3:387.780"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• structure diagram / chart"
+        },
+        {
+          "key": "P2",
+          "quote": "• flowchart"
+        },
+        {
+          "key": "P3",
+          "quote": "• pseudocode"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Structure diagram, flowchart, pseudocode.",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Pseudocode, a structure chart and a flow chart.",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "A flowchart and pseudocode.",
+          "points": [
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Coding, testing, deployment.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "My program has a password.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-S21-QP-22-Q3-B",
+      "type": "identification",
+      "split": "holdout",
+      "maxScore": 3,
+      "evidenceSha256": "2d3c567eb7a087fe9530eff349c9b08e52dde92bd623c42d162d3730ff544a44",
+      "question": {
+        "fileHash": "9e98f86dab129717d587ab293abb7cc07393a67ec734fbebd873f3ff5433fb30",
+        "pages": [
+          9
+        ]
+      },
+      "scheme": {
+        "fileHash": "909f3b576abec657bb2059167ae14d37c85f9f7eef61ba62845f419a3cc5764e",
+        "pages": [
+          10
+        ],
+        "id": "MS:0478_s_21_22:10:MS_GRID:1:408.240"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "IF Number = 20 selection"
+        },
+        {
+          "key": "P2",
+          "quote": "PRINT Number output"
+        },
+        {
+          "key": "P3",
+          "quote": "Number ← Number + 1  counting"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "IF: selection\nPRINT: output\nNumber ← Number + 1: counting",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Selection, output, counting",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "Selection, input, counting",
+          "points": [
+            "P1",
+            "P3"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Iteration, selection, output",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "The number can be a signed integer.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-W19-QP-23-Q3",
+      "type": "identification",
+      "split": "development",
+      "maxScore": 3,
+      "evidenceSha256": "ba3b930d4001d5c165ae764aea4b59efba259ff2070ca3b2f67df719df6ff54a",
+      "question": {
+        "fileHash": "b4bfdd54c8541849d2c268d9a1d853b1d674313e76b443434877b6c375f050c0",
+        "pages": [
+          8
+        ]
+      },
+      "scheme": {
+        "fileHash": "90739718a8ad9fd4524e6b78265879ea0c9b992b6b36bf4c89350ec746d28390",
+        "pages": [
+          6
+        ],
+        "id": "MS:0478_w_19_23:6:MS_GRID:2:202.620"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• FOR (… TO … NEXT)loop"
+        },
+        {
+          "key": "P2",
+          "quote": "• WHILE (… DO … ENDWHILE) loop"
+        },
+        {
+          "key": "P3",
+          "quote": "• REPEAT (… UNTIL) loop"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "FOR ... TO ... NEXT, WHILE ... DO ... ENDWHILE, REPEAT ... UNTIL",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "WHILE loop, REPEAT UNTIL loop, FOR loop",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "FOR and REPEAT UNTIL",
+          "points": [
+            "P1",
+            "P3"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "IF, ELSE, CASE",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A compiler may produce machine code.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-S19-QP-21-Q3-B",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "f790f3bf1934daaf2f14f9dd2339f30a0b61d0b331b29f18d6bb4964422f107c",
+      "question": {
+        "fileHash": "5a9d1115d730e8e3b6759e92173c35081bff6805f43ddaa1518a1238f7f3ac9e",
+        "pages": [
+          8
+        ]
+      },
+      "scheme": {
+        "fileHash": "c9d3daa76cdc42bc54657b76d28710fe4c70e81886e41c500f13d167ec212f85",
+        "pages": [
+          6
+        ],
+        "id": "MS:0478_s_19_21:6:MS_GRID:1:415.980"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• To allow different routes through a program"
+        },
+        {
+          "key": "P2",
+          "quote": "• dependent on meeting certain criteria"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Select a different path through a program depending on whether a condition is true.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "It chooses which branch to run by testing a criterion.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "It allows alternative execution paths.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "It increments a counter by one.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A file can have a header.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-W23-QP-23-Q4-A",
+      "type": "identification",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "70984783075ab0a0ca93d31173f4f78bfbd4ae0072c3c60d6303e75e6a8c7af3",
+      "question": {
+        "fileHash": "94308d93129fcad15591cc02403ae6ceeda060be90412b7ef7c4af79188e3778",
+        "pages": [
+          4
+        ]
+      },
+      "scheme": {
+        "fileHash": "afb1c7e53202c4fb4008a211680c89dd7b12accf9213121bea4f4febd3cb867d",
+        "pages": [
+          5
+        ],
+        "id": "MS:0478_w_23_23:5:MS_GRID:1:74.300"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• type check"
+        },
+        {
+          "key": "P2",
+          "quote": "• range check"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Type check and range check",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Check the acceptable range and the data type of the input.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "Range check",
+          "points": [
+            "P2"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Presence check and check digit",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "The program prints a ticket.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-W22-QP-21-Q5-A",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "49afb8c5947423d51bd677d908972c025f4c357a6c8ddf3f6af2ebc748704904",
+      "question": {
+        "fileHash": "a4d919ac5355ecf4eadbc06c8f1d1f0c2a7cd9195a262a1c25755f5a5444672b",
+        "pages": [
+          14
+        ]
+      },
+      "scheme": {
+        "fileHash": "8fcb7f8f15656ebd289149a6ba0ac6ed663a4e9a100cf02f8e616cd3870b8af7",
+        "pages": [
+          9
+        ],
+        "id": "MS:0478_w_22_21:9:MS_GRID:1:74.280"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• ItemCode"
+        },
+        {
+          "key": "P2",
+          "quote": "• uniquely identifies each item"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "ItemCode because it uniquely identifies each item.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "No two items have the same ItemCode, so use ItemCode.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "ItemCode",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Manufacturer because it is easy to spell.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "Indexes can speed up searches.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-M24-QP-22-Q4",
+      "type": "identification",
+      "split": "holdout",
+      "maxScore": 3,
+      "evidenceSha256": "b4ee3bebe69233c739cd5d0ac0dda8b35b869c1e9b6b665a47d6632bbaa0ad93",
+      "question": {
+        "fileHash": "5678c1725c856d491c8322b6cb594a58f830b9aaa79ab6d62c0bf39808b1bbdf",
+        "pages": [
+          4
+        ]
+      },
+      "scheme": {
+        "fileHash": "bbee45d82b5ec70201d82addc117aa6329d978d34e538ecfddc0ea1b12b0e82f",
+        "pages": [
+          6
+        ],
+        "id": "MS:0478_m_24_22:6:MS_GRID:2:409.750"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• Integer"
+        },
+        {
+          "key": "P2",
+          "quote": "• real"
+        },
+        {
+          "key": "P3",
+          "quote": "• char"
+        },
+        {
+          "key": "P4",
+          "quote": "• string"
+        },
+        {
+          "key": "P5",
+          "quote": "• Boolean"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Integer, real, char",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Boolean, string, integer",
+          "points": [
+            "P1",
+            "P4",
+            "P5"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "Real, char, loop",
+          "points": [
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Loop, selection, sequence",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "The processor has registers.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "0478-W25-QP-21-Q2",
+      "type": "identification",
+      "split": "holdout",
+      "maxScore": 3,
+      "evidenceSha256": "95b54ef35287e92ac5d140d849238916d3b185ad6268c80d6721899e127550ea",
+      "question": {
+        "fileHash": "a4ab060e7a150dab44005fdd79a5ef15c47987694095e9666669f5f707e844c9",
+        "pages": [
+          2
+        ]
+      },
+      "scheme": {
+        "fileHash": "043d76b72f6b88371e671d8d8101bf3babd3156b8747dce3c4c718b2375b3d67",
+        "pages": [
+          7
+        ],
+        "id": "MS:0478_w_25_21:7:MS_GRID:2:376.900"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• normal"
+        },
+        {
+          "key": "P2",
+          "quote": "• abnormal"
+        },
+        {
+          "key": "P3",
+          "quote": "• extreme"
+        },
+        {
+          "key": "P4",
+          "quote": "• boundary"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Normal, abnormal and extreme data",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Normal, boundary and abnormal tests",
+          "points": [
+            "P1",
+            "P2",
+            "P4"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "Normal and boundary",
+          "points": [
+            "P1",
+            "P4"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Black box, white box and a walkthrough",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "Binary addition can overflow.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S21-QP-12-Q4-B-III",
+      "type": "assembly",
+      "split": "holdout",
+      "maxScore": 2,
+      "evidenceSha256": "d8a7d881b1154346e882393e1e657904bb2fbcbcdfbf32b0af68447bc3904e3a",
+      "question": {
+        "fileHash": "63c51bb1e39c8795d3dae421cf4e2a79c82a823fcfbdd817c2041b6c6c052eb1",
+        "pages": [
+          8
+        ]
+      },
+      "scheme": {
+        "fileHash": "faab5e3e4410d94ab99080d659f2f7c60aab15c716ae9978aa3819fc1836da0c",
+        "pages": [
+          7
+        ],
+        "id": "MS:9618_s_21_12:7:MS_GRID:1:87.060"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "1 mark for AND"
+        },
+        {
+          "key": "P2",
+          "quote": "1 mark for #15"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "AND #15",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "AND #15\nThe mask is binary 00001111.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "AND #240",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "OR #240",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "LDM #1",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S25-QP-12-Q2-A",
+      "type": "conversion",
+      "split": "holdout",
+      "maxScore": 2,
+      "evidenceSha256": "6223251f405488f9e0b8c506a7b54eebcdff2df661a9d8eace146d68285a1d97",
+      "question": {
+        "fileHash": "607722293452744ee7107b7365cac73664d51e0eb0f7487587d038e22467826e",
+        "pages": [
+          4
+        ]
+      },
+      "scheme": {
+        "fileHash": "0b0c41c4a7930853aaaaa00729d4ffd3a3e971948800220344c6ae6a31ec957a",
+        "pages": [
+          5
+        ],
+        "id": "MS:9618_s_25_12:5:MS_GRID:1:87.020"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "0010 0010 1110"
+        },
+        {
+          "key": "P2",
+          "quote": "22E"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Binary 0010 0010 1110, hexadecimal 22E",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "001000101110 = 0x22E",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "001000101110 and 22D",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "0010 0011 0000 and 230",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "Two bits have four patterns.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S24-QP-13-Q2-B-II",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "65b4518c535ac7c02363b04560dc5382be38bd45bba8ef76d5d4c7945396d809",
+      "question": {
+        "fileHash": "79f3dbe24332c41b155e25ba48d3a8cb75399e98d5bb9cdf9a1e71de0f4645bd",
+        "pages": [
+          3
+        ]
+      },
+      "scheme": {
+        "fileHash": "8d9b06f8ba8f9fba12b8cd725e39c5bda93fe14c1ba6c89912de801671762179",
+        "pages": [
+          4
+        ],
+        "id": "MS:9618_s_24_13:4:MS_GRID:1:87.060"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• Identifies consecutive repeating pixels of the same colour"
+        },
+        {
+          "key": "P2",
+          "quote": "• Stores the colour /pattern and the number of times it repeats"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Find runs of adjacent pixels of one colour. Save the colour and run length instead of storing each pixel.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Read along a row until the colour changes. A streak of eight blue pixels becomes blue and a count of 8.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "Find consecutive pixels with the same colour.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Discard colours that the eye cannot distinguish.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "The photo can be attached to an email.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S21-QP-12-Q7-B-II",
+      "type": "identification",
+      "split": "holdout",
+      "maxScore": 2,
+      "evidenceSha256": "793c05516775905ee1b5efd4e74b21d92725043f1c8ec1d3386dbb9d15bf46e0",
+      "question": {
+        "fileHash": "63c51bb1e39c8795d3dae421cf4e2a79c82a823fcfbdd817c2041b6c6c052eb1",
+        "pages": [
+          13
+        ]
+      },
+      "scheme": {
+        "fileHash": "faab5e3e4410d94ab99080d659f2f7c60aab15c716ae9978aa3819fc1836da0c",
+        "pages": [
+          9
+        ],
+        "id": "MS:9618_s_21_12:9:MS_GRID:2:455.700"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• Breakpoints"
+        },
+        {
+          "key": "P2",
+          "quote": "• Single stepping"
+        },
+        {
+          "key": "P3",
+          "quote": "• Report windows"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Breakpoints and single stepping",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Report windows and breakpoints",
+          "points": [
+            "P1",
+            "P3"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "Single stepping",
+          "points": [
+            "P2"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Code colouring and autocomplete",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "The application can run on a phone.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W21-QP-11-Q2-B-II",
+      "type": "explanation",
+      "split": "holdout",
+      "maxScore": 2,
+      "evidenceSha256": "bf7b40bc716eff0dab7a1b700d61bb4d573e187d713d68555f0ee5af98fb9b0f",
+      "question": {
+        "fileHash": "69922d70a5e16ed0716a3e741e4addf2e2723da05d47f03ac9288705aac799f9",
+        "pages": [
+          3
+        ]
+      },
+      "scheme": {
+        "fileHash": "6bba06b264a7ea85b3d9fc51dac1fae443bcb98017d1e7c5098aa7f1a2a6eab8",
+        "pages": [
+          4
+        ],
+        "id": "MS:9618_w_21_11:4:MS_GRID:1:214.800"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• verification checks that data is the same as the original"
+        },
+        {
+          "key": "P2",
+          "quote": "• by example e.g. double entry"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Verification checks that entered data matches the original, for example by double entry.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Enter a value twice and compare the copies to check that the source value has been transcribed unchanged.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "It checks entered data against the original.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "The input is verified by checking it is in range, such as from 1 to 9.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "The file should be backed up each night.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W22-QP-11-Q5-C",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "cda1026135e7df27114806c50a9e739de041366037ad521ad4ff7cc104dedb90",
+      "question": {
+        "fileHash": "4edb91ebb850ee3962b67b9fb4e58e0475a2acdd61058cd870af4cd418818097",
+        "pages": [
+          11
+        ]
+      },
+      "scheme": {
+        "fileHash": "12a0e4125e26aa1ab8b9f002d86f430139d60950d8c26a14908a1643c4e182a2",
+        "pages": [
+          7
+        ],
+        "id": "MS:9618_w_22_11:7:MS_GRID:1:177.740"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• to send a signal from a device or process"
+        },
+        {
+          "key": "P2",
+          "quote": "• ... seeking the attention of the processor"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "A device sends a signal to get the attention of the processor.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "A running process signals the CPU to request service.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "It is a signal generated by a peripheral.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "It is a scheduled instruction that doubles the clock rate.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "Magnetic tape stores backups.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W22-QP-12-Q6-B-II",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "c0fb43e068fa2c56c63d26ff31069db0a8792149f71b9cdd2381c3dda775e1b3",
+      "question": {
+        "fileHash": "b4598c9803261b160d58018f7411abc161637b8b803d40fc79875089ea3922b0",
+        "pages": [
+          9
+        ]
+      },
+      "scheme": {
+        "fileHash": "72fed820c9b8a2ad31ce693de743e0418c16ac51fa8699b77368e231e482e793",
+        "pages": [
+          7
+        ],
+        "id": "MS:9618_w_22_12:7:MS_GRID:1:267.620"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• decreases the file size of the sound file"
+        },
+        {
+          "key": "P2",
+          "quote": "• ... because fewer bits are used to store each sample"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "The file becomes smaller because each sample is stored with fewer bits.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Keeping duration and sample rate fixed, shorter sample words cut the number of bytes stored.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "The sound file gets smaller.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "It creates more samples each second and makes the file larger.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "I would listen through headphones.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W22-QP-13-Q6-A-II",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "da72a933d77e1606ac1e41433451970194b369fed83c4a7e24d91ae5326aba08",
+      "question": {
+        "fileHash": "dc038f6877674f438e6f561450965ae0bd1a2186b0f6fa888b645f27e0e2d7c6",
+        "pages": [
+          12
+        ]
+      },
+      "scheme": {
+        "fileHash": "170b9eedbaa26a616c1dd03bce0ed658a2cd14524817d11c6fcab8f822da1dc9",
+        "pages": [
+          7
+        ],
+        "id": "MS:9618_w_22_13:7:MS_GRID:1:683.020"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• To allow for re-locatable code"
+        },
+        {
+          "key": "P2",
+          "quote": "• ... because all (target) addresses can be specified by the base address +\noffset"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Code can be relocated. A target address is formed by adding an offset to a base address.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Moving the program only requires a new base because locations are expressed as displacements added to that base.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "It lets code run from a different location in memory.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "It stores the operand itself in each instruction so no addresses are required.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "Assembly mnemonics are easier to read than binary.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W22-QP-22-Q1-A-II",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "6932e831df7c5b2d9e7656a70fa6e9c9c47b15495441c9b8de2b15699a02fe23",
+      "question": {
+        "fileHash": "93bdce2d34e77a3e0f1e66426103320e15cc632c7ab4cee5707105132b4efd7e",
+        "pages": [
+          2
+        ]
+      },
+      "scheme": {
+        "fileHash": "f512c37fc1b209841469fcd1a6a3ac37df8af47f0c26a62b86155973060bb27c",
+        "pages": [
+          3
+        ],
+        "id": "MS:9618_w_22_22:3:MS_GRID:1:190.340"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "Term: Parameter(s)"
+        },
+        {
+          "key": "P2",
+          "quote": "Use: to pass values / arguments to the procedure"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "They are parameters. They pass values into MyProc.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Count and Message are formal parameters through which the procedure receives arguments.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "They are parameters.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "They are constants used to label output.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "The source file can be compiled.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W23-QP-21-Q2-B",
+      "type": "identification",
+      "split": "holdout",
+      "maxScore": 2,
+      "evidenceSha256": "10043d075386b1fc76578f83f015e6830f13b06e3f77306bc3dd30501acd85ba",
+      "question": {
+        "fileHash": "334b77e019343ba5e4544330d5e0b3e767309c1688253a93af5d5c095aa80342",
+        "pages": [
+          3
+        ]
+      },
+      "scheme": {
+        "fileHash": "00b25d38b13ccf7e1c07bcb681ccaab56b0e906ffd689b4d99c40c3d0c68bbe3",
+        "pages": [
+          5
+        ],
+        "id": "MS:9618_w_23_21:5:MS_GRID:1:200.060"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "MP1 An iterative construct // a (count-controlled) loop"
+        },
+        {
+          "key": "P2",
+          "quote": "MP2 A selection construct // an IF statement"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Iteration and selection",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "A count-controlled loop and an IF statement",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "Use a FOR loop.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Sequence and assignment",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A programmer needs an editor.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W23-QP-23-Q7-B-II",
+      "type": "pseudocode",
+      "split": "holdout",
+      "maxScore": 2,
+      "evidenceSha256": "f072bb2d111193de0a0527806492eb61b2fa2ed6bda0ec1287153478318914b7",
+      "question": {
+        "fileHash": "f458eade75457917ff50ea76156ffcb5fd4773d04a4cf5684f32768d13f7611d",
+        "pages": [
+          15
+        ]
+      },
+      "scheme": {
+        "fileHash": "bc0c24f75aac754933f9d57d2a75b94e4981ddaa2cd941ff7e6528c1c9960706",
+        "pages": [
+          9
+        ],
+        "id": "MS:9618_w_23_23:9:MS_GRID:2:669.340"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "MP 1 One mark for BYREF"
+        },
+        {
+          "key": "P2",
+          "quote": "MP 2 One mark for the rest of the statement"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "PROCEDURE Sub-9(BYREF Param : MyType)",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "PROCEDURE Sub-9(BYREF RecordValue : MyType)",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "PROCEDURE Sub-9(Param : MyType)",
+          "points": [
+            "P2"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "FUNCTION Sub-9() RETURNS INTEGER",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "OUTPUT 9",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W23-QP-21-Q5-A",
+      "type": "pseudocode",
+      "split": "holdout",
+      "maxScore": 3,
+      "evidenceSha256": "1fe4ecd8d67f324d1911fab12aec71d146c54917eb1650e65d76bf8fd44168c3",
+      "question": {
+        "fileHash": "334b77e019343ba5e4544330d5e0b3e767309c1688253a93af5d5c095aa80342",
+        "pages": [
+          8
+        ]
+      },
+      "scheme": {
+        "fileHash": "00b25d38b13ccf7e1c07bcb681ccaab56b0e906ffd689b4d99c40c3d0c68bbe3",
+        "pages": [
+          7
+        ],
+        "id": "MS:9618_w_23_21:7:MS_GRID:1:87.020"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "MP1 Num > Min should be Num < Min"
+        },
+        {
+          "key": "P2",
+          "quote": "MP2 Count & 1 should be Count + 1"
+        },
+        {
+          "key": "P3",
+          "quote": "MP3 NextInput ← \"END\" should be NextInput = \"END\""
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Replace Num > Min with Num < Min, Count & 1 with Count + 1 and NextInput ← \"END\" with NextInput = \"END\".",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "The > comparison is reversed: use Num < Min. Increment with Count + 1 instead of concatenating. Test NextInput = \"END\" rather than assigning it.",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "Count & 1 should be Count + 1. Change Num > Min to Num < Min.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Use Num >= Min and Count - 1. Change the stopping test to NextInput <> \"END\".",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "The program could have more comments.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W24-QP-23-Q2-A",
+      "type": "pseudocode",
+      "split": "holdout",
+      "maxScore": 5,
+      "evidenceSha256": "58459df9f1791eebe37f6e325400918343e9a43618f62940da0960e919202515",
+      "question": {
+        "fileHash": "43a2a12ba0040fc7631e54ddc8fb7e3e35632db25fd416e0162fc2350c9b96cf",
+        "pages": [
+          3
+        ]
+      },
+      "scheme": {
+        "fileHash": "40a5ba8794ae5c0816f60488deea097623fb2fe6cc989310e828aee8795bcbe8",
+        "pages": [
+          5
+        ],
+        "id": "MS:9618_w_24_23:5:MS_GRID:1:87.060"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "MP1 Declarations of all variables used"
+        },
+        {
+          "key": "P2",
+          "quote": "MP2 Loop for 100 iterations"
+        },
+        {
+          "key": "P3",
+          "quote": "MP3 Prompt and input a value in a loop and"
+        },
+        {
+          "key": "P4",
+          "quote": "MP4 Test for value > 0 // >=1 in a loop"
+        },
+        {
+          "key": "P5",
+          "quote": "MP5 Sum the Total in a loop"
+        },
+        {
+          "key": "P6",
+          "quote": "MP6 Output of Total after the loop"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "DECLARE I, Sum, Value : INTEGER\nSum ← 0\nFOR I ← 1 TO 100\n    OUTPUT \"Enter a number\"\n    INPUT Value\n    IF Value > 0 THEN\n        Sum ← Sum + Value\n    ENDIF\nNEXT I\nOUTPUT Sum",
+          "points": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6"
+          ],
+          "proposedScore": 5
+        },
+        {
+          "kind": "equivalent",
+          "answer": "DECLARE N, Total, X : INTEGER\nTotal ← 0\nN ← 0\nREPEAT\n    OUTPUT \"Integer?\"\n    INPUT X\n    IF X >= 1 THEN\n        Total ← Total + X\n    ENDIF\n    N ← N + 1\nUNTIL N = 100\nOUTPUT Total",
+          "points": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6"
+          ],
+          "proposedScore": 5
+        },
+        {
+          "kind": "partial",
+          "answer": "DECLARE I, X : INTEGER\nFOR I ← 1 TO 100\n    OUTPUT \"Integer?\"\n    INPUT X\nNEXT I",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "incorrect",
+          "answer": "INPUT Value\nOUTPUT Value * 100",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "CALL SortNames()",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S21-QP-21-Q4-B",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "2d243da364f842366d4a378681666f4383689506793e1fc24dfa96276f9de936",
+      "question": {
+        "fileHash": "95bf694f682ec9bea716a69249c4bac86c34c09aea1ef5c9d8da7ca9124089b6",
+        "pages": [
+          12
+        ]
+      },
+      "scheme": {
+        "fileHash": "20eafcac995fc5513988c5dc282e530135a3b5b021bdd14c6d2066b825ff019b",
+        "pages": [
+          10
+        ],
+        "id": "MS:9618_s_21_21:10:MS_GRID:1:87.060"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "A count-controlled loop"
+        },
+        {
+          "key": "P2",
+          "quote": "The number of iterations is known"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Use a count-controlled loop because the number of iterations is known.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Use FOR Index ← 1 TO LENGTH(Name) as the string length gives the exact number of passes in advance.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "A FOR loop",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Use REPEAT UNTIL since the number of characters cannot be determined.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "Name is a string.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S25-QP-21-Q2-C",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 4,
+      "evidenceSha256": "ce4b45144ce940b934cbd698acdbdca73de40843e99e80aa0882eaeb4fe13196",
+      "question": {
+        "fileHash": "bdc294eb8a519647f24d2fc53053504a0a03c164625c043397a6533ddb09e5b7",
+        "pages": [
+          6
+        ]
+      },
+      "scheme": {
+        "fileHash": "cc0ce7f995d039ebed35955a41a87d3d09f6e25470afcf0868f8af897ac9486b",
+        "pages": [
+          7
+        ],
+        "id": "MS:9618_s_25_21:7:MS_GRID:1:500.230"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "MP1 Syntax (error)"
+        },
+        {
+          "key": "P2",
+          "quote": "MP2 Rules of programming language // the language grammar was not followed"
+        },
+        {
+          "key": "P3",
+          "quote": "MP3 Run-time (error)"
+        },
+        {
+          "key": "P4",
+          "quote": "MP4 The program performs an illegal operation"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "A syntax error breaks the language grammar. A run-time error happens when a program attempts an illegal operation.",
+          "points": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "proposedScore": 4
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Syntax errors violate the rules for writing statements. A run-time error occurs when executing an invalid operation such as division by zero.",
+          "points": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "proposedScore": 4
+        },
+        {
+          "kind": "partial",
+          "answer": "A syntax error means a language rule has been broken.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "A logic error computes the wrong pay. A design error uses the wrong specification.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "The employee was paid on Friday.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W25-QP-22-Q4-A",
+      "type": "pseudocode",
+      "split": "development",
+      "maxScore": 4,
+      "evidenceSha256": "55d1bbf2b5eea973d224a6a4ccab020da5de39c32240268bece96e055befc4c0",
+      "question": {
+        "fileHash": "02da3baced99f059667fc7619cca0e779db8ae369a250a1106b4c0aa55f0c4e8",
+        "pages": [
+          6
+        ]
+      },
+      "scheme": {
+        "fileHash": "1fef4ad8713f2424f09545464f1b31af5ee2ee1d9d38435f7487eea2d4278532",
+        "pages": [
+          9
+        ],
+        "id": "MS:9618_w_25_22:9:MS_GRID:1:86.870"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "MP1 Declaration of CheckTotal array"
+        },
+        {
+          "key": "P2",
+          "quote": "MP2 Declaration of a loop counter"
+        },
+        {
+          "key": "P3",
+          "quote": "MP3 Loop – with correct syntax and number of iterations"
+        },
+        {
+          "key": "P4",
+          "quote": "MP4 Assignment of array element to FALSE"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "DECLARE CheckTotal : ARRAY[0:35] OF BOOLEAN\nDECLARE I : INTEGER\nFOR I ← 0 TO 35\n    CheckTotal[I] ← FALSE\nNEXT I",
+          "points": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "proposedScore": 4
+        },
+        {
+          "kind": "equivalent",
+          "answer": "DECLARE I : INTEGER\nDECLARE CheckTotal : ARRAY[0:35] OF BOOLEAN\nI ← 0\nWHILE I <= 35 DO\n    CheckTotal[I] ← FALSE\n    I ← I + 1\nENDWHILE",
+          "points": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "proposedScore": 4
+        },
+        {
+          "kind": "partial",
+          "answer": "DECLARE CheckTotal : ARRAY[0:35] OF BOOLEAN\nDECLARE I : INTEGER\nFOR I ← 0 TO 35\n    CheckTotal[I] ← TRUE\nNEXT I",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "incorrect",
+          "answer": "CheckTotal ← TRUE",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "OUTPUT 35",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S22-QP-31-Q9-A",
+      "type": "assembly",
+      "split": "holdout",
+      "maxScore": 3,
+      "evidenceSha256": "8455e9091d5ce30314835949f40cca819606b5ab52cc35d163464298d62c2cfb",
+      "question": {
+        "fileHash": "cb062c2734a9865390415d23f24070fe007c4ae01ea265352c0c621136b0bbc3",
+        "pages": [
+          14
+        ]
+      },
+      "scheme": {
+        "fileHash": "9875a26527ec8bce0208b96d70995b35cfd0dd8b96cb25d3059d7c7fd0222e6a",
+        "pages": [
+          11
+        ],
+        "id": "MS:9618_s_22_31:11:MS_GRID:1:74.280"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "LDM #500: Immediate 500"
+        },
+        {
+          "key": "P2",
+          "quote": "LDD 500: Direct 100"
+        },
+        {
+          "key": "P3",
+          "quote": "LDI 500: Indirect 20"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "LDM: immediate 500\nLDD: direct 100\nLDI: indirect 20",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Immediate addressing, ACC = 500. Direct addressing, ACC = 100. Indirect addressing, ACC = 20.",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "LDM immediate 500, LDD direct 100",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "LDM indirect 20, LDD immediate 500, LDI direct 100",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A program counter advances after a fetch.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S25-QP-32-Q5-A",
+      "type": "identification",
+      "split": "development",
+      "maxScore": 3,
+      "evidenceSha256": "b25385eda01425eafa5c4441d501b3d36eafe78368f68408253b802b9d83e2c3",
+      "question": {
+        "fileHash": "647369ebfe2214f7b00ee4091d67d8ebe3f00c25dd73338e469d4184842e1be7",
+        "pages": [
+          5
+        ]
+      },
+      "scheme": {
+        "fileHash": "a5dc986a4997393ac718c0c05f9d3a0bea71fdc1cb2b9e946ae448733f552325",
+        "pages": [
+          6
+        ],
+        "id": "MS:9618_s_25_32:6:MS_GRID:2:393.290"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• Running state"
+        },
+        {
+          "key": "P2",
+          "quote": "• Ready state"
+        },
+        {
+          "key": "P3",
+          "quote": "• Blocked state"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Running, ready, blocked",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Blocked state, running state and ready state",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "Ready and blocked",
+          "points": [
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Initialisation, compilation and linking",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A process has a unique ID.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S24-QP-31-Q5-B",
+      "type": "conversion",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "16f457e0ab19323989da1eb3d2ab14805bfc0e872d2fd36c9455037bbd92edb6",
+      "question": {
+        "fileHash": "450570faa4a9960fd61ca3ec40b68ad4b34cac382f80fcb0b31f744e47b5cc1f",
+        "pages": [
+          5
+        ]
+      },
+      "scheme": {
+        "fileHash": "4304178aca0c290eb8f4adc1d9d447c385c243bb76db338e0bd76a22616b9c4f",
+        "pages": [
+          7
+        ],
+        "id": "MS:9618_s_24_31:7:MS_GRID:2:347.100"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "7 3 +"
+        },
+        {
+          "key": "P2",
+          "quote": "2 8 * - 6 /"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "7 3 + 2 8 * - 6 /",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Postfix: 7 3 + 2 8 * - 6 /",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "7 3 + 2 8 * + 6 /",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "7 3 2 8 - + * / 6",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "Stacks operate in LIFO order.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S22-QP-31-Q1-A",
+      "type": "pseudocode",
+      "split": "holdout",
+      "maxScore": 2,
+      "evidenceSha256": "b94a2c70e9116e54c0ed10f2ced4f224bfd2dc9b5361639df0d7804682f272fa",
+      "question": {
+        "fileHash": "cb062c2734a9865390415d23f24070fe007c4ae01ea265352c0c621136b0bbc3",
+        "pages": [
+          2
+        ]
+      },
+      "scheme": {
+        "fileHash": "9875a26527ec8bce0208b96d70995b35cfd0dd8b96cb25d3059d7c7fd0222e6a",
+        "pages": [
+          4
+        ],
+        "id": "MS:9618_s_22_31:4:MS_GRID:1:74.280"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "LibraryBook.Title ← \"A Level Computer Science\""
+        },
+        {
+          "key": "P2",
+          "quote": "LibraryBook.Fiction ← FALSE"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "LibraryBook.Title ← \"A Level Computer Science\"\nLibraryBook.Fiction ← FALSE",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "LibraryBook.Fiction ← FALSE\nLibraryBook.Title ← \"A Level Computer Science\"",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "LibraryBook.Title ← \"A Level Computer Science\"\nLibraryBook.Fiction ← TRUE",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Title ← \"Data types\"\nFiction ← TRUE",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "INPUT DueDate",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S22-QP-32-Q1-C-II",
+      "type": "explanation",
+      "split": "holdout",
+      "maxScore": 2,
+      "evidenceSha256": "a2c6fedc46073233b7c6f6e84fd45a8be0b7d94eb0812ddb4aaa59cbaa99f972",
+      "question": {
+        "fileHash": "ddd5b51cf1b262303f6dbb0c6f58dd8c41484ca91a7446e26fc17345105d7071",
+        "pages": [
+          3
+        ]
+      },
+      "scheme": {
+        "fileHash": "c325c124d69248567c0539d71691997b0d7e92c152c2bcbe69e561c0e96a241e",
+        "pages": [
+          4
+        ],
+        "id": "MS:9618_s_22_32:4:MS_GRID:1:241.380"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "To ensure that attributes can only be accessed by the class’s own methods"
+        },
+        {
+          "key": "P2",
+          "quote": "To enforce encapsulation // ensure they are hidden"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Only methods of that class can access its attributes. This enforces encapsulation.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "The state is hidden from outside code because only the object's own class methods can access its fields.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "It enforces encapsulation.",
+          "points": [
+            "P2"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Private properties can be updated directly from anywhere in the program.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "In a loop, the counter is incremented.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S25-QP-32-Q12-B-II",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "885740955cd057d234bc1c7be4d528c3160259e766d57a570bfb0231a49bcfb7",
+      "question": {
+        "fileHash": "647369ebfe2214f7b00ee4091d67d8ebe3f00c25dd73338e469d4184842e1be7",
+        "pages": [
+          13
+        ]
+      },
+      "scheme": {
+        "fileHash": "a5dc986a4997393ac718c0c05f9d3a0bea71fdc1cb2b9e946ae448733f552325",
+        "pages": [
+          11
+        ],
+        "id": "MS:9618_s_25_32:11:MS_GRID:2:606.100"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "MP1 Polymorphism is when methods with the same name are redefined /\nbehave differently …"
+        },
+        {
+          "key": "P2",
+          "quote": "MP2 … in derived / inherited classes / subclasses"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Methods with the same name behave differently in subclasses.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Different derived classes can override the same named method to give their own behaviour.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "Methods with the same name can have different behaviour.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Every object must have several constructors with different names.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A queue is first in first out.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S22-QP-32-Q7-B-I",
+      "type": "explanation",
+      "split": "holdout",
+      "maxScore": 3,
+      "evidenceSha256": "f283dfdbd1af6b104b59688e835378b378df4c7d69614abf1d3c646201ac0d10",
+      "question": {
+        "fileHash": "ddd5b51cf1b262303f6dbb0c6f58dd8c41484ca91a7446e26fc17345105d7071",
+        "pages": [
+          10
+        ]
+      },
+      "scheme": {
+        "fileHash": "c325c124d69248567c0539d71691997b0d7e92c152c2bcbe69e561c0e96a241e",
+        "pages": [
+          8
+        ],
+        "id": "MS:9618_s_22_32:8:MS_GRID:1:162.000"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "MP1 The message is hashed with (the agreed hashing algorithm)…"
+        },
+        {
+          "key": "P2",
+          "quote": "MP2 … to produce a message digest"
+        },
+        {
+          "key": "P3",
+          "quote": "MP3 The message digest is then encrypted with the sender’s private key to form the digital signature"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "The sender hashes the message to create a message digest and encrypts that digest with the sender's private key.",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "The agreed hash function produces a digest of the message. The originator applies their private key to encrypt the digest.",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "Hash the message to get a message digest.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Attach the whole message encrypted with the recipient's public key.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A message may have several attachments.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S24-QP-31-Q4-A",
+      "type": "explanation",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "1a15f2671f01ca07d4830386ced8e33e3dd71fbbc9ef9d29e0bc53c85d4ba613",
+      "question": {
+        "fileHash": "450570faa4a9960fd61ca3ec40b68ad4b34cac382f80fcb0b31f744e47b5cc1f",
+        "pages": [
+          4
+        ]
+      },
+      "scheme": {
+        "fileHash": "4304178aca0c290eb8f4adc1d9d447c385c243bb76db338e0bd76a22616b9c4f",
+        "pages": [
+          7
+        ],
+        "id": "MS:9618_s_24_31:7:MS_GRID:1:74.280"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "MP1 Sequential access method searches for records one after the other"
+        },
+        {
+          "key": "P2",
+          "quote": "MP2 … from the physical start of the file until the record is found/the end of file."
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "Read records one by one from the physical start until the target is found or the file ends.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "Begin at the first record, checking each in turn. Stop at a match or EOF.",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "Check the records one after another.",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Hash the key and jump directly to the record address.",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "A text file stores characters.",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S23-QP-42-Q1-D-I",
+      "type": "program",
+      "split": "holdout",
+      "maxScore": 3,
+      "evidenceSha256": "1574e220cc1bfc32c82eef142b061020ae5dc08b70656721df6587528b1407e1",
+      "question": {
+        "fileHash": "171cd998f187c6abf16da41ab3b32a174c3bf094e9fddc6ccd3372362981df40",
+        "pages": [
+          4
+        ]
+      },
+      "scheme": {
+        "fileHash": "f398e772f129c91e740db9f03f321536248e86b73e147c3da1d6cb79bf1a211d",
+        "pages": [
+          9
+        ],
+        "id": "MS:9618_s_23_42:9:MS_GRID:1:74.280"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• calling the procedure SortDescending()"
+        },
+        {
+          "key": "P2",
+          "quote": "• looping through all array elements"
+        },
+        {
+          "key": "P3",
+          "quote": "• outputting each array element on a new line"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "SortDescending()\nfor n in range(10):\n    print(Animals[n])",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "SortDescending()\nfor animal in Animals:\n    print(animal)",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "SortDescending()\nprint(Animals)",
+          "points": [
+            "P1"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "Animals.sort()\nprint(Animals[0])",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "print('Welcome')",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W24-QP-41-Q1-B-II",
+      "type": "program",
+      "split": "holdout",
+      "maxScore": 3,
+      "evidenceSha256": "c55c4e5927f3ffb22a3a1396067fb615d7bfb860068c5d3d69d3bc90d108e879",
+      "question": {
+        "fileHash": "2c91c43abd658b2b985cf2063909faa0873b7ae1f11596233662f4702a2b01c7",
+        "pages": [
+          3
+        ]
+      },
+      "scheme": {
+        "fileHash": "efa60c884ce1ce9383de3c03214eb43bd001e7bfbeb03ff3dc9550e22b027e5d",
+        "pages": [
+          7
+        ],
+        "id": "MS:9618_w_24_41:7:MS_GRID:1:74.280"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• Calling ReadData() and storing returned array …"
+        },
+        {
+          "key": "P2",
+          "quote": "• … calling FormatArray() with returned array"
+        },
+        {
+          "key": "P3",
+          "quote": "• Outputting return value from FormatArray()"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "colours = ReadData()\nprint(FormatArray(colours))",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "items = ReadData()\nresult = FormatArray(items)\nprint(result)",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "items = ReadData()\nresult = FormatArray(items)",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "print('ReadData')",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "file.close()",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W25-QP-42-Q1-B",
+      "type": "program",
+      "split": "development",
+      "maxScore": 3,
+      "evidenceSha256": "7b8c50078da220a3ac556a1af2786cddf007ee1325c1d1bb9bbac8cc60084bd0",
+      "question": {
+        "fileHash": "42bae8891b7d9269f16fbf6630828b760ac1c585230e99040c88019d95f60a66",
+        "pages": [
+          4
+        ]
+      },
+      "scheme": {
+        "fileHash": "5bfdaabc0844334ff8b1109a3347e1b26b7ba632e43f2de31b6afec2f148d2ab",
+        "pages": [
+          11
+        ],
+        "id": "MS:9618_w_25_42:11:MS_GRID:1:74.900"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• Cockatiel 71.0 instance of Bird created …"
+        },
+        {
+          "key": "P2",
+          "quote": "• Macaw 56.0 instance of Bird created …"
+        },
+        {
+          "key": "P3",
+          "quote": "• … both stored in variables/structures"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "first = Bird(71.0, \"Cockatiel\")\nsecond = Bird(56.0, \"Macaw\")",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "birds = [Bird(71.0, \"Cockatiel\"), Bird(56.0, \"Macaw\")]",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "Bird(71.0, \"Cockatiel\")\nBird(56.0, \"Macaw\")",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "print(\"Cockatiel 71.0 Macaw 56.0\")",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "print(\"Coordinates\")",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W23-QP-41-Q3-A-II",
+      "type": "program",
+      "split": "development",
+      "maxScore": 3,
+      "evidenceSha256": "e790185e3d6fb9aa9ec1ae2e6d2e908747b25cecb4f4144aee2b5991dcaf2ea3",
+      "question": {
+        "fileHash": "0a4fe7dda1802ed15f4181bc00334e2ababacc86f5201e6fb134ad8e597dea54",
+        "pages": [
+          9
+        ]
+      },
+      "scheme": {
+        "fileHash": "69d4bbeaa764394bf74f8d38ef718edad2784d897fe8ceefa140b378df9ec1a3",
+        "pages": [
+          27
+        ],
+        "id": "MS:9618_w_23_41:27:MS_GRID:1:74.300"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• 1 get header with no parameter …"
+        },
+        {
+          "key": "P2",
+          "quote": "• … returning correct value"
+        },
+        {
+          "key": "P3",
+          "quote": "• 2nd get method"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "def GetXPosition(self):\n    return self.XPosition\ndef GetYPosition(self):\n    return self.YPosition",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "equivalent",
+          "answer": "public Integer GetXPosition() { return XPosition; }\npublic Integer GetYPosition() { return YPosition; }",
+          "points": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "proposedScore": 3
+        },
+        {
+          "kind": "partial",
+          "answer": "def GetXPosition(self):\n    return self.XPosition",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "incorrect",
+          "answer": "def SetXPosition(self, value):\n    self.XPosition = value",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "print('Game over')",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-W25-QP-41-Q3-C",
+      "type": "program",
+      "split": "development",
+      "maxScore": 2,
+      "evidenceSha256": "a723f0d00e520c0eef55d30d1791dd2f06ea83d951e84861ad2f02ef9f0ce193",
+      "question": {
+        "fileHash": "9f116bcca315c075d1012b37e4eadb909b485853898b08ad32c21cecdac4145b",
+        "pages": [
+          10
+        ]
+      },
+      "scheme": {
+        "fileHash": "1357b41babe7024a603d8c42a4b7298e42dc21baf100b168c22409b696bb3526",
+        "pages": [
+          28
+        ],
+        "id": "MS:9618_w_25_41:28:MS_GRID:1:74.900"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• Function header (and end) taking one parameter and returning calculated hash"
+        },
+        {
+          "key": "P2",
+          "quote": "• …. hash calculated correctly from parameter"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "def Hash(key):\n    return key % 100",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "equivalent",
+          "answer": "public static Integer Hash(Integer number) { return number % 100; }",
+          "points": [
+            "P1",
+            "P2"
+          ],
+          "proposedScore": 2
+        },
+        {
+          "kind": "partial",
+          "answer": "def Hash(key):\n    result = key % 100",
+          "points": [
+            "P2"
+          ],
+          "proposedScore": 1
+        },
+        {
+          "kind": "incorrect",
+          "answer": "print(key // 100)",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "print('Save complete')",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    },
+    {
+      "scopeId": "9618-S21-QP-41-Q2-B-I",
+      "type": "program",
+      "split": "holdout",
+      "maxScore": 6,
+      "evidenceSha256": "96c2f4f6ebae62bbfd551adbd924ff967cf0ca47011ab0abe7fb609b253ffdc8",
+      "question": {
+        "fileHash": "3ce3201d19c9147b6960a55de792c06494f4f7b97ac67852d5b6cdc3caf5f3fe",
+        "pages": [
+          6
+        ]
+      },
+      "scheme": {
+        "fileHash": "a17356cf7b84c3bc0eef9cd2f87873f7a35d16704be7ec4802a5d8a501fe2c1e",
+        "pages": [
+          15,
+          16
+        ],
+        "id": "MS:9618_s_21_41:15:MS_GRID:1:136.140"
+      },
+      "criteria": [
+        {
+          "key": "P1",
+          "quote": "• function linearSearch with correct identifier"
+        },
+        {
+          "key": "P2",
+          "quote": "• …taking integer search value as a parameter"
+        },
+        {
+          "key": "P3",
+          "quote": "• Searching 10 times/through all array elements …"
+        },
+        {
+          "key": "P4",
+          "quote": "• …comparing each element to search value"
+        },
+        {
+          "key": "P5",
+          "quote": "• returning True if found"
+        },
+        {
+          "key": "P6",
+          "quote": "• returning False if not found"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "full",
+          "answer": "def linearSearch(value):\n    for index in range(10):\n        if arrayData[index] == value:\n            return True\n    return False",
+          "points": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6"
+          ],
+          "proposedScore": 6
+        },
+        {
+          "kind": "equivalent",
+          "answer": "def linearSearch(target):\n    for item in arrayData:\n        if item == target:\n            return True\n    return False",
+          "points": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6"
+          ],
+          "proposedScore": 6
+        },
+        {
+          "kind": "partial",
+          "answer": "def linearSearch(target):\n    for item in arrayData:\n        if item == target:\n            return True",
+          "points": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "proposedScore": 5
+        },
+        {
+          "kind": "incorrect",
+          "answer": "print(arrayData[0])",
+          "points": [],
+          "proposedScore": 0
+        },
+        {
+          "kind": "off_topic",
+          "answer": "def circleArea(r):\n    return 3.14 * r * r",
+          "points": [],
+          "proposedScore": 0
+        }
+      ]
+    }
+  ]
+}

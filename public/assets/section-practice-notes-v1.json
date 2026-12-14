@@ -1,0 +1,2024 @@
+{
+  "version": 1,
+  "sources": {
+    "9618-qp": {
+      "title": "Cambridge 9618 question paper"
+    },
+    "9618-ms": {
+      "title": "Cambridge 9618 mark scheme"
+    }
+  },
+  "sections": {
+    "caie-as-a-level-9618:paper2:9618-9.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Refining a task into code",
+      "scopeId": "9618-S25-QP-22-Q2-A",
+      "marks": 2,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/22 M/J/25 Q2(a) · QP p. 4",
+          "pages": [
+            4
+          ],
+          "fileHash": "d0888a6c10be5f3ad806b71e98de7586274fe1aeb801aa4b82059f06de6e857c",
+          "textSha256": "bb9cee4105ebb5cf00a8f4ed52a354dbea09191e6b7d3cce6d9d56cc4639aebb"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/22 M/J/25 Q2(a) · MS p. 8",
+          "pages": [
+            8
+          ],
+          "fileHash": "1a983412767fb5130f36d7b3ddc317384174833647aec1d75a24c41b7bf10715",
+          "textSha256": "763aecf0c8c3dabccfa1bbdd61fe21b0a1c07019b7fb1f3ec3934d37860d548f"
+        }
+      ],
+      "points": [
+        {
+          "text": "Sketch the main tasks in the order they run. A step such as “calculate the bill” still hides several operations.",
+          "keywords": [
+            "First pass",
+            "operations"
+          ]
+        },
+        {
+          "text": "Replace each broad step with smaller decisions or calculations. Stop when each step can be translated into code directly.",
+          "keywords": [
+            "Stopping point",
+            "translated into code"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Refine",
+          "focus": "Identify the calculation hidden inside a task.",
+          "keywords": "smaller steps · detail"
+        },
+        {
+          "topic": "Check",
+          "focus": "Could another programmer implement each step without inventing a rule?",
+          "keywords": "direct translation"
+        }
+      ],
+      "examples": [
+        {
+          "label": "From an order to a bill",
+          "kind": "pseudocode",
+          "text": "subtotal ← units * unitPrice\ntotal ← subtotal + delivery"
+        }
+      ],
+      "pitfalls": [
+        "A list of module names alone leaves the stopping condition for refinement unexplained."
+      ],
+      "query": "stepwise refinement"
+    },
+    "caie-as-a-level-9618:paper2:9618-9.2": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Finding a maximum",
+      "scopeId": "9618-W22-QP-21-Q3",
+      "marks": 5,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/21 O/N/22 Q3 · QP p. 5",
+          "pages": [
+            5
+          ],
+          "fileHash": "6b9620485c70f8bf107fc7c9ea13b5954cd553c3d5408b3a64f8bc69db32fa7e",
+          "textSha256": "f81a28a6b2f71e623bea197d3ed00932c29f30cb3d52a640f7ff7a85acf44af0"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/21 O/N/22 Q3 · MS p. 4",
+          "pages": [
+            4
+          ],
+          "fileHash": "01b81fca08971be3f037469849f9f6524d451f73353e587c997f1854dc4e77ad",
+          "textSha256": "2e2e4a6a97ab82a156120b6655f8ce05272d853ad9f82c36c5b41fcff1a5a790"
+        }
+      ],
+      "points": [
+        {
+          "text": "For a non-empty array, copy the first element into a variable that holds the largest value seen so far.",
+          "keywords": [
+            "Initial value",
+            "first element"
+          ]
+        },
+        {
+          "text": "Visit each remaining index. Replace the stored value only when the current item is greater. Output the result after the loop.",
+          "keywords": [
+            "Update",
+            "greater"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Start",
+          "focus": "Choose a value that actually occurs in the array.",
+          "keywords": "initialise · array element"
+        },
+        {
+          "topic": "Scan",
+          "focus": "Describe how the index changes and when to update the maximum.",
+          "keywords": "compare · replace · output"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Running maximum for −8, −3, −6",
+          "kind": "formula",
+          "text": "−8 → −3 → −3"
+        }
+      ],
+      "pitfalls": [
+        "Starting at zero gives the wrong result if every item is negative. Use prose when the question requests a description."
+      ],
+      "query": "largest value"
+    },
+    "caie-as-a-level-9618:paper2:9618-9.3": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Testing an inclusive range",
+      "scopeId": "9618-S22-QP-23-Q4",
+      "marks": 4,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/23 M/J/22 Q4 · QP p. 5",
+          "pages": [
+            5
+          ],
+          "fileHash": "c7abd80697726182b48e73e1f76a6028ed0fdd3e7cf59ab384c007acfe51285f",
+          "textSha256": "cd82fdea7afe5856e851ba80aacc752fa7daf4ce04327e4120a11ec232de45f8"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/23 M/J/22 Q4 · MS p. 5",
+          "pages": [
+            5
+          ],
+          "fileHash": "15bedf6f00d733eb2401e1afa88e8e65b356291e912cf4a839d4b30a2a8a3192",
+          "textSha256": "7190ffc7d811605f942ec696bd9a3b9800a4920539cdfdf4fe086e81a8aed094"
+        }
+      ],
+      "points": [
+        {
+          "text": "An inclusive range accepts both endpoints. Check the next integer outside each end as well.",
+          "keywords": [
+            "Endpoints",
+            "inclusive"
+          ]
+        },
+        {
+          "text": "Each test needs a concrete input, a predicted return value and an explanation of the boundary being exercised.",
+          "keywords": [
+            "Expected result",
+            "return value"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Accepted",
+          "focus": "Test the smallest and largest allowed integers.",
+          "keywords": "minimum · maximum"
+        },
+        {
+          "topic": "Rejected",
+          "focus": "Move one integer below or above the range.",
+          "keywords": "just outside · invalid"
+        }
+      ],
+      "examples": [
+        {
+          "label": "A separate example with 10 to 12 allowed",
+          "kind": "formula",
+          "text": "9 → FAIL    10 → PASS    12 → PASS    13 → FAIL"
+        }
+      ],
+      "pitfalls": [
+        "Two values in the middle of the range give little information about incorrect comparisons at the limits."
+      ],
+      "query": "test data"
+    },
+    "caie-as-a-level-9618:paper2:9618-10.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Choosing a type from an example value",
+      "scopeId": "9618-S21-QP-22-Q1-A-I",
+      "marks": 4,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/22 M/J/21 Q1(a)(i) · QP p. 2",
+          "pages": [
+            2
+          ],
+          "fileHash": "c3bc9ed1a7e409e67bb7826c18607615759bba80e796a97e6f3465f9604dee43",
+          "textSha256": "74f051917231fa0fea9837708e3d5cd9e5c659310cba93ce1644984ab8946896"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/22 M/J/21 Q1(a)(i) · MS p. 3",
+          "pages": [
+            3
+          ],
+          "fileHash": "bc9a3c2790d5805559b0f4e564da58acdb89bd08065a41e50edaaacf9720b785",
+          "textSha256": "cd61358cedb95dd78a7d5421a3838668e9ff7f646b78cbb9f7214d7f73348f61"
+        }
+      ],
+      "points": [
+        {
+          "text": "Use STRING for a sequence of characters. Use INTEGER for a whole-number index used in calculations.",
+          "keywords": [
+            "Text or number",
+            "STRING",
+            "INTEGER"
+          ]
+        },
+        {
+          "text": "A two-state flag fits BOOLEAN. A calendar day fits DATE when that type is available in the question.",
+          "keywords": [
+            "State or date",
+            "BOOLEAN",
+            "DATE"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Identifier",
+          "focus": "A quoted value can contain digits and still be text.",
+          "keywords": "STRING · characters"
+        },
+        {
+          "topic": "Flag",
+          "focus": "A truth value represents a state such as whether a file was edited.",
+          "keywords": "BOOLEAN · TRUE · FALSE"
+        },
+        {
+          "topic": "Calendar",
+          "focus": "The parts of a day, month and year together form one value.",
+          "keywords": "DATE"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Types for three new example values",
+          "kind": "formula",
+          "text": "\"007\" → STRING    7 → INTEGER    TRUE → BOOLEAN"
+        }
+      ],
+      "pitfalls": [
+        "Check the quotation marks. The text \"FALSE\" and the Boolean value FALSE have different types."
+      ],
+      "query": "data type"
+    },
+    "caie-as-a-level-9618:paper2:9618-10.2": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Previewing a short text file",
+      "scopeId": "9618-S21-QP-21-Q3-B",
+      "marks": 5,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/21 M/J/21 Q3(b) · QP p. 9",
+          "pages": [
+            9
+          ],
+          "fileHash": "95bf694f682ec9bea716a69249c4bac86c34c09aea1ef5c9d8da7ca9124089b6",
+          "textSha256": "c0567038b39f8be94bcc6c5fabeb1d93a0e2f0c787bfccf15b116af41f493226"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/21 M/J/21 Q3(b) · MS p. 8",
+          "pages": [
+            8
+          ],
+          "fileHash": "20eafcac995fc5513988c5dc282e530135a3b5b021bdd14c6d2066b825ff019b",
+          "textSha256": "59fbf090b5ee7a34ffd1f4a0cd50c6efaffdaa8cc0cc5bca261a7894c6302b1a"
+        }
+      ],
+      "points": [
+        {
+          "text": "Pass the filename into the procedure. Open it for reading, then check EOF before the first read so an empty file can trigger a warning.",
+          "keywords": [
+            "Open and check",
+            "EOF"
+          ]
+        },
+        {
+          "text": "Stop at the requested line count or the end of the file, whichever comes first. Close the file on both paths.",
+          "keywords": [
+            "Two limits",
+            "line count"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Read",
+          "focus": "Read one line and output it before advancing the counter.",
+          "keywords": "READFILE · OUTPUT"
+        },
+        {
+          "topic": "Stop",
+          "focus": "Continue while both the count and file permit another read.",
+          "keywords": "AND · NOT EOF · CLOSEFILE"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Loop fragment after the empty-file check",
+          "kind": "pseudocode",
+          "text": "Count ← 0\nWHILE Count < Limit AND NOT EOF(Name)\n    READFILE Name, Line\n    OUTPUT Line\n    Count ← Count + 1\nENDWHILE"
+        }
+      ],
+      "pitfalls": [
+        "A blank line is still a line. Testing its content for an empty string can stop a preview too early."
+      ],
+      "query": "text file"
+    },
+    "caie-as-a-level-9618:paper2:9618-10.3": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Describing a queue or linked list",
+      "scopeId": "9618-W22-QP-22-Q3-A",
+      "marks": 3,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/22 O/N/22 Q3(a) · QP p. 5",
+          "pages": [
+            5
+          ],
+          "fileHash": "93bdce2d34e77a3e0f1e66426103320e15cc632c7ab4cee5707105132b4efd7e",
+          "textSha256": "634d1720788e807181230c41eb208814dff62eb56bf19369c1c9e0830ca57c35"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/22 O/N/22 Q3(a) · MS p. 5",
+          "pages": [
+            5
+          ],
+          "fileHash": "f512c37fc1b209841469fcd1a6a3ac37df8af47f0c26a62b86155973060bb27c",
+          "textSha256": "9653f168be31c79fca15027fd7371e8a4cde7a85ad8a9c04439ee69c4ab2bd62"
+        }
+      ],
+      "points": [
+        {
+          "text": "The first item added leaves first. Describe how a front pointer locates the next item to remove and a rear pointer identifies the insertion end.",
+          "keywords": [
+            "Queue",
+            "front",
+            "rear"
+          ]
+        },
+        {
+          "text": "Each node holds data and a link to its successor. Start at the head and follow links until a null pointer ends the list.",
+          "keywords": [
+            "Linked list",
+            "link"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Queue",
+          "focus": "Describe the order of removal and where additions go.",
+          "keywords": "FIFO · front · rear"
+        },
+        {
+          "topic": "Linked list",
+          "focus": "Explain how the next node is located.",
+          "keywords": "data · next pointer · null"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Serve the earliest arrival",
+          "kind": "formula",
+          "text": "Queue [K, L] → add M → remove K → [L, M]"
+        }
+      ],
+      "pitfalls": [
+        "If asked for one alternative ADT, name it and describe two features of that same structure."
+      ],
+      "query": "abstract data type"
+    },
+    "caie-as-a-level-9618:paper2:9618-11.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Rewriting a CASE as IF statements",
+      "scopeId": "9618-S22-QP-21-Q6-B",
+      "marks": 4,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/21 M/J/22 Q6(b) · QP p. 10",
+          "pages": [
+            10
+          ],
+          "fileHash": "42d09857276a14e4b686b6af8923c95d0c549b50015a06076f7e00b233d4b39c",
+          "textSha256": "d3a19b2eb86cc47a4c8777923538a3a0bcc1ccb77e103357d204dc1d5cdf4243"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/21 M/J/22 Q6(b) · MS p. 7",
+          "pages": [
+            7
+          ],
+          "fileHash": "44b4fbd22c29b1a53e86211ffb0455bdfac185552de5d1967c0701e9f32bf50f",
+          "textSha256": "0fd5074212f00b3baa663f7b2357dc355ecea5a0e619ddc49812951eef0840da"
+        }
+      ],
+      "points": [
+        {
+          "text": "Pair each condition with its own assignment. When rewriting a CASE, keep the meaning of every explicit value.",
+          "keywords": [
+            "Match each case",
+            "condition"
+          ]
+        },
+        {
+          "text": "Use a final ELSE for unmatched inputs, or initialise the output to its default before testing the explicit values.",
+          "keywords": [
+            "Fallback",
+            "ELSE"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Known value",
+          "focus": "Test the selector and assign the corresponding result.",
+          "keywords": "comparison · assignment"
+        },
+        {
+          "topic": "Any other value",
+          "focus": "Trace a value outside the listed cases.",
+          "keywords": "default · OTHERWISE"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Two branches and a default",
+          "kind": "pseudocode",
+          "text": "Grade ← '?'\nIF Code = 1 THEN\n    Grade ← 'A'\nENDIF\nIF Code = 2 THEN\n    Grade ← 'B'\nENDIF"
+        }
+      ],
+      "pitfalls": [
+        "Attaching the fallback to the last of several independent IF statements can overwrite a correct result from an earlier test."
+      ],
+      "query": "CASE"
+    },
+    "caie-as-a-level-9618:paper2:9618-11.2": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Tracing a local variable across calls",
+      "scopeId": "9618-W23-QP-21-Q6-B",
+      "marks": 2,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/21 O/N/23 Q6(b) · QP p. 11",
+          "pages": [
+            11
+          ],
+          "fileHash": "334b77e019343ba5e4544330d5e0b3e767309c1688253a93af5d5c095aa80342",
+          "textSha256": "79e67a52bc6c22a13723fd2929b78edc73f5d9d4dbf0a82a1ee1cfc72bf6e7d7"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/21 O/N/23 Q6(b) · MS p. 8",
+          "pages": [
+            8
+          ],
+          "fileHash": "00b25d38b13ccf7e1c07bcb681ccaab56b0e906ffd689b4d99c40c3d0c68bbe3",
+          "textSha256": "48ede6f6994a3cbd06aa6411e1370def1c4724df5cbf024ed1c3c342ce61d46e"
+        }
+      ],
+      "points": [
+        {
+          "text": "A procedure creates a fresh local variable each time the procedure runs. Its previous value is unavailable in the next call.",
+          "keywords": [
+            "Lifetime",
+            "local variable"
+          ]
+        },
+        {
+          "text": "Identify what the procedure was expected to retain. A string built up over several calls loses its earlier fragments if each call starts afresh.",
+          "keywords": [
+            "Consequence",
+            "retain"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Within one call",
+          "focus": "Trace each assignment in the current invocation.",
+          "keywords": "local · current call"
+        },
+        {
+          "topic": "Between calls",
+          "focus": "Explain why a previous value cannot be reused automatically.",
+          "keywords": "new instance · contents lost"
+        }
+      ],
+      "examples": [
+        {
+          "label": "If each call begins with an empty string",
+          "kind": "formula",
+          "text": "add(\"A\") → \"A\"    add(\"B\") → \"B\""
+        }
+      ],
+      "pitfalls": [
+        "Saying only that the variable is local leaves out the effect on later calls."
+      ],
+      "query": "local variable"
+    },
+    "caie-as-a-level-9618:paper2:9618-11.3": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Building a substring function",
+      "scopeId": "9618-S22-QP-22-Q7-A",
+      "marks": 4,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/22 M/J/22 Q7(a) · QP p. 12",
+          "pages": [
+            12
+          ],
+          "fileHash": "243ad7a823b1c9ffe7a2919e710bf81c741ed1e8f44f0d015d064a06372112f6",
+          "textSha256": "0a8eb1610ab796090f641a28c0d935f6f648e8ebf97c99627c88425f3343970d"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/22 M/J/22 Q7(a) · MS p. 11",
+          "pages": [
+            11
+          ],
+          "fileHash": "367bcb288ebdbc698aa85c79faa768bc8e06ba0f2969709c2eaec3aa4430953f",
+          "textSha256": "3c69df5be6c72f36542d7e984cc700522ff886d1c6e803e202fcc36888fdf1bc"
+        }
+      ],
+      "points": [
+        {
+          "text": "With one-based positions, the prefix through the last requested character has length Start + Count − 1.",
+          "keywords": [
+            "Position",
+            "one-based"
+          ]
+        },
+        {
+          "text": "Use LEFT to isolate that prefix, then RIGHT to keep its final Count characters. Return the substring from a function with typed parameters.",
+          "keywords": [
+            "Composition",
+            "LEFT",
+            "RIGHT"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Signature",
+          "focus": "Supply the text, starting position, count and result type.",
+          "keywords": "STRING · INTEGER · RETURNS"
+        },
+        {
+          "topic": "Result",
+          "focus": "Trace the two calls in order and return their output.",
+          "keywords": "LEFT · RIGHT · RETURN"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Extract three letters starting at position 2",
+          "kind": "pseudocode",
+          "text": "Prefix ← LEFT(\"PLANT\", 2 + 3 - 1)\nRETURN RIGHT(Prefix, 3)  // LAN"
+        }
+      ],
+      "pitfalls": [
+        "A count measures length. Using Start + Count as the last position shifts the result by one character."
+      ],
+      "query": "MID"
+    },
+    "caie-as-a-level-9618:paper2:9618-12.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Recognising design decisions",
+      "scopeId": "9618-W21-QP-22-Q2-B-II",
+      "marks": 3,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/22 O/N/21 Q2(b)(ii) · QP p. 6",
+          "pages": [
+            6
+          ],
+          "fileHash": "e8a5c86ebe0ab15f45d406469228d2d5f90856d10b9bc83a0b91a2e324ff2727",
+          "textSha256": "2b1251dfbbe3427aef7177b4146c90ecf810167eb58d955ea55ea19892863114"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/22 O/N/21 Q2(b)(ii) · MS p. 5",
+          "pages": [
+            5
+          ],
+          "fileHash": "44c38930bd6af6b7dcea63a580700c795317fb9bdccd84b585ba5330582f5879",
+          "textSha256": "5d5e8dce3af3b212d91c46cc1741890b9597f4d51ad330ab4e1125488bf368e6"
+        }
+      ],
+      "points": [
+        {
+          "text": "Describe a decision about the data structure, the steps of an algorithm or the division of work into modules.",
+          "keywords": [
+            "Plan the solution",
+            "data structure"
+          ]
+        },
+        {
+          "text": "For a website, sketch the page layout and decide what the user needs to enter or see. Plan tests before implementation.",
+          "keywords": [
+            "Plan the interface",
+            "page layout"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Internal design",
+          "focus": "Choose fields or sketch a flowchart for a task.",
+          "keywords": "data structure · algorithm"
+        },
+        {
+          "topic": "User interface",
+          "focus": "Specify where users will enter data and see results.",
+          "keywords": "layout · content"
+        },
+        {
+          "topic": "Test design",
+          "focus": "Prepare inputs and expected results for later use.",
+          "keywords": "test plan"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Three design decisions for a booking page",
+          "kind": "formula",
+          "text": "booking record → availability check → confirmation layout"
+        }
+      ],
+      "pitfalls": [
+        "Distinguish planning the tests during design from running them on a completed program."
+      ],
+      "query": "design stage"
+    },
+    "caie-as-a-level-9618:paper2:9618-12.2": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Finding the first incorrect value",
+      "scopeId": "9618-S23-QP-21-Q1-A",
+      "marks": 4,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/21 M/J/23 Q1(a) · QP p. 2",
+          "pages": [
+            2
+          ],
+          "fileHash": "ec3ce014e637b1bba40235dbcd807e7749ed80d0cc816c7862483a484b516d5e",
+          "textSha256": "6d5f0ff746ec963f53bbce6b77643509830764fbe8693100fdddc46cce4e4440"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/21 M/J/23 Q1(a) · MS p. 3",
+          "pages": [
+            3
+          ],
+          "fileHash": "f6709d9da90d460b2192f133f1378928029c5431baf4cae26ce0f275c3b311e5",
+          "textSha256": "4a92f8853d693d512cd42718ae0a511013c7ac4dbc1db2e1b045235cbb829764"
+        }
+      ],
+      "points": [
+        {
+          "text": "Set a breakpoint just before the calculation you want to inspect. Run the program until it pauses there.",
+          "keywords": [
+            "Pause",
+            "breakpoint"
+          ]
+        },
+        {
+          "text": "Add the variables to a watch window. Step through the code one statement at a time and compare each new value with your own trace.",
+          "keywords": [
+            "Inspect",
+            "watch window"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Breakpoint",
+          "focus": "Explain where execution pauses.",
+          "keywords": "pause · instruction"
+        },
+        {
+          "topic": "Single stepping",
+          "focus": "Name the value you inspect after each statement.",
+          "keywords": "watch · one statement"
+        }
+      ],
+      "examples": [
+        {
+          "label": "A check for an unexpected total",
+          "kind": "formula",
+          "text": "Before addition  8    Input  5    Expected total  13"
+        }
+      ],
+      "pitfalls": [
+        "A list of IDE tools alone does not show how the programmer uses them to locate the error."
+      ],
+      "query": "debug"
+    },
+    "caie-as-a-level-9618:paper3:9618-13.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Modelling a new data type",
+      "scopeId": "9618-S21-QP-31-Q2-A",
+      "marks": 2,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/31 M/J/21 Q2(a) · QP p. 4",
+          "pages": [
+            4
+          ],
+          "fileHash": "82f001cd257ae2a2a57b5f47289b9a007b23b48db5496dda4a609c5ed2b5ab9e",
+          "textSha256": "314695b6e4d814d9b30b26f3fe54af751b4451cb12436c7cacb17243d996c086"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/31 M/J/21 Q2(a) · MS p. 4",
+          "pages": [
+            4
+          ],
+          "fileHash": "f57eefd05c458fb8f85885f1ac88e9ec41c366e0795e9b2406bcee18d787cd13",
+          "textSha256": "4f3d7939aab0dc3d0b80b2b98da414d9cd5c989ba0e3bd839d6c9e0e2ef7202c"
+        }
+      ],
+      "points": [
+        {
+          "text": "A user-defined type lets a program represent a value that the language does not supply as a built-in type.",
+          "keywords": [
+            "Purpose",
+            "user-defined type"
+          ]
+        },
+        {
+          "text": "Choose existing types for the components. For a point on a grid, two integer coordinates can form one named record type.",
+          "keywords": [
+            "Construction",
+            "existing types"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Need",
+          "focus": "Identify the concept missing from the built-in types.",
+          "keywords": "new type · flexibility"
+        },
+        {
+          "topic": "Design",
+          "focus": "Explain how existing values can be combined to represent it.",
+          "keywords": "components · existing types"
+        }
+      ],
+      "examples": [
+        {
+          "label": "One possible record design",
+          "kind": "pseudocode",
+          "text": "TYPE GridPoint\n    DECLARE X : INTEGER\n    DECLARE Y : INTEGER\nENDTYPE"
+        }
+      ],
+      "pitfalls": [
+        "Declaring another integer variable adds a variable but leaves the set of available types unchanged."
+      ],
+      "query": "user-defined data type"
+    },
+    "caie-as-a-level-9618:paper3:9618-13.2": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Searching an ordered sequential file",
+      "scopeId": "9618-S23-QP-32-Q2-A",
+      "marks": 3,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/32 M/J/23 Q2(a) · QP p. 3",
+          "pages": [
+            3
+          ],
+          "fileHash": "194a23956f02c81e8597dcdd6d6b9416b9fdd83f6dc45536ab5c9e4d16b8e78c",
+          "textSha256": "758348a834d0ab6f8bc157d3a724747e6f6bf30302d69afa70a41037953f424e"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/32 M/J/23 Q2(a) · MS p. 4",
+          "pages": [
+            4
+          ],
+          "fileHash": "eabdec62db02ff77a9425ac1b5e82f1a9e77a0ced3fe1cd6f32e83177528cf01",
+          "textSha256": "961568af43739123d777c92ec237d0ed8567cbbb39ca92c070229f89f108cd83"
+        }
+      ],
+      "points": [
+        {
+          "text": "In a sequential file, records follow the order of a key field. State the field that determines the order.",
+          "keywords": [
+            "Organisation",
+            "sequential file"
+          ]
+        },
+        {
+          "text": "Starting at the beginning, inspect one record at a time. For ascending keys, stop on a match, on passing the target or at end of file.",
+          "keywords": [
+            "Access",
+            "ascending keys"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Stored order",
+          "focus": "Identify which value puts one record before another.",
+          "keywords": "key field · ordered"
+        },
+        {
+          "topic": "Search",
+          "focus": "Describe the advance through the records and the stop condition.",
+          "keywords": "successive records · key exceeded"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Find key 14 in an ascending file",
+          "kind": "formula",
+          "text": "5 → 9 → 17    Stop at 17. Key 14 is absent."
+        }
+      ],
+      "pitfalls": [
+        "Reading records one by one describes access. Also explain how the records are organised on the file."
+      ],
+      "query": "sequential file"
+    },
+    "caie-as-a-level-9618:paper3:9618-13.3": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Encoding a negative floating-point value",
+      "scopeId": "9618-S21-QP-31-Q1-A",
+      "marks": 3,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/31 M/J/21 Q1(a) · QP p. 2",
+          "pages": [
+            2
+          ],
+          "fileHash": "82f001cd257ae2a2a57b5f47289b9a007b23b48db5496dda4a609c5ed2b5ab9e",
+          "textSha256": "e4ceeedd2cd1e9255811f6339dc34522eda2f9e857c2c542e8963b229ae02ac0"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/31 M/J/21 Q1(a) · MS p. 3",
+          "pages": [
+            3
+          ],
+          "fileHash": "f57eefd05c458fb8f85885f1ac88e9ec41c366e0795e9b2406bcee18d787cd13",
+          "textSha256": "8f1a60eacd502dac2175ff43a7ad3baa63070c5cc57b1940105ec6ba94af97ec"
+        }
+      ],
+      "points": [
+        {
+          "text": "Write the magnitude in binary. Shift the point to put the leading 1 just after it, then record the power of two as the exponent.",
+          "keywords": [
+            "Scale",
+            "exponent"
+          ]
+        },
+        {
+          "text": "For a negative value in this two’s-complement format, complement the fixed-width mantissa and add one. Verify that the first two bits differ after normalisation.",
+          "keywords": [
+            "Sign",
+            "mantissa"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Mantissa",
+          "focus": "Include the sign bit and pad to the specified width before negating.",
+          "keywords": "two’s complement · normalised"
+        },
+        {
+          "topic": "Exponent",
+          "focus": "Encode the shift count in its own field.",
+          "keywords": "power of two · signed exponent"
+        }
+      ],
+      "examples": [
+        {
+          "label": "−5.5 with a 10-bit mantissa and 6-bit exponent",
+          "kind": "pseudocode",
+          "text": "5.5 = 101.1₂ = 0.1011₂ × 2³\n+0.6875   0101100000\n−0.6875   1010100000\n−5.5      1010100000  000011"
+        }
+      ],
+      "pitfalls": [
+        "After negating the mantissa, check its first two bits. If both are 1, shift left and decrease the exponent by one until they differ. For example, −0.5 × 2³ becomes −1 × 2²."
+      ],
+      "query": "floating-point representation"
+    },
+    "caie-as-a-level-9618:paper3:9618-14.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Separating TCP and IP responsibilities",
+      "scopeId": "9618-W22-QP-31-Q2",
+      "marks": 5,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/31 O/N/22 Q2 · QP p. 3",
+          "pages": [
+            3
+          ],
+          "fileHash": "7175b7ae719b5735be4040f48c73d7f31310d392d0a2cd80fc3fc27b9292c9ed",
+          "textSha256": "1d869c99f61f063ad64b14518078dc93a12b087148612b84bbf73473e72eba47"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/31 O/N/22 Q2 · MS p. 5",
+          "pages": [
+            5
+          ],
+          "fileHash": "f869c8bbb2392850546a93ea54c698b052382045c7413c7e74988ef6c47f354d",
+          "textSha256": "3ffe054d2ba959fff5e17c13a2ed53955661629f75b2304202b889b5491b72d0"
+        }
+      ],
+      "points": [
+        {
+          "text": "TCP divides data into segments. Sequence numbers allow the receiver to reconstruct the order, and acknowledgements help identify missing data.",
+          "keywords": [
+            "Transport",
+            "Sequence numbers"
+          ]
+        },
+        {
+          "text": "IP supplies source and destination addresses. Routers use the destination to forward each packet towards the correct network.",
+          "keywords": [
+            "Internet",
+            "source and destination addresses"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Transport",
+          "focus": "Explain how data is divided and kept in order.",
+          "keywords": "segmentation · sequencing · flow control"
+        },
+        {
+          "topic": "Internet",
+          "focus": "Explain which host should receive a packet and how it reaches that network.",
+          "keywords": "IP addressing · routing"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Two decisions for one transfer",
+          "kind": "formula",
+          "text": "Which data is missing? → TCP    Where should this packet go? → IP"
+        }
+      ],
+      "pitfalls": [
+        "This question allows at most three marks for either layer and five overall. Give distinct points for both layers."
+      ],
+      "query": "Transport and Internet layers"
+    },
+    "caie-as-a-level-9618:paper3:9618-14.2": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Weighing packet switching trade-offs",
+      "scopeId": "9618-S21-QP-31-Q6",
+      "marks": 4,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/31 M/J/21 Q6 · QP p. 8",
+          "pages": [
+            8
+          ],
+          "fileHash": "82f001cd257ae2a2a57b5f47289b9a007b23b48db5496dda4a609c5ed2b5ab9e",
+          "textSha256": "8bdf6e0e30dbbf168a9bb466a27d1eff5e94bd54b6112acca9dbac8e80b4e500"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/31 M/J/21 Q6 · MS p. 7",
+          "pages": [
+            7
+          ],
+          "fileHash": "f57eefd05c458fb8f85885f1ac88e9ec41c366e0795e9b2406bcee18d787cd13",
+          "textSha256": "a1e0a0035d4bd22aa0e453a263e732e3c6ad6b34067bbe8aff9339ada910d591"
+        }
+      ],
+      "points": [
+        {
+          "text": "A link can carry packets from several users. If a route fails, routers can choose an alternative route when one is available.",
+          "keywords": [
+            "Benefits",
+            "alternative route"
+          ]
+        },
+        {
+          "text": "The receiver may have to wait for missing packets. Recovery introduces delay, and managing delivery requires extra protocol logic.",
+          "keywords": [
+            "Costs",
+            "delay"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Sharing",
+          "focus": "Explain how users can take turns on the same link.",
+          "keywords": "shared capacity"
+        },
+        {
+          "topic": "Resilience",
+          "focus": "Identify what changes when a path becomes unavailable.",
+          "keywords": "rerouting"
+        },
+        {
+          "topic": "Delay",
+          "focus": "Explain the consequence of waiting for missing packets.",
+          "keywords": "retransmission · delay"
+        }
+      ],
+      "examples": [
+        {
+          "label": "A message split into three packets",
+          "kind": "formula",
+          "text": "Packets 1 and 3 arrive → wait for packet 2 → reconstruct in order"
+        }
+      ],
+      "pitfalls": [
+        "Give two separate advantages and two separate disadvantages. Rewording the same delay twice does not provide a second reason."
+      ],
+      "query": "packet switching"
+    },
+    "caie-as-a-level-9618:paper3:9618-15.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Evaluating a virtual machine",
+      "scopeId": "9618-W22-QP-32-Q5",
+      "marks": 6,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/32 O/N/22 Q5 · QP p. 5",
+          "pages": [
+            5
+          ],
+          "fileHash": "16771c5c9910deb8f5d4691fed5df35a75d582016ae2ccd5a2b97733a75519dd",
+          "textSha256": "4fb40836f7b1f16ab060b5d1775c5e9aae4596c924c52e930ced5bc92482331f"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/32 O/N/22 Q5 · MS p. 8",
+          "pages": [
+            8
+          ],
+          "fileHash": "0101b4e01cd790f81329b7c1e65662f5586fb729edaabcf4c62b9ad9586e0125",
+          "textSha256": "e1b3c1448c4f92d7a2dc7b65ba1f07dd11ce25c3b4be0280631ff609c05cd774"
+        }
+      ],
+      "points": [
+        {
+          "text": "A virtual machine presents a computer system to a guest operating system using the resources of a host computer.",
+          "keywords": [
+            "Host and guest",
+            "virtual machine"
+          ]
+        },
+        {
+          "text": "One host can run several guests or an older application. Sharing the host’s resources can reduce performance and adds management work.",
+          "keywords": [
+            "Trade-off",
+            "resources"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Benefit",
+          "focus": "Relate the guest environment to software the host cannot run directly.",
+          "keywords": "legacy application · guest OS"
+        },
+        {
+          "topic": "Limitation",
+          "focus": "Explain why performance depends on the host.",
+          "keywords": "overhead · contention"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Running an older program",
+          "kind": "formula",
+          "text": "Host computer → guest operating system → legacy application"
+        }
+      ],
+      "pitfalls": [
+        "Two benefits cannot replace a missing drawback. The six marks here are divided equally between the description, benefits and drawbacks."
+      ],
+      "query": "virtual machine"
+    },
+    "caie-as-a-level-9618:paper3:9618-15.2": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Reading sum and carry from a full adder",
+      "scopeId": "9618-S21-QP-31-Q7-C",
+      "marks": 4,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/31 M/J/21 Q7(c) · QP p. 9",
+          "pages": [
+            9
+          ],
+          "fileHash": "82f001cd257ae2a2a57b5f47289b9a007b23b48db5496dda4a609c5ed2b5ab9e",
+          "textSha256": "b40095bbb419608dd3db22b4e7e90b27511857d599dd03e2d1d6cf4463fe651d"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/31 M/J/21 Q7(c) · MS p. 8",
+          "pages": [
+            8
+          ],
+          "fileHash": "f57eefd05c458fb8f85885f1ac88e9ec41c366e0795e9b2406bcee18d787cd13",
+          "textSha256": "a536ae6cac0073d921e40e3051cb0f87b7bb1dc75f1a8e6307a552d6b7b345b5"
+        }
+      ],
+      "points": [
+        {
+          "text": "Work on one output at a time. For each row where it equals 1, form a product term using all three inputs. Complement the inputs whose row value is zero.",
+          "keywords": [
+            "Select rows",
+            "product term"
+          ]
+        },
+        {
+          "text": "OR the terms for that column. In a full adder the sum bit is 1 for an odd count of input ones. The carry is 1 for two or three ones.",
+          "keywords": [
+            "Name outputs",
+            "sum bit",
+            "carry"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Sum",
+          "focus": "Use the rows where the units bit of the total is 1.",
+          "keywords": "odd parity · sum"
+        },
+        {
+          "topic": "Carry",
+          "focus": "Use the rows where the total reaches two.",
+          "keywords": "carry out · at least two inputs high"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Contribution from the row A=1, B=0, C=1",
+          "kind": "formula",
+          "text": "1 + 0 + 1 = 10₂    Sum = 0    Carry = 1    Carry term = A·B′·C"
+        }
+      ],
+      "pitfalls": [
+        "A zero in the input columns still contributes a complemented variable. Keep the two output expressions separate."
+      ],
+      "query": "sum-of-products"
+    },
+    "caie-as-a-level-9618:paper3:9618-16.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Comparing scheduling routines",
+      "scopeId": "9618-W22-QP-32-Q9-B",
+      "marks": 6,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/32 O/N/22 Q9(b) · QP p. 8",
+          "pages": [
+            8
+          ],
+          "fileHash": "16771c5c9910deb8f5d4691fed5df35a75d582016ae2ccd5a2b97733a75519dd",
+          "textSha256": "12d5f3a0fc31b489beeb75cfa2e317ae022768dd43b2bdd25a5d48915420bcd5"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/32 O/N/22 Q9(b) · MS p. 13",
+          "pages": [
+            13
+          ],
+          "fileHash": "0101b4e01cd790f81329b7c1e65662f5586fb729edaabcf4c62b9ad9586e0125",
+          "textSha256": "0cb529f8a879de3f267cea73cf72fc1d196af5f64bd64d7d1f0d5a6b367f9b5c"
+        }
+      ],
+      "points": [
+        {
+          "text": "Explain how the scheduler chooses the next ready process. Arrival time, expected running time and a rotating queue lead to different orders.",
+          "keywords": [
+            "Selection rule",
+            "ready process"
+          ]
+        },
+        {
+          "text": "Connect the rule to its benefit. For example, a fixed time slice lets other ready processes run even when a long job is unfinished.",
+          "keywords": [
+            "Consequence",
+            "time slice"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Shortest job first",
+          "focus": "Choose the shortest predicted CPU time first so more short jobs can finish early.",
+          "keywords": "CPU time · throughput"
+        },
+        {
+          "topic": "Round robin",
+          "focus": "Give each ready process a turn and return unfinished work to the queue.",
+          "keywords": "time slice · fairness"
+        },
+        {
+          "topic": "First come, first served",
+          "focus": "Execute requests in arrival order using a simple queue.",
+          "keywords": "arrival order · low scheduling overhead"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Round robin with three ready jobs and no new arrivals",
+          "kind": "formula",
+          "text": "A → B → C → A    if A still has work to do"
+        }
+      ],
+      "pitfalls": [
+        "A benefit earns its place when it follows from the scheduling rule. Round robin does not require each job to finish in one turn."
+      ],
+      "query": "round robin"
+    },
+    "caie-as-a-level-9618:paper3:9618-16.2": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "From source text to tokens",
+      "scopeId": "9618-S25-QP-32-Q8",
+      "marks": 4,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/32 M/J/25 Q8 · QP p. 7",
+          "pages": [
+            7
+          ],
+          "fileHash": "647369ebfe2214f7b00ee4091d67d8ebe3f00c25dd73338e469d4184842e1be7",
+          "textSha256": "35e3d4d6ca393039fd42906871952dab317a03ed6b4a12f0beda550f5f196434"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/32 M/J/25 Q8 · MS p. 9",
+          "pages": [
+            9
+          ],
+          "fileHash": "a5dc986a4997393ac718c0c05f9d3a0bea71fdc1cb2b9e946ae448733f552325",
+          "textSha256": "ba4f9a6e22cc4a2a1c8949e004dafab83b25fd292b83c78c489792645c35a4fe"
+        }
+      ],
+      "points": [
+        {
+          "text": "At the start of compilation, the lexical analyser reads the source characters, skipping comments and insignificant whitespace.",
+          "keywords": [
+            "Scan",
+            "lexical analyser"
+          ]
+        },
+        {
+          "text": "Group characters into tokens such as identifiers and operators. Record identifiers in a symbol table and report invalid tokens before syntax analysis.",
+          "keywords": [
+            "Classify",
+            "tokens"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Recognise",
+          "focus": "Read a complete identifier or number as one unit.",
+          "keywords": "lexeme · token"
+        },
+        {
+          "topic": "Classify",
+          "focus": "Give each unit its category and pass valid tokens onward.",
+          "keywords": "symbol table · syntax analyser"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Tokenise the expression Rate + 12",
+          "kind": "formula",
+          "text": "Rate → identifier    + → operator    12 → integer literal"
+        }
+      ],
+      "pitfalls": [
+        "Whitespace inside a string can be part of its value. Preserve it when explaining how a scanner handles spaces."
+      ],
+      "query": "lexical analysis"
+    },
+    "caie-as-a-level-9618:paper3:9618-17.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Checking a digital signature",
+      "scopeId": "9618-S22-QP-32-Q7-B-II",
+      "marks": 4,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/32 M/J/22 Q7(b)(ii) · QP p. 10",
+          "pages": [
+            10
+          ],
+          "fileHash": "ddd5b51cf1b262303f6dbb0c6f58dd8c41484ca91a7446e26fc17345105d7071",
+          "textSha256": "1edb0b39b135527dd335fa03c9c567d5f962eaf2239ebbfe273772add0967a97"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/32 M/J/22 Q7(b)(ii) · MS p. 8",
+          "pages": [
+            8
+          ],
+          "fileHash": "c325c124d69248567c0539d71691997b0d7e92c152c2bcbe69e561c0e96a241e",
+          "textSha256": "5411a70a9ee668dd692ac3095d6daac16d8c4bba98925c15a0098048496a28d8"
+        }
+      ],
+      "points": [
+        {
+          "text": "Use the sender’s public key to verify the signature. In the exam model this recovers the digest associated with the signed message.",
+          "keywords": [
+            "Signature",
+            "sender’s public key"
+          ]
+        },
+        {
+          "text": "Hash the received message with the same hash algorithm. Compare the new digest with the signed digest to test whether the content matches.",
+          "keywords": [
+            "Message",
+            "hash algorithm"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Key choice",
+          "focus": "Identify whose key verifies the signature.",
+          "keywords": "sender · public key"
+        },
+        {
+          "topic": "Integrity",
+          "focus": "Specify the two digests being compared and interpret a mismatch.",
+          "keywords": "recalculate · compare · integrity"
+        }
+      ],
+      "examples": [
+        {
+          "label": "A failed comparison",
+          "kind": "formula",
+          "text": "Signed digest ≠ received-message digest → integrity check fails"
+        }
+      ],
+      "pitfalls": [
+        "Keep the roles of the keys distinct. Decrypting an encrypted message for its recipient is a separate step from verifying its sender’s signature."
+      ],
+      "query": "digital signature"
+    },
+    "caie-as-a-level-9618:paper3:9618-18.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Learning through rewards",
+      "scopeId": "9618-S24-QP-32-Q11",
+      "marks": 3,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/32 M/J/24 Q11 · QP p. 12",
+          "pages": [
+            12
+          ],
+          "fileHash": "462c74ad9a5c6e2fd37ad1eed0fb6ca4f64e33f5389d28a30d93aac878f4e466",
+          "textSha256": "9adcbb2f2345bc283d140e5a03f75ab1fc5113343c5d68c99712479420a9ee4d"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/32 M/J/24 Q11 · MS p. 14",
+          "pages": [
+            14
+          ],
+          "fileHash": "7c1814d97a72fb194fafa21c9115695fca3c2b712a0f661e9c199173158bca4b",
+          "textSha256": "a13fa66fa15acdfb0e5c983684cebfe16c75a9154ce83a8f77af13b6030b40eb"
+        }
+      ],
+      "points": [
+        {
+          "text": "An agent chooses an action in an environment and observes its result. A reward or penalty provides feedback.",
+          "keywords": [
+            "Action",
+            "agent"
+          ]
+        },
+        {
+          "text": "The agent uses that feedback to improve future choices in similar situations. It does not need a labelled correct action for every state.",
+          "keywords": [
+            "Learning",
+            "feedback"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Interaction",
+          "focus": "Name who acts and what changes as a result.",
+          "keywords": "agent · environment · action"
+        },
+        {
+          "topic": "Adaptation",
+          "focus": "Explain how rewards affect future decisions.",
+          "keywords": "positive or negative feedback · learning"
+        }
+      ],
+      "examples": [
+        {
+          "label": "A route-finding agent",
+          "kind": "formula",
+          "text": "Reach a goal → reward    Hit a barrier → penalty"
+        }
+      ],
+      "pitfalls": [
+        "Giving a reward example is only part of the explanation. State how experience affects subsequent behaviour."
+      ],
+      "query": "reinforcement learning"
+    },
+    "caie-as-a-level-9618:paper3:9618-19.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Comparing search growth rates",
+      "scopeId": "9618-S22-QP-32-Q8-C",
+      "marks": 3,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/32 M/J/22 Q8(c) · QP p. 12",
+          "pages": [
+            12
+          ],
+          "fileHash": "ddd5b51cf1b262303f6dbb0c6f58dd8c41484ca91a7446e26fc17345105d7071",
+          "textSha256": "2dde70e690831e26206a7c9f70f3ffc83e1ff9f0a442bded196d1cfa3c30332d"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/32 M/J/22 Q8(c) · MS p. 9",
+          "pages": [
+            9
+          ],
+          "fileHash": "c325c124d69248567c0539d71691997b0d7e92c152c2bcbe69e561c0e96a241e",
+          "textSha256": "4154125e19ae8697e9ccf63e7f17de61523cb641f40883cf562dacc5c5c26084"
+        }
+      ],
+      "points": [
+        {
+          "text": "A linear search can inspect every item in the worst case. Doubling the list length doubles that upper bound.",
+          "keywords": [
+            "Linear",
+            "linear search"
+          ]
+        },
+        {
+          "text": "A binary search on an ordered array discards about half the remaining candidates after each comparison. Its comparison count grows logarithmically.",
+          "keywords": [
+            "Binary",
+            "binary search"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Linear search",
+          "focus": "Relate the number of comparisons to the number of items.",
+          "keywords": "O(n) · linear"
+        },
+        {
+          "topic": "Binary search",
+          "focus": "Explain why doubling the input adds about one comparison.",
+          "keywords": "O(log n) · logarithmic"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Worst-case comparisons for unsuccessful searches",
+          "kind": "formula",
+          "text": "15 → 31 items    Linear 15 → 31    Binary 4 → 5"
+        }
+      ],
+      "pitfalls": [
+        "Big O describes growth. Saying that one method is faster without explaining how the input size affects it leaves the comparison incomplete."
+      ],
+      "query": "binary search linear search"
+    },
+    "caie-as-a-level-9618:paper3:9618-19.2": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Tracing recursive deletion",
+      "scopeId": "9618-S25-QP-33-Q13",
+      "marks": 4,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/33 M/J/25 Q13 · QP p. 16",
+          "pages": [
+            16
+          ],
+          "fileHash": "137f265e230d601b039f2be2fa996b93b3ae703e8c6e23b6387b5400d0c3a086",
+          "textSha256": "a5e6403430642148ce0275ea8d02dbc7272bbc7a72fc9bf4a92ce6edf247b490"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/33 M/J/25 Q13 · MS p. 16",
+          "pages": [
+            16
+          ],
+          "fileHash": "782567026e38be6b10f2e44a60e49526f4e8e2ea434efc5c1d27e9ce7055627c",
+          "textSha256": "42db728d5222fa06a9209177c42f5287feb6b759095644f3cdee1cb062c184ce"
+        }
+      ],
+      "points": [
+        {
+          "text": "Trace the index on every call, even if the array is unchanged. In this procedure the target stays the same and the index advances by one.",
+          "keywords": [
+            "Follow the call",
+            "index"
+          ]
+        },
+        {
+          "text": "The first zero marks unused space. At that call the positive-value test fails, so there is no further call and no write.",
+          "keywords": [
+            "Check the guard",
+            "zero"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Before the target",
+          "focus": "Advance the index while leaving smaller values intact.",
+          "keywords": "unchanged target · next index"
+        },
+        {
+          "topic": "From the target",
+          "focus": "Copy the next value into each affected cell, including the terminating zero.",
+          "keywords": "shift left · sentinel"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Deleting 6 from a separate sorted array",
+          "kind": "formula",
+          "text": "[2, 6, 8, 0] → [2, 8, 8, 0] → [2, 8, 0, 0]"
+        }
+      ],
+      "pitfalls": [
+        "The copy condition and the recursion condition are different. A value below the target still leads to another call."
+      ],
+      "query": "recursive procedure"
+    },
+    "caie-as-a-level-9618:paper3:9618-20.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Expressing a goal with facts and rules",
+      "scopeId": "9618-S21-QP-31-Q9-B",
+      "marks": 2,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/31 M/J/21 Q9(b) · QP p. 12",
+          "pages": [
+            12
+          ],
+          "fileHash": "82f001cd257ae2a2a57b5f47289b9a007b23b48db5496dda4a609c5ed2b5ab9e",
+          "textSha256": "be0a5057ed419da0da62345f2748145057b1cc7846407c0e9fc15fc552a13377"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/31 M/J/21 Q9(b) · MS p. 9",
+          "pages": [
+            9
+          ],
+          "fileHash": "f57eefd05c458fb8f85885f1ac88e9ec41c366e0795e9b2406bcee18d787cd13",
+          "textSha256": "ae2c6c4afd49a7a165bf657c94eeb90c3aa584ba96e3d716e74490d3c8d38452"
+        }
+      ],
+      "points": [
+        {
+          "text": "A declarative program specifies the required relationship or result. The language system determines the steps used to satisfy the goal.",
+          "keywords": [
+            "Goal",
+            "declarative"
+          ]
+        },
+        {
+          "text": "Store facts and rules, then ask a query. A successful query finds values consistent with those relationships.",
+          "keywords": [
+            "Logic programming",
+            "facts"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Fact",
+          "focus": "State a relationship that holds for specific items.",
+          "keywords": "relation · fact"
+        },
+        {
+          "topic": "Query",
+          "focus": "Ask which values satisfy the stated relationship.",
+          "keywords": "goal · query"
+        }
+      ],
+      "examples": [
+        {
+          "label": "A logic programming example",
+          "kind": "formula",
+          "text": "Fact  colour(sky, blue)    Query  colour(sky, X)    Result  X = blue"
+        }
+      ],
+      "pitfalls": [
+        "Facts and rules illustrate the logical approach. Other declarative languages can express their solutions using functions."
+      ],
+      "query": "declarative programming language"
+    },
+    "caie-as-a-level-9618:paper3:9618-20.2": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Responding to a run-time exception",
+      "scopeId": "9618-W25-QP-31-Q10",
+      "marks": 3,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/31 O/N/25 Q10 · QP p. 10",
+          "pages": [
+            10
+          ],
+          "fileHash": "b80a338d4854a03cd41ace9ba1330e39fc537e8e95b29a062ebd5d81bd1bf58d",
+          "textSha256": "32f26ac3b1147694404d9b522029e1de084189c44b39c4a18eadc1c7f0b3055b"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/31 O/N/25 Q10 · MS p. 14",
+          "pages": [
+            14
+          ],
+          "fileHash": "2421677e71be7a1a0a1be7ded4cb988f2eeb6687973a8d3b25705e9cefe1c655",
+          "textSha256": "b5b22db30ca05e71ef07ae17f2a21b394d497fc12292cee3daabce529711c601"
+        }
+      ],
+      "points": [
+        {
+          "text": "An exception can occur while an operation is running, for example when a connected device stops responding.",
+          "keywords": [
+            "Trigger",
+            "exception"
+          ]
+        },
+        {
+          "text": "An exception handler lets the program respond to the failure, report it or recover in a controlled way instead of terminating unexpectedly.",
+          "keywords": [
+            "Response",
+            "exception handler"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Cause",
+          "focus": "Give an event that can occur during execution.",
+          "keywords": "device failure · run time"
+        },
+        {
+          "topic": "Handling",
+          "focus": "Explain what the program can do once the event is detected.",
+          "keywords": "report · recover · controlled exit"
+        }
+      ],
+      "examples": [
+        {
+          "label": "A print request",
+          "kind": "formula",
+          "text": "Printer disconnects → handler reports the failure → keep the document open"
+        }
+      ],
+      "pitfalls": [
+        "Naming a possible cause alone omits the purpose of the handler."
+      ],
+      "query": "exception handling"
+    },
+    "caie-as-a-level-9618:paper4:9618-19.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Appending a node in an array-based list",
+      "scopeId": "9618-S21-QP-41-Q1-D-I",
+      "marks": 7,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/41 M/J/21 Q1(d)(i) · QP p. 4",
+          "pages": [
+            4
+          ],
+          "fileHash": "3ce3201d19c9147b6960a55de792c06494f4f7b97ac67852d5b6cdc3caf5f3fe",
+          "textSha256": "09a09e131d9c7cba93d623f69f3565d5bde21e147d6adce2d97af9e2e0ca27ba"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/41 M/J/21 Q1(d)(i) · MS pp. 8, 9, 10",
+          "pages": [
+            8,
+            9,
+            10
+          ],
+          "fileHash": "a17356cf7b84c3bc0eef9cd2f87873f7a35d16704be7ec4802a5d8a501fe2c1e",
+          "textSha256": "9704f0d03ae31ef19329a1f54c7282b28de4f5c1723473dbe0863dea30b9d45a"
+        }
+      ],
+      "points": [
+        {
+          "text": "Check the free-list pointer before indexing the array. If there is no spare node, signal failure without changing any links.",
+          "keywords": [
+            "Reserve a node",
+            "free-list pointer"
+          ]
+        },
+        {
+          "text": "Save the next free location before replacing the new node’s link. Follow the active list to the tail, link it to the new node and report success.",
+          "keywords": [
+            "Reconnect",
+            "tail"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Free list",
+          "focus": "Keep the successor of the spare node as the new free pointer.",
+          "keywords": "save successor · advance pointer"
+        },
+        {
+          "topic": "Active list",
+          "focus": "Set the new node’s link to the end marker and update the old tail.",
+          "keywords": "traverse · append · return success"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Pointer update for a non-empty list with a spare node",
+          "kind": "pseudocode",
+          "text": "slot = free_head\nfree_head = nodes[slot].next\nnodes[slot].data = value\nnodes[slot].next = -1\nnodes[tail].next = slot"
+        }
+      ],
+      "pitfalls": [
+        "The last active node may be anywhere in the array. Find it by following links, and make the changed free pointer available to the caller."
+      ],
+      "query": "linked list"
+    },
+    "caie-as-a-level-9618:paper4:9618-19.2": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Implementing an in-order traversal",
+      "scopeId": "9618-W21-QP-41-Q3-E-I",
+      "marks": 7,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/41 O/N/21 Q3(e)(i) · QP p. 11",
+          "pages": [
+            11
+          ],
+          "fileHash": "cdcc1cc5e36b3a597824c7410e77ba2d91a2619f8e51968fa9966dd85c7a8b8f",
+          "textSha256": "356ecb506b4700181ebea112d67578dca5e96fc405db7bc01bc6daf72712fc47"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/41 O/N/21 Q3(e)(i) · MS p. 22",
+          "pages": [
+            22
+          ],
+          "fileHash": "f95f8e857df8a51e9fffe6f9011ac74ce446eb243084580db30b8deff0ea37ec",
+          "textSha256": "8b1143206a5dab6e0abea831781e1f01ea130bcf747d3d2e8cfd2c77a292da82"
+        }
+      ],
+      "points": [
+        {
+          "text": "In this array each row represents a node. Column 0 stores the left child index, column 1 the data and column 2 the right child index.",
+          "keywords": [
+            "Read the node",
+            "left child"
+          ]
+        },
+        {
+          "text": "Visit the left subtree, output the current value and visit the right subtree. Test for the empty pointer before using an index.",
+          "keywords": [
+            "Order",
+            "empty pointer"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Base case",
+          "focus": "Stop when a pointer equals the specified empty marker.",
+          "keywords": "−1 · no child"
+        },
+        {
+          "topic": "Recursive step",
+          "focus": "Pass a child index to each call and output the current data between calls.",
+          "keywords": "left · root · right"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Python example using a guard on entry",
+          "kind": "pseudocode",
+          "text": "def InOrder(rows, pos):\n    if pos == -1:\n        return\n    left, value, right = rows[pos]\n    InOrder(rows, left)\n    print(value)\n    InOrder(rows, right)"
+        }
+      ],
+      "pitfalls": [
+        "Use the required procedure name InOrder in the definition and both calls. In Python, test for −1 before indexing or you may read the last row."
+      ],
+      "query": "in-order traversal"
+    },
+    "caie-as-a-level-9618:paper4:9618-20.1": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Constructing an object from parameters",
+      "scopeId": "9618-S25-QP-42-Q3-A-I",
+      "marks": 4,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/42 M/J/25 Q3(a)(i) · QP p. 9",
+          "pages": [
+            9
+          ],
+          "fileHash": "bf1d0c138dd661eb307a1774053728b080548cdc9e817ed3d26a42d0f0d19f84",
+          "textSha256": "d1cf55672e6fa4c63710fa6877433cda11b3317a9167a98a7b8836e9cc563378"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/42 M/J/25 Q3(a)(i) · MS pp. 33, 34, 35",
+          "pages": [
+            33,
+            34,
+            35
+          ],
+          "fileHash": "25658284fa546f9c00abce84c55a1978bdac1c2c995da6f1110ba1a8172b86e0",
+          "textSha256": "6a642ab5215172c4b48749e374f5a0ad796c066d8fff33cea9b45dde58202406"
+        }
+      ],
+      "points": [
+        {
+          "text": "List the instance attributes with the required types. Use type comments when the question requires them in Python.",
+          "keywords": [
+            "Attributes",
+            "instance attributes"
+          ]
+        },
+        {
+          "text": "Put the constructor inside the class. Accept the required values as parameters and store each one on the new instance.",
+          "keywords": [
+            "Initialisation",
+            "constructor"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Class design",
+          "focus": "Match every attribute to its type and parameter.",
+          "keywords": "class header · attributes"
+        },
+        {
+          "topic": "Constructor body",
+          "focus": "Assign each parameter to the appropriate field on this object.",
+          "keywords": "instance · assignment"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Smaller Python example for a different class",
+          "kind": "pseudocode",
+          "text": "class Badge:\n    def __init__(self, name, rank):\n        self.name = name  # string\n        self.rank = rank  # integer"
+        }
+      ],
+      "pitfalls": [
+        "The Badge example uses only two fields. The exam asks for Animal with four attributes (Name, Sound, Size and Intelligence) and at least four constructor parameters besides self. Assign each value to its matching attribute.",
+        "A local assignment such as rank = rank leaves the new object without a rank attribute. Check every field required by the actual question."
+      ],
+      "query": "class constructor"
+    },
+    "caie-as-a-level-9618:paper4:9618-20.2": {
+      "coverage": "REFERENCE",
+      "kind": "EXAM_PRACTICE",
+      "title": "Reading numbers safely from a file",
+      "scopeId": "9618-W22-QP-41-Q1-B",
+      "marks": 6,
+      "sources": [
+        {
+          "id": "9618-qp",
+          "locator": "9618/41 O/N/22 Q1(b) · QP p. 2",
+          "pages": [
+            2
+          ],
+          "fileHash": "9d89d836ed79f2a1714c3c035a8d3a8059b881c79bf2e4eb0dd7437623850746",
+          "textSha256": "1538ceb5dd0689a8ea646ee875d09258aa797f5582aed82dc963838149ee9ee0"
+        },
+        {
+          "id": "9618-ms",
+          "locator": "9618/41 O/N/22 Q1(b) · MS pp. 3, 4",
+          "pages": [
+            3,
+            4
+          ],
+          "fileHash": "e6744b0f8fddc70675759a88541928d22ea90464c813c7b035164da3889da147",
+          "textSha256": "cb511301c62d5c87e74e6dea98881a93c35b930252c08f0b0ef669f773482493"
+        }
+      ],
+      "points": [
+        {
+          "text": "Open the file for reading. Loop over the required lines, convert each value to an integer and store it in the correct array element.",
+          "keywords": [
+            "Normal path",
+            "integer"
+          ]
+        },
+        {
+          "text": "Include the open and read operations inside the protected block. Handle an I/O error with a useful message. Close the file on exit.",
+          "keywords": [
+            "Error path",
+            "I/O error"
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "topic": "Input",
+          "focus": "Check that every expected value is stored and the file is closed.",
+          "keywords": "read · convert · store · close"
+        },
+        {
+          "topic": "Failure",
+          "focus": "Identify which operation might fail and tell the user what happened.",
+          "keywords": "exception · handler · message"
+        }
+      ],
+      "examples": [
+        {
+          "label": "Python fragment for a preallocated array and valid numeric lines",
+          "kind": "pseudocode",
+          "text": "try:\n    with open(path, \"r\") as source:\n        for i in range(len(values)):\n            values[i] = int(source.readline())\nexcept OSError:\n    print(\"Cannot open or read the data file\")"
+        }
+      ],
+      "pitfalls": [
+        "A handler around only the loop cannot catch a failure to open the file. If the task also allows malformed numbers, handle conversion errors separately."
+      ],
+      "query": "exception handling file"
+    }
+  }
+}

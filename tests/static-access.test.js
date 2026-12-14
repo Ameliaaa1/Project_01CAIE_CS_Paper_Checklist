@@ -41,6 +41,11 @@ server.listen(0, "127.0.0.1", async () => {
     const notes = await fetch(`${baseUrl}/assets/phase-d-notes-v1.json`);
     assert.equal(notes.status, 200);
     assert.equal(Object.keys((await notes.json()).sections).length, 75);
+    const revision = await fetch(`${baseUrl}/revision.js`);
+    assert.equal(revision.status, 200);
+    const practice = await fetch(`${baseUrl}/assets/section-practice-notes-v1.json`);
+    assert.equal(practice.status, 200);
+    assert.ok(Object.keys((await practice.json()).sections).length > 0);
     const privateNotes = await fetch(`${baseUrl}/.local-archive/phase-d-notes/coverage-manifest.json`);
     assert.equal(privateNotes.status, 403, "original Notes manifest stays outside the public routes");
 

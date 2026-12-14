@@ -1,0 +1,1771 @@
+{
+  "queueSha256": "71d83afa0d8d347e5af68f3ee5c9704c776a82f6fd3b4e903b8279c271ffc7ba",
+  "decisions": {
+    "0478-S19-QP-11-Q3": {
+      "id": "A001",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "dedec9a440027d39cdcc2d23722d676c1334ecfe5158462c573a9c9d07c104ca"
+    },
+    "0478-M20-QP-12-Q7": {
+      "id": "A002",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "59d3015953c3e0cbe34c4f07ec72d91db7da6c487986d5af5bd8cb33d30ac9bc"
+    },
+    "0478-S20-QP-11-Q5": {
+      "id": "A003",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:3.1",
+        "caie-igcse-0478:paper1:3.3"
+      ],
+      "sha256": "66385860762e25d992179bc63a24e0636d0a7720ebb77475eb62dc51140cd9c0"
+    },
+    "0478-S20-QP-11-Q6": {
+      "id": "A004",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "862d5e53132c67a088e1d022239c29cc3640387f68f482ed3e10f982d6f154fd"
+    },
+    "0478-S20-QP-12-Q6": {
+      "id": "A005",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "fc2d0573308161108cac86041f0aa3f82c05b3b90de56d950720339e4d9893e5"
+    },
+    "0478-W20-QP-11-Q1": {
+      "id": "A006",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:3.2",
+        "caie-igcse-0478:paper1:3.3"
+      ],
+      "sha256": "03c7e7fb6b51b9cbbd50f2984b1b5fad15ad91dfce8c2431fa0cf06a88693e93"
+    },
+    "0478-W20-QP-13-Q11": {
+      "id": "A007",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "d7db614b62ae4d4818c6a05bc4a344cac7666818c6bfe7f78b43baf6f2251d54"
+    },
+    "0478-W20-QP-13-Q12": {
+      "id": "A008",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:5.1",
+        "caie-igcse-0478:paper1:3.4"
+      ],
+      "sha256": "786f2684b10a3c4593a32cea8f5ab768b1182eba726d4a30d7345896e56d9562"
+    },
+    "0478-W21-QP-12-Q8": {
+      "id": "A009",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "3ba0f83498a0bc0234286486040e24992104a2955090e75651f5985f725901c5"
+    },
+    "0478-M22-QP-12-Q6": {
+      "id": "A010",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "7ac6015f561fe8470fd8401d526b2ffb2fb63473ed2458094adcaa3662a7027f"
+    },
+    "0478-W22-QP-12-Q2-A": {
+      "id": "A011",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "1b23a17c2147f8dff93ff7b65df2e24d405734dc484103ed6d8e5949ab624ba5"
+    },
+    "0478-W22-QP-12-Q2-B": {
+      "id": "A012",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "3ee4130d35b7fc0ae19638b939f666b0dde786571e4139a60e86ab34f38508bd"
+    },
+    "0478-S23-QP-13-Q5": {
+      "id": "A013",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:2.1",
+        "caie-igcse-0478:paper1:3.4"
+      ],
+      "sha256": "9df566736f9fb0350d3bbc6df99fea3d3101c603cd304100679af03351c84601"
+    },
+    "0478-S23-QP-13-Q8": {
+      "id": "A014",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:5.3",
+        "caie-igcse-0478:paper1:5.1"
+      ],
+      "sha256": "aefdaccb3944c823998ae22a576592fa9e540ffc02cb37ff748efcdb04e4dd2c"
+    },
+    "0478-S23-QP-22-Q12": {
+      "id": "A015",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2"
+      ],
+      "sha256": "ec389caeeaf787bd614308beac062fd8afb63a9e5a31140bda94cd36b0120e45"
+    },
+    "0478-W23-QP-11-Q7": {
+      "id": "A016",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:2.1",
+        "caie-igcse-0478:paper1:3.4"
+      ],
+      "sha256": "a3937021161b47997f7312ef90e3aee4e595a687648c51c257dd41e71ca6f35c"
+    },
+    "0478-W23-QP-12-Q7-B": {
+      "id": "A017",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "e466e227a267c9a2d651facd2c11787fe3a5f26181ec3f03868940c83964d598"
+    },
+    "0478-W23-QP-21-Q4": {
+      "id": "A018",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2"
+      ],
+      "sha256": "8d27679391511c5d782bb15b48d9cd1c00009792a3ed677b570d68cb149820ef"
+    },
+    "0478-W23-QP-21-Q10": {
+      "id": "A019",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2"
+      ],
+      "sha256": "71218b0584b21584db2fd6b3bbca561c936ac683d728dd82ad861804062934a6"
+    },
+    "0478-W23-QP-22-Q11": {
+      "id": "A020",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2"
+      ],
+      "sha256": "20c1653b7ce265c1ac749e0fca47b83a49f7ea25f52dea8ac851461c99516e23"
+    },
+    "0478-M24-QP-22-Q11": {
+      "id": "A021",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "fa0e191872653640ea44db657875200752108fa0ba50e49dd8f2c830ea073386"
+    },
+    "0478-S24-QP-12-Q5-A": {
+      "id": "A022",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:3.1",
+        "caie-igcse-0478:paper1:3.3"
+      ],
+      "sha256": "21ecdba9e4de8d89fe36f2eba3c12fab0357ad08d8698c8df67668e3c7e34e47"
+    },
+    "0478-S24-QP-21-Q10": {
+      "id": "A023",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:7.2",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "50ebfc27ad710b4d845a872625d0f6b23c2f99c2153bd641477f678e3ad8f27a"
+    },
+    "0478-S24-QP-22-Q11": {
+      "id": "A024",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:7.2",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "268aed585c61f4cae881fe962d72f8d64daf3f82bba65c27a97385bb3ba27194"
+    },
+    "0478-S24-QP-23-Q9": {
+      "id": "A025",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:7.2",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "9511b7437dcee759e69e18b5d25676fc71b76868a6cecdaa23ac3e0be8b8400b"
+    },
+    "0478-W24-QP-12-Q6": {
+      "id": "A026",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:3.1"
+      ],
+      "sha256": "d47bf12501a4244e2f1078b36636e092116d1398cb59dc0744bf67eaea1a8c62"
+    },
+    "0478-W24-QP-13-Q4": {
+      "id": "A027",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:5.1",
+        "caie-igcse-0478:paper1:5.3",
+        "caie-igcse-0478:paper1:3.4"
+      ],
+      "sha256": "856ca79dd6f38a3feb883989f83edd0a9c2e8d20b5d22b4fc83e948672208703"
+    },
+    "0478-W24-QP-21-Q11": {
+      "id": "A028",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:7.2",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "1746124d15c5e879e8e95cb8a74ccc5659297bbd6ec81501f1cb46025eed5d1a"
+    },
+    "0478-W24-QP-22-Q12": {
+      "id": "A029",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:7.2",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "c5368dc7d355b8792f01702c4f0668db1e319727eb837c1043b38adc01e450b7"
+    },
+    "0478-W24-QP-23-Q12": {
+      "id": "A030",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:7.2",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "bd72aa3bc3e7a60f02f94bbcc5920e7e570d7fb797b79884a092a452138ff47a"
+    },
+    "0478-M25-QP-22-Q10": {
+      "id": "A031",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:7.2",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "d56635ef0bd2e7ed674aab1baf607a1037a405dc60948debd2369e49532785c6"
+    },
+    "0478-S25-QP-23-Q8": {
+      "id": "A032",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:7.2",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "3215ec86fc04371224b19f584895c0d01c1768bbc5520798900b822f43308e92"
+    },
+    "0478-W25-QP-21-Q11": {
+      "id": "A033",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:7.2",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "caeba16bf75e11a7e1161456e2e84ebe1210a7c0d41e85e8594023f3e2efefcb"
+    },
+    "0478-W25-QP-22-Q8": {
+      "id": "A034",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:7.2",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "c89d76c18a0d94ec44a806cbd27354a82bd2545a3b1138a184669c6f2f1401ee"
+    },
+    "0478-W25-QP-23-Q10": {
+      "id": "A035",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:7.2",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "20f394a5c20073774e8634a28dd53d2fa237582857af4ee8587f21c9f10e2d64"
+    },
+    "9618-S21-QP-21-Q6-B": {
+      "id": "A036",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.3",
+        "caie-as-a-level-9618:paper2:9618-10.2"
+      ],
+      "sha256": "9cfe2000e31f7bf79879089bbb93ed4387d13e41e6516b865e237aa663333175"
+    },
+    "9618-S21-QP-22-Q6": {
+      "id": "A037",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-10.2"
+      ],
+      "sha256": "03a1c64ffd70bbe0b6ae4b45d91fa909a9a1e9ba1fe53c7a9b4d108773d1daaf"
+    },
+    "9618-S21-QP-23-Q6-B": {
+      "id": "A038",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.3",
+        "caie-as-a-level-9618:paper2:9618-10.2"
+      ],
+      "sha256": "43b199e27a64b01ab9b9aca984669c1495b96554fd49b200afa5bffab9a9502c"
+    },
+    "9618-W22-QP-21-Q5": {
+      "id": "A039",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "afc6ec57706e1545ff54a0fa2e8e23337926b77baf8cf2bed3e9bb36735a28ec"
+    },
+    "9618-S23-QP-21-Q6": {
+      "id": "A040",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-9.2"
+      ],
+      "sha256": "61b9d917f6113744a2f0cac398c2e70fad6fcec13916a3061e3f042aa19dd412"
+    },
+    "9618-S23-QP-22-Q6": {
+      "id": "A041",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-11.1"
+      ],
+      "sha256": "34d157bc8293bc57f39e5564a76f5441c47e6a11110a8e60d262f81ac645c625"
+    },
+    "9618-W23-QP-22-Q6-A": {
+      "id": "A042",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "581d6cc43bfb4a04f1c7c799f81dcb6d676e547b3265916bc91735c47a69fc74"
+    },
+    "9618-W23-QP-32-Q4": {
+      "id": "A043",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-14.1"
+      ],
+      "sha256": "0e50c937af097412ac1462ede18900d270b086cd80528aaeb261a2c1cc016786"
+    },
+    "9618-S24-QP-21-Q1-A": {
+      "id": "A044",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.1"
+      ],
+      "sha256": "240bab2a8e23f63d852ec919f534e649a7c20ae30cb7a8b3d4a4b1430149ee5f"
+    },
+    "9618-W24-QP-21-Q3-C": {
+      "id": "A045",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "62ea46f817a4bd659c6d9cd4503a70251b751e3d6c7a073508ebc77d15e73146"
+    },
+    "9618-W24-QP-22-Q3-A-II": {
+      "id": "A046",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.3"
+      ],
+      "sha256": "8402fe67a5878bab5d4a796c0766378e824118ccf3ed4cd302f3e146d77695b2"
+    },
+    "9618-W24-QP-22-Q3-B": {
+      "id": "A047",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.3",
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "58a7fcf59e8f6228a9352560d71d31af666b31dcca4a30e5de087f6e91abeb42"
+    },
+    "9618-W24-QP-22-Q6-A": {
+      "id": "A048",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-11.1"
+      ],
+      "sha256": "8d81d2a201066fe22b2408b83c1f0d939a103d0dc6caaf129517e027fd1ace53"
+    },
+    "9618-W24-QP-31-Q9-B": {
+      "id": "A049",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-20.1",
+        "caie-as-a-level-9618:paper3:9618-13.1"
+      ],
+      "sha256": "0d12fe45c5b448f1d29e9df41d8dcd58dd60170eeb1b23a686fbf301add15462"
+    },
+    "9618-W24-QP-33-Q9-B": {
+      "id": "A050",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-20.1",
+        "caie-as-a-level-9618:paper3:9618-13.1"
+      ],
+      "sha256": "bfd6b56c8a0e716b57285b2d8cebdf7b7dccf63cd5c4e226264820590caee034"
+    },
+    "9618-S25-QP-32-Q13": {
+      "id": "A051",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-20.2",
+        "caie-as-a-level-9618:paper3:9618-13.2",
+        "caie-as-a-level-9618:paper3:9618-13.1"
+      ],
+      "sha256": "5b95116ee5def512b8a554ec4878480c75830245f32e7918453025b1bc70c6d7"
+    },
+    "9618-W25-QP-11-Q8-B": {
+      "id": "A052",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-7.1"
+      ],
+      "sha256": "46a064ee7826c6d91dd8f8346489a9eee3dc02cde10ba1367d148ddb33192cf9"
+    },
+    "9618-W25-QP-23-Q4": {
+      "id": "A053",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "d7ab2ed8c63ef6c43abc596d97b6e49f445a81ae1aae06bc4bf433ed416ec457"
+    },
+    "0478-W19-QP-13-Q4-C": {
+      "id": "A054",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "24689c696fa4014e5220e746b7fd0680bd74cc72f544078a79be91f6cb314cae"
+    },
+    "0478-W19-QP-22-Q6": {
+      "id": "A055",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2"
+      ],
+      "sha256": "0551c50a60e90d384ca6857e8bd8997667e218e0ba18ae8989afbd96509cee9c"
+    },
+    "0478-M19-QP-12-Q3-B-II": {
+      "id": "B001",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "79c1de71c288c8310603dd5ef061f77553c0c4dd0cfdf0065cfa51f7082a2a78"
+    },
+    "0478-S19-QP-13-Q1-D": {
+      "id": "B002",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-igcse-0478:paper1:5.1"
+      ],
+      "sha256": "6ea0d7b603998ae3eba58f1bf7db49fde63f14266578a928b51697a70daf6365"
+    },
+    "0478-S19-QP-21-Q1-A-I": {
+      "id": "B003",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:8.1"
+      ],
+      "sha256": "70479ca42f0ecc7d9c66d3df4ff29d0b8313398c1ea6b4f0b8114c9ced211814"
+    },
+    "0478-W19-QP-23-Q1-A": {
+      "id": "B004",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:8.1"
+      ],
+      "sha256": "2ec0a999e4ccda90ecbb5cceb144e7a6f5058b330af3bc99492ed84b9f3e35fe"
+    },
+    "0478-M20-QP-12-Q5-B": {
+      "id": "B005",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:1.1"
+      ],
+      "sha256": "203e906e38c7bef660b04cbafc74ffca3704da4158c54571ded57e17bda71f8e"
+    },
+    "0478-M20-QP-22-Q5-A": {
+      "id": "B006",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:9"
+      ],
+      "sha256": "60a68ad0e884efb579709ea840c809770823b6271e2d32a7d288178f1cfba0bb"
+    },
+    "0478-S20-QP-13-Q2-A": {
+      "id": "B007",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:3.2",
+        "caie-igcse-0478:paper1:3.3"
+      ],
+      "sha256": "cf8f877096dc9bce89d188fdaf61bb32c5fd19adb5c13c2d4f730813bc981ccc"
+    },
+    "0478-W20-QP-21-Q1-A": {
+      "id": "B008",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:8.1"
+      ],
+      "sha256": "0ae0758521005db710c99d47624f81705e5a116e8283cfd72b8706919ea93839"
+    },
+    "0478-M21-QP-12-Q2-B": {
+      "id": "B009",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:3.4",
+        "caie-igcse-0478:paper1:5.1"
+      ],
+      "sha256": "a2a258e2c5160837d0d6632ac795b1c2e66fe7fbcbb8cde53512735bb33b9fc3"
+    },
+    "0478-S21-QP-12-Q5-B": {
+      "id": "B010",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "0a83298d56b949e9101fbbeedc317d15ab0bf4d87dca49fa00e89694d8b9fb53"
+    },
+    "0478-S21-QP-13-Q9-B": {
+      "id": "B011",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "508039c0810c29df492e571218d63bd24a2520df8764fd814311a113217788bb"
+    },
+    "0478-S21-QP-13-Q10-A": {
+      "id": "B012",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:3.1",
+        "caie-igcse-0478:paper1:3.3"
+      ],
+      "sha256": "25a554eafd0e322f48246a6db80f8af0e06a9e15c7d903d6ccd9e73e3d7002b1"
+    },
+    "0478-S21-QP-21-Q1-A-II": {
+      "id": "B013",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2"
+      ],
+      "sha256": "df2fd3583031392f787ff1a2e0884c98e0694962a16bb51cc0ee116fce4d5101"
+    },
+    "0478-S21-QP-22-Q1-A": {
+      "id": "B014",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:8.1"
+      ],
+      "sha256": "5f13be3872caa0ae2e9df3b6481c539de4711faf1df8f840adcb45f4b475b96f"
+    },
+    "0478-S21-QP-23-Q1-A-III": {
+      "id": "B015",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:8.1"
+      ],
+      "sha256": "4d971e50654bdf1f27dfb0f90903d8de562416c276ef6edd3190ba7057c75d9f"
+    },
+    "0478-W21-QP-11-Q4-C": {
+      "id": "B016",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:3.2",
+        "caie-igcse-0478:paper1:1.2"
+      ],
+      "sha256": "d568187a897f050b6e4dc91f4901d0ec68a149412a50fdc8eb7009ab623aa7e8"
+    },
+    "0478-W21-QP-11-Q9-B": {
+      "id": "B017",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "13f06f8cc43535080d055d2610c4d0b01fe32ded5388395ee6187eeee2e8f1c1"
+    },
+    "0478-W21-QP-13-Q2-D-II": {
+      "id": "B018",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "1518fd943f521ffd2f0bee5c1f12bf2febe2087056662231eb0eb0e6b6725489"
+    },
+    "0478-W21-QP-22-Q1-A-II": {
+      "id": "B019",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:8.1"
+      ],
+      "sha256": "f5543c37cfbf3dd6603c2c48163f9c52c3cb8fcc66303e6610f4c4cf96ed6464"
+    },
+    "0478-S22-QP-13-Q4-B": {
+      "id": "B020",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:5.1"
+      ],
+      "sha256": "cb85571a3e6a70024f8c0ecc28d02c40b8fcce51c14683cabd209fb8a951cf43"
+    },
+    "0478-S22-QP-23-Q1-A": {
+      "id": "B021",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:8.2"
+      ],
+      "sha256": "117e2b2dfef4720a2fad7b010de08bc7d630d719ac2666850ab36324631fe33e"
+    },
+    "0478-W22-QP-12-Q6-E": {
+      "id": "B022",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:5.1"
+      ],
+      "sha256": "eccb27f0a2d7e3b0a31f6e36cbcf000eaeabaf7bac64ed6b921ca8d300f6cad8"
+    },
+    "0478-W22-QP-21-Q1-A-I": {
+      "id": "B023",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:8.1"
+      ],
+      "sha256": "4144a6a7777c1749aae87321c686144a18481681c308c9f9d4794ffb30046148"
+    },
+    "0478-W22-QP-23-Q1-A-II": {
+      "id": "B024",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:8.1"
+      ],
+      "sha256": "6fe14a40b5a98954f70962c3af18a38d821332772e214c55c145fe1a821fed7d"
+    },
+    "0478-M23-QP-12-Q6-C": {
+      "id": "B025",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2",
+        "caie-igcse-0478:paper1:6.2"
+      ],
+      "sha256": "6a52e262d5b9a16d7da76432c6b12317c986775fe8d586a1a7d6bc8e51c92522"
+    },
+    "0478-M23-QP-22-Q9-C": {
+      "id": "B026",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:9"
+      ],
+      "sha256": "9fcfc6917f41893f13a47f40cad3ec3be675da4e05ed96968359d83f40820c27"
+    },
+    "0478-S23-QP-11-Q5-B": {
+      "id": "B027",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "70acfdb5d75279885a793e770b8507330abecb40bc4fb60783eeae364ec6ab9a"
+    },
+    "0478-S23-QP-21-Q10-B": {
+      "id": "B028",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:9"
+      ],
+      "sha256": "a9eaf52f65021669a9c35f499b9d44dfe12c9ebdf134d5dea3dc397fb0335610"
+    },
+    "0478-S23-QP-23-Q10-C": {
+      "id": "B029",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:9"
+      ],
+      "sha256": "4b7128fecbae6c86f8afe8ef4a8c2f2f4e0d75c18e8cb0482e751bcb2e3487b1"
+    },
+    "0478-W23-QP-11-Q2-B": {
+      "id": "B030",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:1.1"
+      ],
+      "sha256": "e1ae63e62d9dacee8dd3368c7e1f1deebd979029e015ea8926a09be375bc217a"
+    },
+    "0478-W23-QP-12-Q13-B": {
+      "id": "B031",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:3.3",
+        "caie-igcse-0478:paper1:4.1"
+      ],
+      "sha256": "c1a20020d026f8c063f8b5a9653e67a13adbdc2b4d71f0e5f59d76f917d661ab"
+    },
+    "0478-W23-QP-21-Q9-A": {
+      "id": "B032",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:9"
+      ],
+      "sha256": "af0c92520288e9a276a2a15dfc04d7ac9f86de958eb555f4b5964533728e976c"
+    },
+    "0478-W23-QP-22-Q10-C": {
+      "id": "B033",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:9"
+      ],
+      "sha256": "a53e6d4dd35fcc7dee91b87047cd267913c531fb8ee39d3787ccc3c908edc0a6"
+    },
+    "0478-M24-QP-12-Q3-B-II": {
+      "id": "B034",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:4.1",
+        "caie-igcse-0478:paper1:3.2"
+      ],
+      "sha256": "09716cb853769e354ec02d32a6676103f5aa59c926d109997f4d9fceedfe6b79"
+    },
+    "0478-M24-QP-12-Q7-B-II": {
+      "id": "B035",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:2.1",
+        "caie-igcse-0478:paper1:3.4"
+      ],
+      "sha256": "0db56607819a7b776cb5784c32b543f987a103012cb2b1deb5f584931fd97c50"
+    },
+    "0478-S24-QP-11-Q8-C": {
+      "id": "B036",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:6.1",
+        "caie-igcse-0478:paper1:3.2",
+        "caie-igcse-0478:paper1:6.2"
+      ],
+      "sha256": "fa45208370046191df480f76dad400ca71a1d7281f7f64a67d407587bcc6c0c0"
+    },
+    "0478-W24-QP-13-Q6-A": {
+      "id": "B037",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:5.1"
+      ],
+      "sha256": "d042726907bd7ab486fab043c661552e7aaac02e4256970185a1391f41af15d2"
+    },
+    "0478-W24-QP-22-Q11-C": {
+      "id": "B038",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:9"
+      ],
+      "sha256": "0d6d55d6361c3dec6d64dd49055a3cc3e1e40c4120bf3aed2b7c31f6b3553486"
+    },
+    "0478-S25-QP-22-Q4-B": {
+      "id": "B039",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:7.2",
+        "caie-igcse-0478:paper2:7.3",
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:8.1"
+      ],
+      "sha256": "7fba5094323d526fc2b829df78d5107b4449ced80a029b294fa975df4b4ed2ed"
+    },
+    "0478-S25-QP-23-Q5-A": {
+      "id": "B040",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:9"
+      ],
+      "sha256": "2a7d7ff16435c2d62d2175c03b2ed4cd598b07f6a0249becfd32bd18877be90c"
+    },
+    "0478-W25-QP-11-Q6-A": {
+      "id": "B041",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:3.1"
+      ],
+      "sha256": "763fdbd8935ae249278115811d94e6b423d3af0124116e33de7a845d021b3f7c"
+    },
+    "0478-W25-QP-12-Q6-D": {
+      "id": "B042",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:5.1"
+      ],
+      "sha256": "880b7f9fcae93a46c5238a7853afcfc2978fbc93f23cc6f72db968a7980019b2"
+    },
+    "0478-W25-QP-21-Q8-C": {
+      "id": "B043",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:9"
+      ],
+      "sha256": "0ee7ba06569fc81f9ffae813c61e2a895c3dfe9f99875b277991b4fe2a52d0e3"
+    },
+    "0478-W25-QP-22-Q5-C": {
+      "id": "B044",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:8.2",
+        "caie-igcse-0478:paper2:8.1",
+        "caie-igcse-0478:paper2:7.3"
+      ],
+      "sha256": "229c66bc88f83f041e9cffd9ba3d8b3b6111178e06f3aeb1caaf0d1da3114645"
+    },
+    "0478-W25-QP-23-Q9-B-I": {
+      "id": "B045",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper2:8.3",
+        "caie-igcse-0478:paper2:8.1"
+      ],
+      "sha256": "311e2acca57fb6585addc9376ba3f681619eb4e799c2f1509e35325927b23192"
+    },
+    "9618-S21-QP-11-Q3-A": {
+      "id": "B046",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-4.1",
+        "caie-as-a-level-9618:paper1:9618-3.1"
+      ],
+      "sha256": "c38da90621e2e2cd8187f8672e32b2b27ed2473a198039c53cea3562118125f2"
+    },
+    "9618-S21-QP-11-Q4-C-I": {
+      "id": "B047",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-2.1"
+      ],
+      "sha256": "b00a24fc9c35e09e70c474589f5cf892f0834e18db6b27c932231bac5fd65576"
+    },
+    "9618-S21-QP-13-Q3-A": {
+      "id": "B048",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-4.1",
+        "caie-as-a-level-9618:paper1:9618-3.1"
+      ],
+      "sha256": "0d4b570693a9d472dd46795d66bef64926dcd71ae4560adf37ab0e9d96eadedf"
+    },
+    "9618-S21-QP-13-Q4-C-I": {
+      "id": "B049",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-2.1"
+      ],
+      "sha256": "0e99a826ec461620aa88a5168dd22498d8e28d5f2bd02368fb6defb9836b4fbd"
+    },
+    "9618-S21-QP-21-Q7-B": {
+      "id": "B050",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "03669f72f15d4b6ca3919a0bdbe826dc75d99cf792676a9c9e5527557b5f6aa6"
+    },
+    "9618-S21-QP-23-Q7-B": {
+      "id": "B051",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "bef79adffed00e39eb8348dd08dcb056067df8ae7d469eb530487513a9a93048"
+    },
+    "9618-W21-QP-11-Q4-D": {
+      "id": "B052",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-5.3"
+      ],
+      "sha256": "0a76d5615195013974a67b235a67d2349185bd12aaf0a450c6e9ee453d4bdc17"
+    },
+    "9618-W21-QP-12-Q5-B-II": {
+      "id": "B053",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-1.3",
+        "caie-as-a-level-9618:paper1:9618-1.2"
+      ],
+      "sha256": "8ed315d0775280557dedf4100d7450b7735ddacba87f1269848780ae3a5da3cf"
+    },
+    "9618-W21-QP-12-Q8-B-I": {
+      "id": "B054",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-3.2",
+        "caie-as-a-level-9618:paper1:9618-1.1"
+      ],
+      "sha256": "49d1abbdfc516f364f9fb568152846a8f5cbca33059085a8fe6cd74e2c5d04c4"
+    },
+    "9618-W21-QP-13-Q4-D": {
+      "id": "B055",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-5.3"
+      ],
+      "sha256": "f2b323d99d7f89ac33f0427afd0280c504b8582ebc64a9547ed6390fd3c8141c"
+    },
+    "9618-W21-QP-22-Q4-A": {
+      "id": "B056",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-11.1"
+      ],
+      "sha256": "7353a10c0e03d7ce65f9d1daffb8864ea42dde137a9ad79fa389bf8807bac3d6"
+    },
+    "9618-W21-QP-31-Q8-B": {
+      "id": "B057",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-17.1",
+        "caie-as-a-level-9618:paper3:9618-14.1"
+      ],
+      "sha256": "eeadca2678fa144a60ff6d436e2882fcb611947e52091e0cb5dc03f2b9ed4039"
+    },
+    "9618-W21-QP-31-Q10-B": {
+      "id": "B058",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-19.2",
+        "caie-as-a-level-9618:paper3:9618-19.1"
+      ],
+      "sha256": "c377691cf64103850cb991a457bedc8ca6653e556addc43bc70b5c37ea1d88bd"
+    },
+    "9618-W21-QP-32-Q8-B": {
+      "id": "B059",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-17.1",
+        "caie-as-a-level-9618:paper3:9618-14.1"
+      ],
+      "sha256": "769cf56c976ac0312aaab35b645aa50fbd43b4f11511ce82fe829e9adec11d88"
+    },
+    "9618-W21-QP-32-Q10-B": {
+      "id": "B060",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-19.2",
+        "caie-as-a-level-9618:paper3:9618-19.1"
+      ],
+      "sha256": "c64ccb7d1be8055add359bf65de5e84c7cdc9025dd38c8fe529859908bdf2d2f"
+    },
+    "9618-W21-QP-41-Q2-E": {
+      "id": "B061",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper4:9618-20.2",
+        "caie-as-a-level-9618:paper4:9618-20.1"
+      ],
+      "sha256": "4593e7bf15eeb5234c72e4b598536ef3e24ef3de16a1dcda5cc6c9a3ee001a9c"
+    },
+    "9618-W21-QP-42-Q2-E": {
+      "id": "B062",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper4:9618-20.2",
+        "caie-as-a-level-9618:paper4:9618-20.1"
+      ],
+      "sha256": "32824559f5492b051f6bd525cae68c981badb788a90a14c95b03d9db64c81e63"
+    },
+    "9618-S22-QP-11-Q6-A-I": {
+      "id": "B063",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-4.1",
+        "caie-as-a-level-9618:paper1:9618-3.1"
+      ],
+      "sha256": "268a192708fbfbdca1045b7d670fdd24faa6faf7415ac6d0a8f488f731dfda9b"
+    },
+    "9618-S22-QP-13-Q3-C": {
+      "id": "B064",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-3.2",
+        "caie-as-a-level-9618:paper1:9618-1.1"
+      ],
+      "sha256": "74547227ab5156513316b37054f2565afbf307da2eda97874c750c15fc51bc55"
+    },
+    "9618-S22-QP-21-Q8-B": {
+      "id": "B065",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-11.3"
+      ],
+      "sha256": "08ddcd53d310b60e27f7f1de601bcc64afcea7d482c6426e13df768faa5504a4"
+    },
+    "9618-S22-QP-22-Q1-B": {
+      "id": "B066",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-12.1"
+      ],
+      "sha256": "d6b77dcb912504aef7697d5432084f130cd781ecee4f051213c89e3f244e6903"
+    },
+    "9618-S22-QP-22-Q8-B": {
+      "id": "B067",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-11.3"
+      ],
+      "sha256": "2ffe02f68a6775dbe6c31f52145b31042f9fb7d99c91e8252ea1ee1b8be21a82"
+    },
+    "9618-S22-QP-23-Q5-C": {
+      "id": "B068",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-10.1",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "0bd91bbabd3e9059ab9899bbcb14d9ef00555a07536f307b9c67e632efd5369a"
+    },
+    "9618-S22-QP-23-Q9-B": {
+      "id": "B069",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-11.3"
+      ],
+      "sha256": "6593ac13f207c0c3d7d27c64182954b36de2a0e140367312f21799c0a519740b"
+    },
+    "9618-S22-QP-31-Q5-B-II": {
+      "id": "B070",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-16.2",
+        "caie-as-a-level-9618:paper3:9618-19.1"
+      ],
+      "sha256": "780799e54798a2ddec49acd719fd28b3eb6e13f9d0c7e81d6d78d72e900cc767"
+    },
+    "9618-S22-QP-33-Q5-B-II": {
+      "id": "B071",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-16.2",
+        "caie-as-a-level-9618:paper3:9618-19.1"
+      ],
+      "sha256": "78a9f34cc9072c0d8a54d2dadd4268a4e5c4fda1fa965ee3415a30fbf21faa95"
+    },
+    "9618-W22-QP-11-Q6-C": {
+      "id": "B072",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-5.3",
+        "caie-as-a-level-9618:paper1:9618-3.2"
+      ],
+      "sha256": "cb2b8f311a4679d966815954b9ed381311b76ef0ac4e6e18efebb7d792788eb0"
+    },
+    "9618-W22-QP-21-Q1-B-II": {
+      "id": "B073",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-10.1"
+      ],
+      "sha256": "456963aa99b153ee5b396242f45cca50438554a7fbcd0c362c01a8e1f858b895"
+    },
+    "9618-W22-QP-21-Q4-A-II": {
+      "id": "B074",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.3",
+        "caie-as-a-level-9618:paper2:9618-10.2"
+      ],
+      "sha256": "ac1f72a2f76e33614a45317a77e3dd3182a230172fd6cb31cb5adaea9e4155bb"
+    },
+    "9618-W22-QP-22-Q3-B": {
+      "id": "B075",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.3",
+        "caie-as-a-level-9618:paper2:9618-10.2"
+      ],
+      "sha256": "2bd868eebc84ecace0af4d2b57edd5d35ad41fdae6228970a2fd13f8ca037574"
+    },
+    "9618-W22-QP-22-Q7-C-II": {
+      "id": "B076",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.1",
+        "caie-as-a-level-9618:paper2:9618-10.2"
+      ],
+      "sha256": "05f97d98079da3c6bb6e52e272d3cb45df4466d17e63c8350f18eb750369a545"
+    },
+    "9618-W22-QP-23-Q7-B-I": {
+      "id": "B077",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-11.3"
+      ],
+      "sha256": "5b2802479bd8a227be28f1d296b4b18c72a0038c105ff15727ad0dc24d2a2a23"
+    },
+    "9618-S23-QP-21-Q8-A": {
+      "id": "B078",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-9.3",
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "a47032e3870532b487725b2677e7b0c0ef3b4689dc159fd9b7f9515856ec20b7",
+      "currentCodes": [
+        "11.3",
+        "11.1",
+        "12.3"
+      ]
+    },
+    "9618-S23-QP-21-Q8-B": {
+      "id": "B079",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-11.3"
+      ],
+      "sha256": "608230ae211c85d87443da135a77e45711297a45e24e79a6fd1f9a2a1407b65d"
+    },
+    "9618-S23-QP-22-Q3-B": {
+      "id": "B080",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-10.3"
+      ],
+      "sha256": "300f5f1a8f378b6d196bf022e74bf5a4a1b8fdadd5082529af2d63b804cdc8b2"
+    },
+    "9618-S23-QP-22-Q8-B": {
+      "id": "B081",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "8727c4941f3db7758a0e31dced551e8611058fc8b62bea6f4279e329331393c3"
+    },
+    "9618-S23-QP-23-Q6-A": {
+      "id": "B082",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-11.1",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "01585f5374698ee86c41f506e9d2f80d887d47656d4f0d4405926c0f64a16085"
+    },
+    "9618-S23-QP-23-Q7-B": {
+      "id": "B083",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-9.1",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "6622074dbdfb42913f13f3b416b4f1e5270660d3257ee2c9b3cdce233c83db11"
+    },
+    "9618-S23-QP-23-Q8-B": {
+      "id": "B084",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "18cd6874e6163d720a90f4eafaf521589b4a98d31b20caf86c80048326b4d21c"
+    },
+    "9618-S23-QP-32-Q11-A-I": {
+      "id": "B085",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-19.1"
+      ],
+      "sha256": "9c537d851bff0ace6e17137b8a8dd1dcfffa8625a5389e6bb02cb8ece3a5cc42"
+    },
+    "9618-W23-QP-11-Q2-A": {
+      "id": "B086",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-2.1"
+      ],
+      "sha256": "efe72ca3e4cd908a0e1c35ac814981bc39ec03e6b424faeca68cfd9f6ea64c9d"
+    },
+    "9618-W23-QP-12-Q2-B": {
+      "id": "B087",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-8.1",
+        "caie-as-a-level-9618:paper1:9618-6.1"
+      ],
+      "sha256": "00d875c43a6d2c5919de3ad3e54ccd634df2408dd7fcfe6394a5999603397ddc"
+    },
+    "9618-W23-QP-21-Q3-B": {
+      "id": "B088",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.3",
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "f661e757db1782d541f3e0e706fc5a1cf7467c1248091f3222d307ac2d389c99"
+    },
+    "9618-W23-QP-22-Q3-A": {
+      "id": "B089",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.3",
+        "caie-as-a-level-9618:paper2:9618-10.2"
+      ],
+      "sha256": "90ba2ac22f035c846c14f53a0dbe6ed4ce97453ae19d32a8efa54e434b43cae8"
+    },
+    "9618-W23-QP-23-Q1-A": {
+      "id": "B090",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.1"
+      ],
+      "sha256": "cee70bf9e1d1eb641b8a0dbde55923d0a4d32101dbd3d80efb9de2168544d5d9"
+    },
+    "9618-W23-QP-23-Q3-B": {
+      "id": "B091",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.3",
+        "caie-as-a-level-9618:paper2:9618-10.2"
+      ],
+      "sha256": "35746e63299e349396ac898d26b9abf4958abac0a7120d1d5dc7f24c39f6e8ac"
+    },
+    "9618-W23-QP-31-Q9-B": {
+      "id": "B092",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-16.2",
+        "caie-as-a-level-9618:paper3:9618-19.1"
+      ],
+      "sha256": "0006c1045cd4f50e1968c0c462303bc1d8055bbdd93895b33cf5a1d07379e164"
+    },
+    "9618-W23-QP-32-Q9-A-I": {
+      "id": "B093",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-19.1"
+      ],
+      "sha256": "8d5fbbfda00f0710fae48007b0767de82549dcaa37bd614bb75a44a2578593a3"
+    },
+    "9618-W23-QP-32-Q9-C": {
+      "id": "B094",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-19.2",
+        "caie-as-a-level-9618:paper3:9618-19.1",
+        "caie-as-a-level-9618:paper3:9618-16.2"
+      ],
+      "sha256": "9a6df875ecf646176bbfd6bd2fe5238f62879034c07c27ea38c298662fffbc07"
+    },
+    "9618-W23-QP-33-Q9-B": {
+      "id": "B095",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-16.2",
+        "caie-as-a-level-9618:paper3:9618-19.1"
+      ],
+      "sha256": "e2b93649ae336522b0aa867c55999558c6a3a7b4dddfa0dfe0cb445bef825cf5"
+    },
+    "9618-W23-QP-41-Q2-B": {
+      "id": "B096",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper4:9618-20.2",
+        "caie-as-a-level-9618:paper4:9618-19.1",
+        "caie-as-a-level-9618:paper4:9618-20.1"
+      ],
+      "sha256": "4fa49642e1be5e978eee159ae94f07e6c206a4687dd4ef1846129bd1bacfa0ff"
+    },
+    "9618-W23-QP-43-Q2-B": {
+      "id": "B097",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper4:9618-20.2",
+        "caie-as-a-level-9618:paper4:9618-19.1",
+        "caie-as-a-level-9618:paper4:9618-20.1"
+      ],
+      "sha256": "08648ca468bcc9a5a2bd197cc00c25d4d8a528db6b266abd05067e0ce3bb60d2"
+    },
+    "9618-S24-QP-12-Q2-A": {
+      "id": "B098",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-3.3"
+      ],
+      "sha256": "1f82993f50fd6ef331983c278a95dcb95a5ab4bde4aa37707f9bcfda7e5d305e"
+    },
+    "9618-S24-QP-12-Q3-C-I": {
+      "id": "B099",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-2.1"
+      ],
+      "sha256": "e27c75809453c0afa9f00e7a102fccd0b6114b67d87c47c3565242b234004d44"
+    },
+    "9618-S24-QP-21-Q3-B": {
+      "id": "B100",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.3",
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-10.1"
+      ],
+      "sha256": "5284a4c96fb494357629425b5f16da1301673cfb1786396ce208241c1dbf76f7"
+    },
+    "9618-S24-QP-21-Q6-B": {
+      "id": "B101",
+      "source": "HUMAN_CONFIRMED",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-11.1",
+        "caie-as-a-level-9618:paper2:9618-9.3"
+      ],
+      "sha256": "c22764ab57bf0de8dd1e729f10c24b33c1b3ebb65486b903286bcefd2e6c4e75"
+    },
+    "9618-S24-QP-21-Q8-B": {
+      "id": "B102",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-11.3"
+      ],
+      "sha256": "7afe371a294f05856be3aa2402f00e71ff187948510c33600853904fc6aeb28a"
+    },
+    "9618-S24-QP-22-Q8-C": {
+      "id": "B103",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-11.3"
+      ],
+      "sha256": "1a4c601a717e9cae56810382819b7aa412cedf33375f586c3df9e9ef59637729"
+    },
+    "9618-S24-QP-23-Q2-A": {
+      "id": "B104",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-9.1"
+      ],
+      "sha256": "30ddbb8f00b75b50a0fd127445b7e74fde94d0e0f81de9f0fbdd5291b81a6183"
+    },
+    "9618-S24-QP-23-Q5-B": {
+      "id": "B105",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-11.1"
+      ],
+      "sha256": "20a5f6ee02cb96e1a871f8c5498c11c32c9926dcea0d97564d58a1ec0c306178"
+    },
+    "9618-S24-QP-23-Q7-B": {
+      "id": "B106",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-9.1",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "d566938376361e0e8801f66b48fdff9750fa14c2d46172021b814781bddef5bf"
+    },
+    "9618-S24-QP-23-Q8-B": {
+      "id": "B107",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-11.3"
+      ],
+      "sha256": "0c42a6733e9759906a6491c5f9a01accbc44fc4508374ba6879e929703c77397"
+    },
+    "9618-S24-QP-31-Q4-A": {
+      "id": "B108",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-13.2"
+      ],
+      "sha256": "980049d8be70f92f95caa9d89fff64ba8c7a87774479250599913dbae7103cc9"
+    },
+    "9618-S24-QP-31-Q11-B": {
+      "id": "B109",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-15.1"
+      ],
+      "sha256": "25366b83fd352a91accf857a9880251dba48ef9578d2f7ce8e82ac4ff8f74f43"
+    },
+    "9618-S24-QP-31-Q11-C": {
+      "id": "B110",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-15.1"
+      ],
+      "sha256": "9a9379dd1930c17fa9fee16607980b5e38a81d18161576172c990050c555e2b6"
+    },
+    "9618-S24-QP-33-Q4-A": {
+      "id": "B111",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-13.2"
+      ],
+      "sha256": "3ead3bdf645ca907830814b4dd256ab30e337f050e1a664ad2c953935445aa38"
+    },
+    "9618-S24-QP-33-Q11-B": {
+      "id": "B112",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-15.1"
+      ],
+      "sha256": "44e921b32e8defa37673caf5c934c423407dbca257a54f2026ce4a3530084bd1"
+    },
+    "9618-S24-QP-33-Q11-C": {
+      "id": "B113",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-15.1"
+      ],
+      "sha256": "ef349e6db01e5296cf080102a9cf533468c8b8b304d54ed1949792bb3d472ae7"
+    },
+    "9618-S24-QP-43-Q2-B": {
+      "id": "B114",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper4:9618-20.2",
+        "caie-as-a-level-9618:paper4:9618-20.1"
+      ],
+      "sha256": "f134d89ee0661398b6c1da31c4ea228cdf349829d1cdcc3e356c04ff8af81403"
+    },
+    "9618-W24-QP-12-Q8-B-I": {
+      "id": "B115",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-3.2",
+        "caie-as-a-level-9618:paper1:9618-1.1"
+      ],
+      "sha256": "073a29a9aa1259551e4654d67516b5fe7fcfce095b006e915f8e66fcb1bc8e03"
+    },
+    "9618-W24-QP-21-Q5-A": {
+      "id": "B116",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-12.1"
+      ],
+      "sha256": "5ae449b544a92ce845a82e10fa3b1a8fe355655948d0f50c473ac976ee3ecfea"
+    },
+    "9618-W24-QP-21-Q8-B": {
+      "id": "B117",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-11.3"
+      ],
+      "sha256": "adbc62700d9eb35a19306c2680b3b0ab2cae93e939cf591446c2a3dda0b046cc"
+    },
+    "9618-W24-QP-22-Q1-D": {
+      "id": "B118",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.1"
+      ],
+      "sha256": "bab0ca54e353a32efa1fe731ac8a20f44f44e4c1b0b877fe6ce9477558e85db8"
+    },
+    "9618-W24-QP-22-Q5-A": {
+      "id": "B119",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-9.3",
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "8bdfb637bb2262f9669027cbe055612dc1a6a66087a9bc3571e31ea7201c2bb0"
+    },
+    "9618-W24-QP-22-Q5-C": {
+      "id": "B120",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-11.1",
+        "caie-as-a-level-9618:paper2:9618-11.3"
+      ],
+      "sha256": "066ae638d244a7fba8df35e2c0a1add71fbac3bcedd2c844d89cc57235b0c45b"
+    },
+    "9618-W24-QP-23-Q3-C": {
+      "id": "B121",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.3",
+        "caie-as-a-level-9618:paper2:9618-10.2"
+      ],
+      "sha256": "19d7150ee73b231e8c86da3874d74c4a483b0e451255ef069de9104e31fde527"
+    },
+    "9618-W24-QP-23-Q4-B-II": {
+      "id": "B122",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.1",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "8007e9407517825be4a1d6381c8754936606f25371305293fc344f01be58e468"
+    },
+    "9618-W24-QP-42-Q2-A": {
+      "id": "B123",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper4:9618-19.1",
+        "caie-as-a-level-9618:paper4:9618-20.1"
+      ],
+      "sha256": "e7715ad8f074eb67348db5e3b2339db24e5a3cd1ff4f2b968a12560b8ead53b4"
+    },
+    "9618-S25-QP-12-Q6-D": {
+      "id": "B124",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-2.1"
+      ],
+      "sha256": "0e50ac73a4c12940f1d8badf4e0fac5525b326374245a9fc30aef4e4c150e584"
+    },
+    "9618-S25-QP-23-Q2-B-I": {
+      "id": "B125",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.3",
+        "caie-as-a-level-9618:paper2:9618-10.2"
+      ],
+      "sha256": "9bef731a6abdf58cd5a3fbe84d743c930ceda18c338692ada01851ecb9800f78"
+    },
+    "9618-S25-QP-31-Q11-A": {
+      "id": "B126",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-20.1",
+        "caie-as-a-level-9618:paper3:9618-13.1"
+      ],
+      "sha256": "16bc7a38087db0e38248b07da89545fb0dea20c35acd06252b16f888a22c9b33"
+    },
+    "9618-S25-QP-32-Q12-A": {
+      "id": "B127",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-20.1",
+        "caie-as-a-level-9618:paper3:9618-13.1"
+      ],
+      "sha256": "4dbcaab3096b59b8a68a4e0c7f137a37f6b1f85fb903d1ff0bb217e0dfd86e38"
+    },
+    "9618-S25-QP-43-Q1-D": {
+      "id": "B128",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper4:9618-20.2",
+        "caie-as-a-level-9618:paper4:9618-19.1",
+        "caie-as-a-level-9618:paper4:9618-20.1"
+      ],
+      "sha256": "305fe9b22d66915bc7fdc8173b19d037581bf058e257bf3eddbff9ae3c344f16"
+    },
+    "9618-W25-QP-12-Q6-A": {
+      "id": "B129",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper1:9618-1.3",
+        "caie-as-a-level-9618:paper1:9618-1.2"
+      ],
+      "sha256": "e54899c6621e1411aef914aac33147eb195cd22c8e3b46ead5a5ab319b2ad620"
+    },
+    "9618-W25-QP-21-Q8-B": {
+      "id": "B130",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2",
+        "caie-as-a-level-9618:paper2:9618-10.1"
+      ],
+      "sha256": "15d0f758a910c5a9a2c64c4995475f718962cedf76502cbfdc1051fdbcd759f5"
+    },
+    "9618-W25-QP-22-Q4-C": {
+      "id": "B131",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-9.3",
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "d614e47065d9b7878cf569cb4a068bb5ee7f331752aa729fcfcc90f6a41f05a5",
+      "currentCodes": [
+        "10.2",
+        "11.3",
+        "9.2"
+      ]
+    },
+    "9618-W25-QP-22-Q8-B": {
+      "id": "B132",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-10.1",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "b5c518df11eceb77d17d809d60fb0d74fdcbd2d13714b77449b34ff118cddcf1"
+    },
+    "9618-W25-QP-23-Q2-A": {
+      "id": "B133",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-9.1"
+      ],
+      "sha256": "9f5ad7a606b059432c113031492d20ac18cf85162db2cbcc92b854ebc5e70b28"
+    },
+    "9618-W25-QP-23-Q8-B": {
+      "id": "B134",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper2:9618-10.2",
+        "caie-as-a-level-9618:paper2:9618-11.3",
+        "caie-as-a-level-9618:paper2:9618-11.2"
+      ],
+      "sha256": "b987d630e5efebe3b6ecdc7c8479a67f45b32e25c199c94d8cd5e60d68cab8b9"
+    },
+    "9618-W25-QP-32-Q12-B": {
+      "id": "B135",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper3:9618-19.2",
+        "caie-as-a-level-9618:paper3:9618-19.1"
+      ],
+      "sha256": "5f27385831396ee0f476c461fa3a3935c2cf5a64da0666f98e5213703f68605e"
+    },
+    "9618-W25-QP-42-Q2-E": {
+      "id": "B136",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper4:9618-19.2",
+        "caie-as-a-level-9618:paper4:9618-19.1"
+      ],
+      "sha256": "75f74898bce2145dca7eb4e7b317e751b7262fb2c10fae1012d4472bbb120e19"
+    },
+    "9618-W25-QP-43-Q2-D": {
+      "id": "B137",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-as-a-level-9618:paper4:9618-20.2",
+        "caie-as-a-level-9618:paper4:9618-19.1",
+        "caie-as-a-level-9618:paper4:9618-20.1"
+      ],
+      "sha256": "d0a5e77884d88028c4301f8d13b97973456b5b2917e48e1e6c7bd40f671c65f1"
+    },
+    "0478-W19-QP-13-Q1-D": {
+      "id": "B138",
+      "source": "AI_PRELIMINARY",
+      "keys": [
+        "caie-igcse-0478:paper1:3.2",
+        "caie-igcse-0478:paper1:1.2"
+      ],
+      "sha256": "3c0128c541d2fc2a848e839753c0ccbea7c8ebcae17a3c768ca97d070fe096ca"
+    }
+  }
+}

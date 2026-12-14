@@ -11,6 +11,10 @@ assert.equal(fs.existsSync(path.join(rootDir, "assets", "paperlens-data.js")), f
 for (const pathname of [
   "app.js",
   "styles.css",
+  "revision.js",
+  "assets/section-practice-notes-v1.json",
+  "assets/notes-2026.json",
+  "assets/9618.js",
   "auth.js",
   "auth.css",
   "assets/paperlens-data.js",
@@ -44,6 +48,7 @@ const requiredRuntimePatterns = [
   "generated/production-question-index.json",
   "generated/production-rag-index/**",
   "generated/special-question-overlay/**",
+  "public/assets/9618.js",
   "public/assets/paperlens-data.js"
 ];
 

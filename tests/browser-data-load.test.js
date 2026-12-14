@@ -59,9 +59,11 @@ const sectionMatches = Array.from({ length: 7 }, (_, index) => {
 const requests = [];
 const sessionValues = new Map();
 const returnKey = "paperlensFinderReturnV1";
-const noteAsset = "/assets/phase-d-notes-v1.json";
-const notes = require("../public/assets/phase-d-notes-v1.json");
+const noteAsset = "/assets/notes-2026.json";
+const notes = require("../public/assets/notes-2026.json");
 let notesResponse = notes;
+const practiceAsset = "/assets/section-practice-notes-v1.json";
+let practiceNotes = null;
 let bootstrapFails = false;
 const localValues = new Map();
 let sectionResponse = { ok: true, json: async () => ({
@@ -88,6 +90,7 @@ const context = {
   },
   fetch: async (url) => {
     requests.push(url);
+    if (url === practiceAsset) return { ok: !!practiceNotes, json: async () => practiceNotes };
     if (url === noteAsset) return { ok: true, json: async () => notesResponse };
     if (url === "/api/auth/bootstrap") {
       if (bootstrapFails) return { ok: false, status: 503 };
@@ -136,6 +139,7 @@ vm.runInContext(fs.readFileSync(path.join(rootDir, "public", "assets", "paperlen
 assert.ok(context.PaperLensData, "paperlens-data.js should define globalThis.PaperLensData");
 assert.ok(Array.isArray(context.PaperLensData.topicBank), "PaperLensData should include topicBank");
 
+vm.runInContext(fs.readFileSync(path.join(rootDir, "public", "assets", "9618.js"), "utf8"), context);
 vm.runInContext(fs.readFileSync(path.join(rootDir, "public", "app.js"), "utf8"), context, {
   filename: "app.js"
 });
@@ -243,21 +247,37 @@ async function verifyRevisionNotes() {
   assert.equal(requests.includes(noteAsset), false, "notes load on first use");
   const populate = vm.runInContext("populateRevisionNotes", context);
   const expected = vm.runInContext("[...syllabusChecklistIndex.sections]", context);
-  assert.equal(expected.length, 75);
-  assert.equal(vm.runInContext("syllabusChecklistIndex.allItems.size", context), 366);
+  assert.equal(expected.length, 74);
+  assert.equal(vm.runInContext("syllabusChecklistIndex.allItems.size", context), 383);
+  // Every original item, including assembly formerly numbered 3.2, keeps its
+  // exact progress identity across the syllabus change.
+  const all = new Set(vm.runInContext("[...syllabusChecklistIndex.allItems]", context));
+  let preserved = 0;
+  for (const [id, syllabus] of Object.entries(context.PaperLensData.syllabusChecklists)) {
+    for (const [paper, chapters] of Object.entries(syllabus.papers)) {
+      for (const section of chapters.flatMap(chapter => chapter.sections)) {
+        for (const item of section.items) {
+          const stable = JSON.stringify([id + ":" + paper + ":" + section.code, item.normalize("NFC").replace(/\s+/g, " ").trim()]);
+          assert.ok(all.has(stable), stable);
+          preserved++;
+        }
+      }
+    }
+  }
+  assert.equal(preserved, 366);
   assert.deepEqual(Object.keys(notes.sections).sort(), Array.from(expected).sort());
   assert.deepEqual(Object.values(notes.sections).reduce((counts, note) => {
     counts[note.coverage]++;
     return counts;
-  }, { PERSONAL: 0, REFERENCE: 0, PENDING: 0 }), { PERSONAL: 10, REFERENCE: 35, PENDING: 30 });
+  }, { PERSONAL: 0, REFERENCE: 0, PENDING: 0 }), { PERSONAL: 7, REFERENCE: 67, PENDING: 0 });
 
   function panel(key) {
     const content = element();
     return { content, node: { dataset: { notesSection: key, notesTopic: "Topic" }, querySelector: () => content } };
   }
   const first = panel("caie-igcse-0478:paper1:1.2");
-  const pending = panel("caie-as-a-level-9618:paper4:9618-19.1");
-  await Promise.all([populate(first.node), populate(pending.node)]);
+  const algorithms = panel("caie-as-a-level-9618:paper4:9618-19.1");
+  await Promise.all([populate(first.node), populate(algorithms.node)]);
   assert.equal(requests.filter(url => url === noteAsset).length, 1);
   assert.match(first.content.innerHTML, /<strong>/);
   assert.doesNotMatch(first.content.innerHTML, /<mark>/);
@@ -265,8 +285,26 @@ async function verifyRevisionNotes() {
   assert.match(first.content.innerHTML, /note-formula/);
   assert.match(first.content.innerHTML, /Common mistakes/);
   assert.doesNotMatch(first.content.innerHTML, /note-sources|data-notes-finder/);
-  assert.match(pending.content.innerHTML, /Section notes are pending.*syntax only/);
-  assert.doesNotMatch(pending.content.innerHTML, /<table|notes-key-points|note-sources|data-notes-finder/);
+  // The lesson must remain usable when its optional practice card fails to load.
+  assert.match(algorithms.content.innerHTML, /19\.1 Implementing algorithms/);
+  assert.match(algorithms.content.innerHTML, /<pre[^>]*><code>def insertion_sort/);
+  assert.match(algorithms.content.innerHTML, /Circular queue/);
+  assert.doesNotMatch(algorithms.content.innerHTML, /notes are pending|class="note-exam"|note-sources|data-notes-finder/i);
+  // A later successful request is shared across all 30 paper-specific cards.
+  practiceNotes = require("../public/assets/section-practice-notes-v1.json");
+  const start = requests.length;
+  for (const [key, card] of Object.entries(practiceNotes.sections)) {
+    const [destination, record] = Object.entries(notes.sections).find(([, value]) => value.practiceKeys?.includes(key));
+    const example = panel(destination);
+    await populate(example.node);
+    assert.doesNotMatch(example.content.innerHTML, /notes are pending/i);
+    assert.ok(example.content.innerHTML.includes(record.official), destination);
+    const bodyIndex = example.content.innerHTML.indexOf('class="notes-key-points"');
+    assert.ok(bodyIndex >= 0 && bodyIndex < example.content.innerHTML.indexOf('class="note-exam"'));
+    assert.match(example.content.innerHTML, /Mark-scheme keywords/);
+    assert.ok(example.content.innerHTML.includes(`data-question-practice-id="${card.scopeId}"`), key);
+  }
+  assert.deepEqual(requests.slice(start), [practiceAsset], "Passive study must not trigger searches or grading");
   const sectionMarkup = vm.runInContext(`chapterSectionList(
     syllabusPapers(defaultSyllabusId).paper1[0], defaultSyllabusId, "paper1", false
   )`, context);
@@ -280,9 +318,9 @@ async function verifyRevisionNotes() {
   assert.match(locked(false), /id="section-2-1">/);
   assert.doesNotMatch(locked(false), /class="syllabus-section"[^>]+ open>/);
   assert.doesNotMatch(sectionMarkup, /<mark>|section-finder|data-section-search-results|revision-signals/);
-  assert.match(notes.sections["caie-as-a-level-9618:paper1:9618-3.3"].official, /^3\.1 /);
-  assert.match(notes.sections["caie-as-a-level-9618:paper1:9618-3.2"].official, /^4\.2 /);
-  const logic = panel("caie-as-a-level-9618:paper1:official-as-3.2");
+  assert.match(notes.sections["caie-as-a-level-9618:paper1:9618-3.1"].official, /^3\.1 /);
+  assert.match(notes.sections["caie-as-a-level-9618:paper1:9618-4.2"].official, /^4\.2 /);
+  const logic = panel("caie-as-a-level-9618:paper1:9618-3.2");
   await populate(logic.node);
   assert.match(logic.content.innerHTML, /3\.2 Logic gates/);
   assert.match(logic.content.innerHTML, /XOR/);
@@ -291,8 +329,8 @@ async function verifyRevisionNotes() {
   assert.equal(vm.runInContext('syllabusPointMarkup("Binary representation: Explain <conversion>")', context),
     "<strong>Binary representation:</strong> Explain &lt;conversion&gt;");
   vm.runInContext("revisionNotesRequest = undefined", context);
-  notesResponse = { ...notes, supplements: undefined };
-  const retry = panel("caie-as-a-level-9618:paper1:official-as-3.2");
+  notesResponse = { ...notes, sections: { ...notes.sections, "caie-as-a-level-9618:paper1:9618-3.2": undefined } };
+  const retry = panel("caie-as-a-level-9618:paper1:9618-3.2");
   await populate(retry.node);
   assert.match(retry.content.innerHTML, /Try again/);
   notesResponse = notes;

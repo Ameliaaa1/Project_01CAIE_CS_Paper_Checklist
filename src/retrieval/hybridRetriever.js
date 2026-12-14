@@ -26,11 +26,12 @@ function frequencies(text) {
   return counts;
 }
 
-function matches(record, filters) {
+function matches(record, filters, studyPaperNumber) {
+  const paper = studyPaperNumber == null ? record.identity.component?.[0] : String(studyPaperNumber);
   const root = record.content.subQuestionStructure[0];
   return Object.entries(filters).every(([key, value]) => {
-    if (key === "paperNumber") return record.identity.component[0] === String(value);
-    if (key === "paperNumbers") return value.some(number => record.identity.component[0] === String(number));
+    if (key === "paperNumber") return paper === String(value);
+    if (key === "paperNumbers") return value.some(number => paper === String(number));
     if (key === "syllabusIds") return value.includes(record.identity.syllabusId);
     if (key === "minMarks") return Number.isInteger(root?.marks) && root.marks >= value;
     if (!IDENTITY_FILTERS.has(key)) throw new Error(`Unknown retrieval filter: ${key}`);
@@ -126,7 +127,7 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
     return candidate.frequency > 0 && candidate.frequency * 2 <= next.frequency ? candidate : null;
   }
 
-  function rank(query, { filters = {}, limit = 10, algorithm = "hybrid", excludeQuestionIds } = {}, discovery = false, { groups = [], corrections = [] } = {}) {
+  function rank(query, { filters = {}, limit = 10, algorithm = "hybrid", excludeQuestionIds, matchPlural = false } = {}, discovery = false, { groups = [], corrections = [], concept } = {}) {
     if (!METHODS.has(algorithm) || !Number.isInteger(limit) || limit < 1 || limit > 100) {
       throw new Error("Unknown retrieval method or invalid result limit");
     }
@@ -143,6 +144,15 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
           const term = meaningfulTerms[index];
           topicAliases.set(term, (topicWordForms.get(base) || []).filter(form => form !== term));
         }
+      }
+    }
+    // Finder tasks can contain a plural topic in a long instruction.
+    // Accept only singular forms present in the same corpus vocabulary.
+    if (matchPlural && meaningfulTerms.length > 3) {
+      for (const term of meaningfulTerms) {
+        if (!term.endsWith("s")) continue;
+        const base = topicWordBase(term, df);
+        if (base !== term) topicAliases.set(term, [base]);
       }
     }
     const distinctiveTerm = meaningfulTerms.length === 3 ? distinctiveTopicTerm(meaningfulTerms) : null;
@@ -182,7 +192,7 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
     const distinctiveMatches = new Set();
     const scored = [];
     for (const doc of documents) {
-      if (excludeQuestionIds?.has(doc.questionId) || !matches(doc.record, filters)) continue;
+      if (excludeQuestionIds?.has(doc.questionId) || !matches(doc.record, filters, doc.record.studyPaperNumber)) continue;
       let bm25 = 0;
       let dot = 0;
       const lengthWeight = CONFIG.k1 * (1 - CONFIG.b + CONFIG.b * doc.length / average);
@@ -196,11 +206,12 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
       if (!bm25 || !dot) continue;
       const cosine = dot / (doc.norm * queryNorm);
       if (discovery) {
-        if (groups.length && !discoveryVocabulary.matchesGroups(doc.record, groups)) continue;
+        if ((groups.length || concept) && !discoveryVocabulary.matchesGroups(doc.record, groups, concept)) continue;
         const overlap = meaningfulTerms.filter(term => termInDocument(doc, term)).length;
         // A single shared term cannot establish a compact multiword topic.
         if (!overlap || (compactTopic && overlap < 2) || cosine < MIN_DISCOVERY_COSINE ||
             (overlap < minimumOverlap && cosine < MIN_SINGLE_TERM_COSINE)) continue;
+
         if (distinctiveTerm && termInDocument(doc, distinctiveTerm.term)) distinctiveMatches.add(doc.questionId);
       }
       scored.push({ questionId: doc.questionId, bm25, vector: cosine });
@@ -241,7 +252,7 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
     return {
       ...rank(resolved.query, options, true, resolved),
       ...(resolved.changed && { resolvedQuery: resolved.query }),
-      ...(resolved.groups.length && { groupBound: true }),
+      ...((resolved.groups.length || resolved.concept) && { groupBound: true }),
     };
   }
 
@@ -254,7 +265,20 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
     };
   }
 
-  return { search, discover, saveIndex };
+  // Only use corpus-attested, uncommon terms to locate an otherwise
+  // unanchored result. The signal must never affect rank or admission.
+  function scopeClues(terms) {
+    const clues = new Set();
+    for (const term of terms) {
+      if (DISCOVERY_FILLER.has(term) || !/^\p{L}{4,}$/u.test(term)) continue;
+      const base = topicWordBase(term, df);
+      if (df.has(base) && df.get(base) <= size / 10) clues.add(base);
+    }
+    return text => new Set(tokenize(text).map(term => topicWordBase(term, df))
+      .filter(term => clues.has(term))).size;
+  }
+
+  return { search, discover, saveIndex, scopeClues };
 }
 
 module.exports = { buildHybridRetriever, tokenize, validateFilters, matches, CONFIG };

@@ -1,5 +1,6 @@
 "use strict";
 
+const { removalNotice } = require("./scopeEvidence");
 const VISUAL_REQUIRED = "VISUAL_MARK_SCHEME_REQUIRED";
 const VISUAL_UNIT = /^(?:(?:one|1)\s+mark|\d+\s+marks)\s+(?:(?:for\s+)?each|per)\s+(?:correct\s+)?(?:zone|red annotation|line\s+(?:from|connecting))\b/iu;
 const IMAGE_DEPENDENCY = /\b(?:as shown|correct line|correct (?:logic )?gates?|shaded (?:rows|cells|zones)|screenshot)\b/iu;
@@ -132,7 +133,7 @@ function resolveEvidence(record, leafId, task) {
   if (!selected.length || selected.some(item => item.markScheme?.status !== "MAPPED" || !item.markScheme.entries?.length)) {
     return { status: "INSUFFICIENT_MARK_SCHEME" };
   }
-  if (selected.some(item => item.markScheme.assessmentStatus === "WITHDRAWN_BY_SCHEME" ||
+  if (removalNotice(record) || selected.some(item => item.markScheme.assessmentStatus === "WITHDRAWN_BY_SCHEME" ||
     item.markScheme.entries.some(entry => entry.assessmentStatus === "WITHDRAWN_BY_SCHEME"))) {
     return { status: "WITHDRAWN_BY_SCHEME" };
   }

@@ -127,16 +127,17 @@ async function loadPhaseBCandidate({ directory, manifestSha256, index, root = RO
   ]);
   const rows = assertPresentationRows(presentation, audit, index, manifest.presentationCount);
   assertSectionSource(sectionIndex, index, curriculumBytes, benchmarkBytes);
-  const { buildQuestionSectionIndex, sectionIndexProjection } = require("./questionSectionIndex");
+  const { buildQuestionSectionIndex } = require("./questionSectionIndex");
   const expectedSections = buildQuestionSectionIndex(
     boundChapterRecords(sectionIndex, index), JSON.parse(benchmarkBytes), require(curriculum).syllabusChecklists, sectionIndex.source);
   if (!isDeepStrictEqual(sectionIndex, expectedSections)) {
     throw new Error("Candidate chapter mappings differ from their frozen source evidence");
   }
-  const { sections } = sectionIndexProjection(sectionIndex);
-  const mappings = new Map(sectionIndex.records.map(row => [row.questionId, row.mappings]));
+  const { buildCurrentStudySections } = require("./currentStudySections");
+  const { records, sections, studyScopeFor, topics } = buildCurrentStudySections(sectionIndex, index, require(curriculum).syllabusChecklists);
+  const mappings = new Map(records.map(row => [row.questionId, row.mappings]));
   return {
-    sections,
+    sections, studyScopeFor, topics,
     sectionKeysFor(questionId, scopeId) {
       const matches = mappings.get(questionId) || [];
       return [...new Set(matches.filter(item => !scopeId || scopeId === questionId || item.scopeId === scopeId)

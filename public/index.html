@@ -9,7 +9,7 @@
       content="Find Cambridge 0478 and 9618 past-paper questions, read revision notes and track your checklist."
     />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="stylesheet" href="/styles.css?v=exam-route-14" />
+    <link rel="stylesheet" href="/styles.css?v=revision-1" />
   </head>
   <body>
     <header class="topbar">
@@ -23,6 +23,7 @@
       <nav class="workspace-tabs" aria-label="Workspace">
         <a href="#paper-1-checklist" data-workspace-tab="study">Checklist &amp; Notes</a>
         <a href="#question-finder" data-workspace-tab="find" aria-current="page">Question finder</a>
+        <a href="#my-revision" data-workspace-tab="revision">My revision</a>
         <a href="#past-paper-archive" data-workspace-tab="archive">Archive</a>
       </nav>
       <div class="account-bar" id="accountBar" aria-live="polite">
@@ -251,6 +252,11 @@
             <div class="question-results" id="questionFinderResults"></div>
           </div>
         </div>
+      </section>
+
+      <section id="my-revision" class="revision-board" data-workspace-view="revision" hidden>
+        <h1 tabindex="-1">Today’s revision</h1>
+        <div id="revisionContent"></div>
       </section>
 
       <section class="igcse-hub" id="igcse-0478" data-workspace-view="study" data-workspace-syllabus="0478" hidden>
@@ -513,6 +519,8 @@
     </div>
 
     <script src="/assets/paperlens-data.js?v=grounded-viewer-1"></script>
-    <script src="/app.js?v=exam-route-14"></script>
+    <script src="/assets/9618.js?v=syllabus-2026-1"></script>
+    <script src="/revision.js?v=syllabus-2026-1"></script>
+    <script src="/app.js?v=syllabus-2026-1"></script>
   </body>
 </html>
