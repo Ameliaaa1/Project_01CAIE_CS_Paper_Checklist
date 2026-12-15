@@ -132,10 +132,33 @@ test("9618 has distinct theory and practical panels, correct syllabus coverage a
   assert.doesNotMatch(archive, /QP 31/);
 });
 
+test("home opens Checklist and Notes, honours a Finder link and restores the checklist on Back", () => {
+  assert.match(html, /data-workspace-tab="study" aria-current="page"[\s\S]*data-workspace-tab="find">[\s\S]*data-workspace-tab="archive"/);
+  assert.match(html, /id="igcse-0478" data-workspace-view="study" data-workspace-syllabus="0478">/);
+  assert.match(html, /id="question-finder" data-workspace-view="find" hidden>/);
+
+  const { getElementById, listeners, context } = bootBrowser();
+  const study = getElementById("igcse-0478");
+  const finder = getElementById("question-finder");
+  study.dataset.workspaceView = "study";
+  finder.dataset.workspaceView = "find";
+  finder.closest = selector => selector === "[data-workspace-view]" ? finder : null;
+  const queryAll = context.document.querySelectorAll;
+  context.document.querySelectorAll = selector => selector === "[data-workspace-view]" ? [study, finder] : queryAll(selector);
+
+  listeners.get("load")();
+  assert.deepEqual([study.hidden, finder.hidden], [false, true]);
+  context.location.hash = "#question-finder";
+  listeners.get("hashchange")();
+  assert.deepEqual([study.hidden, finder.hidden], [true, false]);
+  context.location.hash = "";
+  listeners.get("hashchange")();
+  assert.deepEqual([study.hidden, finder.hidden], [false, true]);
+});
+
 test("course links reveal only the selected outline path, with the checklist anchor selecting its paper", () => {
   const browser = bootBrowser();
   const rendered = browser.getElementById("sidebarNav").innerHTML;
-  assert.match(html, /data-workspace-tab="study"[\s\S]*data-workspace-tab="find" aria-current="page"[\s\S]*data-workspace-tab="archive"/);
   assert.doesNotMatch(html + rendered, /checklist-nav-branch/);
   assert.match(rendered, /class="nav-branch paper-nav-branch">\s*<div class="nav-branch-row">\s*<a class="nav-link level-1" href="#paper-1">/);
 
@@ -192,8 +215,10 @@ test("the PaperLens logo opens the same Checklist and Notes entry as the Study t
   browser.run("showWorkspace(target)");
   assert.equal(brand.href, "#9618-paper-1-checklist");
   assert.equal(brand.href, studyTab.href);
-  browser.getElementById("question-finder").dataset.workspaceView = "find";
-  browser.run("showWorkspace(null)");
+  const finder = browser.getElementById("question-finder");
+  finder.dataset.workspaceView = "find";
+  finder.closest = () => finder;
+  browser.run('showWorkspace($("question-finder"))');
   assert.equal(brand.href, "#9618-paper-1-checklist");
 });
 

@@ -1578,7 +1578,7 @@ function closeCourseDrawer() {
 function restoreAnchorLocation() {
   if (window.location.hash) scrollToAnchorTarget(window.location.hash, { behavior: "instant", updateHistory: false });
   else {
-    showWorkspace($("question-finder"));
+    showWorkspace();
     syncSidebarPosition();
   }
 }
@@ -1602,7 +1602,7 @@ function targetFromHash(hash) {
 }
 
 function showWorkspace(target) {
-  const view = target?.closest("[data-workspace-view]") || $("question-finder");
+  const view = target?.closest("[data-workspace-view]") || $("igcse-0478");
   if (!view?.dataset?.workspaceView) return;
   document.querySelectorAll("[data-workspace-view]").forEach(panel => { panel.hidden = panel !== view; });
   refreshRevision();

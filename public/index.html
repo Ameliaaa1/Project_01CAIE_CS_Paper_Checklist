@@ -22,8 +22,8 @@
         <button class="course-drawer-toggle" id="courseDrawerToggle" type="button" aria-controls="courseDrawer" aria-expanded="false">Contents</button>
       </div>
       <nav class="workspace-tabs" aria-label="Workspace">
-        <a href="#paper-1-checklist" data-workspace-tab="study">Checklist &amp; Notes</a>
-        <a href="#question-finder" data-workspace-tab="find" aria-current="page">Question finder</a>
+        <a href="#paper-1-checklist" data-workspace-tab="study" aria-current="page">Checklist &amp; Notes</a>
+        <a href="#question-finder" data-workspace-tab="find">Question finder</a>
         <a href="#my-revision" data-workspace-tab="revision">My revision</a>
         <a href="#past-paper-archive" data-workspace-tab="archive">Archive</a>
       </nav>
@@ -190,7 +190,7 @@
 
       <main id="app" class="page-content">
       <span id="home"></span>
-      <section class="question-finder-section" id="question-finder" data-workspace-view="find">
+      <section class="question-finder-section" id="question-finder" data-workspace-view="find" hidden>
         <div class="question-finder-topline">
           <div class="section-head question-finder-head">
             <h1>Question finder</h1>
@@ -260,7 +260,7 @@
         <div id="revisionContent"></div>
       </section>
 
-      <section class="igcse-hub" id="igcse-0478" data-workspace-view="study" data-workspace-syllabus="0478" hidden>
+      <section class="igcse-hub" id="igcse-0478" data-workspace-view="study" data-workspace-syllabus="0478">
         <div class="section-head"><h1>IGCSE Computer Science</h1></div>
 
         <div class="syllabus-shell">
@@ -570,6 +570,6 @@
     <script src="/assets/9618.js?v=syllabus-2026-1"></script>
     <script src="/revision.js?v=syllabus-2026-1"></script>
     <script src="/support.js?v=1"></script>
-    <script src="/app.js?v=account-help-1"></script>
+    <script src="/app.js?v=checklist-home-1"></script>
   </body>
 </html>
