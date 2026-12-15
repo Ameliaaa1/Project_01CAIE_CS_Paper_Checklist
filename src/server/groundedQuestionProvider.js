@@ -6,6 +6,7 @@ const OPENAI_REQUEST_TIMEOUT_MS = 40_000;
 
 const MAX_QUOTE_LENGTH = 160;
 const MAX_QUOTES_PER_SOURCE = 24;
+const UNSAFE_ENUM_CHAR = /["\\\p{Cc}\p{Cs}\u2028\u2029]/u;
 
 function shortQuoteChoices(text) {
   const lines = text.split(/\r?\n/u).map(line => line.trim()).filter(Boolean);
@@ -15,7 +16,7 @@ function shortQuoteChoices(text) {
       .filter(fragment => fragment.length >= 8 && /[a-z0-9]/iu.test(fragment)));
   // An ASCII heading alone must not hide Unicode scoring content below it.
   const hasSubstantiveAscii = ascii.some(fragment => !/^[a-z][a-z /-]*:$/iu.test(fragment));
-  const exact = hasSubstantiveAscii ? ascii : lines.filter(line => !/\p{Cc}/u.test(line));
+  const exact = hasSubstantiveAscii ? ascii : lines;
   const bounded = exact.map(line => {
     if (line.length <= MAX_QUOTE_LENGTH) return line;
     const prefix = line.slice(0, MAX_QUOTE_LENGTH);
@@ -23,11 +24,18 @@ function shortQuoteChoices(text) {
     // Selecting fewer source characters still gives an exact substring.
     return lastSpace > 0 ? prefix.slice(0, lastSpace) : prefix;
   });
-  return [...new Set(bounded)];
+  // Split only unsafe enum values. Escaping or joining pieces would change the source quote.
+  const choices = bounded.flatMap(quote => {
+    if (!UNSAFE_ENUM_CHAR.test(quote)) return [quote];
+    return quote.split(UNSAFE_ENUM_CHAR).map(part => part.trim())
+      .filter(part => /[\p{L}\p{N}\p{S}]/u.test(part));
+  });
+  return [...new Set(choices)];
 }
 
 function citationSchema(citations) {
   const variants = citations.flatMap(({ id, text }) => {
+    if (UNSAFE_ENUM_CHAR.test(id)) throw providerError();
     const quotes = shortQuoteChoices(text);
     if (!quotes.length) return [];
     // Keep criteria from both ends of long entries, including rules printed after an example.
@@ -136,6 +144,8 @@ async function requestGroundedOpenAI({ record, evidence, apiKey, model, beforeRe
             "Assess separately listed facts independently. Do not credit a missing address, attribute or condition by implication. Do not penalise one error twice.",
             "For code, distinguish a correct signature and return mechanism from the calculation. Check each getter returns its own attribute. Check actual array capacity and full initialisation separately from index labels. Enforce specific bounds when the criterion requires them. Flag any mismatch with the problem domain even when it carries no separate mark.",
             "For postfix expressions compare expression trees. Unless exact order is required, equivalent operand order for addition is valid. Preserve operator order and the operand order of subtraction and division.",
+            "Credit equivalent wording and valid alternative methods for the same marking point unless the scheme explicitly requires a term or method. Preserve marks for independent correct steps even if a later step is wrong.",
+            "After applying caps, give one awardedPoints entry per mark scored. List only genuinely lost marks in missedPoints, with no overlap. At full marks return an empty missedPoints array.",
             "For missed points, identify what the student actually wrote, why it earns no credit, and the precise missing keyword or reasoning step. Say when the student omitted a step. Never invent wording from the student.",
             "Use consistent lost-mark patterns where applicable: Missing keyword, Not in context, Incomplete logic chain, Code / boundary defect, Precision / unit issue. Give one concrete corrective action in each comment.",
             "In improvedAnswer, retain correct wording and structure from the student's answer and add the missing scoring points in a coherent upgrade. Keep appropriate code formatting and do not fill it with rubric labels.",
