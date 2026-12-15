@@ -85,6 +85,7 @@ async function fixture(t) {
       questionId: scope.questionId, printedReference: "(a)", marks: 2, physicalPages: [2], markScheme: scope,
       ...(index === 1 && { prompt: scope.questionId.endsWith("-0") ? "Explain network routing." : "Use a binary search." }),
     }));
+    if (index === 1) leaves[2].prompt = "Implement the iterative function BinarySearch().";
     written.push({
       contractVersion: "RAG-RETRIEVAL-RECORD-1.0",
       identity: { questionId, paperId: `${syllabusCode}-P-QP`, component, syllabusCode,
@@ -193,6 +194,12 @@ test("production index persists real local vectors and exact records and reuses 
   assert.deepEqual(index.searchSectionDiscovery("network routing", { sectionRows: chapter }).matches.map(hit => hit.scopeId), ["Q-1-0"]);
   const bothLeaves = [...chapter, { questionId: "Q-1", scopeId: "Q-1-1" }];
   assert.deepEqual(index.searchSectionDiscovery("binary search", { sectionRows: bothLeaves }).matches.map(hit => hit.scopeId), ["Q-1-1"]);
+  const task = "iterative binary search";
+  const [hit] = (await index.searchDiscovery(task)).matches;
+  assert.equal(hit.matchedScopeId, "Q-1-2");
+  assert.equal(hit.excerpt, "Implement the iterative function BinarySearch().");
+  const withTask = [...bothLeaves, { questionId: "Q-1", scopeId: "Q-1-2" }];
+  assert.equal(index.getSectionQuestion(withTask, "Q-1", task).scopeId, "Q-1-2");
   const local = buildHybridRetriever(written);
   const query = "computer science sample";
   for (const algorithm of ["bm25", "vector", "hybrid"]) {
@@ -247,6 +254,34 @@ test("Finder requires evidence for a multiword topic and accepts attested inflec
     assert.deepEqual(new Set(ids(index.discover(query))), new Set(["gate", "gates"]));
   }
   assert(index.search("binary search").some(hit => hit.questionId === "only-search"));
+  const inflections = buildHybridRetriever([
+    record("jobs", "Explain process scheduling."),
+    record("other", "Backups are scheduled."),
+    record("processes", "Describe active processes."),
+  ]);
+  assert.deepEqual(ids(inflections.discover("how are processes scheduled")), ["jobs"]);
+  assert.deepEqual(ids(inflections.discover("process scheduling")), ["jobs"]);
+});
+
+test("Finder rewards a close phrase and keeps partial evidence available as suggestions", () => {
+  const record = (questionId, questionText, component = "11") => ({
+    identity: { questionId, component }, content: { questionText, subQuestionStructure: [{ marks: 1 }] },
+  });
+  const index = buildHybridRetriever([
+    record("apart", "Explain a cache example in memory."),
+    record("together", "Explain a cache memory example."),
+    record("partial", "Explain a cache example.", "21"),
+    ...Array.from({ length: 4 }, (_, i) => record("other-" + i, "Give a memory example.")),
+  ]);
+  for (const query of ["cache memory example", "example of cache memory", "explain a cache memory example"]) {
+    const { hits } = index.discover(query);
+    assert.equal(hits[0].questionId, "together");
+    assert.ok(hits.some(hit => hit.questionId === "apart"));
+    const scoped = index.discover(query, { filters: { paperNumber: 2 } });
+    assert.equal(scoped.hits.length, 0);
+    assert.deepEqual(scoped.relatedHits.map(hit => hit.questionId), ["partial"]);
+  }
+  assert.ok(index.discover("cache memories example").hits.some(hit => hit.questionId === "together"));
 });
 
 test("Finder accepts verified alias groups, compounds and bounded OOV edits", () => {

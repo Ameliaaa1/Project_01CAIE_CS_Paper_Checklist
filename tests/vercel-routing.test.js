@@ -17,6 +17,8 @@ for (const pathname of [
   "assets/9618.js",
   "auth.js",
   "auth.css",
+  "login.html",
+  "signup.html",
   "assets/paperlens-data.js",
   "assets/question-index.json",
   "assets/study-workspace.png",
@@ -29,7 +31,11 @@ for (const pathname of [
 assert.equal(config.framework, null, "the Node framework preset must not route the homepage through the API");
 assert.equal(config.outputDirectory, "public", "only public assets should be served statically");
 assert.equal(config.buildCommand, "npm run build", "the reviewed index check and Prisma generation still run");
-assert.deepEqual(config.rewrites, [{ source: "/api/(.*)", destination: "/api/index.js" }], "only /api/* should rewrite to the serverless entrypoint");
+assert.deepEqual(config.rewrites, [
+  { source: "/login", destination: "/login.html" },
+  { source: "/signup", destination: "/signup.html" },
+  { source: "/api/(.*)", destination: "/api/index.js" },
+], "auth aliases serve static HTML and only /api/* rewrites to the serverless entrypoint");
 assert.equal(config.routes, undefined, "do not use broad routes that could capture static assets");
 assert.equal(config.builds, undefined, "do not use legacy builds that could promote root browser files to functions");
 

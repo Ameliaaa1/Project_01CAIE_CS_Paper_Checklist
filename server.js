@@ -4,6 +4,7 @@ const crypto = require("node:crypto");
 const path = require("node:path");
 const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
 const sharedData = require("./public/assets/9618").current(require("./public/assets/paperlens-data"));
+const database = require("./src/server/db");
 const userStore = require("./src/server/users");
 const sessionStore = require("./src/server/sessions");
 const purchaseStore = require("./src/server/purchases");
@@ -118,6 +119,14 @@ async function handleRequest(req, res) {
 
     if (url.pathname === "/api/health") {
       sendJson(res, { ok: true, app: "PaperLens", mode: "full-stack" });
+      return;
+    }
+
+    if (url.pathname === "/api/ready" && req.method === "GET") {
+      const checks = await readinessChecks();
+      const ok = Object.values(checks).every(status => status === "ok");
+      res.setHeader("Cache-Control", "no-store");
+      sendJson(res, { ok, checks }, ok ? 200 : 503);
       return;
     }
 
@@ -889,6 +898,28 @@ function questionById(id) {
   return questionSearchIndex().find(question => canonicalQuestionIdentifier(question.id) === canonical) || null;
 }
 
+async function readinessChecks() {
+  const index = await ragIndex().catch(() => null);
+  const checks = { ragIndex: index ? "ok" : "failed" };
+  // Serving can fall back to frozen content. Readiness must report a failed overlay.
+  let phaseB;
+  if (phaseBEnabled()) {
+    phaseB = index && await phaseBCandidate().catch(() => null);
+    checks.phaseB = !index ? "blocked" : phaseB ? "ok" : "failed";
+  }
+  if (process.env.PAPERLENS_SPECIAL_QUESTION_OVERLAY_SHA256) {
+    checks.special = !index || checks.phaseB === "failed" ? "blocked"
+      : await specialQuestionOverlay(phaseB) ? "ok" : "failed";
+  }
+  try {
+    const db = database.getPrisma();
+    checks.database = db && (await db.$queryRaw`SELECT 1`).length ? "ok" : "failed";
+  } catch {
+    checks.database = "failed";
+  }
+  return checks;
+}
+
 async function ragIndex() {
   if (!process.env.PAPERLENS_RAG_INDEX_DIR && !isProduction && !fs.existsSync(ragIndexDirectory)) return null;
   if (!ragIndexPromise) {
@@ -912,19 +943,21 @@ async function canonicalQuestion(id, required = false) {
   return match ?? null;
 }
 
-async function phaseBCandidate() {
+function phaseBEnabled() {
   const mode = process.env.PAPERLENS_PHASE_B_OVERLAY;
-  if (mode === "enabled") {
+  return mode === "enabled" || (mode === undefined && !isProduction && Boolean(process.env.PAPERLENS_UI_CANDIDATE_DIR));
+}
+
+async function phaseBCandidate() {
+  if (!phaseBEnabled()) return null;
+  if (process.env.PAPERLENS_PHASE_B_OVERLAY === "enabled") {
     bundledOverlayPromise ??= loadBundledPhaseBOverlay().catch(error => {
       bundledOverlayPromise = undefined;
       throw error;
     });
     return bundledOverlayPromise;
   }
-  if (mode !== undefined) return null;
-
   const directory = process.env.PAPERLENS_UI_CANDIDATE_DIR;
-  if (isProduction || !directory) return null;
   if (!localCandidatePromise) {
     localCandidatePromise = Promise.resolve().then(async () => loadPhaseBCandidate({
       directory, manifestSha256: process.env.PAPERLENS_UI_CANDIDATE_SHA256, index: await ragIndex(),
@@ -1641,6 +1674,7 @@ function publicStaticPath(requestPath) {
   }
 
   if (cleanPath.includes("\0")) return "";
+  if (cleanPath === "/login" || cleanPath === "/signup") cleanPath += ".html";
   const relativePath = path.posix.normalize(cleanPath === "/" ? "index.html" : cleanPath.replace(/^\/+/, ""));
   if (!relativePath || relativePath.startsWith("../") || relativePath === ".." || path.posix.isAbsolute(relativePath)) return "";
   if (publicStaticFiles.has(relativePath)) return relativePath;

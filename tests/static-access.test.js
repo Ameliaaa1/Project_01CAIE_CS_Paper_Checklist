@@ -36,6 +36,16 @@ server.listen(0, "127.0.0.1", async () => {
     const publicResponse = await fetch(`${baseUrl}/index.html`);
     assert.equal(publicResponse.status, 200, "index.html should remain publicly served");
 
+    for (const name of ["login", "signup"]) {
+      const html = await fetch(`${baseUrl}/${name}.html`);
+      const short = await fetch(`${baseUrl}/${name}?returnTo=%2F`, { redirect: "error" });
+      assert.equal(html.status, 200);
+      assert.equal(short.status, 200);
+      assert.equal(short.headers.get("content-type"), "text/html; charset=utf-8");
+      assert.equal(short.headers.get("content-type"), html.headers.get("content-type"));
+      assert.equal(await short.text(), await html.text());
+    }
+
     const dataResponse = await fetch(`${baseUrl}/assets/paperlens-data.js`);
     assert.equal(dataResponse.status, 200, "shared browser data should be publicly served");
     const notes = await fetch(`${baseUrl}/assets/phase-d-notes-v1.json`);

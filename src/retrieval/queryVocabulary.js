@@ -122,8 +122,8 @@ function createQueryVocabulary(df, documents, getTexts = document => [
 
   function attested(phrase) {
     if (!seenPhrases.has(phrase)) {
-      const termsExist = phrase.split(" ").every(term => df.has(term));
-      seenPhrases.set(phrase, termsExist && documents.some(document =>
+      if (!phrase.split(" ").every(term => df.has(term))) return false;
+      seenPhrases.set(phrase, documents.some(document =>
         texts(document).some(source => phrasePresent(source, phrase))));
     }
     return seenPhrases.get(phrase);
@@ -203,7 +203,7 @@ function createQueryVocabulary(df, documents, getTexts = document => [
       texts(document).some(source => phrasePresent(source, phrase))));
   }
 
-  return { resolve, matchesGroups };
+  return { resolve, matchesGroups, attested };
 }
 
 module.exports = { createQueryVocabulary, normalizeTopicText };

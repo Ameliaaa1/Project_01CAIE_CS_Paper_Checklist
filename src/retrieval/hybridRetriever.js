@@ -20,6 +20,19 @@ function tokenize(value) {
     .filter(term => !STOP.has(term));
 }
 
+// A phrase in the prompt is stronger evidence than isolated matches.
+// Use the closest occurrence, so repetition cannot multiply the bonus.
+function phraseBoost(text, pair, terms) {
+  const words = tokenize(text);
+  let boost = 1;
+  for (let i = 1; i < words.length; i++) {
+    if (words[i - 1] !== pair[0] || words[i] !== pair[1]) continue;
+    if (terms.some(term => !pair.includes(term) && (term === words[i - 2] || term === words[i + 1]))) return 2;
+    boost = 1.5;
+  }
+  return boost;
+}
+
 function frequencies(text) {
   const counts = new Map();
   for (const token of tokenize(text)) counts.set(token, (counts.get(token) || 0) + 1);
@@ -50,6 +63,9 @@ function topicWordBase(term, vocabulary) {
     ing: [stem, stem + "e"], ed: [stem, stem + "e"],
     es: [stem, stem + "e"], s: [stem],
   }[suffix];
+  // A corpus can contain both inflections without the infinitive. Use
+  // the same attested representative whichever form the learner typed.
+  if (suffix === "ing" || suffix === "ed") variants.push(stem + "ing", stem + "ed");
   return variants.find(variant => vocabulary.has(variant)) || term;
 }
 
@@ -115,16 +131,26 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
   let discoveryVocabulary;
 
   function distinctiveTopicTerm(terms) {
-    const evidence = terms.map(term => {
+    // In a longer instruction an isolated word may be rarer than the
+    // topic. Only use neighbours seen together in the corpus for ranking.
+    const adjacent = terms.length > 3 && terms.slice(1).map((word, i) =>
+      discoveryVocabulary.attested(terms[i] + " " + word));
+    const evidence = terms.map((term, index) => {
       const base = topicWordBase(term, df);
       const forms = topicWordForms.get(base) || [term];
       const frequency = Math.max(...forms.map(form => df.get(form) || 0));
-      return { term, forms, frequency };
-    }).sort((left, right) => left.frequency - right.frequency);
+      return { term, index, base, forms, frequency };
+    }).filter(({ index }) => !adjacent || adjacent[index - 1] || adjacent[index])
+      .sort((left, right) => left.frequency - right.frequency);
     const [candidate, next] = evidence;
     // Prioritize an attested term only if it occurs in no more than half
-    // as many records as either of the other terms.
-    return candidate.frequency > 0 && candidate.frequency * 2 <= next.frequency ? candidate : null;
+    // as many records as the next least frequent term.
+    if (!next || !candidate.frequency || candidate.frequency * 2 > next.frequency) return null;
+    if (Math.abs(candidate.index - next.index) === 1) {
+      const pair = candidate.index < next.index ? [candidate.base, next.base] : [next.base, candidate.base];
+      if (discoveryVocabulary.attested(pair.join(" "))) return { ...candidate, pair, partnerForms: next.forms };
+    }
+    return candidate;
   }
 
   function rank(query, { filters = {}, limit = 10, algorithm = "hybrid", excludeQuestionIds, matchPlural = false } = {}, discovery = false, { groups = [], corrections = [], concept } = {}) {
@@ -155,7 +181,8 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
         if (base !== term) topicAliases.set(term, [base]);
       }
     }
-    const distinctiveTerm = meaningfulTerms.length === 3 ? distinctiveTopicTerm(meaningfulTerms) : null;
+    const topic = meaningfulTerms.length >= 2 ? distinctiveTopicTerm(meaningfulTerms) : null;
+    const distinctiveTerm = meaningfulTerms.length === 3 ? topic : null;
     if (distinctiveTerm) {
       topicAliases.set(distinctiveTerm.term, distinctiveTerm.forms.filter(form => form !== distinctiveTerm.term));
     }
@@ -190,6 +217,7 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
     const termInDocument = (doc, term) => doc.terms.has(term) ? term
       : topicAliases.get(term)?.find(form => doc.terms.has(form));
     const distinctiveMatches = new Set();
+    let phraseCoverage = 0;
     const scored = [];
     for (const doc of documents) {
       if (excludeQuestionIds?.has(doc.questionId) || !matches(doc.record, filters, doc.record.studyPaperNumber)) continue;
@@ -212,9 +240,16 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
         if (!overlap || (compactTopic && overlap < 2) || cosine < MIN_DISCOVERY_COSINE ||
             (overlap < minimumOverlap && cosine < MIN_SINGLE_TERM_COSINE)) continue;
 
-        if (distinctiveTerm && termInDocument(doc, distinctiveTerm.term)) distinctiveMatches.add(doc.questionId);
+        if (topic && termInDocument(doc, topic.term)) {
+          if (distinctiveTerm) distinctiveMatches.add(doc.questionId);
+          if (topic.partnerForms) {
+            const paired = topic.partnerForms.some(form => termInDocument(doc, form));
+            phraseCoverage = Math.max(phraseCoverage, paired ? 2 : 1);
+          }
+        }
       }
-      scored.push({ questionId: doc.questionId, bm25, vector: cosine });
+      const boost = topic?.pair ? phraseBoost(doc.record.content.questionText, topic.pair, meaningfulTerms) : 1;
+      scored.push({ questionId: doc.questionId, bm25: bm25 * boost, vector: cosine * boost });
     }
 
     let results;
@@ -230,10 +265,13 @@ function buildHybridRetriever(records, { savedIndex } = {}) {
       results = scored.map(row => ({ questionId: row.questionId, score: row[algorithm] }));
     }
     const ordered = ranked(results);
-    // Put weaker overlap in suggestions when the selected scope contains
-    // options that also attest the more distinctive topic term.
-    const primary = distinctiveMatches.size ? ordered.filter(row => distinctiveMatches.has(row.questionId)) : ordered;
-    const related = distinctiveMatches.size ? ordered.filter(row => !distinctiveMatches.has(row.questionId)) : [];
+    // If the distinctive word only occurred without its partner, keep
+    // these partial matches in ranked suggestions.
+    const primary = [], related = [];
+    for (const row of ordered) {
+      const weak = phraseCoverage === 1 || (distinctiveMatches.size && !distinctiveMatches.has(row.questionId));
+      (weak ? related : primary).push(row);
+    }
     return {
       hits: primary.slice(0, limit).map((row, index) => ({ ...row, rank: index + 1 })),
       relatedHits: related.slice(0, Math.min(8, limit)),

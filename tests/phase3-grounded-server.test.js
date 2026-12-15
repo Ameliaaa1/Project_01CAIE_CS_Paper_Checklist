@@ -148,6 +148,8 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "paperlens-grounded-test-"));
   const originalFetch = global.fetch;
   const originalEnv = { ...process.env };
+  const overlayFlags = ["PAPERLENS_PHASE_B_OVERLAY", "PAPERLENS_UI_CANDIDATE_DIR", "PAPERLENS_SPECIAL_QUESTION_OVERLAY_SHA256"];
+  for (const key of overlayFlags) delete process.env[key];
   const calls = [];
   const providerReplies = [];
   const modelReply = answer => new Response(JSON.stringify({ output_text: JSON.stringify(answer) }));
@@ -168,7 +170,8 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
   const candidateLoader = require("../src/retrieval/phaseBCandidate");
   const realLoader = loader.loadProductionRagIndex;
   const realCandidate = candidateLoader.loadPhaseBCandidate;
-  loader.loadProductionRagIndex = async () => fakeIndex(() => { discoveryCalls++; });
+  const loadIndex = t.mock.fn(async () => fakeIndex(() => { discoveryCalls++; }));
+  loader.loadProductionRagIndex = loadIndex;
   candidateLoader.loadPhaseBCandidate = async options => options.directory === verifiedDirectory ?
     {
       sections: {
@@ -185,7 +188,7 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
   await new Promise((resolve, reject) => server.listen(0, "127.0.0.1", resolve).once("error", reject));
   t.after(async () => {
     global.fetch = originalFetch;
-    for (const key of ["DATA_DIR", "PAPERLENS_RAG_INDEX_DIR", "OPENAI_API_KEY", "SESSION_SECRET", "PUBLIC_BASE_URL", "DATABASE_URL", "PAPERLENS_PUBLIC_BETA_MODE", "PAPERLENS_FREE_AI_DAILY_LIMIT"]) {
+    for (const key of [...overlayFlags, "DATA_DIR", "PAPERLENS_RAG_INDEX_DIR", "OPENAI_API_KEY", "SESSION_SECRET", "PUBLIC_BASE_URL", "DATABASE_URL", "PAPERLENS_PUBLIC_BETA_MODE", "PAPERLENS_FREE_AI_DAILY_LIMIT"]) {
       if (originalEnv[key] === undefined) delete process.env[key];
       else process.env[key] = originalEnv[key];
     }
@@ -227,6 +230,35 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     const response = await originalFetch(base + "/api/question-finder/unlocked", { headers: { Cookie: cookie } });
     return { response, body: await response.json() };
   }
+  await t.test("readiness isolates failed dependencies and leaves liveness independent", async t => {
+    const query = t.mock.fn(async () => [{ value: 1 }]);
+    t.mock.method(require("../src/server/db"), "getPrisma", () => ({ $queryRaw: query }));
+    async function ready(status, checks) {
+      const response = await originalFetch(base + "/api/ready");
+      assert.equal(response.status, status);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+      assert.deepEqual(await response.json(), { ok: status === 200, checks });
+    }
+
+    assert.equal((await originalFetch(base + "/api/health")).status, 200);
+    assert.equal(loadIndex.mock.callCount() + query.mock.callCount(), 0);
+    loadIndex.mock.mockImplementationOnce(realLoader); // Empty temporary index directory.
+    await ready(503, { ragIndex: "failed", database: "ok" });
+    await ready(200, { ragIndex: "ok", database: "ok" });
+    query.mock.mockImplementationOnce(async () => { throw new Error("private connection details"); });
+    await ready(503, { ragIndex: "ok", database: "failed" });
+    process.env.PAPERLENS_UI_CANDIDATE_DIR = dataDir;
+    try {
+      await ready(503, { ragIndex: "ok", phaseB: "failed", database: "ok" });
+      delete process.env.PAPERLENS_UI_CANDIDATE_DIR;
+      process.env.PAPERLENS_SPECIAL_QUESTION_OVERLAY_SHA256 = "invalid";
+      await ready(503, { ragIndex: "ok", special: "failed", database: "ok" });
+    } finally {
+      for (const key of overlayFlags) delete process.env[key];
+    }
+    assert.deepEqual(query.mock.calls.map(call => call.arguments[0].join("")), Array(5).fill("SELECT 1"));
+  });
+
   await t.test("health, signup and access control", async () => {
     assert.equal((await originalFetch(`${base}/api/health`)).status, 200);
     const visitor = await post("auth/bootstrap", {}, { authenticated: false });

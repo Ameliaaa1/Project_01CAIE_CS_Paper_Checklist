@@ -22,7 +22,7 @@ R4 execution and human-review evidence are preserved. The approved Phase 1 basel
 ## Scope and guardrails
 
 1. Keep branch `codex/paperlens-phase1` (`532a6926` baseline) in **Human Gate #1 pending** state; do not start Phase 2 or alter protected production assets (`generated/production-question-index.json` or `public/assets/question-index.json`).
-2. Read the exact archived human review data in [human-gate1-r3-review-results.json-export](../data/human-gate1-r3-local-review.json) and [human-gate1-r3-review-results.md](../data/human-gate1-r3-review-results.md), plus all UI/table items logged in [human-gate1-r3-followup-backlog.md](../data/human-gate1-r3-followup-backlog.md).
+2. Read the [R3 human review results](../data/human-gate1-r3-review-results.md) and the [UI and table backlog](../data/human-gate1-r3-followup-backlog.md). The original export is archived locally as `data/human-gate1-r3-local-review.json`.
 3. Emit R4 outputs under a clean versioned directory `output/candidate-v2-r4/` (including `candidate-question-index.json`, `candidate-question-store.json`, `candidate-rendering-integrity.json`, `gate1-r4-review.html`) plus `data/phase1-gate1-r4-final.json`, `data/phase1-gate1-r4-human-anchor-check.json`, `data/gate1-r4-corpus-audit-after.json`, `data/human-gate1-r4-spotcheck-packet.md`, and `data/human-gate1-r4-checklist.md`.
 4. Preserve all 19 clean-passing R3 spot-check questions, all 10 `HR`/`HC` structural invariants, zero regression on R3 flowcharts/syntax-diagrams/pre-release materials, and resolve the residual `9618-S24-QP-21-Q5` page-10 note or keep documented fidelity checks explicit.
 

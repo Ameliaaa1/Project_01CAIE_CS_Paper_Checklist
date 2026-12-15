@@ -95,6 +95,23 @@ function localSearchDocument(summary, source) {
   } };
 }
 
+// Keep a phrase such as a compound identifier bound to the part that
+// actually names it. Repetitions count once. The excerpt stays verbatim.
+function scopeScore(terms, words, answer) {
+  const hits = new Set(words);
+  let phrase = 0;
+  for (let i = 1; i < terms.length; i++) {
+    const left = terms[i - 1], right = terms[i];
+    if (hits.has(left + right) || hits.has(left + "_" + right)) {
+      hits.add(left).add(right);
+      phrase = 1;
+    } else if (hits.has(left) && words.some((word, j) => word === left && words[j + 1] === right)) {
+      phrase = 1;
+    }
+  }
+  return terms.reduce((sum, term) => sum + (hits.has(term) ? 3 : answer?.has(term) ? 1 : 0), phrase);
+}
+
 function hitOrder(left, right) {
   return right.score - left.score || (left.questionId < right.questionId ? -1 : 1);
 }
@@ -295,8 +312,7 @@ async function loadProductionRagIndex({
       .filter(scope => scope.prompt && !scopes.get(scope.questionId)?.scope.withdrawn)
       .map(scope => {
         const prompt = normalizeRetrievalText(scope.prompt);
-        const tokens = new Set(tokenize(prompt));
-        const score = terms.filter(term => tokens.has(term)).length;
+        const score = scopeScore(terms, tokenize(prompt));
         return { scope, prompt, score, preferred: !!taskMatch?.(scope) };
       });
     const candidates = available.filter(item => item.score > 0 || item.preferred)
@@ -392,7 +408,7 @@ async function loadProductionRagIndex({
       }
       const prompt = normalizeRetrievalText(scope.prompt);
       const answer = normalizeRetrievalText((scope.markScheme?.entries || []).flatMap(entry => entry.answerText || []).join(" "));
-      question.scopes.push({ scope, prompt, answer, promptTerms: new Set(tokenize(prompt)), answerTerms: new Set(tokenize(answer)) });
+      question.scopes.push({ scope, prompt, answer, promptTerms: tokenize(prompt), answerTerms: new Set(tokenize(answer)) });
       questions.set(questionId, question);
     }
 
@@ -413,8 +429,7 @@ async function loadProductionRagIndex({
     let best;
     let bestScore = -1;
     for (const item of question.scopes) {
-      const score = terms.reduce((total, term) =>
-        total + (item.promptTerms.has(term) ? 3 : item.answerTerms.has(term) ? 1 : 0), 0);
+      const score = scopeScore(terms, item.promptTerms, item.answerTerms);
       if (score > bestScore) {
         best = item;
         bestScore = score;

@@ -40,11 +40,11 @@ pseudocode continuity, `RAGQ-016` underline/inline-code/natural wrapping, and
 `RAGQ-048` visual mark scheme policy) and received owner approval on
 `2026-12-03`, authorizing production RAG vector indexing (`productionVectorIndexAuthorized: true`)
 while leaving the legacy production indexes frozen until Phase 3.
-[Human Gate #2 R6 review](../output/phase2-v1-r6/human-gate2-review.md)
-· [R6 human review results](../data/human-gate2-r6-review-results.json)
+[R6 human review results](../data/human-gate2-r6-review-results.json)
 · [Frozen Phase 2 golden baseline](../data/phase2-v1-r6-golden-baseline.json)
-· [Historical R3 review](../output/phase2-v1-r3/human-gate2-review.md)
-· [Historical R2 review](../output/phase2-v1-r2/human-gate2-review.md)
+
+The R2, R3 and R6 review packets are local build outputs named
+`human-gate2-review.md` in their respective `output/phase2-v1-r*/` directories.
 
 ## Mark Scheme reconciliation
 
