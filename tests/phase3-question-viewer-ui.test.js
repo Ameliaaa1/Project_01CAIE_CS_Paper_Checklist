@@ -1732,6 +1732,50 @@ test("an unavailable instant check shows its dedicated message and preserves the
   assert.equal(browser.getElementById("practiceSubmitButton").disabled, false);
 });
 
+test("a part report previews the exact fields, keeps the draft private and ignores a late receipt", async () => {
+  const question = gradedQuestion();
+  const part = question.assessmentScopes[1];
+  const source = { course: "9618", questionId: question.id, scopeId: part.questionId,
+    questionPages: [4], markSchemePages: [5], contentVersion: "0123456789abcdef" };
+  part.reportSource = source;
+  let confirm;
+  const browser = bootBrowser(url => url === "/api/question-issues" ? new Promise(resolve => { confirm = resolve; }) : {});
+  const el = browser.getElementById;
+  await browser.run("practiceAccountReady");
+  browser.context.question = question;
+  browser.run('acceptAccount({id:"student", betaMode:true}); openPracticeModal(question)');
+  el("issueForm").reset = () => {};
+  el("issueCategory").selectedOptions = [{ textContent: "Marking or feedback" }];
+  el("practiceAnswer").value = "My private answer";
+  const open = 'openIssue(activePracticePart().reportSource, {dataset: {reportIssue: "grading"}})';
+  browser.run(open);
+  assert.equal(el("issueScope").textContent, part.questionId);
+  assert.equal(el("issueCategory").value, "grading");
+  const send = () => el("issueForm").submit({ preventDefault() {} });
+  const reports = () => browser.requests.filter(row => row.url === "/api/question-issues");
+  el("issueDescription").value = "   ";
+  await send();
+  assert.ok(el("issuePreview").hidden);
+  el("issueDescription").value = "Check <em>this</em>";
+  await send();
+  assert.equal(el("issuePreviewText").textContent, "Check <em>this</em>");
+  el("issueEdit").click();
+  el("issueDescription").value = "  Check the wording.  ";
+  await send();
+  assert.equal(reports().length, 0);
+  const pending = send();
+  await send();
+  assert.deepEqual(reports().map(row => row.body), [{ source, category: "grading", description: "Check the wording." }]);
+  browser.run('handleModalKeys({key:"Escape", preventDefault(){}})');
+  assert.equal(el("practiceModal").hidden, false);
+  browser.run(open);
+  confirm({ reference: "old-receipt" });
+  await pending;
+  assert.equal(el("issueForm").hidden, false);
+  assert.equal(el("issueStatus").textContent, "");
+  assert.equal(el("practiceAnswer").value, "My private answer");
+});
+
 test("AI Coach displays diagnostic sections, updates quota and focuses the original draft for revision", async () => {
   const question = gradedQuestion();
   const part = question.assessmentScopes[1];

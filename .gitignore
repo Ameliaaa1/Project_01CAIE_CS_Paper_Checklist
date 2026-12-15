@@ -8,6 +8,7 @@ npm-debug.log*
 .vercel/
 .tmp_papers/
 data/*.json
+data/support-requests.jsonl
 !data/*.example.json
 !data/phase2-retrieval-benchmark.json
 !data/phase2-official-ms-typo-exceptions.json

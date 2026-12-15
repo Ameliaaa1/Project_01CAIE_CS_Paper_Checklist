@@ -243,6 +243,9 @@ $("practiceAuthGate")?.addEventListener("click", event => {
 });
 $("practiceWorkArea")?.addEventListener("submit", submitPracticeAnswer);
 $("practiceWorkArea")?.addEventListener("click", handlePracticeWorkspaceClick);
+$("issueForm")?.addEventListener("submit", submitIssue);
+$("issueEdit")?.addEventListener("click", () => setIssuePreview(false));
+$("issueClose")?.addEventListener("click", closeIssue);
 $("practiceWorkArea")?.addEventListener("focusin", highlightPracticeScope);
 $("practicePreviewButton")?.addEventListener("click", openActivePracticePreview);
 $("practicePartList")?.addEventListener("click", handlePracticePartClick);
@@ -579,6 +582,7 @@ function openAccessPlans(trigger) {
 function closeAccessPlans() {
   if (!hideModalLayer("accessPlansModal", "access-plans-open")) return;
   $("accessRedeemCode").value = "";
+  $("accessHelp").open = false;
 }
 
 async function redeemAccessCode(event) {
@@ -606,7 +610,7 @@ async function redeemAccessCode(event) {
     if (state.auth.user?.id !== accountId) return;
     status.textContent = error.status === 429 ? "Too many attempts. Try again later."
       : error.status && error.status < 500 ? error.message
-        : "Could not verify the code. Try again or contact the PaperLens author.";
+        : "Could not verify the code. Try again or request support below.";
     status.classList.add("is-error");
   } finally {
     button.disabled = false;
@@ -4909,8 +4913,9 @@ function closePracticeModal() {
 }
 
 function resetPracticeAccountView() {
+  if (modalLayers.at(-1)?.id === "accessPlansModal") closeAccessPlans();
   if (modalLayers.some(layer => layer.id === "practiceModal")) {
-    if (modalLayers.at(-1).id === "accessPlansModal") closeAccessPlans();
+    if (modalLayers.at(-1).id === "issueModal") closeIssue();
     if (modalLayers.at(-1).id === "questionImageModal") closeQuestionImageModal();
     if (modalLayers.at(-1).id === "paperModal") closePaperModal();
     closePracticeModal();
@@ -4935,6 +4940,7 @@ function practicePartsForQuestion(question) {
   const leaves = scopes.filter(scope => scope.kind === "LEAF");
   return (leaves.length ? leaves : scopes).map(scope => ({
     scopeId: scope.questionId,
+    reportSource: scope.reportSource,
     label: scope.printedReference || scope.questionId,
     prompt: scope.prompt || "",
     marks: scope.marks,
@@ -5077,6 +5083,7 @@ function handlePracticeWorkspaceClick(event) {
   highlightPracticeScope(event);
   const view = practiceScopeViews.get(control?.closest("[data-practice-scope]")?.dataset.practiceScope);
   if (!view) return;
+  if (control.dataset.reportIssue) return openIssue(view.part.reportSource, control);
   if (control.dataset.kmapJump === "loop" && view.kmap) {
     showSharedPracticeKmap(view.kmap, "loop");
     return;
@@ -5145,6 +5152,78 @@ function practicePolicyMarkup(status) {
     ? "<strong>Withdrawn · not assessed</strong><p>Select Show answer to read the official withdrawal notice.</p>" : "";
 }
 
+let currentIssue;
+
+function openIssue(source, trigger) {
+  currentIssue = { source };
+  $("issueForm").hidden = false;
+  $("issueForm").reset();
+  $("issueCategory").value = trigger.dataset.reportIssue;
+  $("issueCourse").textContent = source.course;
+  $("issueQuestion").textContent = source.questionId;
+  $("issueScope").textContent = source.scopeId;
+  $("issuePages").textContent = source.questionPages.join(", ") || "Unavailable";
+  $("issueSchemePages").textContent = source.markSchemePages.join(", ") || "Unavailable";
+  $("issueVersion").textContent = source.contentVersion;
+  setIssuePreview(false);
+  showModalLayer("issueModal", "issue-open", $("issueTitle"), trigger);
+}
+
+function closeIssue() {
+  if (!hideModalLayer("issueModal", "issue-open")) return;
+  currentIssue = null;
+  $("issueForm").reset();
+  $("issuePreviewText").textContent = "";
+  $("issueStatus").textContent = "";
+}
+
+function setIssuePreview(review) {
+  $("issueFields").hidden = review;
+  $("issuePreview").hidden = $("issueEdit").hidden = !review;
+  $("issueEdit").disabled = $("issueSubmit").disabled = false;
+  $("issueSubmit").textContent = review ? "Send report" : "Review report";
+  $("issueTitle").textContent = review ? "Review your report" : "Report an issue";
+  $("issueStatus").textContent = "";
+  if (!$("issueModal").hidden) (review ? $("issueTitle") : $("issueDescription")).focus();
+}
+
+async function submitIssue(event) {
+  event.preventDefault();
+  const issue = currentIssue;
+  if (!issue || $("issueSubmit").disabled) return;
+  if ($("issuePreview").hidden) {
+    const select = $("issueCategory");
+    issue.category = select.value;
+    issue.description = $("issueDescription").value.trim();
+    if (!issue.description) {
+      $("issueStatus").textContent = "Describe the problem before continuing.";
+      $("issueDescription").focus();
+      return;
+    }
+    $("issuePreviewCategory").textContent = select.selectedOptions[0].textContent;
+    $("issuePreviewText").textContent = issue.description;
+    setIssuePreview(true);
+    return;
+  }
+  $("issueEdit").disabled = $("issueSubmit").disabled = true;
+  $("issueStatus").textContent = "Sending report…";
+  try {
+    const { reference } = await questionApi("/api/question-issues", issue);
+    if (issue !== currentIssue) return;
+    if (!reference) throw new Error("Missing report reference.");
+    $("issueForm").hidden = true;
+    $("issueTitle").textContent = "Report received";
+    $("issueStatus").textContent = "Saved for manual review. Keep your reference number " + reference;
+    $("issueStatus").focus();
+  } catch (error) {
+    if (issue !== currentIssue) return;
+    $("issueEdit").disabled = $("issueSubmit").disabled = false;
+    $("issueStatus").textContent = error.status === 409 ? "The source changed. Reopen the question before reporting."
+      : error.status === 429 ? "Too many reports. Try again in a minute."
+      : "Couldn’t confirm your report. Your description is still here.";
+  }
+}
+
 function practiceControlsMarkup(view) {
   const id = name => escapeHtml(practiceControlId(view, name));
   const scope = escapeHtml(view.part.scopeId);
@@ -5164,6 +5243,7 @@ function practiceControlsMarkup(view) {
       <button class="practice-submit" id="${id("practiceSubmitButton")}" type="submit" data-practice-check${grade ? "" : " hidden disabled"}>${instantPracticeCheck(view) ? "Instant check (Free)" : "AI Coach Review"}</button>
       <button class="practice-preview-link" id="${id("practiceHintButton")}" type="button" data-practice-hint aria-controls="${id("practiceHintPanel")}" aria-expanded="false"${grade ? "" : " hidden disabled"}>Need a hint?</button>
       <button class="practice-preview-link" id="${id("practiceShowAnswerButton")}" type="button" data-practice-show-answer aria-controls="${id("practiceOfficialScheme")}" aria-expanded="false" hidden>Show answer</button>
+      ${view.part.reportSource ? '<button type="button" class="issue-link" data-report-issue="layout">Report an issue</button>' : ""}
     </div>
     <div class="practice-coach-limit" id="${id("practiceCoachLimit")}" hidden>
       <p>Today's AI Coach allowance is used. You can still practise, check supported objective questions and view official answers.</p>
@@ -5339,6 +5419,7 @@ function handleModalKeys(event) {
     if (layer.id === "paperModal") closePaperModal();
     else if (layer.id === "questionImageModal") closeQuestionImageModal();
     else if (layer.id === "accessPlansModal") closeAccessPlans();
+    else if (layer.id === "issueModal") closeIssue();
     else closePracticeModal();
     return;
   }
@@ -5666,6 +5747,7 @@ function renderPracticeFeedback(view, grading, citations, gradingMode) {
     ${grading.improvedAnswer ? `<div class="practice-feedback-note practice-coach-upgrade"><strong>Upgraded answer</strong><p>${escapeHtml(grading.improvedAnswer)}</p></div>` : ""}
     <button class="practice-preview-link practice-revise" type="button" data-practice-revise>Revise &amp; Re-check</button>
     ${practiceCitationsMarkup(citations)}
+    ${view.part.reportSource ? '<button type="button" class="issue-link" data-report-issue="grading">Report an issue</button>' : ""}
   `;
 }
 

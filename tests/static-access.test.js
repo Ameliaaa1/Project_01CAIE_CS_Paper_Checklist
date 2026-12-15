@@ -4,6 +4,7 @@ const handleRequest = require("../server");
 
 const privatePaths = [
   "/data/users.json",
+  "/data/support-requests.jsonl",
   "/data/checkout-sessions.json",
   "/generated/question-index.json",
   "/.env",
@@ -35,6 +36,9 @@ server.listen(0, "127.0.0.1", async () => {
 
     const publicResponse = await fetch(`${baseUrl}/index.html`);
     assert.equal(publicResponse.status, 200, "index.html should remain publicly served");
+    for (const asset of ["support.js", "support.css"]) {
+      assert.equal((await fetch(`${baseUrl}/${asset}`)).status, 200);
+    }
 
     for (const name of ["login", "signup"]) {
       const html = await fetch(`${baseUrl}/${name}.html`);

@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sign up - PaperLens</title>
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="stylesheet" href="/auth.css?v=exam-route-1" />
+    <link rel="stylesheet" href="/auth.css?v=account-help-1" />
+    <link rel="stylesheet" href="/support.css?v=1" />
   </head>
   <body>
     <header class="auth-header">
@@ -67,10 +68,15 @@
         </form>
 
         <p class="auth-message" id="authMessage" role="status"></p>
+        <details class="account-help" data-support="signup">
+          <summary>Need help signing up?</summary>
+          <p>Check the address you entered. If you already registered, choose account recovery instead of creating a second account. We’ll verify ownership before changing access.</p>
+        </details>
         <p class="auth-switch">Already have an account? <a href="/login.html">Log in</a></p>
       </div>
     </main>
 
     <script src="/auth.js?v=exam-route-2"></script>
+    <script src="/support.js?v=1"></script>
   </body>
 </html>

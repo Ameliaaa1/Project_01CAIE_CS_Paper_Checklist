@@ -221,26 +221,6 @@ input {
   border-color: var(--auth-input-line);
 }
 
-.auth-help {
-  color: var(--auth-muted);
-  font-size: 0.875rem;
-}
-
-.auth-help summary {
-  inline-size: fit-content;
-  min-block-size: 44px;
-  padding-block: 11px;
-  color: var(--auth-ink);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.auth-help p {
-  margin: 0 0 4px;
-}
-
 .name-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

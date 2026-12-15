@@ -10,6 +10,7 @@
     />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="stylesheet" href="/styles.css?v=revision-1" />
+    <link rel="stylesheet" href="/support.css?v=1" />
   </head>
   <body>
     <header class="topbar">
@@ -476,6 +477,49 @@
       </div>
     </div>
 
+    <div class="access-plans-modal" id="issueModal" hidden>
+      <section class="access-plans-dialog issue-dialog" role="dialog" aria-modal="true" aria-labelledby="issueTitle">
+        <header class="access-plans-header">
+          <h2 id="issueTitle" tabindex="-1">Report an issue</h2>
+          <button class="practice-close" id="issueClose" type="button" aria-label="Close issue report">×</button>
+        </header>
+        <form id="issueForm" class="support-form" method="post">
+          <dl class="issue-source">
+            <dt>Course</dt><dd id="issueCourse"></dd>
+            <dt>Question</dt><dd id="issueQuestion"></dd>
+            <dt>Part</dt><dd id="issueScope"></dd>
+            <dt>Paper pages</dt><dd id="issuePages"></dd>
+            <dt>Mark scheme</dt><dd id="issueSchemePages"></dd>
+            <dt>Version</dt><dd id="issueVersion"></dd>
+          </dl>
+          <div id="issueFields">
+            <label>Category
+              <select id="issueCategory">
+                <option value="layout">Question text or layout</option>
+                <option value="interaction">Answer controls</option>
+                <option value="grading">Marking or feedback</option>
+                <option value="section">Search or section placement</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label>What went wrong?
+              <textarea id="issueDescription" rows="3" maxlength="500" required aria-describedby="issuePrivacy" placeholder="Describe the problem in up to 500 characters."></textarea>
+            </label>
+          </div>
+          <div id="issuePreview" hidden>
+            <strong id="issuePreviewCategory"></strong>
+            <p id="issuePreviewText"></p>
+          </div>
+          <p id="issuePrivacy">Only the source details, category and description go to review. Your answer and search history stay out. Never include credentials or access codes.</p>
+          <div class="practice-actions">
+            <button type="button" id="issueEdit" class="practice-preview-link" hidden>Edit</button>
+            <button type="submit" id="issueSubmit" class="practice-submit">Review report</button>
+          </div>
+        </form>
+        <p role="status" tabindex="-1" id="issueStatus"></p>
+      </section>
+    </div>
+
     <div class="access-plans-modal" id="accessPlansModal" hidden>
       <section class="access-plans-dialog" role="dialog" aria-modal="true" aria-labelledby="accessPlansTitle">
         <header class="access-plans-header">
@@ -502,7 +546,7 @@
             </ul>
           </section>
         </div>
-        <p class="access-contact">Contact the PaperLens author to request an activation code.</p>
+        <p class="access-contact">Log in to the account you want to upgrade, then redeem your code here.</p>
         <div class="access-guest-links" id="accessGuestLinks" hidden>
           <a class="practice-submit" href="/signup.html">Sign up free</a>
           <a class="practice-preview-link" href="/login.html">Log in</a>
@@ -515,12 +559,17 @@
           </div>
         </form>
         <p class="access-redeem-status" id="accessRedeemStatus" role="status" aria-live="polite"></p>
+        <details class="account-help" id="accessHelp" data-support="access_code">
+          <summary>Need an access code or help redeeming one?</summary>
+          <p>Check that you’re using the right account. Request help here if you need a code or access is still missing. Choose account recovery if you can’t log in.</p>
+        </details>
       </section>
     </div>
 
     <script src="/assets/paperlens-data.js?v=grounded-viewer-1"></script>
     <script src="/assets/9618.js?v=syllabus-2026-1"></script>
     <script src="/revision.js?v=syllabus-2026-1"></script>
-    <script src="/app.js?v=syllabus-2026-1"></script>
+    <script src="/support.js?v=1"></script>
+    <script src="/app.js?v=account-help-1"></script>
   </body>
 </html>

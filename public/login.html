@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Log in - PaperLens</title>
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="stylesheet" href="/auth.css?v=exam-route-1" />
+    <link rel="stylesheet" href="/auth.css?v=account-help-1" />
+    <link rel="stylesheet" href="/support.css?v=1" />
   </head>
   <body>
     <header class="auth-header">
@@ -38,10 +39,6 @@
               <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
               <button type="button" id="passwordVisibility" aria-controls="loginPassword" aria-label="Show password">Show</button>
             </div>
-            <details class="auth-help">
-              <summary>Forgot your password?</summary>
-              <p>Password reset emails are currently unavailable. Check for a saved password in your browser or password manager.</p>
-            </details>
           </fieldset>
           <div class="auth-actions">
             <button class="auth-button secondary" type="button" id="authBack" hidden>Back</button>
@@ -50,10 +47,15 @@
         </form>
 
         <p class="auth-message" id="authMessage" role="status"></p>
+        <details class="account-help" data-support="recovery">
+          <summary>Forgot your password?</summary>
+          <p>Check your email spelling and saved passwords first. If you still can’t log in, request an account review. We’ll need to verify ownership before changing access.</p>
+        </details>
         <p class="auth-switch">New to PaperLens? <a href="/signup.html">Sign up</a></p>
       </div>
     </main>
 
     <script src="/auth.js?v=exam-route-2"></script>
+    <script src="/support.js?v=1"></script>
   </body>
 </html>

@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const http = require("node:http");
 const crypto = require("node:crypto");
 const path = require("node:path");
+const { isDeepStrictEqual } = require("node:util");
 const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
 const sharedData = require("./public/assets/9618").current(require("./public/assets/paperlens-data"));
 const database = require("./src/server/db");
@@ -13,7 +14,7 @@ const { loadProductionRagIndex, loadEmbeddingProvider } = require("./src/retriev
 const { createQueryVocabulary, normalizeTopicText } = require("./src/retrieval/queryVocabulary");
 const { SECTION_SEARCH_ALIASES } = require("./src/retrieval/questionSectionIndex");
 const { searchStudyFinder } = require("./src/retrieval/studyFinder");
-const { loadPhaseBCandidate, loadPhaseBRelease } = require("./src/retrieval/phaseBCandidate");
+const { jsonDigest, loadPhaseBCandidate, loadPhaseBRelease } = require("./src/retrieval/phaseBCandidate");
 const { loadSpecialQuestionOverlay, SPECIAL_OVERLAY_DIRECTORY } = require("./src/retrieval/specialQuestionOverlay");
 const { resolveEvidence, reviewQuestion, VISUAL_REQUIRED } = require("./src/retrieval/groundedQuestionReview");
 const { requestGroundedOpenAI } = require("./src/server/groundedQuestionProvider");
@@ -100,6 +101,8 @@ const publicStaticFiles = new Set([
   "auth.js",
   "styles.css",
   "auth.css",
+  "support.js",
+  "support.css",
   "assets/study-workspace.png",
   "assets/pdfjs-5.4.296/pdf.min.js",
   "assets/pdfjs-5.4.296/pdf.worker.min.js",
@@ -210,6 +213,18 @@ async function handleRequest(req, res) {
       assertTrustedOrigin(req);
       const body = await readJsonBody(req);
       sendJson(res, { question: await viewCanonicalQuestion(String(body.questionId || ""), user) });
+      return;
+    }
+
+    if (req.method === "POST" && ["/api/support-requests", "/api/question-issues"].includes(url.pathname)) {
+      markAccountResponse(res);
+      const issue = url.pathname === "/api/question-issues";
+      const user = issue ? await requireAuthenticatedUser(req) : null;
+      assertTrustedOrigin(req);
+      const body = await readJsonBody(req).catch(() => throwHttpError("Invalid request.", 400));
+      const request = issue ? await questionIssue(body, user) : accountSupportRequest(body);
+      const reference = await saveSupportRequest(request);
+      sendJson(res, { reference }, 201);
       return;
     }
 
@@ -1173,7 +1188,7 @@ async function viewCanonicalQuestion(questionId, user) {
   const structures = sourceStructures.map(node => node.visualAsset && node.assetSha256
     ? { ...node, visualAssetUrl: figureURL(question.id, node.nodeId) }
     : node);
-  return {
+  const view = {
     ...question,
     selectedScopeId: scopeId,
     selectedSourceReferences: scopedSourceReferences(record, scopeId),
@@ -1196,6 +1211,57 @@ async function viewCanonicalQuestion(questionId, user) {
       };
     })
   };
+  // Fingerprint the displayed content, independent of which part opened the viewer.
+  const contentVersion = jsonDigest([question, view.renderingContract, view.assessmentScopes]).slice(0, 16);
+  for (const scope of view.assessmentScopes) {
+    const refs = scopedSourceReferences(record, scope.questionId);
+    scope.reportSource = {
+      course: question.syllabus, questionId: question.id, scopeId: scope.questionId,
+      questionPages: refs.questionPaper?.pages || [], markSchemePages: refs.markScheme?.pages || [],
+      contentVersion
+    };
+  }
+  return view;
+}
+
+function accountSupportRequest(body) {
+  const contactEmail = typeof body?.contactEmail === "string" && normaliseEmail(body.contactEmail);
+  if (!contactEmail || contactEmail.length > 254 || !isValidEmail(contactEmail) ||
+      !["recovery", "signup", "access_code"].includes(body.category) || Object.keys(body).length !== 2) {
+    throwHttpError("Choose a support category and enter a valid contact email.", 400);
+  }
+  return { category: body.category, contactEmail };
+}
+
+async function questionIssue(body, user) {
+  const { category, description, source } = body || {};
+  if (!["layout", "interaction", "grading", "section", "other"].includes(category) ||
+      typeof description !== "string" || !description.trim() || description.length > 500 ||
+      typeof source?.questionId !== "string" || !questionFinderIdPattern.test(source.questionId) ||
+      typeof source.scopeId !== "string" || Object.keys(body).length !== 3) {
+    throwHttpError("Check the category, question and description.", 400);
+  }
+  // Reuse the viewer's access and source checks. Never store client-supplied provenance.
+  const question = await viewCanonicalQuestion(source.questionId, user);
+  const scope = question.assessmentScopes.find(item => item.questionId === source.scopeId);
+  if (!scope || !isDeepStrictEqual(source, scope.reportSource)) {
+    throwHttpError("Reopen the question to check the current source before reporting.", 409);
+  }
+  return { category, description: description.trim(), source: scope.reportSource };
+}
+
+async function saveSupportRequest(data) {
+  if (runtimeEnvironment !== "local-development" || database.isDatabaseConfigured()) {
+    const db = database.getPrisma();
+    if (!db) throwHttpError("Support is temporarily unavailable.", 503);
+    const request = await db.supportRequest.create({ data, select: { id: true } });
+    return request.id;
+  }
+  const id = crypto.randomUUID();
+  await fs.promises.mkdir(dataDir, { recursive: true });
+  await fs.promises.appendFile(path.join(dataDir, "support-requests.jsonl"),
+    JSON.stringify({ id, ...data, createdAt: new Date() }) + "\n", { mode: 0o600 });
+  return id;
 }
 
 async function sendQuestionFigure(res, parameters, user) {
@@ -1822,6 +1888,8 @@ async function enforceRemoteRateLimit(req, config) {
 }
 
 function rateLimitConfig(pathname) {
+  if (pathname === "/api/support-requests") return { name: "support", limit: 3, windowMs: 60_000 };
+  if (pathname === "/api/question-issues") return { name: "question-issues", limit: 6, windowMs: 60_000 };
   if (pathname.startsWith("/api/auth/")) return { name: "auth", limit: 30, windowMs: 60_000 };
   if (pathname === "/api/access/redeem") return { name: "access-redeem", limit: 8, windowMs: 60_000 };
   if (pathname.startsWith("/api/billing/")) return { name: "billing", limit: 60, windowMs: 60_000 };

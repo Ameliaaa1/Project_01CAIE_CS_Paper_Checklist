@@ -259,6 +259,48 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     assert.deepEqual(query.mock.calls.map(call => call.arguments[0].join("")), Array(5).fill("SELECT 1"));
   });
 
+  const requestLog = path.join(dataDir, "support-requests.jsonl");
+  const savedRequests = () => fs.readFileSync(requestLog, "utf8").trim().split("\n").map(line => JSON.parse(line));
+  await t.test("manual support accepts guest contact and category only, with origin and rate checks", async () => {
+    const send = (data, options) => post("support-requests", data, options);
+    const data = { category: "recovery", contactEmail: "Contact@Example.test" };
+    assert.equal((await send(data, { origin: "https://other.example" })).response.status, 403);
+    assert.equal((await send({ ...data, password: "not allowed" })).response.status, 400);
+    assert.equal((await send({ ...data, contactEmail: "invalid" })).response.status, 400);
+    const limited = await send(data);
+    assert.equal(limited.response.status, 429);
+    assert.ok(limited.response.headers.get("retry-after"));
+    assert.equal(fs.existsSync(requestLog), false);
+    clientAddress = "192.0.2.40";
+    for (const category of ["recovery", "signup", "access_code"]) {
+      const { response, body } = await send({ ...data, category });
+      assert.equal(response.status, 201);
+      assert.equal(response.headers.get("cache-control"), "private, no-store");
+      assert.deepEqual(Object.keys(body), ["reference"]);
+      const { id, createdAt, ...fields } = savedRequests().at(-1);
+      assert.ok(id && createdAt);
+      assert.equal(id, body.reference);
+      assert.deepEqual(fields, { category, contactEmail: "contact@example.test" });
+    }
+    clientAddress = undefined;
+  });
+  await t.test("configured support storage acknowledges a real insert and never falls back on failure", async t => {
+    const db = require("../src/server/db");
+    t.mock.method(db, "isDatabaseConfigured", () => true);
+    const create = t.mock.fn(async () => ({ id: "receipt" }));
+    t.mock.method(db, "getPrisma", () => ({ supportRequest: { create } }));
+    const data = { category: "access_code", contactEmail: "reply@example.test" };
+    clientAddress = "192.0.2.41";
+    assert.deepEqual((await post("support-requests", data)).body, { reference: "receipt" });
+    assert.deepEqual(create.mock.calls[0].arguments, [{ data, select: { id: true } }]);
+    create.mock.mockImplementationOnce(async () => { throw new Error("private storage failure"); });
+    const failed = await post("support-requests", data);
+    assert.equal(failed.response.status, 500);
+    assert.deepEqual(failed.body, { error: "Server error" });
+    assert.equal(savedRequests().length, 3);
+    clientAddress = undefined;
+  });
+
   await t.test("health, signup and access control", async () => {
     assert.equal((await originalFetch(`${base}/api/health`)).status, 200);
     const visitor = await post("auth/bootstrap", {}, { authenticated: false });
@@ -311,6 +353,38 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     assert.equal(exact.body.trialConsumed, false);
     const similar = await post("similar-questions", { questionId: NORMAL });
     assert(!similar.body.matches.some(hit => [NORMAL, WITHDRAWN.questionId].includes(hit.id)));
+  });
+  await t.test("issue reports require the authorised leaf, current version and exact original pages", async () => {
+    const viewer = await post("question-viewer", { questionId: NORMAL + "-A" });
+    const { reportSource: source } = viewer.body.question.assessmentScopes[0];
+    assert.match(source.contentVersion, /^[a-f0-9]{16}$/);
+    assert.deepEqual(source, { course: "9618", questionId: NORMAL, scopeId: NORMAL + "-A",
+      questionPages: [3], markSchemePages: [8], contentVersion: source.contentVersion });
+    const report = { category: "grading", description: "Check the mark allocation.", source };
+    const send = (changes, options) => post("question-issues", { ...report, ...changes }, options);
+    assert.equal((await send({}, { authenticated: false })).response.status, 401);
+    assert.equal((await send({}, { origin: "https://other.example" })).response.status, 403);
+    assert.equal((await send({ source: { ...source, questionId: LOCKED } })).response.status, 403);
+    for (const changes of [{ description: " " }, { description: "x".repeat(501) }, { category: "recovery" }]) {
+      assert.equal((await send(changes)).response.status, 400);
+    }
+    assert.equal((await send()).response.status, 429);
+    clientAddress = "192.0.2.42";
+    assert.equal((await send({ userAnswer: "not allowed" })).response.status, 400);
+    for (const change of [{ scopeId: OTHER + "-A" }, { contentVersion: "old" }, { questionPages: [2] },
+      { markSchemePages: [7] }, { query: "private" }]) {
+      assert.equal((await send({ source: { ...source, ...change } })).response.status, 409);
+    }
+    clientAddress = "192.0.2.43";
+    const accepted = await send();
+    assert.equal(accepted.response.status, 201);
+    const { id, createdAt, ...fields } = savedRequests().at(-1);
+    assert.equal(savedRequests().length, 4);
+    assert.deepEqual(accepted.body, { reference: id });
+    assert.ok(id && createdAt);
+    assert.deepEqual(fields, report);
+    assert.equal(calls.length, 0);
+    clientAddress = undefined;
   });
   await t.test("official source, structure, score and citations come from the server", async () => {
     const viewer = await post("question-viewer", { questionId: NORMAL });

@@ -158,3 +158,12 @@ model AiCoachDailyUsage {
   used   Int      @default(0)
   user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
+
+model SupportRequest {
+  id           String   @id @default(uuid())
+  category     String
+  contactEmail String?  @db.VarChar(254)
+  source       Json?
+  description  String?  @db.VarChar(500)
+  createdAt    DateTime @default(now())
+}
