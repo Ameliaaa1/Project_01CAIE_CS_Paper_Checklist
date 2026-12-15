@@ -60,6 +60,8 @@
     "test:paper-corpus": "node --test tests/paper-corpus-validation.test.js tests/pdf-native-evidence.test.js tests/pdf-embedded-font-weight.test.js tests/source-layout-regions.test.js",
     "test:source-layout": "node tests/source-layout-semantic-linearization.test.js",
     "build:production-rag-index": "node scripts/build-production-rag-index.js",
+    "assets:pack": "python3 scripts/controlled-assets.py pack",
+    "assets:restore": "python3 scripts/controlled-assets.py restore",
     "verify:deploy-bundle": "node scripts/verify-production-deployment-bundle.js",
     "verify:live-openai": "node scripts/verify-live-openai-grounding.js",
     "audit:study-sections": "node scripts/audit-study-sections.js",

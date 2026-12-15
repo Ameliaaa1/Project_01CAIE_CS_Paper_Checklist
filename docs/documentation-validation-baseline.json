@@ -5,7 +5,6 @@
     "baseCommit": "6ef539e6d3ebe80289810bd32116140ed4b6385f"
   },
   "entries": [
-    {"path":"README.md","classification":"LEGACY_BASELINED","rules":["DOC-META-001","DOC-META-002","DOC-META-003","DOC-META-004","DOC-META-005"],"reason":"Existing ecosystem-standard root entry predates PR-04 metadata requirements.","sourceFinding":"PR04-STATUS-001"},
     {"path":"docs/ARCHIVE_INDEX.md","classification":"LEGACY_BASELINED","rules":["DOC-META-002","DOC-META-003","DOC-META-004","DOC-META-005","DOC-LIFECYCLE-001"],"reason":"Existing navigation index retains its pre-PR-04 role-like status and metadata shape.","sourceFinding":"PR04-STATUS-002"},
     {"path":"docs/PR_HISTORY_INDEX.md","classification":"LEGACY_BASELINED","rules":["DOC-META-002","DOC-META-003","DOC-META-004","DOC-META-005","DOC-LIFECYCLE-001"],"reason":"Existing navigation index retains its pre-PR-04 role-like status and metadata shape.","sourceFinding":"PR04-STATUS-002"},
     {"path":"docs/archive/prs/PR-009/PR-009-Frontend-Migration-to-Question-Rendering-Contract-Solution.md","classification":"ARCHIVED","rules":["DOC-META-001"],"reason":"Archived historical document preserved by PR-04 policy.","sourceFinding":"PR04-ARCHIVE-001","sizeBytes":8095,"sha256":"a3ffd31e0f6d11d51727cf584680e4be1382f185d9b6d7a3b4b5f2eafe88e86f"},

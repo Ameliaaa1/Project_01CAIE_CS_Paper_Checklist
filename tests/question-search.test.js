@@ -3,6 +3,7 @@ const os = require("node:os");
 const path = require("node:path");
 const http = require("node:http");
 const assert = require("node:assert/strict");
+const { test } = require("node:test");
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "paperlens-question-search-"));
 process.env.SESSION_SECRET = "test-session-secret";
@@ -37,7 +38,7 @@ function sessionCookie(response) {
 
 const server = http.createServer(handleRequest);
 
-(async () => {
+test("Question Finder access, filters, exact IDs and syllabus search", async t => {
   const port = await listen(server);
   const baseUrl = `http://127.0.0.1:${port}`;
 
@@ -111,14 +112,21 @@ const server = http.createServer(handleRequest);
     assert.deepEqual(await syllabusSearch(""), []);
     assert.deepEqual(await syllabusSearch("zz-no-such-study-topic-418"), []);
 
-    for (const query of [...aliases, "flipflop", "truthtable", "pseudo-code", "twos complement"]) {
-      const preview = await postJson(baseUrl, "/api/question-search", {
-        query, syllabusIds: ["caie-igcse-0478", "caie-as-a-level-9618"]
-      });
-      assert.equal(preview.response.status, 200, query);
-      assert(preview.data.matches.length > 0 && preview.data.matches.length <= 10, query);
-      assert.equal(preview.data.trialConsumed, false);
-    }
+    // Only the Git-only fallback lacks RAG aliases. A broken or configured index must fail.
+    const gitOnly = !process.env.PAPERLENS_RAG_INDEX_DIR &&
+      !fs.existsSync(path.resolve(__dirname, "../generated/production-rag-index"));
+    await t.test("guest aliases against the RAG index", {
+      skip: gitOnly && "Git-only checkout: restore the controlled index to test RAG aliases"
+    }, async () => {
+      for (const query of [...aliases, "flipflop", "truthtable", "pseudo-code", "twos complement"]) {
+        const preview = await postJson(baseUrl, "/api/question-search", {
+          query, syllabusIds: ["caie-igcse-0478", "caie-as-a-level-9618"]
+        });
+        assert.equal(preview.response.status, 200, query);
+        assert(preview.data.matches.length > 0 && preview.data.matches.length <= 10, query);
+        assert.equal(preview.data.trialConsumed, false);
+      }
+    });
 
     const unsupportedSyllabus = await postJson(baseUrl, "/api/question-search", {
       query: "coefficient expansion",
@@ -133,9 +141,4 @@ const server = http.createServer(handleRequest);
     server.close();
     fs.rmSync(process.env.DATA_DIR, { recursive: true, force: true });
   }
-})().catch((error) => {
-  server.close();
-  fs.rmSync(process.env.DATA_DIR, { recursive: true, force: true });
-  console.error(error);
-  process.exitCode = 1;
 });
