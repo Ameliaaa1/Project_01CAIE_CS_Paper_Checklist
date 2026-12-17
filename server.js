@@ -19,7 +19,7 @@ const { loadSpecialQuestionOverlay, SPECIAL_OVERLAY_DIRECTORY } = require("./src
 const { resolveEvidence, reviewQuestion, VISUAL_REQUIRED } = require("./src/retrieval/groundedQuestionReview");
 const { requestGroundedOpenAI } = require("./src/server/groundedQuestionProvider");
 const { getAiCoachQuota, reserveAiCoachCall, settleAiCoachCall } = require("./src/server/aiCoachQuota");
-const { objectivePolicy, gradeObjectiveAnswer } = require("./src/retrieval/objectiveAnswerGrader");
+const { objectivePolicy, gradeObjectiveAnswer, workedExample } = require("./src/retrieval/objectiveAnswerGrader");
 const { removalNotice, removedQuestionIds } = require("./src/retrieval/scopeEvidence");
 const withdrawnIds = new Set([require("./data/human-gate2-withdrawal-review.json").questionId, ...removedQuestionIds]);
 const {
@@ -1201,12 +1201,16 @@ async function viewCanonicalQuestion(questionId, user) {
     },
     assessmentScopes: (leaves.length ? leaves : [root]).map(({ semanticNodes, renderedFlow, ...scope }) => {
       const evidence = resolveEvidence(record, scope.questionId, "grade");
-      const objectiveCheck = evidence.status === "BOUND" && Boolean(objectivePolicy(record, displayedFlow, evidence, sourceStructures));
+      const policy = objectivePolicy(record, displayedFlow, evidence, sourceStructures);
       return {
         ...scope,
         ...presentationCandidate?.studyScopeFor?.(scope.questionId),
         gradingStatus: evidence.status,
-        ...(objectiveCheck && { objectiveCheck, gradingMode: "local_objective" }),
+        ...(policy && { objectiveCheck: true, gradingMode: "local_objective" }),
+        ...(policy?.hint && { freeHint: true }),
+        ...(policy?.kind === "conversionSum" && {
+          additionWorksheet: { first: policy.operands[0], denary: policy.denary }
+        }),
         ...(evidence.status === VISUAL_REQUIRED && { visualEvidence: evidence.visualEvidence })
       };
     })
@@ -1324,12 +1328,14 @@ async function reviewCanonicalQuestion(body, user, task) {
   if (task === "grade" && (typeof answer !== "string" || !answer.trim() || answer.length > 5000)) {
     return { ok: false, status: "INVALID_ANSWER", ...scope };
   }
-  if (task === "grade") {
-    const candidate = await phaseBCandidate();
-    const presentation = (await specialQuestionOverlay(candidate))?.presentationFor(question.id);
-    const displayedFlow = presentation?.renderedFlow || candidate?.renderedFlowFor(record) || root.renderedFlow;
-    const policy = objectivePolicy(record, displayedFlow, evidence, presentation?.structures || root.semanticNodes);
-    const local = policy && gradeObjectiveAnswer(policy, answer, evidence);
+  const steps = task === "explain" && body.mode === "steps";
+  const candidate = await phaseBCandidate();
+  const presentation = (await specialQuestionOverlay(candidate))?.presentationFor(question.id);
+  const displayedFlow = presentation?.renderedFlow || candidate?.renderedFlowFor(record) || root.renderedFlow;
+  const policy = objectivePolicy(record, displayedFlow, evidence, presentation?.structures || root.semanticNodes);
+  if (!steps) {
+    const local = task === "grade" ? gradeObjectiveAnswer(policy, answer, evidence)
+      : policy?.hint && { text: policy.hint, quotaConsumed: false, citations: [{ id: policy.citation.id, quote: policy.quote }] };
     if (local) {
       const verified = await reviewQuestion(record, { task, leafId, answer }, () => local);
       if (verified.status === "VERIFIED_SOURCE_REFERENCES") return {
@@ -1337,8 +1343,8 @@ async function reviewCanonicalQuestion(body, user, task) {
         aiCoachQuota: await getAiCoachQuota(user.id),
       };
     }
-    if (body.localOnly === true) return { ok: false, status: "INSTANT_CHECK_UNAVAILABLE", ...scope };
   }
+  if (body.localOnly === true) return { ok: false, status: "INSTANT_CHECK_UNAVAILABLE", ...scope };
 
   if (!openaiApiKey) throwHttpError("Grounded AI is not configured on the server.", 503);
   let reservation;
@@ -1348,6 +1354,8 @@ async function reviewCanonicalQuestion(body, user, task) {
     const result = await reviewQuestion(record, { task, leafId, answer }, async bound => {
       providerResult = await requestGroundedOpenAI({
         record, evidence: bound, apiKey: openaiApiKey, model: openaiGradingModel,
+        mode: steps ? "steps" : undefined,
+        example: steps && workedExample(policy),
         beforeRequest: async () => { reservation = await reserveAiCoachCall(user.id); },
       });
       return providerResult;
@@ -1365,6 +1373,7 @@ async function reviewCanonicalQuestion(body, user, task) {
 function verifiedCoachFeedback(question, result, providerResult) {
   return {
     ok: true, questionId: question.id, source: question.source, ...result,
+    ...(result.task === "explain" && providerResult.steps && { steps: providerResult.steps }),
     ...(result.task === "grade" && {
       gradingMode: "ai_coach",
       grading: {
@@ -1372,12 +1381,7 @@ function verifiedCoachFeedback(question, result, providerResult) {
         maxScore: result.maxScore,
         awardedPoints: normaliseStringList(providerResult.awardedPoints),
         missedPoints: normaliseStringList(providerResult.missedPoints),
-        issues: Array.isArray(providerResult.issues)
-          ? providerResult.issues.filter(issue => typeof issue?.type === "string" && typeof issue.comment === "string")
-          : [],
-        feedback: result.text,
-        improvedAnswer: typeof providerResult.improvedAnswer === "string" ? providerResult.improvedAnswer.trim() : "",
-        nextTimeTip: typeof providerResult.nextTimeTip === "string" ? providerResult.nextTimeTip.trim() : ""
+        ...(providerResult.finalAnswerCorrect === true && { finalAnswerCorrect: true })
       }
     })
   };
@@ -1385,7 +1389,7 @@ function verifiedCoachFeedback(question, result, providerResult) {
 
 function normaliseStringList(value) {
   return Array.isArray(value)
-    ? value.map((item) => String(item || "").trim()).filter(Boolean).slice(0, 8)
+    ? value.map(item => String(item || "").trim()).filter(Boolean)
     : [];
 }
 

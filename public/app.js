@@ -2889,6 +2889,7 @@ function syncPracticeDraftInputs(view = activePracticeView()) {
 
 function archivePracticeFeedback(view) {
   if (!view.checked) return;
+  if (view.stepsPending) setPracticeStatus("", false, view);
   const feedback = practiceControl(view, "practiceFeedback");
   feedback.innerHTML = `<div class="practice-previous-review">
     <p>Answer changed · Re-check to grade the current answer.</p>
@@ -2901,6 +2902,9 @@ function archivePracticeFeedback(view) {
 function practiceAnswerChanged(view) {
   if (!view?.editable || practiceScopeViews.get(view.part.scopeId) !== view) return;
   archivePracticeFeedback(view);
+  const retry = practiceControl(view, "practiceCoachRetry");
+  if (retry) retry.hidden = true;
+  if (view.part.additionWorksheet) updatePracticeCoachActions(view);
   if (revision) {
     const draft = loadPracticeDraft(practiceDraftKey(view.part.scopeId));
     const hasInput = draft.answer.trim() || Object.values(draft.fields).some(value => value?.trim?.()) ||
@@ -4245,6 +4249,33 @@ function canonicalQuestionMarkup(question, { scope = null } = {}) {
     const owner = directOwner(item, nodes.get(item.nodeId));
     return owner && item.areaId?.startsWith(`${owner}::`) ? owner : null;
   };
+  const binaryDigits = (view, areaId, row, label, length, editable) => {
+    const owner = view.part.scopeId;
+    const cells = Array.from({ length }, (_, index) => {
+      const column = length - index;
+      const caption = `${label}, column ${column} from the right`;
+      const field = editable && registerField(view, "binary", [areaId, row, column], caption, { binaryDigit: row });
+      if (!field) return '<span class="practice-binary-empty"></span>';
+      return `<input type="text" maxlength="1" inputmode="numeric" pattern="[01]" autocomplete="off"
+        aria-label="${escapeHtml(caption)}" data-binary-row="${row}" data-practice-field="${escapeHtml(field.key)}"${scopeAttribute(owner)}>`;
+    });
+    return `<span class="practice-binary-label">${escapeHtml(label)}</span>${row === "addend" ? '<span aria-hidden="true">+</span>' : ""}${cells.join("")}`;
+  };
+  const workingGrid = (view, areaId) => {
+    const addition = view.part.additionWorksheet;
+    if (!addition) return "";
+    const saved = loadPracticeDraft(practiceDraftKey(view.part.scopeId)).fields;
+    const rows = binaryDigits(view, areaId, "carry", "Carry", 9, true) +
+      '<span aria-hidden="true"></span><span aria-hidden="true"></span>' +
+      [...addition.first].map(digit => `<span data-binary-operand="0">${escapeHtml(digit)}</span>`).join("") +
+      binaryDigits(view, areaId, "addend", "Addend", 8, true);
+    const filled = [...view.fields.values()].some(field => field.binaryDigit && saved[field.key]);
+    return `<details class="practice-working-grid"${filled ? " open" : ""}>
+      <summary>Use carry boxes</summary>
+      <p>Enter ${escapeHtml(addition.denary)} in binary on the last row. Place each carry above the column that receives it.</p>
+      <div class="practice-binary-grid" role="group" aria-label="Binary addition working" data-binary-worksheet>${rows}</div>
+    </details>`;
+  };
   const renderAnswerLines = (line, owner, continuations, prefix = null) => {
     const printed = String(line.label ?? "").trim();
     const sourceLabel = prefix?.map(item => item.text).join(" ").trim();
@@ -4257,10 +4288,12 @@ function canonicalQuestionMarkup(question, { scope = null } = {}) {
     const view = practiceScopeViews.get(owner);
     const field = view?.editable ? registerField(view, "line", line.areaId, label, { continuations, inlinePrefix: Boolean(prefix) }) : null;
     if (field) {
+      const working = /^Working(?: space)?$/i.test(printed);
       const mono = prefix?.some(item => item.runs?.some(run => run.code));
       return `<label class="${blockClass}"${anchor}>${caption}
         <textarea rows="1" class="practice-answer-textarea${mono ? " practice-code-answer" : ""}" aria-label="${escapeHtml(field.label)}"
-          data-practice-field="${escapeHtml(field.key)}"${scopeAttribute(owner)}></textarea></label>`;
+          ${working ? 'placeholder="One line is fine. No need to align columns."' : ""}
+          data-practice-field="${escapeHtml(field.key)}"${scopeAttribute(owner)}></textarea></label>${working ? workingGrid(view, line.areaId) : ""}`;
     }
     return `<div class="${blockClass}"${anchor}>${caption}<span class="practice-answer-placeholder" aria-label="Printed answer space"></span></div>`;
   };
@@ -4487,18 +4520,7 @@ function canonicalQuestionMarkup(question, { scope = null } = {}) {
             view.binaryWorksheet = true;
             view.retainedTextAreaId = worksheet.legacyResponseAreaId;
           }
-          const digits = (row, label, length) => {
-            const cells = Array.from({ length }, (_, index) => {
-              const column = length - index;
-              const caption = `${label}, column ${column} from the right`;
-              const field = editable && registerField(view, "binary", [worksheet.responseAreaId, row, column], caption,
-                { binaryDigit: row });
-              if (!field) return '<span class="practice-binary-empty"></span>';
-              return `<input type="text" maxlength="1" inputmode="numeric" pattern="[01]" autocomplete="off"
-                aria-label="${escapeHtml(caption)}" data-binary-row="${row}" data-practice-field="${escapeHtml(field.key)}"${scopeAttribute(responseOwner)}>`;
-            });
-            return `<span class="practice-binary-label">${label}</span>${cells.join("")}`;
-          };
+          const digits = (row, label, length) => binaryDigits(view, worksheet.responseAreaId, row, label, length, editable);
           const operands = worksheet.operands.map((value, index) =>
             '<span aria-hidden="true"></span>' +
             `<span class="practice-binary-operator">${index ? escapeHtml(worksheet.operator) : ""}</span>` +
@@ -4894,15 +4916,25 @@ async function loadPracticeSchemeFigures(scheme) {
   }
 }
 
-function practiceCitationsMarkup(citations) {
-  if (!Array.isArray(citations) || !citations.length) return "";
-  return `<section class="practice-official-citations"><h3>Official sources</h3><ul>${citations.map(item => {
-    const isMs = String(item.id || item.paperId).startsWith("MS:") || String(item.paperId).endsWith("-MS");
-    const prefix = isMs ? "Mark scheme" : "Question paper";
-    const pages = item.pages || (item.page ? [item.page] : []);
-    const details = [item.scopeId, item.entryId || (isMs ? item.id : "")].filter(Boolean).map(escapeHtml).join(" · ");
-    return `<li>${officialPageLinks(item, pages, prefix)}${details ? `<small>${details}</small>` : ""}${item.quote ? `<blockquote>${escapeHtml(item.quote)}</blockquote>` : ""}</li>`;
-  }).join("")}</ul></section>`;
+function practiceSources(view, citations = []) {
+  const question = state.activePracticeQuestion;
+  const { part } = view;
+  const link = (label, reference, pages = []) => {
+    const numbers = [...new Set(pages.filter(p => Number.isInteger(p) && p > 0))].sort((a, b) => a - b);
+    if (!numbers.length) return "";
+    const url = safeOfficialPdfUrl(reference, numbers[0]);
+    if (!url) return "";
+    const page = numbers.length > 1 ? "pp. " + numbers.join(", ") : "p. " + numbers[0];
+    return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${label} ${page}</a>`;
+  };
+  const refs = question?.sourceReferences;
+  const ms = citations.filter(item => String(item?.id).startsWith("MS:"));
+  const pages = ms.flatMap(item => item.pages || []);
+  const links = [
+    link("Question paper", refs?.questionPaper, part.reportSource?.questionPages || part.pages),
+    link("Mark scheme", refs?.markScheme || ms[0], pages.length ? pages : part.reportSource?.markSchemePages)
+  ].filter(Boolean);
+  return links.length ? `<div class="practice-source-line">Source: ${links.join(" · ")}</div>` : "";
 }
 
 function questionResultSections(sectionKeys) {
@@ -5104,6 +5136,8 @@ function practicePartsForQuestion(question) {
     gradingStatus: scope.gradingStatus,
     gradingMode: scope.gradingMode,
     objectiveCheck: scope.objectiveCheck === true,
+    freeHint: scope.freeHint === true,
+    additionWorksheet: scope.additionWorksheet,
     visualEvidence: scope.visualEvidence || [],
     assessmentStatus: scope.markScheme?.assessmentStatus,
     markSchemeEntries: scope.markScheme?.entries || [],
@@ -5251,6 +5285,8 @@ function handlePracticeWorkspaceClick(event) {
   if (control.hasAttribute("data-drawing-import")) importPracticeDrawingLabels(view);
   if (control.hasAttribute("data-practice-revise")) focusPracticeRevision(view);
   if (control.hasAttribute("data-practice-hint")) requestPracticeHint(view);
+  if (control.hasAttribute("data-practice-steps")) requestPracticeHint(view, true);
+  if (control.hasAttribute("data-practice-coach-retry")) requestPracticeReview(view.part.scopeId, true);
 }
 
 function renderPracticeQuestionContent() {
@@ -5406,6 +5442,7 @@ function practiceControlsMarkup(view) {
       ${accessPlansButton("Plans & Access")}
     </div>
     <p class="practice-status" id="${id("practiceStatus")}" aria-live="polite"></p>
+    <button class="practice-preview-link practice-coach-retry" type="button" id="${id("practiceCoachRetry")}" data-practice-coach-retry hidden>Ask AI Coach to review</button>
     <section class="practice-feedback-note practice-hint-panel" id="${id("practiceHintPanel")}" data-practice-hint-panel aria-label="Hint" hidden></section>
     <div class="practice-feedback" id="${id("practiceFeedback")}" data-practice-feedback role="status" aria-live="polite" hidden></div>
     ${view.editable ? revision?.previous(view.part.scopeId) || "" : ""}
@@ -5616,6 +5653,10 @@ async function submitPracticeAnswer(event) {
 }
 
 function instantPracticeCheck(view) {
+  if (view.part.additionWorksheet) {
+    const working = [...view.fields.values()].find(field => field.type === "line" && /^Working$/i.test(field.label));
+    if (working && practiceStoredField(working, loadPracticeDraft(practiceDraftKey(view.part.scopeId))).trim()) return false;
+  }
   return view.part.gradingMode === "local_objective" || view.part.objectiveCheck;
 }
 
@@ -5638,7 +5679,18 @@ function updatePracticeCoachActions(view) {
   hint.hidden = !bound;
   const savedHint = !practiceControl(view, "practiceHintPanel").hidden ||
     Boolean(practiceControl(view, "practiceHintPanel").innerHTML);
-  hint.disabled = !bound || (exhausted && !savedHint) || Boolean(view.hintPending);
+  hint.disabled = !bound || (exhausted && !savedHint && !view.part.freeHint) || Boolean(view.hintPending);
+  const retry = practiceControl(view, "practiceCoachRetry");
+  if (retry) {
+    retry.disabled = !bound || exhausted || Boolean(view.pending);
+    retry.textContent = quota?.unlimited ? "Ask AI Coach to review" : "Ask AI Coach to review · 1 credit";
+  }
+  const steps = practiceControl(view, "practiceStepsButton");
+  if (steps) {
+    steps.disabled = !bound || Boolean(view.pending || view.stepsPending) || (exhausted && !view.stepsMarkup);
+    const cost = steps.querySelector("small");
+    if (cost) cost.hidden = Boolean(view.stepsMarkup || quota?.unlimited);
+  }
   practiceControl(view, "practiceCoachLimit").hidden = !bound || !exhausted;
 }
 
@@ -5717,53 +5769,85 @@ function focusPracticeRevision(view) {
   field.scrollIntoView({ block: "nearest" });
 }
 
-async function requestPracticeHint(view = activePracticeView()) {
+function practiceStepsMarkup(steps) {
+  if (!Array.isArray(steps) || !steps.length) return "";
+  const content = steps.map(({ kind, text }) => {
+    const safe = escapeHtml(text);
+    return kind === "code" || text.includes("\n") ? `<pre><code>${safe}</code></pre>` : `<p>${safe}</p>`;
+  });
+  return `<ol>${content.map(item => `<li>${item}</li>`).join("")}</ol>`;
+}
+
+async function requestPracticeHint(view = activePracticeView(), steps = false) {
   const question = state.activePracticeQuestion;
   const scopeId = view?.part.scopeId;
-  if (!question || !view || view.hintPending || view.status !== "BOUND") return;
-  const hint = practiceControl(view, "practiceHintButton");
-  const panel = practiceControl(view, "practiceHintPanel");
+  const attempt = view?.checked;
+  const pending = steps ? "stepsPending" : "hintPending";
+  if (!question || !view || view[pending] || view.status !== "BOUND" || (steps && !attempt)) return;
+  const hint = practiceControl(view, steps ? "practiceStepsButton" : "practiceHintButton");
+  const panel = practiceControl(view, steps ? "practiceStepsPanel" : "practiceHintPanel");
+  const show = visible => {
+    panel.hidden = !visible;
+    hint.setAttribute("aria-expanded", String(visible));
+    if (steps) {
+      if (visible) revision?.help(scopeId, "seen");
+      hint.textContent = visible ? "Hide steps" : "Explain step by step";
+      if (visible && activePracticeView() === view) panel.scrollIntoView?.({ block: "nearest" });
+    }
+  };
+  if (steps && view.stepsMarkup) panel.innerHTML = view.stepsMarkup;
   if (panel.innerHTML) {
-    panel.hidden = !panel.hidden;
-    hint.setAttribute("aria-expanded", String(!panel.hidden));
+    show(panel.hidden);
     return;
   }
   await practiceAccountReady;
-  if (state.activePracticeQuestion !== question || practiceScopeViews.get(scopeId) !== view || view.hintPending || hint.disabled) return;
+  const attached = () => state.activePracticeQuestion === question && practiceScopeViews.get(scopeId) === view;
+  const current = () => attached() && (!steps || view.checked === attempt);
+  if (!current() || view[pending] || hint.disabled) return;
   const accountId = state.auth.user?.id;
-  const current = () => state.activePracticeQuestion === question && practiceScopeViews.get(scopeId) === view;
-  const batch = beginCoachCall(accountId);
-  view.hintPending = true;
+  const batch = steps || !view.part.freeHint ? beginCoachCall(accountId) : null;
+  view[pending] = true;
   updatePracticeCoachActions(view);
-  setPracticeStatus("Preparing a hint…", false, view);
+  setPracticeStatus(steps ? "Preparing the steps…" : "Preparing a hint…", false, view);
   try {
-    const payload = await questionApi("/api/explain-question", { questionId: question.id, scopeId });
+    const payload = await questionApi("/api/explain-question", {
+      questionId: question.id, scopeId, ...(steps ? { mode: "steps" } : view.part.freeHint && { localOnly: true })
+    });
     acceptCoachQuota(payload, accountId);
-    if (!current() || updateReviewPolicy(view, question, payload)) return;
+    if (!attached() || updateReviewPolicy(view, question, payload)) return;
     if (payload.status !== "VERIFIED_SOURCE_REFERENCES" || (payload.scopeId && payload.scopeId !== scopeId) ||
-        typeof payload.text !== "string" || !payload.text.trim()) throw new Error("No verified hint.");
-    revision?.help(scopeId, "hint");
-    panel.innerHTML = `<strong>Hint</strong><p>${escapeHtml(payload.text)}</p>${practiceCitationsMarkup(payload.citations)}`;
-    panel.hidden = false;
-    hint.setAttribute("aria-expanded", "true");
-    setPracticeStatus("Your hint is ready.", false, view);
+        typeof payload.text !== "string" || !payload.text.trim()) throw Object.assign(new Error("Unverified help."), { payload });
+    if (steps) {
+      view.stepsMarkup = practiceStepsMarkup(payload.steps);
+      if (!view.stepsMarkup) throw new Error("No worked steps.");
+      // Explanations are scoped to the official question, never to the submitted answer.
+      // Keep the paid result for the next check but do not reopen an edited attempt.
+      if (!current()) return;
+      panel.innerHTML = view.stepsMarkup;
+    } else {
+      panel.innerHTML = `<strong>Hint</strong><p>${escapeHtml(payload.text)}</p>`;
+    }
+    if (!steps) revision?.help(scopeId, "hint");
+    show(true);
+    setPracticeStatus("", false, view);
   } catch (error) {
     acceptCoachQuota(error.payload, accountId);
+    const message = steps ? "Couldn't load the steps. Your score is saved." : "Couldn't load a hint. You can still view the official answer.";
     if (current() && !updateReviewPolicy(view, question, error.payload)) {
       setPracticeStatus(error.payload?.code === "AI_COACH_QUOTA_EXHAUSTED"
         ? "Today's AI Coach allowance is used."
-        : coachFailureMessage(error.payload, "Couldn't load a hint. You can still view the official answer."), true, view);
+        : coachFailureMessage(error.payload, message), true, view);
     }
   } finally {
-    if (current()) {
-      view.hintPending = false;
+    if (attached()) {
+      view[pending] = false;
       updatePracticeCoachActions(view);
     }
     await finishCoachCall(batch);
   }
 }
 
-async function requestPracticeReview(scopeId = activePracticePart()?.scopeId) {
+async function requestPracticeReview(scopeId = activePracticePart()?.scopeId, coachRetry = false) {
   const view = practiceScopeViews.get(scopeId);
   const question = state.activePracticeQuestion;
   if (!question || !view || view.pending || view.status !== "BOUND") return;
@@ -5773,6 +5857,8 @@ async function requestPracticeReview(scopeId = activePracticePart()?.scopeId) {
   const button = practiceControl(view, "practiceSubmitButton");
   if (button?.disabled || practicePolicyStatus(question, part) !== "BOUND") return;
 
+  const retry = practiceControl(view, "practiceCoachRetry");
+  if (coachRetry && (!retry || retry.hidden || retry.disabled)) return;
   const userAnswer = practiceAnswerValue(view);
   if (!userAnswer) {
     setPracticeStatus("Write an answer first.", true, view);
@@ -5791,12 +5877,13 @@ async function requestPracticeReview(scopeId = activePracticePart()?.scopeId) {
   const applyPolicy = payload => latest() && updateReviewPolicy(view, question, payload);
   view.edited = false;
   writePracticeProgress(attemptKey, attempt);
-  const localOnly = instantPracticeCheck(view);
+  const localOnly = instantPracticeCheck(view) && !coachRetry;
   const accountId = state.auth.user?.id;
   const batch = localOnly ? null : beginCoachCall(accountId);
   view.pending = true;
+  if (retry) retry.hidden = true;
   updatePracticeCoachActions(view);
-  setPracticeStatus(localOnly ? "Checking your selections…" : "Reviewing against the official mark scheme…", false, view);
+  setPracticeStatus(localOnly ? "Checking your answer…" : "Reviewing against the official mark scheme…", false, view);
   const request = practiceRequest;
   const current = () => request === practiceRequest && practiceScopeViews.get(scopeId) === view;
 
@@ -5812,13 +5899,14 @@ async function requestPracticeReview(scopeId = activePracticePart()?.scopeId) {
       throw error;
     }
     const grading = payload.grading || payload;
-    renderPracticeFeedback(view, grading, payload.citations, payload.gradingMode);
-    view.checked = { answer: userAnswer, markup: practiceControl(view, "practiceFeedback").innerHTML };
+    const markup = renderPracticeFeedback(view, grading, payload.citations, payload.gradingMode);
+    view.checked = { answer: userAnswer, markup };
     if (view.edited || userAnswer !== practiceAnswerValue(view) || !latest()) {
       archivePracticeFeedback(view);
     } else {
       recordPracticeOutcome(view, { score: grading.score, maxScore: grading.maxScore },
         { grading, citations: payload.citations, answer: userAnswer, mode: payload.gradingMode, support });
+      if (activePracticeView() === view) practiceControl(view, "practiceFeedback").scrollIntoView?.({ block: "nearest" });
     }
     setPracticeStatus("", false, view);
   } catch (error) {
@@ -5830,6 +5918,7 @@ async function requestPracticeReview(scopeId = activePracticePart()?.scopeId) {
         message = "Today's AI Coach allowance is used. Your draft is still here.";
       } else if (code === "INSTANT_CHECK_UNAVAILABLE") {
         message = "An instant check couldn't verify this response. Review your entries or view the official answer.";
+        if (retry && !view.edited && !coachQuotaExhausted()) retry.hidden = false;
       }
       setPracticeStatus(coachFailureMessage(error.payload, message), true, view);
     }
@@ -5862,11 +5951,12 @@ function practiceAnswerValue(view = activePracticeView()) {
     }).join("\n");
   }).filter(Boolean).join("\n\n");
   const reference = view.completeProgram && manual && structured ? "Reference pseudocode blanks\n" + structured : structured;
-  const binary = ["carry", "result"].map(row => {
+  const binary = ["addend", "carry", "result"].map(row => {
     const values = fields.filter(field => field.binaryDigit === row).map(field => field.value);
     const first = values.findIndex(Boolean);
     if (first < 0) return "";
-    return `${row === "carry" ? "Carry bits" : "Binary result"}: ${values.slice(first).map(value => value || "_").join("")}`;
+    const label = { addend: "Binary addend", carry: "Carry bits", result: "Binary result" }[row];
+    return `${label}: ${values.slice(first).map(value => value || "_").join("")}`;
   }).filter(Boolean).join("\n");
   return [reference, binary, practiceVisualAnswerText(view, draft), manual].filter(Boolean).join("\n\n");
 }
@@ -5878,59 +5968,64 @@ function setPracticeStatus(message, isError = false, view = null) {
   status.classList.toggle("is-error", isError);
 }
 
+function practiceMarkPoints(points, earned) {
+  if (!points?.length) return "";
+  const label = earned ? "Mark earned" : "Mark to add";
+  const path = earned ? "M3 8.5 6.5 12 13 4" : "M4 4 12 12 M12 4 4 12";
+  const icon = `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="${path}"/></svg>`;
+  return `<ul aria-label="${label}" class="practice-points ${earned ? "earned" : "missed"}">${
+    points.map(point => `<li>${icon}<span>${escapeHtml(point)}</span></li>`).join("")
+  }</ul>`;
+}
+
+function practiceKeyMarkup(answer) {
+  const label = "Official mark scheme answer";
+  const text = escapeHtml(answer);
+  if (answer.length <= 150 && answer.split("\n").length <= 3) {
+    return `<div class="practice-short-key">${label} <strong>${text}</strong></div>`;
+  }
+  // Even a single mark can include a whole example program or many alternatives.
+  const preview = answer.replace(/\s+/g, " ").trim();
+  const excerpt = preview.length > 120 ? preview.slice(0, 120).replace(/\s+\S*$/, "") + "…" : preview;
+  return `<details class="practice-long-key">
+    <summary>${label}<span>${escapeHtml(excerpt)}</span></summary>
+    <pre><code>${text}</code></pre>
+  </details>`;
+}
+
 function renderPracticeFeedback(view, grading, citations, gradingMode) {
   const feedback = practiceControl(view, "practiceFeedback");
+  const { score, maxScore, awardedPoints, missedPoints } = grading;
+  const full = score === maxScore;
+  const finalOnly = grading.finalAnswerCorrect && !full;
+  const marks = `${escapeHtml(formatScore(score))} / ${escapeHtml(formatScore(maxScore))}`;
+  const status = finalOnly ? `Final answer correct · ${marks} shown`
+    : `${marks} · ${full ? "Correct" : score ? "Partly correct" : "Not quite"}`;
+  const answer = grading.officialAnswer || (maxScore === 1 && view.part.markScheme);
+  const body = answer
+    ? practiceKeyMarkup(answer)
+    : practiceMarkPoints(awardedPoints, true) +
+      (finalOnly && missedPoints?.length ? "<p>On paper, show these steps for the remaining marks.</p>" : "") +
+      practiceMarkPoints(missedPoints, false);
+  const summary = `<strong class="practice-score">${status}</strong>${body}`;
+  const source = practiceSources(view, citations);
+  const id = name => escapeHtml(practiceControlId(view, name));
   const instant = gradingMode === "local_objective";
+  practiceControl(view, "practiceHintPanel").hidden = true;
+  practiceControl(view, "practiceHintButton").setAttribute("aria-expanded", "false");
   feedback.hidden = false;
-  feedback.innerHTML = `
-    <div class="practice-score">
-      <div>
-        <span>Score</span>
-        <p class="practice-review-mode">${instant ? "Instant objective check · 0 AI quota used" : "AI Coach Review"}</p>
-      </div>
-      <strong>${escapeHtml(formatScore(grading.score))}/${escapeHtml(formatScore(grading.maxScore))}</strong>
+  feedback.innerHTML = `<section class="practice-result" aria-label="${instant ? "Instant check" : "AI Coach Review"}">
+    ${summary}
+    <div class="practice-result-actions">
+      <button class="practice-step-toggle" type="button" id="${id("practiceStepsButton")}" data-practice-steps
+        aria-controls="${id("practiceStepsPanel")}" aria-expanded="false">Explain step by step${state.auth.aiCoachQuota?.unlimited || view.stepsMarkup ? "" : " <small>· 1 AI credit</small>"}</button>
+      ${full ? "" : '<button type="button" data-practice-revise>Revise</button>'}
+      ${view.part.reportSource ? '<button type="button" class="issue-link" data-report-issue="grading" aria-label="Report an issue with this score">Report</button>' : ""}
     </div>
-    <div class="practice-feedback-note">
-      <strong>Feedback</strong>
-      <p>${escapeHtml(grading.feedback || grading.text || "No extra feedback.")}</p>
-    </div>
-    <div class="practice-review-breakdown">
-      ${practiceListMarkup("Awarded points", grading.awardedPoints, "awarded")}
-      ${practiceListMarkup("Missed points", grading.missedPoints, "missed")}
-    </div>
-    ${practiceIssuesMarkup(grading.issues)}
-    ${grading.nextTimeTip ? `<div class="practice-feedback-note practice-coach-tip"><strong>Next-time tip</strong><p>${escapeHtml(grading.nextTimeTip)}</p></div>` : ""}
-    ${grading.improvedAnswer ? `<div class="practice-feedback-note practice-coach-upgrade"><strong>Upgraded answer</strong><p>${escapeHtml(grading.improvedAnswer)}</p></div>` : ""}
-    <button class="practice-preview-link practice-revise" type="button" data-practice-revise>Revise &amp; Re-check</button>
-    ${practiceCitationsMarkup(citations)}
-    ${view.part.reportSource ? '<button type="button" class="issue-link" data-report-issue="grading">Report an issue</button>' : ""}
-  `;
-}
-
-function practiceListMarkup(title, items = [], tone = "") {
-  const safeItems = Array.isArray(items) ? items : [];
-  return `
-    <div class="practice-mark-list ${tone}">
-      <strong>${escapeHtml(title)}</strong>
-      ${
-        safeItems.length
-          ? `<ul>${safeItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
-          : `<p>No ${title.toLowerCase()} identified.</p>`
-      }
-    </div>
-  `;
-}
-
-function practiceIssuesMarkup(issues = []) {
-  if (!Array.isArray(issues) || !issues.length) return "";
-  return `
-    <div class="practice-issues">
-      <strong>Lost-mark patterns</strong>
-      <ul>
-        ${issues.map((issue) => `<li><span>${escapeHtml(issue.type)}</span>${escapeHtml(issue.comment)}</li>`).join("")}
-      </ul>
-    </div>
-  `;
+    <div id="${id("practiceStepsPanel")}" class="practice-steps" data-practice-steps-panel hidden></div>
+    ${source}
+  </section>`;
+  return summary + source;
 }
 
 function formatScore(value) {

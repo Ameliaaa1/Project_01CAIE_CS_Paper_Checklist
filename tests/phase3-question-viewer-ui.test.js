@@ -1104,14 +1104,14 @@ test("only matching labels and explicit drawing explanation are sent for bound v
   ]);
 });
 
-test("grounded grading submits the selected scope and retains exact source citations in feedback", async () => {
+test("grounded grading submits the selected scope and reduces duplicate citations to one pair of official page links", async () => {
   const question = gradedQuestion();
   const scope = question.assessmentScopes[1].questionId;
   const citations = [{ id: "MS:native-a", scopeId: scope, paperId: "9618-S21-QP-31-MS",
     url: ms.url, pages: [5], quote: "Verified rubric text" }];
   const browser = bootBrowser(() => ({
     status: "VERIFIED_SOURCE_REFERENCES", scopeId: scope,
-    grading: { score: 4, maxScore: 5, feedback: "Grounded grade" }, citations
+    grading: { score: 4, maxScore: 5, feedback: "Grounded grade" }, citations: Array(4).fill(citations[0])
   }));
   browser.context.question = question;
   browser.run("openPracticeModal(question)");
@@ -1121,8 +1121,10 @@ test("grounded grading submits the selected scope and retains exact source citat
   assert.deepEqual(browser.requests.find(row => row.url === "/api/grade-answer").body,
     { questionId: question.id, scopeId: scope, userAnswer: "Answer with input" });
   const grade = browser.getElementById("practiceFeedback").innerHTML;
-  assert.match(grade, /4\/5/);
-  assert.match(grade, /PDF p. 5.*MS:native-a.*Verified rubric text/);
+  assert.match(grade, /4 \/ 5/);
+  assert.match(grade, /Source: .*#page=4.*Question paper p\. 4.*#page=5.*Mark scheme p\. 5/);
+  assert.equal(grade.match(/Mark scheme p\. 5/g).length, 1);
+  assert.doesNotMatch(grade, /Official sources|MS:native-a|Verified rubric text|blockquote/);
   assert.ok(!browser.requests.some(({ url }) => ["/api/explain-question", "/api/similar-questions"].includes(url)));
 });
 
@@ -1261,7 +1263,7 @@ test("responses completing out of order update only their own scope and keep bot
   const browser = bootBrowser((url, body) => url === "/api/grade-answer" ? new Promise(resolve => {
     replies.set(body.scopeId, () => resolve({
       status: "VERIFIED_SOURCE_REFERENCES", scopeId: body.scopeId,
-      grading: { score: 1, maxScore: 5, feedback: "Feedback for " + body.scopeId },
+      grading: { score: 1, maxScore: 5, awardedPoints: ["Feedback for " + body.scopeId] },
     }));
   }) : {});
   await browser.run("practiceAccountReady");
@@ -1721,7 +1723,7 @@ test("instant check asks for a no-spend result and stays available at the AI Coa
   part.gradingMode = "local_objective";
   const browser = bootBrowser(url => url === "/api/grade-answer"
     ? { status: "VERIFIED_SOURCE_REFERENCES", scopeId: part.questionId, gradingMode: "local_objective",
-      quotaConsumed: false, grading: { score: 1, maxScore: 1, feedback: "Correct." } } : {});
+      quotaConsumed: false, grading: { score: 1, maxScore: 1, officialAnswer: "252" } } : {});
   await browser.run("practiceAccountReady");
   browser.context.question = question;
   browser.run('acceptAccount({id:"student", betaMode:true, aiCoachQuota:{ used:10, limit:10, remaining:0, unlimited:false }}); openPracticeModal(question)');
@@ -1731,7 +1733,11 @@ test("instant check asks for a no-spend result and stays available at the AI Coa
   browser.getElementById("practiceAnswer").value = "Bound answer";
   await browser.run("requestPracticeReview()");
   assert.equal(browser.requests.find(row => row.url === "/api/grade-answer").body.localOnly, true);
-  assert.match(browser.getElementById("practiceFeedback").innerHTML, /Instant objective check · 0 AI quota used/);
+  const card = browser.getElementById("practiceFeedback").innerHTML;
+  assert.match(card, /1 \/ 1 · Correct.*Official mark scheme answer <strong>252</s);
+  assert.ok(browser.getElementById("practiceStepsButton").disabled);
+  assert.doesNotMatch(card, /practice-points|Next-time tip|Feedback<\/h/);
+  assert.equal(browser.requests.filter(r => r.url === "/api/explain-question").length, 0);
   assert.match(browser.getElementById("accountStatus").textContent, /0\/10 left/);
 });
 
@@ -1755,6 +1761,49 @@ test("an unavailable instant check shows its dedicated message and preserves the
     "An instant check couldn't verify this response. Review your entries or view the official answer.");
   assert.equal(answer.value, "My answer");
   assert.equal(browser.getElementById("practiceSubmitButton").disabled, false);
+  assert.equal(browser.getElementById("practiceCoachRetry").hidden, false);
+  await browser.run("requestPracticeReview(activePracticePart().scopeId, true)");
+  const retry = browser.requests.filter(row => row.url === "/api/grade-answer");
+  assert.equal(retry.length, 2);
+  assert.equal(retry[1].body.localOnly, undefined);
+  assert.equal(retry[1].body.userAnswer, "My answer");
+});
+
+test("a correct result with no working invites two paper steps, and worked code loads once on demand", async () => {
+  const question = gradedQuestion();
+  const scopeId = question.assessmentScopes[1].questionId;
+  const browser = bootBrowser(url => {
+    if (url === "/api/grade-answer") return {
+      status: "VERIFIED_SOURCE_REFERENCES", scopeId, gradingMode: "local_objective",
+      grading: { score: 1, maxScore: 3, awardedPoints: ["Your final answer is 00110010."],
+        missedPoints: ["Show the conversion.", "Show the carries."], finalAnswerCorrect: true }
+    };
+    if (url === "/api/explain-question") return {
+      status: "VERIFIED_SOURCE_REFERENCES", scopeId, text: "Add the bits.",
+      steps: [{ kind: "text", text: "Add the bits." }, { kind: "code", text: "  01\n+ 01\n  10 < 11" }]
+    };
+    return {};
+  });
+  await browser.run("practiceAccountReady");
+  browser.context.question = question;
+  browser.run("openPracticeModal(question)");
+  const calls = () => browser.requests.filter(row => row.url === "/api/explain-question");
+  await browser.run("requestPracticeHint(activePracticeView(), true)");
+  browser.getElementById("practiceAnswer").value = "00110010";
+  await browser.run("requestPracticeReview()");
+  const card = browser.getElementById("practiceFeedback").innerHTML;
+  assert.match(card, /Final answer correct · 1 \/ 3 shown.*On paper.*Show the conversion.*Show the carries/s);
+  assert.equal(calls().length, 0);
+  const toggle = () => browser.run("requestPracticeHint(activePracticeView(), true)");
+  await Promise.all([toggle(), toggle()]);
+  const panel = browser.getElementById("practiceStepsPanel");
+  assert.match(panel.innerHTML, /<pre><code>  01\n\+ 01\n  10 &lt; 11<\/code><\/pre>/);
+  assert.equal(panel.hidden, false);
+  await toggle();
+  assert.equal(panel.hidden, true);
+  await toggle();
+  assert.equal(panel.hidden, false);
+  assert.deepEqual(calls().map(c => c.body), [{ questionId: question.id, scopeId, mode: "steps" }]);
 });
 
 test("a part report previews the exact fields, keeps the draft private and ignores a late receipt", async () => {
@@ -1801,15 +1850,15 @@ test("a part report previews the exact fields, keeps the draft private and ignor
   assert.equal(el("practiceAnswer").value, "My private answer");
 });
 
-test("AI Coach displays diagnostic sections, updates quota and focuses the original draft for revision", async () => {
+test("AI Coach shows one card with earned and missing criteria, updates quota and retains the editable draft", async () => {
   const question = gradedQuestion();
   const part = question.assessmentScopes[1];
   const browser = bootBrowser(url => url === "/api/grade-answer" ? {
     status: "VERIFIED_SOURCE_REFERENCES", scopeId: part.questionId, gradingMode: "ai_coach", quotaConsumed: true,
     aiCoachQuota: { used: 3, limit: 10, remaining: 7, unlimited: false },
-    grading: { score: 2, maxScore: 5, feedback: "You wrote <partial>.", awardedPoints: ["Explained cause."],
+    grading: { score: 2, maxScore: 5, feedback: "The student's answer", awardedPoints: ["Explained <cause>."],
       missedPoints: ["You omitted the resulting change."],
-      issues: [{ type: "Incomplete logic chain", comment: "Add the result." }],
+      issues: [{ type: "missing_step", comment: "Add the result." }],
       nextTimeTip: "Name the cause, then the result.", improvedAnswer: "Cause leads to the result." }
   } : {});
   await browser.run("practiceAccountReady");
@@ -1820,15 +1869,41 @@ test("AI Coach displays diagnostic sections, updates quota and focuses the origi
   input.value = "My original answer.";
   await browser.run("requestPracticeReview()");
   const feedback = browser.getElementById("practiceFeedback").innerHTML;
-  assert.match(feedback, /2\/5/);
-  for (const text of ["&lt;partial&gt;", "Awarded points", "Missed points", "Lost-mark patterns", "Next-time tip",
-    "Upgraded answer", "Revise &amp; Re-check"]) assert.ok(feedback.includes(text), text);
+  assert.equal(feedback.match(/class="practice-result"/g).length, 1);
+  assert.match(feedback, /2 \/ 5 · Partly correct/);
+  assert.match(feedback, /practice-points earned.*Explained &lt;cause&gt;.*practice-points missed.*You omitted/s);
+  assert.match(feedback, /Explain step by step.*data-practice-revise/s);
+  assert.doesNotMatch(feedback, /The student|missing_step|Next-time tip|Upgraded answer|Lost-mark patterns|Cause leads/);
   let focused = false;
   input.focus = () => { focused = true; };
   browser.run("focusPracticeRevision(activePracticeView())");
   assert.equal(focused, true);
   assert.equal(input.value, "My original answer.");
   assert.equal(browser.getElementById("accountStatus").textContent, "Free Beta · AI Coach 7/10 left");
+});
+
+test("a long one-mark code example has a compact preview and preserves the complete source safely", () => {
+  const browser = bootBrowser(() => ({}));
+  browser.context.source = "1 mark for the loop\n" + "  IF A < B THEN\n    OUTPUT A\n  ENDIF\n".repeat(8);
+  const markup = browser.run("practiceKeyMarkup(source)");
+  assert.match(markup, /<details class="practice-long-key">\s*<summary>Official mark scheme answer.*…/);
+  assert.equal(markup.split("<pre><code>")[1].split("</code>")[0], browser.context.source.replaceAll("<", "&lt;"));
+});
+
+test("an advertised free hint stays local with no remaining credits", async () => {
+  const question = gradedQuestion();
+  const part = question.assessmentScopes[1];
+  part.freeHint = true;
+  const browser = bootBrowser(url => url === "/api/explain-question" ? {
+    status: "VERIFIED_SOURCE_REFERENCES", scopeId: part.questionId, text: "Use place values.", quotaConsumed: false
+  } : {});
+  await browser.run("practiceAccountReady");
+  browser.context.question = question;
+  browser.run('acceptAccount({id:"student", betaMode:true, aiCoachQuota:{ used:10, limit:10, remaining:0, unlimited:false }}); openPracticeModal(question)');
+  assert.equal(browser.getElementById("practiceHintButton").disabled, false);
+  await browser.run("requestPracticeHint()");
+  assert.equal(browser.requests.find(r => r.url === "/api/explain-question").body.localOnly, true);
+  assert.match(browser.getElementById("practiceHintPanel").innerHTML, /Use place values/);
 });
 
 test("a verified hint uses its bound scope once and is unavailable for visual or withdrawn questions", async () => {
@@ -1921,7 +1996,7 @@ test("a late review or a later edit cannot grade the revised draft, and a fresh 
   release();
   await pending;
   const feedback = browser.getElementById("practiceFeedback");
-  assert.match(feedback.innerHTML, /Re-check.*<details><summary>Previous attempt<\/summary>.*First &lt;answer&gt;.*5\/5.*<\/details>/s);
+  assert.match(feedback.innerHTML, /Re-check.*<details><summary>Previous attempt<\/summary>.*First &lt;answer&gt;.*5 \/ 5.*<\/details>/s);
   assert.equal(browser.run("isQuestionCompleted(question.id)"), false);
   assert.equal(browser.getElementById("practiceAnswer").value, "My next answer");
   const next = browser.run("requestPracticeReview()");
@@ -1932,7 +2007,7 @@ test("a late review or a later edit cannot grade the revised draft, and a fresh 
   assert.doesNotMatch(feedback.innerHTML, /Previous attempt/);
   assert.equal(browser.run('sortQuestionMatches([question, {id:"other"}])[0].id'), "other");
   editAnswer(browser, "A third version");
-  assert.match(feedback.innerHTML, /Previous attempt.*My next answer.*5\/5/s);
+  assert.match(feedback.innerHTML, /Previous attempt.*My next answer.*5 \/ 5/s);
   assert.equal(browser.run("isQuestionCompleted(question.id)"), false);
   assert.equal(browser.run("loadPracticeDraft(practiceDraftKey()).answer"), "A third version");
 });

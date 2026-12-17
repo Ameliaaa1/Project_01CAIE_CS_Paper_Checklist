@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { objectivePolicy, gradeObjectiveAnswer } = require("../src/retrieval/objectiveAnswerGrader");
+const { objectivePolicy, gradeObjectiveAnswer, workedExample } = require("../src/retrieval/objectiveAnswerGrader");
 const targets = require("./fixtures/objective-answers.json");
 
 function setup(scopeId) {
@@ -39,6 +39,79 @@ function setup(scopeId) {
 function matchingLine(policy, [left, right]) {
   return policy.sides[0][left] + " -> " + policy.sides[1][right];
 }
+
+function written(prompt, ms, labels = [null]) {
+  const fixture = setup("0478-M20-QP-12-Q1-A");
+  const { record, evidence, source, flow, control } = fixture;
+  const scope = record.content.subQuestionStructure[0];
+  const entry = scope.markScheme.entries[0];
+  scope.prompt = prompt;
+  scope.marks = entry.marks = evidence.maxScore = labels.length === 1 ? 1 : 3;
+  entry.answerText = ms.split("\n");
+  entry.parts = [{ blocks: [{ type: "PARAGRAPH" }] }];
+  source.text = ms;
+  flow.question = labels.map((label, index) => ({
+    type: "response", responseType: "answer_line", label, leafId: scope.questionId,
+    page: control.page, areaId: scope.questionId + "::answer-line-" + index
+  }));
+  return fixture;
+}
+
+test("single results are checked against the exact bound answer, without guessing alternative wording", () => {
+  const fc = written("Convert the hexadecimal code FC into denary.", "252");
+  fc.expectScore("252", 1);
+  assert.deepEqual(workedExample(fc.policy()), { kind: "text", text: "F = 15, C = 12 → 15 × 16 + 12 = 252" });
+  assert.equal(workedExample(written("Convert the binary number to denary.", "85").policy()).text,
+    "64 + 16 + 4 + 1 = 85");
+  fc.expectScore("251", 0);
+  assert.equal(fc.grade("252").grading.officialAnswer, "252");
+  assert.match(fc.policy().hint, /powers of 16/);
+  assert.doesNotMatch(fc.policy().hint, /252/);
+  for (const value of ["252 or 253", "252\n251", "2.52e2", "0xFC"]) assert.equal(fc.grade(value), null);
+  written("Convert the two’s complement integer into denary.", "–106").expectScore("-106", 1);
+  written("Convert this to hexadecimal.", "C0").expectScore("c0", 1);
+  const byte = written("Give the 8-bit binary number.", "• 0111 0000");
+  byte.expectScore("01110000", 1);
+  byte.expectScore("00110000", 0);
+  assert.equal(byte.grade("1110000"), null);
+  const term = written("Name this device.", "− Router");
+  term.expectScore("router", 1);
+  assert.equal(term.grade("network router"), null);
+  assert.equal(written("Explain your answer.", "252").policy(), null);
+  assert.equal(written("Give a value.", "252\nAllow 253").policy(), null);
+  fc.flow.question[0].areaId = "other::answer-line-0";
+  assert.equal(fc.policy(), null);
+  term.source.text = "Switch";
+  assert.equal(term.policy(), null);
+});
+
+test("a verified conversion and binary sum earns only the marks shown, with carries aligned by column", () => {
+  const prompt = "Add the denary number 15 to the binary number 00100011 and give your answer in binary.";
+  const scheme = "1 mark per bullet point\n• Converting 15 to binary 0000 1111\n• Method for addition\n• Final answer\n0010 0011\n + 0000 1111\n0011 0010\n   1  111";
+  const labels = ["Working", null, "Answer (in binary)"];
+  const sum = written(prompt, scheme, labels);
+  const answer = "Working: \nAnswer (in binary): 00110010";
+  const converted = answer + "\n\nBinary addend: 00001111";
+  sum.expectScore(answer, 1);
+  assert.equal(sum.grade(answer).grading.finalAnswerCorrect, true);
+  assert.equal(sum.grade(answer).grading.missedPoints.length, 2);
+  sum.expectScore(answer.replace("10", "11"), 0);
+  sum.expectScore(converted, 2);
+  sum.expectScore(converted + "\nCarry bits: 1111_", 3);
+  assert.equal(sum.grade(converted + "\nCarry bits: 0101_"), null);
+  assert.equal(sum.grade(answer.replace("Working:", "Working: 35 + 15 = 50")), null);
+  const [carry, first, second, , result] = workedExample(sum.policy()).text.split("\n");
+  assert.equal(result.trim(), "00110010");
+  for (let i = 9; i >= 2; i--) {
+    const n = Number(first[i]) + Number(second[i]) + Number(carry[i]);
+    assert.equal(n % 2, Number(result[i]));
+    assert.equal(n >> 1, Number(carry[i - 1]));
+  }
+  for (const invalid of [scheme.replace("0011 0010", "0011 0011"), scheme.replace("1  111", "1  110"),
+    scheme.replace("Final answer", "Final answer only if working shown")]) {
+    assert.equal(written(prompt, invalid, labels).policy(), null);
+  }
+});
 
 test("an exact official MCQ letter maps to the visible label and ignores no other written answer", () => {
   const { expectScore, grade } = setup("0478-S24-QP-23-Q1");

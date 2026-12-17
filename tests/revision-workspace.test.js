@@ -10,7 +10,7 @@ const next = "0478-M19-QP-12-Q4-C";
 const part = (scope = first, gradingStatus = "BOUND", primarySectionKey = topic, variantKey = "parallel") => ({
   id: scope.match(/^.+-Q\d+/)[0], assessmentScopes: [{
     questionId: scope, primarySectionKey, variantKey, gradingStatus, sectionKeys: [topic, "secondary"],
-    markScheme: { entries: [{ id: "MS:1" }] }
+    markScheme: { entries: [{ id: "MS:1", sourcePages: [3, 3] }] }
   }]
 });
 function storage() {
@@ -59,7 +59,9 @@ test("retry starts with hidden prior answer, first and latest scores, source, co
   await app.render(panel);
   assert.match(panel.innerHTML, /&lt;img onerror>/);
   assert.doesNotMatch(panel.innerHTML, /<img onerror>/);
-  assert.match(panel.innerHTML, /MS · MS:1/);
+  assert.equal(app.history()[0][0].sources[0], "MS:1");
+  assert.match(panel.innerHTML, /Mark scheme p\. 3</);
+  assert.doesNotMatch(panel.innerHTML, /MS:1/);
   assert.match(panel.innerHTML, /Not enough evidence/);
   assert.match(sidebar.innerHTML, /data-review-notes/);
   assert.match(sidebar.innerHTML, new RegExp(next));

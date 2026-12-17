@@ -79,6 +79,20 @@ function objectiveFixture() {
     type: "choiceGroup", scope: "leaf", leafId: leaf.questionId, page: 3,
     selectionLimit: 1, options: [{ text: "A. First choice" }, { text: "B. Second choice" }],
   }] };
+  const conversion = structuredClone(leaf);
+  conversion.questionId = OBJECTIVE + "-B";
+  conversion.printedReference = "1(b)";
+  conversion.prompt = "Convert the hexadecimal code FC into denary.";
+  Object.assign(conversion.markScheme.entries[0], {
+    id: "sample:conversion", printedReference: "1(b)", answerText: ["252"],
+    parts: [{ page: 8, blocks: [{ type: "PARAGRAPH", lines: [{ text: "252" }] }] }]
+  });
+  root.marks = 2;
+  result.content.subQuestionStructure.push(conversion);
+  root.renderedFlow.question.push({
+    type: "response", leafId: conversion.questionId, responseType: "answer_line",
+    areaId: conversion.questionId + "::answer-line-1", page: 3
+  });
   return result;
 }
 
@@ -421,10 +435,10 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     assert.equal(grade.body.gradingMode, "ai_coach");
     assert.equal(grade.body.quotaConsumed, true);
     assert.equal(grade.body.aiCoachQuota.used, 1);
-    assert.match(grade.body.grading.nextTimeTip, /initialise it/);
-    assert.match(grade.body.grading.improvedAnswer, /DECLARE Example : INTEGER/);
+    assert.deepEqual(Object.keys(grade.body.grading).sort(), ["awardedPoints", "maxScore", "missedPoints", "score"]);
+    assert.deepEqual(grade.body.grading.awardedPoints, ["Declaration"]);
     assert.match(grade.body.grading.missedPoints[0], /You declared Example/);
-    assert.equal(grade.body.grading.issues[0].type, "Incomplete logic chain");
+    assert.doesNotMatch(JSON.stringify(grade.body.grading), /Incomplete logic chain|initialise it/);
     assert.deepEqual(grade.body.citations[0].pages, [8]);
     const payload = calls[0];
     assert.equal(payload.record.officialMaxScore, 15);
@@ -698,7 +712,28 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
       assert.equal(hint.body.code, "AI_COACH_QUOTA_EXHAUSTED");
       assert.ok(Number(hint.response.headers.get("retry-after")) > 0);
       assert.equal(hint.body.aiCoachQuota.used, 0);
+      const conversion = { questionId: OBJECTIVE, scopeId: OBJECTIVE + "-B" };
+      const protectedHint = await post("explain-question", { questionId: OBJECTIVE, scopeId, localOnly: true });
+      assert.equal(protectedHint.body.status, "INSTANT_CHECK_UNAVAILABLE");
+      const freeHint = await post("explain-question", { ...conversion, localOnly: true });
+      assert.equal(freeHint.response.status, 200);
+      assert.equal(freeHint.body.quotaConsumed, false);
+      assert.match(freeHint.body.text, /powers of 16/);
+      assert.doesNotMatch(freeHint.body.text, /252/);
+      assert.equal(freeHint.body.citations[0].quote, "252");
+      const checked = await post("grade-answer", { ...conversion, userAnswer: "252", localOnly: true });
+      assert.equal(checked.body.grading.officialAnswer, "252");
+      assert.equal(checked.body.grading.score, 1);
+      assert.equal(checked.body.quotaConsumed, false);
+      assert.equal((await post("explain-question", { ...conversion, mode: "steps" })).response.status, 429);
       assert.equal(calls.length, before);
+      process.env.PAPERLENS_FREE_AI_DAILY_LIMIT = "10";
+      const steps = [{ kind: "text", text: "Use powers of 16." }, { kind: "text", text: "F = 15, C = 12 → 15 × 16 + 12 = 252" }];
+      providerReplies.push(answer => modelReply({ steps: steps.slice(0, 1), citations: answer.citations }));
+      const explanation = await post("explain-question", { ...conversion, mode: "steps" });
+      assert.deepEqual(explanation.body.steps, steps);
+      assert.equal(explanation.body.aiCoachQuota.used, 1);
+      assert.equal(calls.length, before + 1);
     } finally {
       process.env.PAPERLENS_FREE_AI_DAILY_LIMIT = "10";
       clientAddress = undefined;

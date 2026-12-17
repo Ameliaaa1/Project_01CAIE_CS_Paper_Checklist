@@ -1731,118 +1731,198 @@ details p {
 }
 
 .practice-feedback {
-  display: grid;
-  gap: 12px;
-  border-top: 1px solid rgba(35, 52, 81, 0.14);
-  padding-top: 14px;
+  min-width: 0;
 }
 
-.practice-feedback[hidden] {
-  display: none;
+.practice-result,
+.practice-hint-panel {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--wash);
+  color: var(--navy);
+  font-size: .94rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .practice-score {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border: 1px solid rgba(35, 52, 81, 0.14);
-  border-radius: 8px;
-  padding: 12px;
-  background: var(--wash);
-}
-
-.practice-score span,
-.practice-mark-list strong,
-.practice-issues strong,
-.practice-feedback-note strong {
+  display: block;
+  margin-block-end: .4rem;
   color: var(--ink);
-  font-size: 12px;
-  font-weight: 900;
+  font-size: 1.0625rem;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
 }
 
-.practice-score strong {
-  color: var(--navy);
-  font-size: 28px;
-  font-weight: 900;
-}
-
-.practice-mark-list,
-.practice-issues,
-.practice-feedback-note {
-  display: grid;
-  gap: 8px;
-  border: 1px solid rgba(35, 52, 81, 0.12);
-  border-radius: 8px;
-  padding: 12px;
-  background: #fff;
-}
-
-.practice-mark-list ul,
-.practice-issues ul {
-  display: grid;
-  gap: 7px;
-  margin: 0;
-  padding-left: 18px;
-}
-
-.practice-mark-list li,
-.practice-issues li,
-.practice-mark-list p,
-.practice-feedback-note p {
-  margin: 0;
-  color: var(--navy);
-  font-size: 13px;
-  font-weight: 750;
-  line-height: 1.45;
-}
-
-.practice-mark-list li.is-correct,
-.practice-mark-list li.is-incorrect {
+.practice-short-key {
   display: flex;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 6px 10px;
+  gap: .25rem .75rem;
+}
+
+.practice-short-key strong {
+  min-width: 0;
+  white-space: pre-wrap;
+  color: var(--ink);
+  font: 650 1rem/1.5 var(--mono);
+}
+
+.practice-long-key summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+
+.practice-long-key summary span {
+  display: block;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.practice-long-key[open] summary span {
+  display: none;
+}
+
+.practice-result p,
+.practice-hint-panel p {
+  margin: .25rem 0;
+}
+
+.practice-points {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.practice-points li {
+  display: flex;
+  gap: .5rem;
+  margin-block: .25rem;
+}
+
+.practice-points svg {
+  flex: none;
+  margin-top: .2em;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.practice-points.earned svg {
+  stroke: #21654b;
+}
+
+.practice-result-actions {
+  display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 1.125rem;
+  margin-block-start: .3rem;
 }
 
-.practice-mark-list li em {
-  border-radius: 7px;
-  padding: 2px 7px;
-  font-size: 10px;
-  font-style: normal;
-  font-weight: 900;
+.practice-result-actions button {
+  padding: 0;
+  min-height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 .855rem/1.35 system-ui, sans-serif;
+  cursor: pointer;
 }
 
-.practice-mark-list li.is-correct em {
-  background: var(--wash);
-  color: var(--navy);
+.practice-result-actions .practice-step-toggle {
+  color: var(--blue);
+  font-weight: 700;
 }
 
-.practice-mark-list li.is-incorrect em {
-  background: #fff1ee;
-  color: var(--accent);
+.practice-step-toggle small {
+  font-weight: 500;
+  color: var(--muted);
 }
 
-.practice-mark-list.awarded {
-  border-color: rgba(35, 52, 81, 0.22);
+.practice-result-actions button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
 }
 
-.practice-mark-list.missed {
-  border-color: rgba(166, 58, 50, 0.2);
+.practice-result-actions button:enabled:hover,
+.practice-source-line a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
-.practice-issues li span {
-  display: inline-flex;
-  min-height: 22px;
-  align-items: center;
-  margin-right: 6px;
-  border-radius: 7px;
-  padding: 0 7px;
-  background: var(--wash);
-  color: var(--navy);
-  font-size: 10px;
-  font-weight: 900;
+.practice-result-actions .issue-link {
+  margin-inline-start: auto;
+}
+
+.practice-source-line {
+  margin-block-start: .3rem;
+  padding-top: .55rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .8125rem;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.practice-source-line a {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  text-decoration-color: var(--control-line);
+}
+
+.practice-steps ol {
+  margin: .375rem 0 .75rem;
+  padding-inline-start: 1.6rem;
+}
+
+.practice-steps li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-long-key pre,
+.practice-steps pre {
+  margin: .5rem 0;
+  max-width: 100%;
+  padding: .625rem .75rem;
+  overflow-x: auto;
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.practice-long-key pre code,
+.practice-steps pre code {
+  font: .9375rem/1.45 var(--mono);
+  font-variant-ligatures: none;
+  tab-size: 4;
+  white-space: pre;
+}
+
+@media (max-width: 600px) {
+  .practice-result,
+  .practice-hint-panel {
+    padding: 12px;
+  }
+
+  .practice-result-actions button {
+    min-height: 44px;
+    font-size: .8125rem;
+  }
+
+  .practice-result-actions {
+    column-gap: .75rem;
+  }
+
+  .practice-source-line {
+    font-size: .75rem;
+  }
 }
 
 .question-answer-note {
@@ -3837,8 +3917,7 @@ label.practice-choice-option:is(:hover, :focus-within) {
   color: #674420;
 }
 
-.practice-notice p,
-.practice-official-citations blockquote {
+.practice-notice p {
   margin: 0.35rem 0 0;
 }
 
@@ -3897,11 +3976,6 @@ label.practice-choice-option:is(:hover, :focus-within) {
 .practice-scheme-part pre > code {
   background: transparent;
   padding: 0;
-}
-
-.practice-official-citations small {
-  display: block;
-  overflow-wrap: anywhere;
 }
 
 /* Revision notes and locally saved syllabus checks */
@@ -5744,6 +5818,28 @@ details.syllabus-section {
   block-size: 0;
 }
 
+.practice-working-grid {
+  color: var(--navy);
+  margin: -.5rem 0 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  font-size: .875rem;
+}
+
+.practice-working-grid summary {
+  width: fit-content;
+  padding-block: .4rem;
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.practice-answer-textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 .practice-binary-grid {
   --bit-size: clamp(1.4rem, 5vw, 2.125rem);
   display: grid;
@@ -5895,8 +5991,7 @@ details.syllabus-section {
   flex: 0 0 auto;
 }
 
-.access-plan-columns,
-.practice-review-breakdown {
+.access-plan-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -6008,35 +6103,14 @@ details.syllabus-section {
   color: var(--navy);
 }
 
-.practice-coach-limit p,
-.practice-review-mode {
+.practice-coach-limit p {
   margin: 0;
   font-size: .8125rem;
   line-height: 1.45;
 }
 
-.practice-review-mode {
-  margin-top: 3px;
-  color: var(--muted);
-}
-
-.practice-hint-panel,
-.practice-coach-tip {
-  background: var(--wash);
-}
-
-.practice-coach-upgrade p {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.practice-revise {
-  justify-self: start;
-}
-
 @media (max-width: 600px) {
-  .access-plan-columns,
-  .practice-review-breakdown {
+  .access-plan-columns {
     grid-template-columns: 1fr;
   }
 

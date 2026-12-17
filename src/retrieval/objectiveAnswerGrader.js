@@ -91,6 +91,69 @@ function uniqueParityPosition(control) {
   return [oddRows[0], oddColumns[0]];
 }
 
+// An answer line alone says nothing about the rubric. Only accept a single,
+// source-bound result or an independently checkable three-point addition.
+function writtenPolicy(record, items, { scope, citation, entry }) {
+  const lines = items.filter(item => item.type === "response" && item.purpose !== "working_space");
+  const qp = record.sourceReferences.questionPaper;
+  if (!lines.length || !scope.prompt || entry.marks !== scope.marks ||
+      items.some(item => !["heading", "text", "response"].includes(item.type)) ||
+      lines.some(line => line.responseType !== "answer_line" ||
+        !line.areaId?.startsWith(scope.questionId + "::") || (line.canonicalOwnerId && line.canonicalOwnerId !== scope.questionId) ||
+        !scope.physicalPages?.includes(line.page) || !qp.pages.includes(line.page))) return null;
+  const labels = lines.map(line => line.label?.trim()).filter(Boolean);
+  const quote = citation.text.trim();
+  const base = { citation, quote, scopeId: scope.questionId, maxScore: scope.marks };
+  if (scope.marks === 3 && labels.length === 2 && /^Working$/i.test(lines[0].label) && /^Answer \(in binary\)$/i.test(labels[1])) {
+    return additionPolicy(base, scope.prompt);
+  }
+  if (scope.marks !== 1 || items.indexOf(lines.at(-1)) - items.indexOf(lines[0]) !== lines.length - 1 ||
+      labels.length && (labels.length !== 1 || labels[0] !== "Answer" || !lines[0].label) ||
+      /\b(?:explain|describe|justify|show (?:your )?working)\b/i.test(scope.prompt) ||
+      entry.parts?.some(part => part.blocks?.some(block => !["PARAGRAPH", "LIST"].includes(block.type)))) return null;
+
+  // A spaced dash can be a bullet or a minus sign. Never guess which.
+  const key = quote.replace(/^[•●▪◦]\s*/u, "").replace(/^[–−](?=\d)/u, "-");
+  const hex = /\b(?:to|into|in|give the|write the|largest)\s+hexadecimal\b/i.test(scope.prompt);
+  const bits = /^(?:[01]{4} *){2,4}$/.test(key) && /\b(?:binary|shift|BCD|complement)\b/i.test(scope.prompt);
+  const format = hex && /^[\da-f]{1,8}$/i.test(key) ? "hex"
+    : bits ? "binary" : /^-?(?:0|[1-9]\d{0,11})$/.test(key) ? "denary" : null;
+  if (format) {
+    const source = scope.prompt.match(/\bconvert\b.*\b(hexadecimal|binary)\b.*\b(?:to|into) denary\b/i)?.[1];
+    const radix = format === "denary" && source && !/complement/i.test(scope.prompt)
+      ? (source.toLowerCase() === "hexadecimal" ? 16 : 2) : null;
+    const hint = radix
+      ? "Start with the units on the right. Multiply each digit by its place value, using powers of " +
+        radix + ", then add the products."
+      : undefined;
+    return { ...base, kind: "shortAnswer", format, key: key.replaceAll(" ", "").toUpperCase(), hint, radix };
+  }
+  // Only award a verbatim term. Other wording can still be reviewed by the coach.
+  const term = removeMarker(quote);
+  if (!/\b(?:name|identify|state|give|what)\b/i.test(scope.prompt) ||
+      !/^[a-z][a-z-]{1,24}(?: [a-z-]{2,20}){0,2}$/i.test(term) ||
+      /\b(?:why|reason|benefit|disadvantage|advantage|explanation)\b/i.test(scope.prompt) ||
+      /\b(?:or|and|any|mark|marks|example|accept|allow)\b/i.test(term)) return null;
+  return { ...base, kind: "shortAnswer", format: "term", key: term };
+}
+
+function additionPolicy(base, prompt) {
+  const addition = prompt.match(/\badd the denary number (\d+) to the binary number ([01]{8})\b/i);
+  if (!addition) return null;
+  const [, denary, first] = addition;
+  const second = Number(denary).toString(2).padStart(8, "0");
+  const result = (parseInt(first, 2) + Number(denary)).toString(2).padStart(8, "0");
+  const [rule, conversion, method, final, a, b, sum, carries, ...other] = base.quote.split("\n").map(line => normalize(removeMarker(line)));
+  if (result.length !== 8 || !/^(?:1|one) mark per bullet point[.:]?$/.test(rule) || other.length ||
+      conversion?.replaceAll(" ", "") !== "converting" + denary + "tobinary" + second ||
+      method !== "method for addition" || final !== "final answer" ||
+      a?.replaceAll(" ", "") !== first || b?.replaceAll(" ", "") !== "+" + second ||
+      sum?.replaceAll(" ", "") !== result || !/^[01 ]+$/.test(carries) ||
+      carries.replaceAll(" ", "").replaceAll("0", "") !== carriesFor([first, second]).replaceAll("0", "")) return null;
+  return { ...base, kind: "conversionSum", denary, operands: [first, second], result,
+    hint: "Convert the denary addend to eight bits. Start adding on the right and carry into the next column." };
+}
+
 function objectivePolicy(record, displayedFlow, evidence, structures = record.content.subQuestionStructure[0].semanticNodes || []) {
   if (evidence?.status !== "BOUND" || !Array.isArray(evidence.citations) ||
       !Number.isInteger(evidence.maxScore) || evidence.maxScore <= 0 || !Array.isArray(displayedFlow?.question)) return null;
@@ -98,6 +161,10 @@ function objectivePolicy(record, displayedFlow, evidence, structures = record.co
   const forScope = displayedFlow.question.filter(item =>
     item.scope !== "sharedContext" && (item.leafId || item.canonicalOwnerId || questionId) === evidence.scopeId);
   const controls = forScope.filter(objectiveType);
+  if (!controls.length) {
+    const source = verifiedSource(record, evidence);
+    return source && writtenPolicy(record, forScope, source);
+  }
   if (controls.length !== 1 || forScope.some(item =>
     !controls.includes(item) &&
     (["inlineResponse", "code", "codeEditor", "drawingResponse", "kmapGrid", "kmapLoop"].includes(item.type) ||
@@ -141,6 +208,7 @@ function gradeChoices(policy, lines) {
   return {
     score: correct.length,
     awarded: correct.map(index => policy.options[index]),
+    officialAnswer: policy.correct.map(index => policy.options[index]).join(" · "),
     missed: correct.length < policy.maxScore ? ["Check each selected option against the question’s instructions."] : [],
   };
 }
@@ -177,6 +245,7 @@ function gradeMatching(policy, lines) {
   return {
     score,
     awarded: exact.map(pair => policy.sides[0][pair[0]] + " → " + policy.sides[1][pair[1]]),
+    officialAnswer: policy.correct.map(([left, right]) => policy.sides[0][left] + " → " + policy.sides[1][right]).join("\n"),
     missed: score < policy.maxScore ? ["Review the missing or incorrect connections against the official scheme."] : [],
   };
 }
@@ -187,6 +256,32 @@ function carriesFor(operands) {
     bits.unshift(Number(operands[0][index]) + Number(operands[1][index]) + bits[0] >= 2 ? 1 : 0);
   }
   return bits.join("");
+}
+
+// Supply exact arithmetic for the last step only. The model explains the method.
+function workedExample(policy) {
+  if (policy?.radix && /^\d+$/.test(policy.key)) {
+    const { key, radix } = policy;
+    const digits = [...Number(key).toString(radix)];
+    const terms = digits.flatMap((value, index) => {
+      const digit = parseInt(value, radix);
+      const weight = radix ** (digits.length - index - 1);
+      if (radix === 2) return digit ? [weight] : [];
+      return [weight === 1 ? digit : digit + " × " + weight];
+    });
+    const letters = [...new Set(digits.filter(d => /[a-f]/.test(d)))];
+    const values = letters.map(d => d.toUpperCase() + " = " + parseInt(d, 16)).join(", ");
+    const formula = (values ? values + " → " : "") + terms.join(" + ") + " = " + key;
+    if (terms.length > 1) return { kind: "text", text: formula };
+  }
+  // MS text extraction loses column spacing. Recompute from verified operands.
+  if (!["conversionSum", "binaryWorksheet"].includes(policy?.kind)) return null;
+  const [a, b] = policy.operands;
+  if (![a, b].every(bits => /^[01]{8}$/.test(bits)) ||
+      parseInt(a, 2) + parseInt(b, 2) !== parseInt(policy.result, 2)) return null;
+  const carries = carriesFor(policy.operands).replaceAll("0", " ");
+  const text = [" " + carries + "  carries", "  " + a, "+ " + b, " ---------", policy.result.padStart(10)].join("\n");
+  return { kind: "code", text };
 }
 
 function gradeBinary(policy, lines) {
@@ -213,11 +308,14 @@ function gradeBinary(policy, lines) {
     ["Least significant nibble", givenResult.slice(5) === expected.slice(5)],
   ] : [["Binary result", givenResult.replace(/^_/, "0") === expected]];
   if (policy.overflowMark) points.push(["Overflow bit", leadingBit === "1"]);
+  const finalAnswerCorrect = !working && points.every(([, earned]) => earned);
   points.push(["Binary addition working", Boolean(working)]);
   return {
+    finalAnswerCorrect,
     score: points.filter(([, earned]) => earned).length,
     awarded: points.filter(([, earned]) => earned).map(([label]) => label),
-    missed: points.filter(([, earned]) => !earned).map(([label]) => "Recheck: " + label + "."),
+    missed: points.filter(([, earned]) => !earned).map(([label]) => label === "Binary addition working"
+      ? "Show your column addition, including the carries." : "Recheck the " + label.toLowerCase() + "."),
   };
 }
 
@@ -232,11 +330,50 @@ function gradeBitGrid(policy, lines) {
   return {
     score: correct ? 1 : 0,
     awarded: correct ? [`Data byte ${row}, column ${col}`] : [],
+    officialAnswer: `Data byte ${policy.target[0]}, column ${policy.target[1]} from the left`,
     missed: correct ? [] : ["Check the even parity for both the byte and the column."],
   };
 }
 
+function gradeShortAnswer({ key, format }, lines) {
+  if (lines.length !== 1) return null;
+  let value = lines[0].replace(/^Answer:\s*/i, "");
+  if (format === "term") {
+    if (normalize(value) !== normalize(key)) return null;
+  } else if (format === "denary") {
+    if (!/^[+−-]?\d{1,16}$/.test(value)) return null;
+    value = String(BigInt(value.replace("−", "-")));
+  } else {
+    if (format === "hex") value = value.replace(/^0x/i, "").toUpperCase();
+    if (!(format === "binary" ? /^[01 ]+$/ : /^[\dA-F ]+$/).test(value)) return null;
+    value = value.replaceAll(" ", "");
+    if (value.length !== key.length) return null;
+  }
+  const correct = format === "term" || value === key;
+  return { score: Number(correct), awarded: correct ? [key] : [], missed: correct ? [] : [key], officialAnswer: key };
+}
+
+function gradeConversionSum(policy, lines) {
+  const match = lines.filter(Boolean).join("\n").match(
+    /^Working:\nAnswer \(in binary\): ([01 ]+)(?:\nBinary addend: ([01_]{1,8}))?(?:\nCarry bits: ([01_]{1,9}))?$/);
+  if (!match) return null; // Free-form working needs a method review.
+  const [, answer, addend, carries] = match;
+  const bits = answer.replaceAll(" ", "");
+  if (bits.length !== 8 || (addend && addend !== policy.operands[1]) ||
+      (carries && (!addend || carries.padStart(9, "_").replaceAll("_", "0") !== carriesFor(policy.operands)))) return null;
+  const awarded = [], missed = [];
+  const correct = bits === policy.result;
+  if (correct) awarded.push("Your final answer is " + bits + ".");
+  else missed.push("Check your final eight bits.");
+  if (addend) awarded.push("You converted " + policy.denary + " to " + addend + ".");
+  else missed.push("Write " + policy.denary + " as " + policy.operands[1] + " in binary.");
+  if (carries) awarded.push("You showed the carries for the addition.");
+  else missed.push("Show how you added the bits, including the carries.");
+  return { score: awarded.length, awarded, missed, finalAnswerCorrect: correct && !addend && !carries };
+}
+
 const graders = {
+  shortAnswer: gradeShortAnswer, conversionSum: gradeConversionSum,
   choiceGroup: gradeChoices, matchingResponse: gradeMatching, binaryWorksheet: gradeBinary, bitGrid: gradeBitGrid,
 };
 
@@ -255,8 +392,12 @@ function gradeObjectiveAnswer(policy, userAnswer, evidence) {
     status: "VERIFIED_SOURCE_REFERENCES", task: "grade", scopeId: policy.scopeId,
     gradingMode: "local_objective", quotaConsumed: false,
     text, score, maxScore: policy.maxScore, citations: [{ ...reference, quote: policy.quote }],
-    grading: { score, maxScore: policy.maxScore, awardedPoints: awarded, missedPoints: missed, issues: [], feedback: text, improvedAnswer: "" },
+    grading: {
+      score, maxScore: policy.maxScore, awardedPoints: awarded, missedPoints: missed,
+      ...(result.officialAnswer && { officialAnswer: result.officialAnswer }),
+      ...(result.finalAnswerCorrect && { finalAnswerCorrect: true })
+    },
   };
 }
 
-module.exports = { objectivePolicy, gradeObjectiveAnswer };
+module.exports = { objectivePolicy, gradeObjectiveAnswer, workedExample };

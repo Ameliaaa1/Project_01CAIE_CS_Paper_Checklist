@@ -123,6 +123,7 @@
         from: Object.hasOwn(reasons, origin) ? origin : "",
         missed: (Array.isArray(grading?.missedPoints) ? grading.missedPoints : []).map(compact).filter(Boolean).slice(0, 12),
         sources: [...new Set((Array.isArray(citations) ? citations : []).map(c => compact(c?.entryId || c?.id)).filter(Boolean))],
+        msPages: saved.reportSource?.markSchemePages || saved.markScheme?.entries?.flatMap(entry => entry.sourcePages || []),
         ms: q.sourceReferences?.markScheme?.fileHash || ""
       };
       if (!valid(row)) return;
@@ -164,11 +165,12 @@
     const code = scope => `<span class="rev-code">${escape(scope)}</span>`;
     function attemptLine(row, first) {
       const answer = read(session, prefix() + "answer:" + row.id);
+      const pages = Array.isArray(row.msPages) ? [...new Set(row.msPages.filter(p => Number.isInteger(p) && p > 0))] : [];
       return `<li><div><strong>${result(row)}</strong> · ${when(row.at)}</div>
         <p>${first && numeric(row) && !row.hint && !row.seen && !row.assisted ? "First independent answer · " : ""}${labels(row)}</p>
         ${row.missed?.length ? `<strong>Missed points</strong><ul>${row.missed.map(point => `<li>${escape(point)}</li>`).join("")}</ul>` : ""}
         ${typeof answer === "string" && answer ? `<details><summary>View submitted answer</summary><pre>${escape(answer)}</pre></details>` : ""}
-        <small>MS · ${escape(row.sources.join(", "))}${row.ms ? " · " + escape(row.ms.slice(0, 12)) : ""}</small></li>`;
+        ${pages.length ? `<small>Mark scheme ${pages.length > 1 ? "pp." : "p."} ${pages.join(", ")}</small>` : ""}</li>`;
     }
     function past(attempts, draftScopes) {
       const last = attempts[0], first = attempts.at(-1);
