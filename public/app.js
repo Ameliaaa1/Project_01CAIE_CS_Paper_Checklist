@@ -844,6 +844,153 @@ function markNoteKeywords(text, keywords = []) {
   return text.split(pattern).map((part, index) => index % 2 ? `<strong>${escapeHtml(part)}</strong>` : escapeHtml(part)).join("");
 }
 
+function validRevisionBlock(block, text) {
+  if (!text(block?.title)) return false;
+  const list = (items, check, size) => Array.isArray(items) && items.length > 0 &&
+    (size === undefined || items.length === size) && items.every(check);
+  const optionalText = value => value === undefined || text(value);
+  if (block.keywords !== undefined && (!Array.isArray(block.keywords) ||
+      !block.keywords.every(word => text(word) && word === word.trim()))) return false;
+  const entry = item => text(item?.label) && text(item.text) && optionalText(item.example);
+  const byte = value => text(value) && /^[01]{8}$/.test(value);
+  const weights = block.weights;
+  const validWeights = signed => text(weights?.label) && list(weights.values,
+    (value, i) => value === (signed && i === 0 ? -128 : 2 ** (7 - i)), 8);
+  switch (block.type) {
+    case "flow":
+      return text(block.text) && list(block.stages, stage => text(stage?.name) && optionalText(stage.detail)) &&
+        block.stages.length >= 2;
+    case "comparison":
+      return optionalText(block.text) && list(block.columns, text) && block.columns.length >= 2 && block.columns.length <= 4 &&
+        list(block.rows, row => list(row, text, block.columns.length)) &&
+        (block.weights === undefined || validWeights(false));
+    case "steps":
+      return list(block.steps, entry);
+    case "pair":
+      return optionalText(block.text) && list(block.items, entry, 2);
+    case "code":
+      return text(block.text) && text(block.code) && optionalText(block.result);
+    case "limits":
+      return text(block.text);
+    case "addition":
+      return list(block.rules, text) && list(block.operands, byte, 2);
+    case "shifts":
+      return byte(block.before) && list(block.directions, dir => text(dir?.label) && text(dir.text) && byte(dir.after), 2);
+    case "complement":
+      return validWeights(true) && text(block.range) && text(block.text) &&
+        list(block.steps, step => text(step?.label) && byte(step.bits));
+    case "mistakes":
+      return list(block.items, text);
+    default:
+      return false;
+  }
+}
+
+function renderByteAddition([a, b]) {
+  // A carry belongs above the column that receives it, outside the byte for the final carry.
+  let carry = 0;
+  let carries = "";
+  for (let i = 7; i >= 0; i--) {
+    carries = (carry ? "1" : " ") + carries;
+    carry = Math.floor((Number(a[i]) + Number(b[i]) + carry) / 2);
+  }
+  const left = parseInt(a, 2);
+  const right = parseInt(b, 2);
+  const sum = left + right;
+  const stored = sum % 256;
+  return `<figure class="note-addition">
+    <table aria-label="8-bit unsigned addition"><tbody>
+      <tr><th scope="row">Carries</th><td>${carries}</td></tr>
+      <tr><td></td><td>${escapeHtml(a)}</td></tr>
+      <tr><td>+</td><td>${escapeHtml(b)}</td></tr>
+    </tbody><tfoot><tr><td><span>Carry out</span>${carry}</td><td>${stored.toString(2).padStart(8, "0")}</td></tr></tfoot></table>
+    <figcaption><code>${left} + ${right} = ${sum}</code>The register keeps the eight bits to the right of the line. Their value is ${stored}.</figcaption>
+  </figure>`;
+}
+
+// Match the original prose before escaping it. Share the first occurrence across a block.
+function revisionBlockProse(keywords = []) {
+  if (!keywords.length) return escapeHtml;
+  const words = [...keywords].sort((a, b) => b.length - a.length).map(escapeRegExp).join("|");
+  const pattern = new RegExp(String.raw`(?<![\p{L}\p{M}\p{N}_-])(?:${words})(?![\p{L}\p{M}\p{N}_-])`, "giu");
+  const seen = new Set();
+  return text => {
+    let html = "";
+    let end = 0;
+    let count = 0;
+    for (const match of text.matchAll(pattern)) {
+      const key = match[0].toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const unit = /^\d+ [a-z]{1,6}$/.test(key) ? ' class="note-quantity"' : "";
+      html += escapeHtml(text.slice(end, match.index)) + `<mark${unit}>${escapeHtml(match[0])}</mark>`;
+      end = match.index + match[0].length;
+      if (++count === 2) break;
+    }
+    return html + escapeHtml(text.slice(end));
+  };
+}
+
+function renderRevisionBlock(block) {
+  const html = escapeHtml;
+  const prose = revisionBlockProse(block.keywords);
+  const description = block.text ? `<p>${prose(block.text)}</p>` : "";
+  const sample = example => example ? `<code>${html(example)}</code>` : "";
+  const pair = items => `<div class="note-pair">${items.map(({ label, text, example }) =>
+    `<div><h5>${html(label)}</h5><p>${prose(text)}</p>${sample(example)}</div>`).join("")}</div>`;
+  const bullets = items => `<ul>${items.map(item => `<li>${prose(item)}</li>`).join("")}</ul>`;
+  const weights = () => `<figure class="note-weights">
+    <figcaption>${html(block.weights.label)}${block.type === "complement" ? `<span>${html(block.range)}</span>` : ""}</figcaption>
+    <ol>${block.weights.values.map(n => `<li>${html(n).replace("-", "−")}</li>`).join("")}</ol></figure>`;
+  let body;
+  switch (block.type) {
+    case "flow":
+      body = `<ol class="note-flow">${block.stages.map(({ name, detail }, i) =>
+        `<li>${i ? '<span aria-hidden="true">→</span>' : ""}<span>${html(name)}${detail ? ` <small>(${html(detail)})</small>` : ""}</span></li>`
+      ).join("")}</ol>${description}`;
+      break;
+    case "comparison":
+      body = `${description}<div class="note-comparison" data-columns="${block.columns.length}"
+        tabindex="0" role="region" aria-label="${html(block.title)}">
+        <table><thead><tr>${block.columns.map(col => `<th scope="col">${html(col)}</th>`).join("")}</tr></thead>
+        <tbody>${block.rows.map(([label, ...cells]) =>
+          `<tr><th scope="row">${html(label)}</th>${cells.map(cell => `<td>${prose(cell)}</td>`).join("")}</tr>`
+        ).join("")}</tbody></table>
+      </div>${block.weights ? weights() : ""}`;
+      break;
+    case "steps":
+      body = `<ol class="note-methods">${block.steps.map(({ label, text, example }) =>
+        `<li><span>${html(label)}</span>${prose(text)}${sample(example)}</li>`).join("")}</ol>`;
+      break;
+    case "pair":
+      body = description + pair(block.items);
+      break;
+    case "code":
+      body = `${description}<figure><pre tabindex="0" aria-label="${html(block.title)}"><code>${html(block.code)}</code></pre>
+        ${block.result ? `<figcaption>${prose(block.result)}</figcaption>` : ""}</figure>`;
+      break;
+    case "limits":
+      body = description;
+      break;
+    case "addition":
+      body = bullets(block.rules) + renderByteAddition(block.operands);
+      break;
+    case "shifts":
+      body = pair(block.directions.map(({ label, text, after }) => ({
+        label, text, example: `${block.before} → ${after} (${parseInt(block.before, 2)} → ${parseInt(after, 2)})`
+      })));
+      break;
+    case "complement":
+      body = `${weights()}${description}<ol class="note-negation">${block.steps.map(({ label, bits }) =>
+        `<li><span>${html(label)}<code>${html(bits)}</code></span></li>`).join("")}</ol>`;
+      break;
+    case "mistakes":
+      body = bullets(block.items);
+      break;
+  }
+  return `<section class="note-block note-block-${html(block.type)}"><h4>${html(block.title)}</h4>${body}</section>`;
+}
+
 function renderRevisionNote(record) {
   const official = record.official ? `<p class="note-topic-ref">Cambridge syllabus · ${escapeHtml(record.official)}</p>` : "";
   if (record.coverage === "PENDING") {
@@ -851,9 +998,12 @@ function renderRevisionNote(record) {
       ? "Section notes are pending. The supplied pseudocode guide covers syntax only."
       : "Section notes are pending. Use the syllabus checklist to plan your revision."}</p>`;
   }
+  if (Object.hasOwn(record, "blocks")) {
+    return `${official}<div class="note-blocks">${record.blocks.map(renderRevisionBlock).join("")}</div>`;
+  }
   return `${official}
-    <ul class="notes-key-points">${record.points.map(({ text, keywords }) =>
-      `<li><strong class="note-point-label">${escapeHtml(keywords?.[0] || "")}</strong>
+    <ul class="notes-key-points">${record.points.map(({ topic, text, keywords }) =>
+      `<li><strong class="note-point-label">${escapeHtml(topic || keywords?.[0] || "")}</strong>
         <span class="note-point-text">${markNoteKeywords(text, keywords)}</span></li>`).join("")}</ul>
     ${record.comparison.length ? `<div class="notes-table-scroll" role="region" aria-label="Exam focus table" tabindex="0">
       <table><thead><tr><th scope="col">Topic</th><th scope="col">Exam focus</th><th scope="col">Mark-scheme keywords</th></tr></thead>
@@ -874,10 +1024,16 @@ function validRevisionNote(record, sources) {
       (record.sources !== undefined && (!Array.isArray(record.sources) ||
         !record.sources.every(ref => text(sources[ref?.id]?.title) && text(ref.locator))))) return false;
   if (record.coverage === "PENDING") {
-    return !["points", "comparison", "examples", "pitfalls"].some(field => Object.hasOwn(record, field));
+    return !["blocks", "points", "comparison", "examples", "pitfalls"].some(field => Object.hasOwn(record, field));
   }
-  return text(record.query) && Array.isArray(record.points) && record.points.length > 0 &&
-    record.points.every(point => text(point?.text) && Array.isArray(point.keywords) && point.keywords.every(text)) &&
+  if (!text(record.query)) return false;
+  if (Object.hasOwn(record, "blocks")) {
+    return Array.isArray(record.blocks) && record.blocks.length > 0 &&
+      record.blocks.every(block => validRevisionBlock(block, text));
+  }
+  return Array.isArray(record.points) && record.points.length > 0 &&
+    record.points.every(point => text(point?.text) && (point.topic === undefined || text(point.topic)) &&
+      Array.isArray(point.keywords) && point.keywords.every(text)) &&
     Array.isArray(record.comparison) && record.comparison.every(row => text(row?.topic) && text(row.focus) && text(row.keywords)) &&
     Array.isArray(record.examples) && record.examples.every(example => text(example?.label) && text(example.text) &&
       ["formula", "pseudocode"].includes(example.kind)) && Array.isArray(record.pitfalls) && record.pitfalls.every(text);
