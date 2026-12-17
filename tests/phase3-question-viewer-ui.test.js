@@ -1166,6 +1166,16 @@ test("completion is account-bound and requires all grades and an explicit visual
   assert.equal(browser.run('practiceAccountScope = "user:test-first"; isQuestionCompleted(question.id)'), true);
 });
 
+test("a guest sign-in gate clears the question loader without requesting protected content", async () => {
+  const browser = bootBrowser(() => ({}));
+  await browser.run("practiceAccountReady");
+  browser.context.question = gradedQuestion();
+  await browser.run("openPracticeQuestion(question.id)");
+  assert.equal(browser.getElementById("practiceAuthGate").hidden, false);
+  assert.equal(browser.getElementById("practiceViewerStatus").textContent, "");
+  assert.equal(browser.requests.some(row => row.url === "/api/question-viewer"), false);
+});
+
 test("an expired viewer request opens a fresh sign-in gate for the same question", async () => {
   const question = gradedQuestion();
   const browser = bootBrowser(url => {
@@ -1180,6 +1190,7 @@ test("an expired viewer request opens a fresh sign-in gate for the same question
   assert.equal(browser.getElementById("practiceModal").hidden, false);
   assert.equal(browser.getElementById("practiceAuthGate").hidden, false);
   assert.match(browser.getElementById("practiceAuthMessage").textContent, /Your session ended/);
+  assert.equal(browser.getElementById("practiceViewerStatus").textContent, "");
   assert.equal(browser.run("practiceAuthQuestionId"), question.id);
   assert.equal(browser.run("practiceAccountScope"), "guest");
 });

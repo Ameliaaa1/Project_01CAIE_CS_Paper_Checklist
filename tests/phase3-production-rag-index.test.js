@@ -14,11 +14,14 @@ const {
 } = require("../src/retrieval/productionRagIndex");
 const { buildHybridRetriever } = require("../src/retrieval/hybridRetriever");
 const { verifyProductionDeploymentBundle } = require("../scripts/verify-production-deployment-bundle");
+const { resolveEvidence } = require("../src/retrieval/groundedQuestionReview");
+const { hintDigest } = require("../src/server/practiceHints");
 
 const ASSET = "crops/demo/printed.png";
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7Z0AAAAASUVORK5CYII=", "base64");
 const NOTICE = "This question was removed from the question paper.";
+const HINT_FILE = "src/server/practice-hints.v1.json";
 
 async function fixture(t) {
   const root = await mkdtemp(path.join(await require("node:fs/promises").realpath(tmpdir()), "paperlens-production-rag-test-"));
@@ -71,7 +74,7 @@ async function fixture(t) {
     const leafCount = withdrawn ? 1 : index <= 112 ? 4 : 3;
     const reference = scopeId => ({
       questionId: scopeId, marks: 2, status: "MAPPED",
-      assessmentStatus: status, entries: [{ assessmentStatus: status, answerText: [withdrawn ? NOTICE : "Award two marks"] }],
+      assessmentStatus: status, entries: [{ assessmentStatus: status, sourcePages: [], answerText: [withdrawn ? NOTICE : "Award two marks"] }],
     });
     const scopes = Array.from({ length: leafCount }, (_, scope) => reference(withdrawn ? questionId : `${questionId}-${scope}`));
     const rootScope = { questionId, marks: 2 * leafCount, physicalPages: [2],
@@ -85,7 +88,10 @@ async function fixture(t) {
       questionId: scope.questionId, printedReference: "(a)", marks: 2, physicalPages: [2], markScheme: scope,
       ...(index === 1 && { prompt: scope.questionId.endsWith("-0") ? "Explain network routing." : "Use a binary search." }),
     }));
-    if (index === 1) leaves[2].prompt = "Implement the iterative function BinarySearch().";
+    if (index === 1) {
+      leaves[2].prompt = "Implement the iterative function BinarySearch().";
+      Object.assign(leaves[0].markScheme.entries[0], { id: "network", sourcePages: [2] });
+    }
     written.push({
       contractVersion: "RAG-RETRIEVAL-RECORD-1.0",
       identity: { questionId, paperId: `${syllabusCode}-P-QP`, component, syllabusCode,
@@ -135,6 +141,9 @@ async function fixture(t) {
     phase2TreeSha256: tree(phase2Files), evidenceSha256, productionIndexSha256,
   };
   await put(BASELINE_RELATIVE_PATH, baseline);
+  const hint = { line: 0, text: "Sketch the route your packet could take between the two separate networks." };
+  hint.sha256 = hintDigest(resolveEvidence(written[1], "Q-1-0", "grade"), hint);
+  await put(HINT_FILE, { version: 1, hints: { "Q-1-0": hint } });
   return { root, baseline, written, put, r5dir, r6dir };
 }
 
@@ -391,8 +400,18 @@ test("provider materializes distinct vectors and falls back to verified sparse s
 
 
 test("deployment preflight binds all index assets, enforces portable permissions and counts core bytes read-only", async t => {
-  const { root } = await fixture(t);
+  const { root, put } = await fixture(t);
   const { directory, manifest } = await buildProductionRagIndex({ root });
+  const hints = await readFile(path.join(root, HINT_FILE));
+  const tampered = JSON.parse(hints);
+  await put(HINT_FILE, { version: 1, hints: { "Q-0": tampered.hints["Q-1-0"] } });
+  await assert.rejects(verifyProductionDeploymentBundle({ root }), /Missing practice hint/);
+  await put(HINT_FILE, { version: 1, hints: { ...tampered.hints, "Q-0": tampered.hints["Q-1-0"] } });
+  await assert.rejects(verifyProductionDeploymentBundle({ root }), /Unexpected practice hint/);
+  tampered.hints["Q-1-0"].text += "!";
+  await put(HINT_FILE, tampered);
+  await assert.rejects(verifyProductionDeploymentBundle({ root }), /Unbound practice hint/);
+  await put(HINT_FILE, hints);
   const indexFiles = ["manifest.json", ...Object.keys(manifest.files)].map(file => path.join(directory, file));
   const snapshot = () => Promise.all(indexFiles.map(async file => {
     const { mode, mtimeMs } = await stat(file);
@@ -401,6 +420,8 @@ test("deployment preflight binds all index assets, enforces portable permissions
   const before = await snapshot();
   const result = await verifyProductionDeploymentBundle({ root });
   assert.equal(result.status, "PASS_PRODUCTION_DEPLOYMENT_BUNDLE_PREFLIGHT");
+  assert.deepEqual(result.practiceHints, { version: 1, count: 1 });
+  assert.equal(result.runtimeFiles[HINT_FILE].sha256, digest(hints));
   assert.equal(result.index.sha256, before[0].sha256);
   assert.equal(result.index.fileCount, indexFiles.length);
   assert.deepEqual(result.phaseBOverlay, { mode: "disabled" });

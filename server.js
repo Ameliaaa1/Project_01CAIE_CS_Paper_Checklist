@@ -18,6 +18,7 @@ const { jsonDigest, loadPhaseBCandidate, loadPhaseBRelease } = require("./src/re
 const { loadSpecialQuestionOverlay, SPECIAL_OVERLAY_DIRECTORY } = require("./src/retrieval/specialQuestionOverlay");
 const { resolveEvidence, reviewQuestion, VISUAL_REQUIRED } = require("./src/retrieval/groundedQuestionReview");
 const { requestGroundedOpenAI } = require("./src/server/groundedQuestionProvider");
+const { precomputedHint } = require("./src/server/practiceHints");
 const { getAiCoachQuota, reserveAiCoachCall, settleAiCoachCall } = require("./src/server/aiCoachQuota");
 const { objectivePolicy, gradeObjectiveAnswer, workedExample } = require("./src/retrieval/objectiveAnswerGrader");
 const { removalNotice, removedQuestionIds } = require("./src/retrieval/scopeEvidence");
@@ -1207,7 +1208,7 @@ async function viewCanonicalQuestion(questionId, user) {
         ...presentationCandidate?.studyScopeFor?.(scope.questionId),
         gradingStatus: evidence.status,
         ...(policy && { objectiveCheck: true, gradingMode: "local_objective" }),
-        ...(policy?.hint && { freeHint: true }),
+        ...((policy?.hint || precomputedHint(evidence)) && { freeHint: true }),
         ...(policy?.kind === "conversionSum" && {
           additionWorksheet: { first: policy.operands[0], denary: policy.denary }
         }),
@@ -1329,6 +1330,17 @@ async function reviewCanonicalQuestion(body, user, task) {
     return { ok: false, status: "INVALID_ANSWER", ...scope };
   }
   const steps = task === "explain" && body.mode === "steps";
+  const hint = task === "explain" && !steps && precomputedHint(evidence);
+  if (hint) {
+    const verified = await reviewQuestion(record, { task, leafId }, () => hint);
+    if (verified.status !== "VERIFIED_SOURCE_REFERENCES") return { ok: false, ...scope, ...verified };
+    // A verbatim MS quote can be the entire answer. Keep it on the server.
+    return {
+      ...verified, ok: true, questionId: question.id, source: question.source,
+      hintSource: "precomputed", quotaConsumed: false,
+      citations: verified.citations.map(({ quote, ...source }) => source)
+    };
+  }
   const candidate = await phaseBCandidate();
   const presentation = (await specialQuestionOverlay(candidate))?.presentationFor(question.id);
   const displayedFlow = presentation?.renderedFlow || candidate?.renderedFlowFor(record) || root.renderedFlow;

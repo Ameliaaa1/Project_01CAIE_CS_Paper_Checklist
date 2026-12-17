@@ -247,13 +247,18 @@ async function runSmoke({ apiKey = process.env.OPENAI_API_KEY, providerFetch } =
     for (const sample of samples) {
       const cookie = await signUp();
       await grantFixtureAccess(sample.question, cookie);
+      const scope = { questionId: sample.question.record.identity.questionId, scopeId: sample.scopeId };
+      // A hint is free. Only an explicit request for worked steps exercises live explanation.
+      const { body: hint } = await post("explain-question", { ...scope, localOnly: true }, cookie);
+      check(hint.ok && hint.hintSource === "precomputed" && hint.quotaConsumed === false &&
+        hint.scopeId === sample.scopeId && hint.text?.trim() && !blockedProviderAttempts,
+        `${sample.scopeId}: expected a free, precomputed hint`);
       const results = [];
       for (const [task, route] of [["explain", "explain-question"], ["grade", "grade-answer"]]) {
         const before = providerCalls;
         authorizedCall = { task, scopeId: sample.scopeId };
         const { body } = await post(route, {
-          questionId: sample.question.record.identity.questionId, scopeId: sample.scopeId,
-          ...(task === "grade" && { userAnswer: sample.answer })
+          ...scope, ...(task === "grade" ? { userAnswer: sample.answer } : { mode: "steps" })
         }, cookie);
         check(providerCalls === before + 1 && !authorizedCall && blockedProviderAttempts === 0,
           `${sample.scopeId} ${task}: expected exactly one provider call`);

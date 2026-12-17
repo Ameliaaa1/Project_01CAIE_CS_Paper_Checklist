@@ -740,6 +740,48 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     }
   });
 
+  await t.test("a precomputed hint verifies privately, survives zero credits and never substitutes for steps or grades", async () => {
+    const { hints } = require("../src/server/practice-hints.v1.json");
+    const { hintDigest } = require("../src/server/practiceHints");
+    const { resolveEvidence } = require("../src/retrieval/groundedQuestionReview");
+    const input = { questionId: OBJECTIVE, scopeId: OBJECTIVE + "-A" };
+    const evidence = resolveEvidence(objectiveFixture(), input.scopeId, "grade");
+    const entry = { line: 0, text: "Which choice matches the condition you were given?" };
+    const before = calls.length;
+    const prior = hints[input.scopeId];
+    clientAddress = "192.0.2.80";
+    process.env.PAPERLENS_FREE_AI_DAILY_LIMIT = "0";
+    try {
+      hints[input.scopeId] = { ...entry, sha256: hintDigest(evidence, entry) };
+      const viewer = await post("question-viewer", input);
+      assert.equal(viewer.body.question.assessmentScopes[0].freeHint, true);
+      assert.ok(!JSON.stringify(viewer.body).includes(entry.text));
+      assert.equal((await post("explain-question", input, { authenticated: false })).response.status, 401);
+      for (const body of [input, { ...input, localOnly: true }]) {
+        const result = await post("explain-question", body);
+        assert.equal(result.response.status, 200);
+        assert.equal(result.body.status, "VERIFIED_SOURCE_REFERENCES");
+        assert.equal(result.body.hintSource, "precomputed");
+        assert.equal(result.body.text, entry.text);
+        assert.equal(result.body.quotaConsumed, false);
+        assert.equal(result.body.citations[0].quote, undefined);
+        assert.deepEqual(result.body.citations[0].pages, [8]);
+      }
+      assert.equal((await post("explain-question", { ...input, mode: "steps" })).response.status, 429);
+      assert.equal((await post("grade-answer", { ...input, userAnswer: "A. First choice: ✓" })).body.grading.score, 1);
+      hints[input.scopeId].text += "!";
+      const stale = await post("explain-question", { ...input, localOnly: true });
+      assert.equal(stale.body.status, "INSTANT_CHECK_UNAVAILABLE");
+      assert.equal((await post("explain-question", input)).response.status, 429);
+      assert.equal(calls.length, before);
+    } finally {
+      if (prior) hints[input.scopeId] = prior;
+      else delete hints[input.scopeId];
+      process.env.PAPERLENS_FREE_AI_DAILY_LIMIT = "10";
+      clientAddress = undefined;
+    }
+  });
+
   await t.test("verified chapter metadata stays passive and scoped search/resume only charge eligible hits", async () => {
     clientAddress = "192.0.2.10";
     const subject = { syllabusIds: [SYLLABUS], paperNumbers: [4] };

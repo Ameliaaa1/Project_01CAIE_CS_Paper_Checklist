@@ -4,6 +4,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { parseArgs } = require("node:util");
 const { sha256File } = require("./phase2-corpus");
+const { verifyPracticeHints } = require("./verify-practice-hints");
 const {
   ASSET_PATH, BASELINE_RELATIVE_PATH, REQUIRED_INDEX_FILES, SHA256, WITHDRAWN, loadProductionRagIndex,
 } = require("../src/retrieval/productionRagIndex");
@@ -134,6 +135,9 @@ async function verifyProductionDeploymentBundle({ root = ROOT, phaseBMode = "dis
   const directory = path.join(root, INDEX_DIRECTORY);
   const index = await loadProductionRagIndex({ directory, baselinePath });
   verifyFigureBindings(index);
+  const hintFile = "src/server/practice-hints.v1.json";
+  runtimeFiles[hintFile] = await checkFile(hintFile);
+  const practiceHints = verifyPracticeHints(index, JSON.parse(await fs.readFile(path.join(root, hintFile), "utf8")));
   const review = JSON.parse(await fs.readFile(path.join(root, WITHDRAWAL_LEDGER)));
   const withdrawn = index.getQuestion(review.questionId);
   if (review.assessmentStatus !== WITHDRAWN || withdrawn?.assessmentStatus !== WITHDRAWN ||
@@ -188,6 +192,7 @@ async function verifyProductionDeploymentBundle({ root = ROOT, phaseBMode = "dis
       ...index.manifest.summary,
       path: INDEX_DIRECTORY, sha256: manifestBytes.sha256, fileCount: actualFiles.length, bytes: indexBytes,
     },
+    practiceHints,
     phaseBOverlay,
     ...(specialQuestionOverlay && { specialQuestionOverlay }),
     runtimeFiles,

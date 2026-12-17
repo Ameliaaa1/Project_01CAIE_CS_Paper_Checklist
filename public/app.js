@@ -5058,6 +5058,7 @@ function showPracticeAuthGate(visible) {
 }
 
 function promptForPracticeAccount(questionId, trigger, expired = false) {
+  setPracticeStatus("");
   practiceAuthQuestionId = questionId;
   practiceReturnTop = trigger?.getBoundingClientRect().top ?? 0;
   $("practiceTitle").textContent = "Log in to practise";

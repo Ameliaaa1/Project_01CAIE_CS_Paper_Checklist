@@ -7,6 +7,8 @@ const privatePaths = [
   "/data/support-requests.jsonl",
   "/data/checkout-sessions.json",
   "/generated/question-index.json",
+  "/src/server/practice-hints.v1.json",
+  "/practice-hints.v1.json",
   "/.env",
   "/.env.local",
   "/.git/config",
