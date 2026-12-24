@@ -9,6 +9,8 @@ const privatePaths = [
   "/generated/question-index.json",
   "/src/server/practice-hints.v1.json",
   "/practice-hints.v1.json",
+  "/src/server/practice-explanations.v1.json",
+  "/practice-explanations.v1.json",
   "/.env",
   "/.env.local",
   "/.git/config",

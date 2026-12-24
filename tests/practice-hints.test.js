@@ -98,7 +98,7 @@ test("every assessed scope has exactly one hint verified against its own product
   }
 });
 
-test("grounding smoke calls the provider only for requested steps and grading", needsIndex, async () => {
+test("grounding smoke keeps hints and steps free and calls the provider only for grading", needsIndex, async () => {
   const { runSmoke } = require("../scripts/verify-live-openai-grounding");
   const calls = [];
   const report = await runSmoke({ apiKey: "mock-only", providerFetch: async (_url, options) => {
@@ -107,13 +107,18 @@ test("grounding smoke calls the provider only for requested steps and grading", 
     calls.push(request.mode || request.task);
     const source = request.citations.find(c => c.id.startsWith("MS:"));
     const citations = [{ id: source.id, quote: source.text.split("\n")[0] }];
-    const result = request.task === "grade"
-      ? { score: 0, awardedPoints: [], missedPoints: ["Review the method."] }
-      : { steps: [{ kind: "text", text: "Start with the inputs." }] };
+    assert.equal(request.task, "grade");
+    const result = { score: 0, awardedPoints: [], missedPoints: ["Review the method."] };
     return Response.json({ output_text: JSON.stringify({ ...result, citations }) });
   } });
   assert.equal(report.status, "PASS");
   assert.equal(report.transport, "MOCK");
   assert.equal(report.refusalProviderCalls, 0);
-  assert.deepEqual(calls, ["steps", "grade", "steps", "grade", "steps", "grade"]);
+  assert.equal(report.providerCalls, 3);
+  assert.deepEqual(calls, ["grade", "grade", "grade"]);
+  for (const sample of report.cases) {
+    const steps = sample.results.find(result => result.task === "explain");
+    assert.equal(steps.explanationSource, "precomputed");
+    assert.equal(steps.quotaConsumed, false);
+  }
 });

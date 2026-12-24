@@ -782,6 +782,50 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
     }
   });
 
+  await t.test("verified steps are private, free at zero credits and never silently upgrade a stale local request", async () => {
+    const { explanations } = require("../src/server/practice-explanations.v1.json");
+    const { explanationDigest } = require("../src/server/practiceExplanations");
+    const { resolveEvidence } = require("../src/retrieval/groundedQuestionReview");
+    const input = { questionId: OBJECTIVE, scopeId: OBJECTIVE + "-B" };
+    const evidence = resolveEvidence(objectiveFixture(), input.scopeId, "grade");
+    const entry = { steps: ["Read F as 15.", "Add C as 12."], working: "15 × 16 + 12\n= 252", answer: "252", lines: [0] };
+    const before = calls.length;
+    const prior = explanations[input.scopeId];
+    clientAddress = "192.0.2.81";
+    process.env.PAPERLENS_FREE_AI_DAILY_LIMIT = "0";
+    try {
+      explanations[input.scopeId] = { ...entry, sha256: explanationDigest(evidence, entry) };
+      const viewer = (await post("question-viewer", input)).body.question;
+      assert.equal(viewer.assessmentScopes.find(s => s.questionId === input.scopeId).freeSteps, true);
+      assert.ok(!JSON.stringify(viewer).includes(entry.steps[0]));
+      const request = { ...input, mode: "steps" };
+      assert.equal((await post("explain-question", request, { authenticated: false })).response.status, 401);
+      for (const body of [request, { ...request, localOnly: true }]) {
+        const { response, body: help } = await post("explain-question", body);
+        assert.equal(response.status, 200);
+        assert.equal(help.status, "VERIFIED_SOURCE_REFERENCES");
+        assert.equal(help.explanationSource, "precomputed");
+        assert.equal(help.quotaConsumed, false);
+        assert.equal(help.text, entry.answer);
+        assert.deepEqual(help.steps.map(s => s.text), entry.steps);
+        assert.equal(help.working, entry.working);
+        assert.equal(help.citations[0].scopeId, input.scopeId);
+        assert.equal(help.citations[0].quote, undefined);
+      }
+      assert.equal((await post("explain-question", input)).body.steps, undefined);
+      explanations[input.scopeId].working += "!";
+      const stale = await post("explain-question", { ...request, localOnly: true });
+      assert.equal(stale.body.status, "INSTANT_CHECK_UNAVAILABLE");
+      assert.equal((await post("explain-question", request)).response.status, 429);
+      assert.equal(calls.length, before);
+    } finally {
+      if (prior) explanations[input.scopeId] = prior;
+      else delete explanations[input.scopeId];
+      process.env.PAPERLENS_FREE_AI_DAILY_LIMIT = "10";
+      clientAddress = undefined;
+    }
+  });
+
   await t.test("verified chapter metadata stays passive and scoped search/resume only charge eligible hits", async () => {
     clientAddress = "192.0.2.10";
     const subject = { syllabusIds: [SYLLABUS], paperNumbers: [4] };

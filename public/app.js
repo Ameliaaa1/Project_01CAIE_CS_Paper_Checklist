@@ -2897,6 +2897,7 @@ function archivePracticeFeedback(view) {
       <pre>${escapeHtml(view.checked.answer)}</pre>${view.checked.markup}
     </details></div>`;
   view.checked = null;
+  renderSchemeSteps(view);
 }
 
 function practiceAnswerChanged(view) {
@@ -4832,6 +4833,7 @@ function setPracticeAnswerVisible(visible, { focus = true, view = activePractice
   const button = practiceControl(view, "practiceShowAnswerButton");
   if (!scheme || !button) return;
   scheme.hidden = !visible;
+  renderSchemeSteps(view);
   const visualPractice = view.status === visualSchemeStatus;
   button.textContent = visible ? "Hide answer" : visualPractice ? "Finish practice · Compare with official answer" : "Show answer";
   button.setAttribute("aria-expanded", String(visible));
@@ -5138,6 +5140,7 @@ function practicePartsForQuestion(question) {
     gradingMode: scope.gradingMode,
     objectiveCheck: scope.objectiveCheck === true,
     freeHint: scope.freeHint === true,
+    freeSteps: scope.freeSteps === true,
     additionWorksheet: scope.additionWorksheet,
     visualEvidence: scope.visualEvidence || [],
     assessmentStatus: scope.markScheme?.assessmentStatus,
@@ -5453,6 +5456,7 @@ function practiceControlsMarkup(view) {
         <div id="${id("practiceVisualComparison")}" data-practice-comparison hidden></div>
         <div id="${id("practiceSchemeContent")}"></div>
       </div>
+      ${grade && view.part.freeSteps ? `<div id="${id("practiceSchemeSteps")}"></div>` : ""}
       <fieldset class="practice-self-review" id="${id("practiceSelfReview")}" hidden>
         <legend>Self-review · No automatic score</legend>
         <p role="status"></p>
@@ -5688,9 +5692,9 @@ function updatePracticeCoachActions(view) {
   }
   const steps = practiceControl(view, "practiceStepsButton");
   if (steps) {
-    steps.disabled = !bound || Boolean(view.pending || view.stepsPending) || (exhausted && !view.stepsMarkup);
+    steps.disabled = !bound || Boolean(view.pending || view.stepsPending) || (exhausted && !view.stepsMarkup && !view.part.freeSteps);
     const cost = steps.querySelector("small");
-    if (cost) cost.hidden = Boolean(view.stepsMarkup || quota?.unlimited);
+    if (cost && !view.part.freeSteps) cost.hidden = Boolean(view.stepsMarkup || quota?.unlimited);
   }
   practiceControl(view, "practiceCoachLimit").hidden = !bound || !exhausted;
 }
@@ -5770,13 +5774,37 @@ function focusPracticeRevision(view) {
   field.scrollIntoView({ block: "nearest" });
 }
 
-function practiceStepsMarkup(steps) {
+function practiceStepsControls(view, actions = "") {
+  const id = name => escapeHtml(practiceControlId(view, name));
+  const cost = view.part.freeSteps ? "Free" : state.auth.aiCoachQuota?.unlimited || view.stepsMarkup ? "" : "1 AI credit";
+  return `<div class="practice-result-actions">
+      <button class="practice-step-toggle" type="button" id="${id("practiceStepsButton")}" data-practice-steps
+        aria-controls="${id("practiceStepsPanel")}" aria-expanded="false">Explain step by step${cost ? ` <small>· ${cost}</small>` : ""}</button>
+      ${actions}
+    </div>
+    <div id="${id("practiceStepsPanel")}" class="practice-steps" data-practice-steps-panel hidden></div>`;
+}
+
+// A free solution can be opened from Show answer without requesting a grade.
+// The score card owns the single toggle once this attempt has been checked.
+function renderSchemeSteps(view) {
+  if (!view.part.freeSteps) return;
+  const slot = practiceControl(view, "practiceSchemeSteps");
+  if (!slot) return;
+  const show = view.status === "BOUND" && !view.checked && !practiceControl(view, "practiceOfficialScheme").hidden;
+  slot.innerHTML = show ? practiceStepsControls(view) : "";
+  if (show) updatePracticeCoachActions(view);
+}
+
+function practiceStepsMarkup(steps, working, answer) {
   if (!Array.isArray(steps) || !steps.length) return "";
   const content = steps.map(({ kind, text }) => {
     const safe = escapeHtml(text);
     return kind === "code" || text.includes("\n") ? `<pre><code>${safe}</code></pre>` : `<p>${safe}</p>`;
   });
-  return `<ol>${content.map(item => `<li>${item}</li>`).join("")}</ol>`;
+  return `<ol>${content.map(item => `<li>${item}</li>`).join("")}</ol>` +
+    (working ? `<pre><code>${escapeHtml(working)}</code></pre>` : "") +
+    (answer ? `<p class="practice-conclusion"><strong>Result</strong> ${escapeHtml(answer)}</p>` : "");
 }
 
 async function requestPracticeHint(view = activePracticeView(), steps = false) {
@@ -5784,7 +5812,8 @@ async function requestPracticeHint(view = activePracticeView(), steps = false) {
   const scopeId = view?.part.scopeId;
   const attempt = view?.checked;
   const pending = steps ? "stepsPending" : "hintPending";
-  if (!question || !view || view[pending] || view.status !== "BOUND" || (steps && !attempt)) return;
+  if (!question || !view || view[pending] || view.status !== "BOUND") return;
+  if (steps && !attempt && (!view.part.freeSteps || practiceControl(view, "practiceOfficialScheme").hidden)) return;
   const hint = practiceControl(view, steps ? "practiceStepsButton" : "practiceHintButton");
   const panel = practiceControl(view, steps ? "practiceStepsPanel" : "practiceHintPanel");
   const show = visible => {
@@ -5792,7 +5821,7 @@ async function requestPracticeHint(view = activePracticeView(), steps = false) {
     hint.setAttribute("aria-expanded", String(visible));
     if (steps) {
       if (visible) revision?.help(scopeId, "seen");
-      hint.textContent = visible ? "Hide steps" : "Explain step by step";
+      hint.innerHTML = visible ? "Hide steps" : "Explain step by step" + (view.part.freeSteps ? " <small>· Free</small>" : "");
       if (visible && activePracticeView() === view) panel.scrollIntoView?.({ block: "nearest" });
     }
   };
@@ -5803,26 +5832,27 @@ async function requestPracticeHint(view = activePracticeView(), steps = false) {
   }
   await practiceAccountReady;
   const attached = () => state.activePracticeQuestion === question && practiceScopeViews.get(scopeId) === view;
-  const current = () => attached() && (!steps || view.checked === attempt);
+  const current = () => attached() && (!steps || (view.checked === attempt && panel === practiceControl(view, "practiceStepsPanel")));
   if (!current() || view[pending] || hint.disabled) return;
   const accountId = state.auth.user?.id;
-  const batch = steps || !view.part.freeHint ? beginCoachCall(accountId) : null;
+  const free = steps ? view.part.freeSteps : view.part.freeHint;
+  const batch = free ? null : beginCoachCall(accountId);
   view[pending] = true;
   updatePracticeCoachActions(view);
-  setPracticeStatus(steps ? "Preparing the steps…" : "Preparing a hint…", false, view);
+  setPracticeStatus(steps ? (free ? "" : "Preparing the steps…") : "Preparing a hint…", false, view);
   try {
     const payload = await questionApi("/api/explain-question", {
-      questionId: question.id, scopeId, ...(steps ? { mode: "steps" } : view.part.freeHint && { localOnly: true })
+      questionId: question.id, scopeId, ...(steps && { mode: "steps" }), ...(free && { localOnly: true })
     });
     acceptCoachQuota(payload, accountId);
     if (!attached() || updateReviewPolicy(view, question, payload)) return;
     if (payload.status !== "VERIFIED_SOURCE_REFERENCES" || (payload.scopeId && payload.scopeId !== scopeId) ||
         typeof payload.text !== "string" || !payload.text.trim()) throw Object.assign(new Error("Unverified help."), { payload });
     if (steps) {
-      view.stepsMarkup = practiceStepsMarkup(payload.steps);
+      view.stepsMarkup = practiceStepsMarkup(payload.steps, payload.working,
+        payload.explanationSource === "precomputed" ? payload.text : "");
       if (!view.stepsMarkup) throw new Error("No worked steps.");
       // Explanations are scoped to the official question, never to the submitted answer.
-      // Keep the paid result for the next check but do not reopen an edited attempt.
       if (!current()) return;
       panel.innerHTML = view.stepsMarkup;
     } else {
@@ -5833,7 +5863,8 @@ async function requestPracticeHint(view = activePracticeView(), steps = false) {
     setPracticeStatus("", false, view);
   } catch (error) {
     acceptCoachQuota(error.payload, accountId);
-    const message = steps ? "Couldn't load the steps. Your score is saved." : "Couldn't load a hint. You can still view the official answer.";
+    const message = steps ? (attempt ? "Couldn't load the steps. Your score is saved." : "Couldn't load the steps. Try again.")
+      : "Couldn't load a hint. You can still view the official answer.";
     if (current() && !updateReviewPolicy(view, question, error.payload)) {
       setPracticeStatus(error.payload?.code === "AI_COACH_QUOTA_EXHAUSTED"
         ? "Today's AI Coach allowance is used."
@@ -6010,20 +6041,18 @@ function renderPracticeFeedback(view, grading, citations, gradingMode) {
       practiceMarkPoints(missedPoints, false);
   const summary = `<strong class="practice-score">${status}</strong>${body}`;
   const source = practiceSources(view, citations);
-  const id = name => escapeHtml(practiceControlId(view, name));
+  const slot = practiceControl(view, "practiceSchemeSteps");
+  if (slot) slot.innerHTML = "";
   const instant = gradingMode === "local_objective";
   practiceControl(view, "practiceHintPanel").hidden = true;
   practiceControl(view, "practiceHintButton").setAttribute("aria-expanded", "false");
   feedback.hidden = false;
   feedback.innerHTML = `<section class="practice-result" aria-label="${instant ? "Instant check" : "AI Coach Review"}">
     ${summary}
-    <div class="practice-result-actions">
-      <button class="practice-step-toggle" type="button" id="${id("practiceStepsButton")}" data-practice-steps
-        aria-controls="${id("practiceStepsPanel")}" aria-expanded="false">Explain step by step${state.auth.aiCoachQuota?.unlimited || view.stepsMarkup ? "" : " <small>· 1 AI credit</small>"}</button>
+    ${practiceStepsControls(view, `
       ${full ? "" : '<button type="button" data-practice-revise>Revise</button>'}
       ${view.part.reportSource ? '<button type="button" class="issue-link" data-report-issue="grading" aria-label="Report an issue with this score">Report</button>' : ""}
-    </div>
-    <div id="${id("practiceStepsPanel")}" class="practice-steps" data-practice-steps-panel hidden></div>
+    `)}
     ${source}
   </section>`;
   return summary + source;

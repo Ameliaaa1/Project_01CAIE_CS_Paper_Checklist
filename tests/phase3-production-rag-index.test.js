@@ -16,12 +16,14 @@ const { buildHybridRetriever } = require("../src/retrieval/hybridRetriever");
 const { verifyProductionDeploymentBundle } = require("../scripts/verify-production-deployment-bundle");
 const { resolveEvidence } = require("../src/retrieval/groundedQuestionReview");
 const { hintDigest } = require("../src/server/practiceHints");
+const { explanationDigest } = require("../src/server/practiceExplanations");
 
 const ASSET = "crops/demo/printed.png";
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7Z0AAAAASUVORK5CYII=", "base64");
 const NOTICE = "This question was removed from the question paper.";
 const HINT_FILE = "src/server/practice-hints.v1.json";
+const STEPS_FILE = "src/server/practice-explanations.v1.json";
 
 async function fixture(t) {
   const root = await mkdtemp(path.join(await require("node:fs/promises").realpath(tmpdir()), "paperlens-production-rag-test-"));
@@ -144,6 +146,9 @@ async function fixture(t) {
   const hint = { line: 0, text: "Sketch the route your packet could take between the two separate networks." };
   hint.sha256 = hintDigest(resolveEvidence(written[1], "Q-1-0", "grade"), hint);
   await put(HINT_FILE, { version: 1, hints: { "Q-1-0": hint } });
+  const solution = { steps: ["Find the destination.", "Choose a route."], answer: "Send the packet.", lines: [0] };
+  solution.sha256 = explanationDigest(resolveEvidence(written[1], "Q-1-0", "grade"), solution);
+  await put(STEPS_FILE, { version: 1, count: 1, explanations: { "Q-1-0": solution } });
   return { root, baseline, written, put, r5dir, r6dir };
 }
 
@@ -412,6 +417,21 @@ test("deployment preflight binds all index assets, enforces portable permissions
   await put(HINT_FILE, tampered);
   await assert.rejects(verifyProductionDeploymentBundle({ root }), /Unbound practice hint/);
   await put(HINT_FILE, hints);
+  const steps = await readFile(path.join(root, STEPS_FILE));
+  const changed = JSON.parse(steps);
+  for (const explanations of [
+    { "Q-0": changed.explanations["Q-1-0"] },
+    { ...changed.explanations, "Q-0": changed.explanations["Q-1-0"] }
+  ]) {
+    await put(STEPS_FILE, { version: 1, count: Object.keys(explanations).length, explanations });
+    await assert.rejects(verifyProductionDeploymentBundle({ root }), /unexpected practice explanation coverage/);
+  }
+  changed.explanations["Q-1-0"].answer += "!";
+  await put(STEPS_FILE, changed);
+  await assert.rejects(verifyProductionDeploymentBundle({ root }), /Unbound practice explanation/);
+  await put(STEPS_FILE, { ...changed, explanations: {} });
+  await assert.rejects(verifyProductionDeploymentBundle({ root }), /Invalid practice explanation/);
+  await put(STEPS_FILE, steps);
   const indexFiles = ["manifest.json", ...Object.keys(manifest.files)].map(file => path.join(directory, file));
   const snapshot = () => Promise.all(indexFiles.map(async file => {
     const { mode, mtimeMs } = await stat(file);
@@ -422,6 +442,8 @@ test("deployment preflight binds all index assets, enforces portable permissions
   assert.equal(result.status, "PASS_PRODUCTION_DEPLOYMENT_BUNDLE_PREFLIGHT");
   assert.deepEqual(result.practiceHints, { version: 1, count: 1 });
   assert.equal(result.runtimeFiles[HINT_FILE].sha256, digest(hints));
+  assert.deepEqual(result.practiceExplanations, { version: 1, count: 1 });
+  assert.equal(result.runtimeFiles[STEPS_FILE].sha256, digest(steps));
   assert.equal(result.index.sha256, before[0].sha256);
   assert.equal(result.index.fileCount, indexFiles.length);
   assert.deepEqual(result.phaseBOverlay, { mode: "disabled" });

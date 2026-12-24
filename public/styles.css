@@ -1876,6 +1876,35 @@ details p {
   text-decoration-color: var(--control-line);
 }
 
+.practice-steps {
+  min-width: 0;
+  line-height: 1.5;
+  font-size: .94rem;
+  overflow-wrap: anywhere;
+}
+
+.practice-steps p {
+  margin: .25rem 0;
+}
+
+.practice-official-scheme .practice-steps pre {
+  background: var(--wash);
+}
+
+.practice-steps li + li {
+  margin-top: .375rem;
+}
+
+.practice-steps .practice-conclusion {
+  margin-top: .625rem;
+  padding-top: .5rem;
+  border-top: 1px solid var(--line);
+}
+
+.practice-steps .practice-conclusion strong {
+  margin-right: .375rem;
+}
+
 .practice-steps ol {
   margin: .375rem 0 .75rem;
   padding-inline-start: 1.6rem;
@@ -1906,6 +1935,14 @@ details p {
 }
 
 @media (max-width: 600px) {
+  .practice-steps pre {
+    padding-inline: .5rem;
+  }
+
+  .practice-steps pre code {
+    font-size: .875rem;
+  }
+
   .practice-result,
   .practice-hint-panel {
     padding: 12px;

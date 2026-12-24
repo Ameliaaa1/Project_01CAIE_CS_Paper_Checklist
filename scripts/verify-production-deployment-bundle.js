@@ -5,6 +5,8 @@ const path = require("node:path");
 const { parseArgs } = require("node:util");
 const { sha256File } = require("./phase2-corpus");
 const { verifyPracticeHints } = require("./verify-practice-hints");
+const { precomputedExplanation } = require("../src/server/practiceExplanations");
+const { resolveEvidence } = require("../src/retrieval/groundedQuestionReview");
 const {
   ASSET_PATH, BASELINE_RELATIVE_PATH, REQUIRED_INDEX_FILES, SHA256, WITHDRAWN, loadProductionRagIndex,
 } = require("../src/retrieval/productionRagIndex");
@@ -73,6 +75,25 @@ function deploymentFileChecks(root) {
   return { checkFile, listIndexFiles };
 }
 
+function verifyPracticeExplanations(index, asset, verifiedHints) {
+  const ids = Object.keys(asset?.explanations || {});
+  if (!ids.length || asset.version !== 1 || ids.length !== asset.count) {
+    throw new Error("Invalid practice explanation asset");
+  }
+  // Hint verification has already enumerated every BOUND part, excluding
+  // withdrawals and visual-only schemes. Require exactly the same key set.
+  if (ids.length !== Object.keys(verifiedHints).length || ids.some(id => !Object.hasOwn(verifiedHints, id))) {
+    throw new Error("Incomplete or unexpected practice explanation coverage");
+  }
+  for (const scopeId of ids) {
+    const record = index.getQuestion(scopeId)?.record;
+    if (!record || !precomputedExplanation(resolveEvidence(record, scopeId, "grade"), asset)) {
+      throw new Error("Unbound practice explanation: " + scopeId);
+    }
+  }
+  return { version: asset.version, count: ids.length };
+}
+
 function verifyFigureBindings(index) {
   const assets = new Set();
   for (const { questionId } of index.listQuestions({}, { includeWithdrawn: true })) {
@@ -137,7 +158,12 @@ async function verifyProductionDeploymentBundle({ root = ROOT, phaseBMode = "dis
   verifyFigureBindings(index);
   const hintFile = "src/server/practice-hints.v1.json";
   runtimeFiles[hintFile] = await checkFile(hintFile);
-  const practiceHints = verifyPracticeHints(index, JSON.parse(await fs.readFile(path.join(root, hintFile), "utf8")));
+  const hintBank = JSON.parse(await fs.readFile(path.join(root, hintFile), "utf8"));
+  const practiceHints = verifyPracticeHints(index, hintBank);
+  const stepsFile = "src/server/practice-explanations.v1.json";
+  runtimeFiles[stepsFile] = await checkFile(stepsFile);
+  const practiceExplanations = verifyPracticeExplanations(index,
+    JSON.parse(await fs.readFile(path.join(root, stepsFile), "utf8")), hintBank.hints);
   const review = JSON.parse(await fs.readFile(path.join(root, WITHDRAWAL_LEDGER)));
   const withdrawn = index.getQuestion(review.questionId);
   if (review.assessmentStatus !== WITHDRAWN || withdrawn?.assessmentStatus !== WITHDRAWN ||
@@ -193,6 +219,7 @@ async function verifyProductionDeploymentBundle({ root = ROOT, phaseBMode = "dis
       path: INDEX_DIRECTORY, sha256: manifestBytes.sha256, fileCount: actualFiles.length, bytes: indexBytes,
     },
     practiceHints,
+    practiceExplanations,
     phaseBOverlay,
     ...(specialQuestionOverlay && { specialQuestionOverlay }),
     runtimeFiles,

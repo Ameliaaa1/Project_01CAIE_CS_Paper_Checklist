@@ -5,11 +5,13 @@ const fs = require("node:fs/promises");
 const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
+const { isDeepStrictEqual } = require("node:util");
 const { PDFDocument } = require("pdf-lib");
 const {
   DEFAULT_INDEX_DIRECTORY, loadEmbeddingProvider, loadProductionRagIndex, matchesProvider
 } = require("../src/retrieval/productionRagIndex");
 const { resolveEvidence } = require("../src/retrieval/groundedQuestionReview");
+const { precomputedExplanation } = require("../src/server/practiceExplanations");
 const withdrawal = require("../data/human-gate2-withdrawal-review.json");
 
 const ROOT = path.join(__dirname, "..");
@@ -93,13 +95,24 @@ function verifyReview(review, bound, sample, task) {
   check(Array.isArray(review.citations) && review.citations.some(citation => citation.id?.startsWith("MS:")),
     `${sample.scopeId} ${task}: response is missing a Mark Scheme citation`);
   const source = new Map(bound.citations.map(citation => [citation.id, citation]));
+  if (task === "explain") {
+    // The response redacts quotes. Check every private line against the local
+    // official evidence and the de-duplicated public references separately.
+    const preset = precomputedExplanation(bound);
+    check(preset && review.explanationSource === "precomputed" && review.quotaConsumed === false &&
+      review.text === preset.text && review.working === preset.working && isDeepStrictEqual(review.steps, preset.steps) &&
+      preset.citations.every(({ id, quote }) => quote.trim() && source.get(id)?.text.includes(quote)) &&
+      isDeepStrictEqual(review.citations.map(c => c.id), [...new Set(preset.citations.map(c => c.id))]),
+    `${sample.scopeId}: expected free, source-bound worked steps`);
+  }
   for (const citation of review.citations) {
     const original = source.get(citation.id);
     check(original && citation.paperId === original.paperId && citation.scopeId === original.scopeId &&
       citation.fileHash === original.fileHash && citation.url === original.url && Array.isArray(citation.pages) &&
       citation.pages.length > 0 && citation.pages.length === original.pages.length &&
       citation.pages.every((value, index) => value === original.pages[index]) &&
-      typeof citation.quote === "string" && citation.quote.trim() && original.text.includes(citation.quote),
+      (task === "explain" ? !("quote" in citation || "text" in citation) :
+        typeof citation.quote === "string" && citation.quote.trim() && original.text.includes(citation.quote)),
     `${sample.scopeId} ${task}: citation does not match the official source bytes, scope or pages`);
   }
   if (task === "grade") {
@@ -110,6 +123,7 @@ function verifyReview(review, bound, sample, task) {
   // Retain identifiers and approved pages without logging raw prompts, quotes, or answers.
   return {
     task, status: review.status,
+    ...(task === "explain" && { explanationSource: review.explanationSource, quotaConsumed: review.quotaConsumed }),
     citations: review.citations.map(({ id, scopeId, paperId, pages, fileHash }) => ({
       id, scopeId, paperId, pages, fileHash
     })),
@@ -248,22 +262,20 @@ async function runSmoke({ apiKey = process.env.OPENAI_API_KEY, providerFetch } =
       const cookie = await signUp();
       await grantFixtureAccess(sample.question, cookie);
       const scope = { questionId: sample.question.record.identity.questionId, scopeId: sample.scopeId };
-      // A hint is free. Only an explicit request for worked steps exercises live explanation.
+      // Neither hints nor worked steps may arm the provider.
       const { body: hint } = await post("explain-question", { ...scope, localOnly: true }, cookie);
       check(hint.ok && hint.hintSource === "precomputed" && hint.quotaConsumed === false &&
         hint.scopeId === sample.scopeId && hint.text?.trim() && !blockedProviderAttempts,
         `${sample.scopeId}: expected a free, precomputed hint`);
-      const results = [];
-      for (const [task, route] of [["explain", "explain-question"], ["grade", "grade-answer"]]) {
-        const before = providerCalls;
-        authorizedCall = { task, scopeId: sample.scopeId };
-        const { body } = await post(route, {
-          ...scope, ...(task === "grade" ? { userAnswer: sample.answer } : { mode: "steps" })
-        }, cookie);
-        check(providerCalls === before + 1 && !authorizedCall && blockedProviderAttempts === 0,
-          `${sample.scopeId} ${task}: expected exactly one provider call`);
-        results.push(verifyReview(body, sample.evidence[task], sample, task));
-      }
+      const before = providerCalls;
+      const { body: steps } = await post("explain-question", { ...scope, mode: "steps" }, cookie);
+      check(providerCalls === before && !blockedProviderAttempts, `${sample.scopeId}: steps reached the provider`);
+      const results = [verifyReview(steps, sample.evidence.explain, sample, "explain")];
+      authorizedCall = { task: "grade", scopeId: sample.scopeId };
+      const { body: grade } = await post("grade-answer", { ...scope, userAnswer: sample.answer }, cookie);
+      check(providerCalls === before + 1 && !authorizedCall && blockedProviderAttempts === 0,
+        `${sample.scopeId} grade: expected exactly one provider call`);
+      results.push(verifyReview(grade, sample.evidence.grade, sample, "grade"));
       report.cases.push({ scopeId: sample.scopeId, kind: sample.kind, results });
     }
     globalThis.fetch = nativeFetch;

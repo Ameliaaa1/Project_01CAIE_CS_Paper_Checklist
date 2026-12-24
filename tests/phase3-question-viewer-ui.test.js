@@ -1817,6 +1817,46 @@ test("a correct result with no working invites two paper steps, and worked code 
   assert.deepEqual(calls().map(c => c.body), [{ questionId: question.id, scopeId, mode: "steps" }]);
 });
 
+test("free worked steps stay opt-in at zero credits, use localOnly and escape working and result text", async () => {
+  const question = gradedQuestion();
+  const part = question.assessmentScopes[1];
+  part.freeSteps = true;
+  part.gradingMode = "local_objective";
+  const scopeId = part.questionId;
+  const browser = bootBrowser(url => url === "/api/explain-question" ? {
+    status: "VERIFIED_SOURCE_REFERENCES", scopeId, text: "x < y", explanationSource: "precomputed", quotaConsumed: false,
+    steps: [{ kind: "text", text: "Compare <x>." }, { kind: "text", text: "Read the output." }],
+    working: "  01\n+ 01\n  10 < 11"
+  } : url === "/api/grade-answer" ? {
+    status: "VERIFIED_SOURCE_REFERENCES", scopeId, gradingMode: "local_objective", quotaConsumed: false,
+    grading: { score: 1, maxScore: 1, officialAnswer: "10" }
+  } : {});
+  await browser.run("practiceAccountReady");
+  browser.context.question = question;
+  browser.run('acceptAccount({id:"student",betaMode:true,aiCoachQuota:{used:10,limit:10,remaining:0}}); openPracticeModal(question)');
+  const calls = () => browser.requests.filter(r => r.url === "/api/explain-question");
+  const toggle = () => browser.run("requestPracticeHint(activePracticeView(), true)");
+  await toggle();
+  browser.run("setPracticeAnswerVisible(true, {focus:false})");
+  assert.equal(calls().length, 0);
+  const el = browser.getElementById;
+  assert.match(el("practiceSchemeSteps").innerHTML, /Explain step by step.*Free/);
+  assert.equal(el("practiceStepsButton").disabled, false);
+  await Promise.all([toggle(), toggle()]);
+  assert.deepEqual(calls().map(r => r.body), [{ questionId: question.id, scopeId, mode: "steps", localOnly: true }]);
+  const panel = el("practiceStepsPanel");
+  assert.match(panel.innerHTML, /Compare &lt;x&gt;/);
+  assert.match(panel.innerHTML, /<pre><code>  01\n\+ 01\n  10 &lt; 11<\/code><\/pre>/);
+  assert.match(panel.innerHTML, /Result<\/strong> x &lt; y/);
+  el("practiceAnswer").value = "10";
+  await browser.run("requestPracticeReview()");
+  assert.equal(el("practiceSchemeSteps").innerHTML, "");
+  assert.match(el("practiceFeedback").innerHTML, /Explain step by step.*Free/);
+  assert.doesNotMatch(el("practiceFeedback").innerHTML, /AI credit/);
+  await toggle();
+  assert.equal(calls().length, 1);
+});
+
 test("a part report previews the exact fields, keeps the draft private and ignores a late receipt", async () => {
   const question = gradedQuestion();
   const part = question.assessmentScopes[1];

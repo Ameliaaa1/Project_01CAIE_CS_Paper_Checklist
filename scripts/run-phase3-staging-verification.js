@@ -103,13 +103,14 @@ const AI_REFUSALS = [
 function liveGroundingVerified(result) {
   const review = parsedReport(result);
   return review?.status === "PASS" && review.transport === "LIVE_OPENAI" &&
-    review.providerCalls === 6 && review.refusalProviderCalls === 0 &&
+    review.providerCalls === AI_CASES.length && review.refusalProviderCalls === 0 &&
     Array.isArray(review.refusals) &&
     JSON.stringify(review.refusals.map(item => `${item?.route}:${item?.status}`).sort()) === JSON.stringify(AI_REFUSALS) &&
     Array.isArray(review.cases) && review.cases.length === AI_CASES.length &&
     new Set(review.cases.map(item => item?.kind)).size === AI_CASES.length &&
     review.cases.every(item => AI_CASES.includes(item?.kind) && Array.isArray(item.results) && item.results.length === 2 &&
-      item.results.some(row => row?.task === "grade") && item.results.some(row => row?.task === "explain") &&
+      item.results.some(row => row?.task === "grade") &&
+      item.results.some(row => row?.task === "explain" && row.explanationSource === "precomputed" && row.quotaConsumed === false) &&
       item.results.every(row => row?.status === "VERIFIED_SOURCE_REFERENCES"));
 }
 

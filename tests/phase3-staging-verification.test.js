@@ -11,7 +11,7 @@ const DATABASE_URL = `postgresql://tester:${URL_PASSWORD}@ep-stage-test.us-east-
 
 function liveSuccess() {
   return {
-    status: "PASS", transport: "LIVE_OPENAI", providerCalls: 6, refusalProviderCalls: 0,
+    status: "PASS", transport: "LIVE_OPENAI", providerCalls: 3, refusalProviderCalls: 0,
     refusals: [
       { route: "grade-answer", status: "WITHDRAWN_BY_SCHEME" },
       { route: "explain-question", status: "WITHDRAWN_BY_SCHEME" },
@@ -19,7 +19,10 @@ function liveSuccess() {
     ],
     cases: ["PARAGRAPH_OR_LIST", "TABLE", "PSEUDOCODE"].map(kind => ({
       kind,
-      results: ["grade", "explain"].map(task => ({ task, status: "VERIFIED_SOURCE_REFERENCES" }))
+      results: [
+        { task: "grade", status: "VERIFIED_SOURCE_REFERENCES" },
+        { task: "explain", status: "VERIFIED_SOURCE_REFERENCES", explanationSource: "precomputed", quotaConsumed: false }
+      ]
     }))
   };
 }
@@ -157,7 +160,12 @@ test("preflight exceptions and child failures are reported without raw errors or
 });
 
 test("mock, incomplete live evidence and unverified HTTP cleanup do not pass staging", async () => {
-  for (const overrides of [{ transport: "MOCK" }, { refusalProviderCalls: 1 }, { cases: [] }]) {
+  const charged = liveSuccess();
+  charged.cases[0].results[1].quotaConsumed = true;
+  const liveSteps = liveSuccess();
+  liveSteps.cases[1].results[1].explanationSource = "live";
+  for (const overrides of [{ transport: "MOCK" }, { refusalProviderCalls: 1 }, { providerCalls: 6 },
+    { providerCalls: 0 }, charged, liveSteps, { cases: [] }]) {
     const stages = fixture();
     const runStep = stages.inputs.runStep;
     stages.inputs.runStep = invocation => invocation.args.includes("verify:live-openai")
