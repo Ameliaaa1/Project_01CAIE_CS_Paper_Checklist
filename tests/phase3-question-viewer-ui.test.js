@@ -465,7 +465,7 @@ test("canonical viewer preserves the ordered code, native tables, drawings, PDF 
   assert.match(canonical, /<img[^>]+\/api\/question-figure\?/);
   assert.match(canonical, /\.pdf#page=4/);
   const official = browser.getElementById("practiceSchemeContent").innerHTML;
-  assert.match(official, /3\(a\) · 5 marks/);
+  assert.doesNotMatch(official, /3\(a\) · 5 marks/);
   assert.match(official, /rowspan="1" colspan="2".*☑/);
   assert.match(official, /background-color:rgb\(230,230,230\)/);
   assert.match(official, /<ul><li>Any five from:/);
@@ -475,6 +475,8 @@ test("canonical viewer preserves the ordered code, native tables, drawings, PDF 
   assert.equal(browser.getElementById("practiceOfficialScheme").hidden, true);
   assert.equal(browser.getElementById("practiceShowAnswerButton").hidden, false);
   const form = browser.getElementById("practiceFallbackControls").innerHTML;
+  assert.match(form, /class="practice-scheme-heading">\s*<h3 id="practiceSchemeTitle">Official mark scheme<\/h3>\s*<span class="practice-scheme-meta">3\(a\) · 5 marks<\/span>/);
+  assert.doesNotMatch(form, /Your practice|practiceVisualComparison|data-practice-comparison/);
   assert.ok(form.indexOf('id="practiceOfficialScheme"') > form.indexOf('id="practiceFeedback"'));
   assert.doesNotMatch(form, /practice-mode-tabs|practiceStructuredFields|practiceTemplate|keywordInputGrid|practiceRelated|practiceExplainButton/);
   assert.match(official, /Score each correct line\./);
@@ -1032,7 +1034,7 @@ function visualPracticeQuestion(type, policy = "BOUND") {
   return question;
 }
 
-test("visual-only drawing restores a local draft and compares with the official scheme without grading", async () => {
+test("visual-only drawing retains its draft above one official figure without a copy or grading", async () => {
   const browser = bootBrowser();
   await browser.run("practiceAccountReady");
   browser.context.question = visualPracticeQuestion("drawingResponse", "VISUAL_MARK_SCHEME_REQUIRED");
@@ -1048,7 +1050,12 @@ test("visual-only drawing restores a local draft and compares with the official 
     practiceDrafts.delete(key.key);
   }`);
   browser.run("setPracticeAnswerVisible(true, { focus: false })");
-  assert.match(browser.getElementById("practiceVisualComparison").innerHTML, /Your saved drawing/);
+  assert.equal(browser.getElementById("practiceOfficialScheme").hidden, false);
+  assert.match(browser.getElementById("practiceSchemeContent").innerHTML, /data-scheme-figure/);
+  assert.doesNotMatch(browser.getElementById("practiceFallbackControls").innerHTML,
+    /Your practice|Your saved drawing|data-practice-comparison|<canvas/);
+  assert.match(browser.getElementById("practiceCanonicalContent").innerHTML, /<canvas/);
+  browser.run("setPracticeAnswerVisible(false); setPracticeAnswerVisible(true, { focus: false })");
   assert.equal(browser.run(`loadPracticeDraft(practiceDraftKey()).visuals[activePracticePart().scopeId + "::visual"][0].text`), "START");
   await browser.run("requestPracticeReview()");
   assert.ok(!browser.requests.some(({ url }) => url === "/api/grade-answer"));
@@ -1674,6 +1681,48 @@ test("official scheme deduplicates a printed list marker without stripping math 
   assert.equal(browser.run("markSchemeLine(excluded).trim()"), "Marks are available for:");
 });
 
+test("the printed scoring gutter is not a minus and the original mark split stays intact", () => {
+  const render = bootBrowser().run("markSchemeBlocksMarkup");
+  const source = { blocks: [
+    { type: "LIST", lines: [{ startsItem: true, text: "− 000000100111", sourceSpans: [
+      { text: "−", bbox: [121, 80, 128, 94] }, { text: "000000100111 ", bbox: [143, 81, 219, 94] }
+    ] }] },
+    { type: "PARAGRAPH", lines: [{ text: "1 mark 1 mark" }] }
+  ] };
+  assert.equal(render(source), '<ul><li><code class="practice-scheme-value">000000100111</code></li></ul>' +
+    '<p class="practice-scheme-allocation">Mark split · 1 + 1</p>');
+  assert.equal(source.blocks[0].lines[0].text, "− 000000100111");
+  const markup = render({ blocks: [
+    { type: "LIST", lines: [
+      { startsItem: true, text: "– C0" }, { startsItem: true, text: "•" },
+      { startsItem: true, text: "- Check the bit" },
+      { startsItem: true, text: "– 51", sourceSpans: [
+        { text: "–", bbox: [0, 0, 6, 12] }, { text: "51", bbox: [7, 0, 17, 12] }
+      ] },
+      { startsItem: true, text: "– 0001 0111", sourceSpans: [{ text: "– 0001 0111", underline: true }] }
+    ] },
+    { type: "PARAGRAPH", lines: [{ text: "1 mark for working 1 mark for answer." }] }
+  ] });
+  assert.match(markup, /<li><code class="practice-scheme-value">C0<\/code><\/li><li>Check the bit<\/li>/);
+  assert.match(markup, /– 51/);
+  assert.match(markup, /<u>– 0001 0111<\/u>/);
+  assert.match(markup, /1 mark for working 1 mark for answer\./);
+});
+
+test("the scheme isolates SQL from rubric prose and preserves numeric table cells", () => {
+  const render = bootBrowser().run("markSchemeBlocksMarkup");
+  const lines = ["SELECT lists the fields", "FROM identifies the table", "Example:",
+    "SELECT COUNT(ItemName)", "FROM Items", "WHERE Price < 5;", "One mark per clause."];
+  const cell = font => ({ text: "9", lines: [{ text: "9", sourceSpans: [{ font, text: "9" }] }] });
+  const markup = render({ blocks: [
+    { type: "PARAGRAPH", lines: lines.map(text => ({ text })) },
+    { type: "TABLE", rows: [[cell("Wingdings"), cell("Arial")]] }
+  ] });
+  assert.match(markup, /<p>SELECT lists the fields<\/p><p>FROM identifies the table<\/p><p>Example:<\/p>/);
+  assert.match(markup, /<pre [^>]+><code>SELECT COUNT\(ItemName\)\nFROM Items\nWHERE Price &lt; 5;<\/code><\/pre><p>One mark per clause\.<\/p>/);
+  assert.match(markup, /<td [^>]*>✓<\/td><td [^>]*>9<\/td>/);
+});
+
 test("a whole withdrawn question shows its official notice without rendering the printed exercise", () => {
   const browser = bootBrowser();
   browser.context.retired = {
@@ -1686,6 +1735,7 @@ test("a whole withdrawn question shows its official notice without rendering the
   assert.equal(browser.getElementById("practicePreviewButton").hidden, true);
   assert.equal(browser.getElementById("practiceSubmitButton").disabled, true);
   assert.match(browser.getElementById("practiceSchemeContent").innerHTML, /removed from the question paper/);
+  assert.match(browser.getElementById("practiceFallbackControls").innerHTML, /5 · Not assessed<\/span>/);
 });
 
 test("public beta unlocks study for signed-in users while preserving the guest and regular preview modes", () => {

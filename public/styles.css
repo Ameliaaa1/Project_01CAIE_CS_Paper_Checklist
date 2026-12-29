@@ -1735,7 +1735,8 @@ details p {
 }
 
 .practice-result,
-.practice-hint-panel {
+.practice-hint-panel,
+.practice-official-scheme {
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid var(--line);
@@ -1887,10 +1888,6 @@ details p {
   margin: .25rem 0;
 }
 
-.practice-official-scheme .practice-steps pre {
-  background: var(--wash);
-}
-
 .practice-steps li + li {
   margin-top: .375rem;
 }
@@ -1944,7 +1941,8 @@ details p {
   }
 
   .practice-result,
-  .practice-hint-panel {
+  .practice-hint-panel,
+  .practice-official-scheme {
     padding: 12px;
   }
 
@@ -3958,24 +3956,106 @@ label.practice-choice-option:is(:hover, :focus-within) {
   margin: 0.35rem 0 0;
 }
 
-.practice-official-scheme {
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+.practice-scheme-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem .625rem;
+  margin-block-end: .625rem;
 }
 
-.practice-official-scheme h3 {
-  margin: 0 0 .75rem;
-  color: var(--navy);
-  font-size: 1rem;
+.practice-scheme-heading h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(.9375rem, 2.5vw, 1.0625rem);
+  line-height: 1.35;
 }
 
-.practice-official-scheme figure {
-  margin: .75rem 0;
+.practice-scheme-meta {
+  padding: .125rem .5rem;
+  border-radius: 5px;
+  background: var(--rail);
+  color: var(--muted);
+  font-size: .8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.practice-official-scheme img {
+.practice-scheme-part + .practice-scheme-part {
+  margin-block-start: .75rem;
+}
+
+.practice-scheme-part > :is(p, ul, pre, figure, .practice-table-scroll) {
+  margin-block: .375rem 0;
+}
+
+.practice-scheme-part > ul {
+  max-width: 72ch;
+  padding-inline-start: 1.2rem;
+}
+
+.practice-scheme-part > ul:has(> li:only-child) {
+  list-style: none;
+  padding: 0;
+}
+
+.practice-scheme-part li + li {
+  margin-block-start: .25rem;
+}
+
+.practice-scheme-part li::marker,
+.practice-scheme-allocation {
+  color: var(--muted);
+}
+
+.practice-scheme-allocation {
+  font-size: .84375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-scheme-part code {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+}
+
+.practice-scheme-value {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  letter-spacing: .035em;
+  white-space: pre-wrap;
+}
+
+.practice-scheme-part .practice-native-table {
+  overflow-wrap: normal;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .practice-scheme-part .practice-native-table :is(th, td) {
+    padding-inline: 5px;
+  }
+}
+
+.practice-scheme-part .practice-code {
+  border: 0;
+  overflow-wrap: normal;
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+
+.practice-scheme-part .practice-scheme-sql {
+  white-space: pre-wrap;
+}
+
+.practice-scheme-part figcaption:not(.screen-reader-only) {
+  margin-bottom: .375rem;
+  color: var(--muted);
+  font-size: .84375rem;
+}
+
+.practice-scheme-part figure img {
   display: block;
   max-width: 100%;
   height: auto;
@@ -3998,21 +4078,6 @@ label.practice-choice-option:is(:hover, :focus-within) {
   border-radius: 5px;
   background: var(--accent-wash);
   color: var(--accent);
-}
-
-.practice-scheme-part {
-  margin: 0.6rem 0;
-}
-
-.practice-scheme-part code {
-  background: #edf3f0;
-  border-radius: 3px;
-  padding: 0 0.15em;
-}
-
-.practice-scheme-part pre > code {
-  background: transparent;
-  padding: 0;
 }
 
 /* Revision notes and locally saved syllabus checks */
@@ -5296,23 +5361,6 @@ details.syllabus-section {
   resize: none;
 }
 
-.practice-visual-scheme-grid:has([data-practice-comparison]:not([hidden])) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
-}
-
-.practice-visual-scheme-grid > div {
-  min-width: 0;
-}
-
-@media (max-width: 700px) {
-  .practice-visual-scheme-grid:has([data-practice-comparison]:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .practice-viewer-status:empty,
 #practiceFallbackControls:empty {
   display: none;
@@ -5392,10 +5440,6 @@ details.syllabus-section {
 
 .practice-parallel-grid > * {
   flex: 0 0 auto;
-}
-
-.practice-self-review-text {
-  white-space: pre-wrap;
 }
 
 .practice-table-continuation {

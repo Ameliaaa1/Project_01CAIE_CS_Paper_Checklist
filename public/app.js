@@ -2957,7 +2957,6 @@ function bindPracticeDraftInputs() {
     persistPracticeDraft(draftKey, draft);
     practiceAnswerChanged(view);
     if (view.kmap?.fill === view && view.kmap.loop !== view) practiceAnswerChanged(view.kmap.loop);
-    if (!practiceControl(view, "practiceOfficialScheme")?.hidden && view.status === visualSchemeStatus) renderPracticeVisualComparison(view);
   });
 }
 
@@ -3215,13 +3214,7 @@ function practiceGroupContext(items, scopeId, questionId, scopes, nodes, qpPages
 let practiceVisualDisposers = [];
 const visualPointLimit = 1000;
 
-function discardPracticeComparison(view) {
-  for (const dispose of view.comparisonDisposers) dispose();
-  view.comparisonDisposers = [];
-}
-
 function discardPracticeVisualViews() {
-  for (const view of practiceScopeViews.values()) discardPracticeComparison(view);
   for (const dispose of practiceVisualDisposers) dispose();
   practiceVisualDisposers = [];
 }
@@ -3239,7 +3232,6 @@ function updateVisualDraft(draftKey, areaId, value, view = activePracticeView())
   practiceAnswerChanged(view);
   persistPracticeDraft(draftKey, draft);
   if (view?.kmap && view.kmap.loop === view) updatePracticeKmapSummary(view.kmap, value);
-  if (view && !practiceControl(view, "practiceOfficialScheme")?.hidden) renderPracticeVisualComparison(view);
 }
 
 function practiceKmapCellId(map, cell) {
@@ -4038,17 +4030,17 @@ function mountVisualDrawing(widget, initial, save, kmap = null) {
   return () => resize.disconnect();
 }
 
-function mountPracticeVisuals(host, editable, comparisonView) {
+function mountPracticeVisuals(host) {
   if (typeof ResizeObserver !== "function" || !host) return [];
   return [...host.querySelectorAll("[data-visual-area]")].flatMap(widget => {
     const areaId = widget.dataset.visualArea;
     const scopeId = widget.dataset.kmapLoopScope || widget.closest("[data-practice-scope]")?.dataset.practiceScope;
-    const view = comparisonView || practiceScopeViews.get(scopeId);
+    const view = practiceScopeViews.get(scopeId);
     const visual = view?.visuals.get(areaId);
     const key = view && practiceDraftKey(view.part.scopeId);
     if (!visual || !key) return [];
     const initial = loadPracticeDraft(key).visuals[areaId];
-    const save = editable ? value => updateVisualDraft(key, areaId, value, view) : null;
+    const save = value => updateVisualDraft(key, areaId, value, view);
     return [visual.item.type === "matchingResponse"
       ? mountVisualMatching(widget, visual.item, initial, save)
       : mountVisualDrawing(widget, initial, save, visual.kmap)];
@@ -4077,23 +4069,6 @@ function bitGridMarkup(item, scopeId, getField = null) {
   return `<table class="practice-bit-grid" aria-label="Parity block. Choose one bit from a data byte.">
     <thead><tr><th colspan="${columns}"></th><th scope="col" aria-label="${escapeHtml(item.columnLabel)}"><span class="practice-parity-column-label">parity<br>bit<br>↓</span></th></tr></thead>
     <tbody>${rows}</tbody></table>`;
-}
-
-function renderPracticeVisualComparison(view) {
-  discardPracticeComparison(view);
-  const comparison = practiceControl(view, "practiceVisualComparison");
-  if (!comparison) return;
-  const draft = loadPracticeDraft(practiceDraftKey(view.part.scopeId));
-  const widgets = [...view.visuals.values()].map(visual => renderVisualWidget(visual, false)).join("") +
-    (view.bitGrid ? bitGridMarkup(view.bitGrid, view.part.scopeId) : "");
-  const fieldValues = view.bitGrid ? [] : [...view.fields.values()].filter(field => !field.onDrawing)
-    .map(field => practiceStoredField(field, draft)).filter(Boolean);
-  if (view.retainDrawingText || (!view.fields.size && !view.visuals.size)) fieldValues.push(draft.answer);
-  const response = fieldValues.filter(Boolean).join("\n");
-  comparison.hidden = !widgets && !response;
-  comparison.innerHTML = comparison.hidden ? "" : '<h4>Your practice</h4>' + widgets +
-    (response ? `<p class="practice-self-review-text">${escapeHtml(response)}</p>` : "");
-  view.comparisonDisposers = mountPracticeVisuals(comparison, false, view);
 }
 
 function practiceVisualAnswerText(view, draft) {
@@ -4132,7 +4107,7 @@ function makePracticeScopeViews(question, selected) {
     return [part.scopeId, {
       part, suffix: parts.length > 1 ? part.scopeId : "", status,
       editable: status === "BOUND" || status === visualSchemeStatus,
-      fields: new Map(), visuals: new Map(), comparisonDisposers: [],
+      fields: new Map(), visuals: new Map(),
       tableNumber: 0, pending: false,
       hasCode: part.markSchemeEntries?.some(entry => entry.parts?.some(record =>
         record.blocks?.some(block => block.type === "PSEUDOCODE" || block.type === "PROGRAM"))) ||
@@ -4622,9 +4597,22 @@ function canonicalQuestionMarkup(question, { scope = null } = {}) {
   return preRelease + markup + missing;
 }
 
-function markSchemeLine(line, { listItem = false } = {}) {
+function markSchemeListOffset(line, text) {
+  const prefix = text.match(/^(?:[ \t]*[•·●▪◦–—−-])+[ \t]+/)?.[0] || "";
+  const dash = prefix.search(/[−–—-]\s*$/);
+  if (dash < 0 || !/^\d/.test(text.slice(prefix.length))) return prefix.length;
+  // PDF list dashes sit in a separate gutter. A nearby minus (e.g. – 51)
+  // or a subtraction row shares the number's column and must survive.
+  const [marker, value] = (line.sourceSpans || []).filter(span => span.text?.trim());
+  const gap = value?.bbox?.[0] - marker?.bbox?.[2];
+  return gap >= 6 && marker.text.trim() === prefix.trim() ? prefix.length : dash;
+}
+
+function markSchemeLine(line, { listItem = false, standalone = false } = {}) {
   const text = String(line.text ?? "");
-  const firstVisible = listItem ? (text.match(/^(?:[ \t]*[•·●▪◦])+[ \t]+/)?.[0].length || 0) : 0;
+  const firstVisible = listItem ? markSchemeListOffset(line, text) : 0;
+  const literal = (listItem || standalone) &&
+    /^(?:(?:[+−–-]|\([01]\))\s*)?(?:0[xX][\da-fA-F]+|[\dA-F]+(?:\s+[\dA-F]+)*)$/.test(text.slice(firstVisible).trim());
   const plain = (from, to) => escapeHtml(text.slice(Math.max(firstVisible, from), to));
   const excluded = new Set((line.displayExclusions || []).map(item => item.spanIndex));
   let html = "";
@@ -4649,14 +4637,15 @@ function markSchemeLine(line, { listItem = false } = {}) {
     }
     marked += escapeHtml(spanText.slice(pos));
     if (/\p{L}|\p{N}/u.test(spanText)) {
-      if (span.flags & 8 || /courier|consolas|mono/i.test(span.font || "")) marked = `<code>${marked}</code>`;
+      if (!literal && (span.flags & 8 || /courier|consolas|mono/i.test(span.font || ""))) marked = `<code>${marked}</code>`;
       if (span.flags & 16) marked = `<strong>${marked}</strong>`;
     }
     if (span.flags & 2) marked = `<em>${marked}</em>`;
     if (span.underline) marked = `<u>${marked}</u>`;
     html += marked;
   }
-  return html + plain(cursor);
+  html += plain(cursor);
+  return literal ? `<code class="practice-scheme-value">${html}</code>` : html;
 }
 
 function sourceBoxContains(outer, inner) {
@@ -4688,13 +4677,35 @@ function markSchemeSoftWrap(previous, current, paragraph, answer) {
 }
 
 function markSchemeParagraph(lines, paragraph, answer) {
-  const groups = [];
-  for (const line of lines) {
-    const previous = groups.at(-1);
-    if (previous && markSchemeSoftWrap(previous.at(-1), line, paragraph, answer)) previous.push(line);
-    else groups.push([line]);
+  const parts = [];
+  for (let i = 0; i < lines.length;) {
+    const line = lines[i++];
+    const text = line.text.trim();
+    if (/^(?:\d+\s*marks?\s*){2,}$/i.test(text) && !line.displayExclusions?.length) {
+      parts.push(`<p class="practice-scheme-allocation">Mark split · ${text.match(/\d+/g).join(" + ")}</p>`);
+      continue;
+    }
+    // Some MS examples use proportional text for a whole SQL statement.
+    // Keep its printed line breaks and leave the surrounding rubric outside.
+    if (/^(?:SELECT|UPDATE|INSERT INTO|DELETE FROM|CREATE TABLE)\s/.test(text)) {
+      let end = i;
+      const clause = /^\s*(?:FROM|JOIN|INNER JOIN|ON|WHERE|SET|VALUES|AND|OR|GROUP BY|ORDER BY|HAVING)\b/;
+      while (end < lines.length && !/;\s*$/.test(lines[end - 1].text) &&
+        (/[,(]\s*$/.test(lines[end - 1].text) || clause.test(lines[end].text))) {
+        end++;
+      }
+      const sql = lines.slice(i - 1, end);
+      if (sql.some(row => /[=;(*,]|\bFROM\s+\w+\s*$/.test(row.text))) {
+        parts.push(`<pre class="practice-code practice-scheme-sql" tabindex="0" role="region" aria-label="SQL"><code>${sql.map(markSchemeLine).join("\n")}</code></pre>`);
+        i = end;
+        continue;
+      }
+    }
+    const group = [line];
+    while (i < lines.length && markSchemeSoftWrap(group.at(-1), lines[i], paragraph, answer)) group.push(lines[i++]);
+    parts.push(`<p>${group.map(line => markSchemeLine(line, { standalone: group.length === 1 }).trim()).join(" ")}</p>`);
   }
-  return groups.map(group => `<p>${group.map(line => markSchemeLine(line).trim()).join(" ")}</p>`).join("");
+  return parts.join("");
 }
 
 function markSchemeBlocksMarkup(part, crops = []) {
@@ -4725,21 +4736,31 @@ function markSchemeBlocksMarkup(part, crops = []) {
   const figures = blocks.filter(block => block.type === "FIGURE");
   const insideFigure = line => line.sourceSpans?.length && figures.filter(figure =>
     sourceBoxContains(figure.bbox, line.bbox) && line.sourceSpans.every(span => sourceBoxContains(figure.bbox, span.bbox))).length === 1;
-  const nativeLines = lines => (lines || []).map(markSchemeLine).join("<br>");
+  const nativeLines = lines => lines.map(line => {
+    // In the 2019 MS tables the embedded Wingdings glyph 57 is a tick.
+    // A literal digit in a trace table must remain a digit.
+    const [span] = line.sourceSpans || [];
+    if (line.text === "9" && span?.text === "9" && span.font === "Wingdings" &&
+        line.sourceSpans.length === 1 && !line.displayExclusions?.length) return "✓";
+    return markSchemeLine(line);
+  }).join("<br>");
   const markup = blocks.map(block => {
     switch (block.type) {
       case "TABLE":
         return nativeTableMarkup(block.rows, cell => cell.role === "ROW_LABEL" && cell.logicalText
-          ? escapeHtml(cell.logicalText) : cell.lines?.length ? nativeLines(cell.lines) : escapeHtml(cell.text ?? ""));
+          ? escapeHtml(cell.logicalText) : cell.lines?.length ? nativeLines(cell.lines) : escapeHtml(cell.text ?? ""),
+          { scrollLabel: "Official mark scheme table" });
+      case "PROGRAM":
       case "PSEUDOCODE":
         return practiceCodeMarkup(block.lines);
       case "LIST": {
         const items = [];
         for (const line of block.lines || []) {
+          if (line.startsItem && /^[•·●▪◦]$/.test(line.text.trim())) continue;
           if (!line.startsItem && items.length) items[items.length - 1] += `<br>${markSchemeLine(line)}`;
           else items.push(markSchemeLine(line, { listItem: true }));
         }
-        return `<ul>${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
+        return items.length ? `<ul>${items.map(item => `<li>${item}</li>`).join("")}</ul>` : "";
       }
       case "PARAGRAPH": {
         return markSchemeParagraph((block.lines || []).filter(line => !insideFigure(line)), block.bbox, part.answerBbox);
@@ -4800,6 +4821,15 @@ function markSchemeLayoutMarkup(part, steps) {
   }).join("");
 }
 
+function practiceSchemeLabel({ part, status }) {
+  const entry = part.markSchemeEntries?.[0];
+  const reference = entry?.printedReference || part.label;
+  const marks = entry?.marks ?? part.marks;
+  const score = status === withdrawnStatus ? "Not assessed"
+    : Number.isInteger(marks) ? `${marks} mark${marks === 1 ? "" : "s"}` : "";
+  return [reference, score].filter(Boolean).join(" · ");
+}
+
 function officialSchemeMarkup(part, question) {
   const status = practicePolicyStatus(question, part);
   if (status === withdrawnStatus) {
@@ -4807,8 +4837,6 @@ function officialSchemeMarkup(part, question) {
   }
   const entries = part?.markSchemeEntries || [];
   const markup = entries.map(entry => {
-    const marks = Number.isInteger(entry.marks) ? ` · ${entry.marks} mark${entry.marks === 1 ? "" : "s"}` : "";
-    const header = `<strong>${escapeHtml(entry.printedReference || part.label)}${marks}</strong>`;
     const blocks = (entry.parts || []).map((record, partIndex) => {
       if (record.guidance) return "";
       const crops = (question.renderingContract?.batch1MarkScheme || []).filter(crop =>
@@ -4822,7 +4850,7 @@ function officialSchemeMarkup(part, question) {
       const hasCrop = record.blocks?.some(block => block.type === "FIGURE" && (block.bbox || block.visualAssetUrl));
       return `<div class="practice-scheme-part">${printed}${region && !hasCrop ? schemeFigureMarkup(region.page, region.bbox) : ""}</div>`;
     }).join("");
-    return `<section>${header}${blocks || `<p>${escapeHtml((entry.answerText || []).join("\n"))}</p>`}</section>`;
+    return blocks || `<div class="practice-scheme-part"><p>${escapeHtml((entry.answerText || []).join("\n"))}</p></div>`;
   }).join("");
   return markup || (status === visualSchemeStatus ? "<p>The official scoring figure is unavailable for this part.</p>" : "");
 }
@@ -4839,7 +4867,6 @@ function setPracticeAnswerVisible(visible, { focus = true, view = activePractice
   button.setAttribute("aria-expanded", String(visible));
   if (visible) {
     if (view.status === "BOUND") revision?.help(view.part.scopeId, "seen");
-    renderPracticeVisualComparison(view);
     if (focus) {
       scheme.focus({ preventScroll: true });
       scheme.scrollIntoView({ block: "nearest" });
@@ -4847,12 +4874,7 @@ function setPracticeAnswerVisible(visible, { focus = true, view = activePractice
     loadPracticeSchemeFigures(scheme).catch(() => {}).finally(() => {
       if (visualPractice && practiceScopeViews.get(view.part.scopeId) === view) refreshSelfReview(view);
     });
-  } else {
-    discardPracticeComparison(view);
-    const comparison = practiceControl(view, "practiceVisualComparison");
-    if (comparison) { comparison.hidden = true; comparison.innerHTML = ""; }
-    if (focus) button.focus();
-  }
+  } else if (focus) button.focus();
 }
 
 async function loadPracticeSchemeFigures(scheme) {
@@ -5301,7 +5323,7 @@ function renderPracticeQuestionContent() {
   const fallback = $("practiceFallbackControls");
   const main = practiceScopeViews.size === 1 ? practiceScopeViews.values().next().value : null;
   fallback.innerHTML = main ? practiceControlsMarkup(main) : "";
-  practiceVisualDisposers = mountPracticeVisuals(content, true);
+  practiceVisualDisposers = mountPracticeVisuals(content);
   for (const view of practiceScopeViews.values()) {
     if (view.kmap?.loop !== view) continue;
     const draft = loadPracticeDraft(practiceDraftKey(view.part.scopeId));
@@ -5451,11 +5473,11 @@ function practiceControlsMarkup(view) {
     <div class="practice-feedback" id="${id("practiceFeedback")}" data-practice-feedback role="status" aria-live="polite" hidden></div>
     ${view.editable ? revision?.previous(view.part.scopeId) || "" : ""}
     <section class="practice-official-scheme" id="${id("practiceOfficialScheme")}" data-practice-scheme aria-labelledby="${id("practiceSchemeTitle")}" tabindex="-1" hidden>
-      <h3 id="${id("practiceSchemeTitle")}">Official mark scheme</h3>
-      <div class="practice-visual-scheme-grid">
-        <div id="${id("practiceVisualComparison")}" data-practice-comparison hidden></div>
-        <div id="${id("practiceSchemeContent")}"></div>
+      <div class="practice-scheme-heading">
+        <h3 id="${id("practiceSchemeTitle")}">Official mark scheme</h3>
+        <span class="practice-scheme-meta">${escapeHtml(practiceSchemeLabel(view))}</span>
       </div>
+      <div id="${id("practiceSchemeContent")}"></div>
       ${grade && view.part.freeSteps ? `<div id="${id("practiceSchemeSteps")}"></div>` : ""}
       <fieldset class="practice-self-review" id="${id("practiceSelfReview")}" hidden>
         <legend>Self-review · No automatic score</legend>
