@@ -85,7 +85,7 @@ Consult `.env.example` for names and `.env.staging.example` for isolated rehears
 | `NODE_ENV`, `VERCEL_ENV`, `VERCEL_TARGET_ENV` | Use `NODE_ENV=production` for production preflight. Vercel supplies deployment context. |
 | `DATABASE_URL`, `SESSION_SECRET` | Approved PostgreSQL connection with TLS and an independent secret of at least 32 characters per environment |
 | `PUBLIC_BASE_URL` | HTTPS origin, for example `https://example.invalid` |
-| `OPENAI_API_KEY`, `OPENAI_GRADING_MODEL` | Server-only key and grading model, default `gpt-4.1-mini` |
+| `OPENAI_API_KEY`, `OPENAI_GRADING_MODEL` | Server-only key and model for grading and live hint or explanation fallbacks. Unset `OPENAI_GRADING_MODEL` or set it to the default `gpt-6.1-terra`. Requests use the standard tier, `reasoning.effort=none` and `max_output_tokens=896`. |
 | `PAPERLENS_PUBLIC_BETA_MODE`, `PAPERLENS_FREE_AI_DAILY_LIMIT` | Current settings `true` and `10`. Free AI allowance resets at midnight UTC. |
 | `PAPERLENS_ACCESS_CODES` | Secret comma-separated codes. Leave empty to disable redemption. |
 | `BILLING_PROVIDER_ENABLED`, `BILLING_ENVIRONMENT` | Keep `false` and `DISABLED`. Payment processing is inactive. |

@@ -128,6 +128,9 @@ async function requestGroundedOpenAI({ record, evidence, apiKey, model, mode, ex
   const payload = JSON.stringify({
     model,
     store: false,
+    service_tier: "default",
+    reasoning: { effort: "none" },
+    max_output_tokens: 896,
     input: [
       {
         role: "system",
@@ -200,7 +203,9 @@ async function requestGroundedOpenAI({ record, evidence, apiKey, model, mode, ex
 
   if (!response.ok) throw providerError();
   try {
-    const output = JSON.parse(responseText(await response.json()));
+    const result = await response.json();
+    if (result.status && result.status !== "completed") throw providerError();
+    const output = JSON.parse(responseText(result));
     // Keep reviewQuestion's text and exact-quote contract without generating a second summary.
     if (grade && Number.isInteger(output.score)) output.text = `${output.score} / ${maxScore}`;
     if (explain) {

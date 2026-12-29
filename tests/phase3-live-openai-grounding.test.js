@@ -253,6 +253,41 @@ test("a strict grade asks only for the score, marking points and exact evidence"
   assert.equal(reviewed.score, 1);
 });
 
+test("an incomplete response cannot award marks even when its JSON parses", async () => {
+  const fetchImpl = async () => Response.json({
+    status: "incomplete", incomplete_details: { reason: "max_output_tokens" },
+    output_text: JSON.stringify({
+      score: 1, awardedPoints: ["First criterion"], missedPoints: [],
+      citations: [{ id: "MS:" + entryId, quote: "First criterion" }]
+    })
+  });
+  await assert.rejects(reviewQuestion(record, { task: "grade", leafId: questionId, answer: "test" }, evidence =>
+    requestGroundedOpenAI({ record, evidence, apiKey: "mock-only", model: "local-test", fetchImpl })),
+  { status: 502, message: "The grounded AI provider could not complete this request." });
+});
+
+test("blank working checks the final answer independently with the requested model", async () => {
+  const answer = "Working: \nAnswer (in binary): 00110010";
+  const result = await reviewQuestion(record, { task: "grade", leafId: questionId, answer }, evidence =>
+    requestGroundedOpenAI({ record, evidence, apiKey: "mock-only", model: "local-test",
+      fetchImpl: async (_url, { body }) => {
+        const payload = JSON.parse(body);
+        assert.equal(payload.model, "local-test");
+        assert.equal(payload.reasoning.effort, "none");
+        assert.equal(payload.text.format.strict, true);
+        assert.ok(payload.text.format.schema.required.includes("finalAnswerCorrect"));
+        return Response.json({ status: "completed", output: [{ type: "message", content: [{
+          type: "output_text", text: JSON.stringify({
+            score: 1, awardedPoints: ["Final answer"], missedPoints: ["Show your working"],
+            finalAnswerCorrect: true, citations: [{ id: "MS:" + entryId, quote: "First criterion" }]
+          })
+        }] }] });
+      }
+    }));
+  assert.equal(result.status, "VERIFIED_SOURCE_REFERENCES");
+  assert.equal(result.score, 1);
+});
+
 test("worked steps use an explicit explanation request, preserve code spacing and still require a verified MS quote", async () => {
   const code = "IF OK THEN\n  OUTPUT X\nENDIF";
   for (const quote of ["First criterion", "First criterion "]) {

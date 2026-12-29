@@ -70,7 +70,7 @@ let bundledOverlayPromise;
 let specialOverlayPromise;
 const passiveSectionCache = new WeakMap();
 const emptySectionRows = Object.freeze([]);
-const openaiGradingModel = process.env.OPENAI_GRADING_MODEL || "gpt-4.1-mini";
+const openaiGradingModel = process.env.OPENAI_GRADING_MODEL || "gpt-6.1-terra";
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || "127.0.0.1";
 

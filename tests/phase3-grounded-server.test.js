@@ -170,6 +170,7 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
   let discoveryCalls = 0;
   process.env.DATA_DIR = dataDir;
   process.env.PAPERLENS_RAG_INDEX_DIR = dataDir;
+  delete process.env.OPENAI_GRADING_MODEL;
   process.env.OPENAI_API_KEY = "test-only";
   process.env.PAPERLENS_PUBLIC_BETA_MODE = "false";
   process.env.PAPERLENS_FREE_AI_DAILY_LIMIT = "10";
@@ -202,7 +203,7 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
   await new Promise((resolve, reject) => server.listen(0, "127.0.0.1", resolve).once("error", reject));
   t.after(async () => {
     global.fetch = originalFetch;
-    for (const key of [...overlayFlags, "DATA_DIR", "PAPERLENS_RAG_INDEX_DIR", "OPENAI_API_KEY", "SESSION_SECRET", "PUBLIC_BASE_URL", "DATABASE_URL", "PAPERLENS_PUBLIC_BETA_MODE", "PAPERLENS_FREE_AI_DAILY_LIMIT"]) {
+    for (const key of [...overlayFlags, "DATA_DIR", "PAPERLENS_RAG_INDEX_DIR", "OPENAI_API_KEY", "OPENAI_GRADING_MODEL", "SESSION_SECRET", "PUBLIC_BASE_URL", "DATABASE_URL", "PAPERLENS_PUBLIC_BETA_MODE", "PAPERLENS_FREE_AI_DAILY_LIMIT"]) {
       if (originalEnv[key] === undefined) delete process.env[key];
       else process.env[key] = originalEnv[key];
     }
@@ -212,6 +213,11 @@ test("Phase 3 HTTP wiring gates grounded review and preserves trial and official
   global.fetch = async (url, config) => {
     assert.equal(url, "https://api.openai.com/v1/responses");
     const payload = JSON.parse(config.body);
+    assert.equal(payload.model, "gpt-6.1-terra");
+    assert.deepEqual(payload.reasoning, { effort: "none" });
+    assert.equal(payload.max_output_tokens, 896);
+    assert.equal(payload.service_tier, "default");
+    assert.equal(payload.text.format.strict, true);
     const record = JSON.parse(payload.input[1].content);
     calls.push({ record, prompt: payload.input[0].content, store: payload.store });
     const citation = record.citations.find(item => item.id.startsWith("MS:"));
